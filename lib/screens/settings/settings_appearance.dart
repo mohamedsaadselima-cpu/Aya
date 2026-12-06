@@ -71,45 +71,21 @@ extension SettingsAppearanceSection on _SettingsScreenState {
                   color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
                 ),
 
-                // Theme Preset
+                // Theme is fixed to dark (app-wide).
                 ListTile(
-                  leading: Icon(Icons.color_lens_outlined, color: primary),
+                  leading: Icon(Icons.dark_mode_outlined, color: primary),
                   title: Text(TranslationService.t('theme_preset_label')),
-                  subtitle: Text(TranslationService.t('theme_preset_sub')),
-                  trailing: SettingsValueChip<String>(
-                    value: _themePreset,
-                    label: isAr ? 'نمط المظهر' : 'Theme Preset',
-                    items: [
-                      DropdownMenuItem(
-                        value: 'light',
-                        child: Text(isAr ? "فاتح" : "Light"),
-                      ),
-                      DropdownMenuItem(
-                        value: 'sepia',
-                        child: Text(isAr ? "بني (قراءة)" : "Sepia/Parchment"),
-                      ),
-                      DropdownMenuItem(
-                        value: 'dark',
-                        child: Text(isAr ? "داكن" : "Dark"),
-                      ),
-                      DropdownMenuItem(
-                        value: 'black',
-                        child: Text(isAr ? "أسود OLED" : "OLED Black"),
-                      ),
-                      DropdownMenuItem(
-                        value: 'dark_monet',
-                        child: Text(isAr ? "داكن متكيف" : "Adaptive Dark"),
-                      ),
-                      DropdownMenuItem(
-                        value: 'white_monet',
-                        child: Text(isAr ? "فاتح متكيف" : "Adaptive Light"),
-                      ),
-                    ],
-                    onChanged: (val) {
-                      if (val != null) {
-                        _changeThemePreset(val);
-                      }
-                    },
+                  subtitle: Text(
+                    isAr
+                        ? 'المظهر داكن دائمًا، ولا يتغير مع إعدادات الجهاز'
+                        : 'The app always uses the dark theme',
+                  ),
+                  trailing: Text(
+                    isAr ? 'داكن' : 'Dark',
+                    style: TextStyle(
+                      color: primary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 Divider(

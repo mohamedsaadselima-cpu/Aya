@@ -33,16 +33,32 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
   ShareCardTheme _selectedTheme = ShareCardTheme.darkGold;
   bool _isExporting = false;
 
-  Color get _bgColor {
+  LinearGradient get _bgGradient {
     switch (_selectedTheme) {
       case ShareCardTheme.darkGold:
-        return const Color(0xFF141921);
+        return const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF101720), Color(0xFF1D2733)],
+        );
       case ShareCardTheme.emerald:
-        return const Color(0xFF0F261C);
+        return const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF0B2118), Color(0xFF153B2B)],
+        );
       case ShareCardTheme.royalNavy:
-        return const Color(0xFF0D1B2A);
+        return const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF0A1726), Color(0xFF162F49)],
+        );
       case ShareCardTheme.parchment:
-        return const Color(0xFFFBF8EE);
+        return const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFDFAF1), Color(0xFFF1E8D4)],
+        );
     }
   }
 
@@ -186,7 +202,7 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
                   child: Container(
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: _bgColor,
+                      gradient: _bgGradient,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: _accentColor, width: 2),
                       boxShadow: [
@@ -241,8 +257,8 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
                                   : TextDirection.ltr,
                               style: TextStyle(
                                 fontFamily: isRtlMain ? 'Amiri' : null,
-                                fontSize: isRtlMain ? 20 : 16,
-                                height: isRtlMain ? 1.8 : 1.5,
+                                fontSize: isRtlMain ? 22 : 16,
+                                height: isRtlMain ? 1.9 : 1.5,
                                 fontWeight: FontWeight.bold,
                                 color: _textColor,
                               ),

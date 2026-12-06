@@ -41,7 +41,7 @@ class _AzkarScreenState extends State<AzkarScreen>
       defaultValue: !TranslationService.isArabic,
     );
     _tabController = TabController(
-      length: 11,
+      length: 12,
       vsync: this,
       initialIndex: widget.initialTabIndex,
     );
@@ -801,6 +801,30 @@ class _AzkarScreenState extends State<AzkarScreen>
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
+                        TranslationService.isArabic
+                            ? "المرض والعيادة"
+                            : "Illness & Visiting",
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _getTabProgress(AzkarData.illnessVisiting),
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: _tabController.index == 10
+                              ? const Color(0xFFE5C158)
+                              : theme.textTheme.bodyMedium?.color
+                                  ?.withValues(alpha: 0.4),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Tab(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
                         TranslationService.isArabic ? "أذكاري" : "My Azkar",
                       ),
                       const SizedBox(height: 2),
@@ -808,7 +832,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                         "${_myAzkar.length}",
                         style: TextStyle(
                           fontSize: 10, fontWeight: FontWeight.w600,
-                          color: _tabController.index == 10
+                          color: _tabController.index == 11
                               ? const Color(0xFFE5C158)
                               : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
                         ),
@@ -836,6 +860,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 _buildAzkarList(AzkarData.lifeEvents, theme),
                 _buildAzkarList(AzkarData.protectionRuqyah, theme),
                 _buildAzkarList(AzkarData.forgivenessTawbah, theme),
+                _buildAzkarList(AzkarData.illnessVisiting, theme),
                 _buildMyAzkarList(theme),
               ],
             ),

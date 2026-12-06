@@ -680,6 +680,18 @@ class DatabaseService {
     return await db.query('bookmarks', orderBy: 'created_at DESC');
   }
 
+  /// Runs [action] inside one SQLite transaction, so a restore either lands
+  /// completely or leaves the database untouched.
+  static Future<T> runInTransaction<T>(
+    Future<T> Function(Transaction txn) action,
+  ) async {
+    final db = _database;
+    if (db == null) {
+      throw StateError('DatabaseService is not initialized');
+    }
+    return db.transaction<T>(action);
+  }
+
   Future<void> addBookmark(int surah, String name, int ayah) async {
     final db = _database!;
     final batch = db.batch();

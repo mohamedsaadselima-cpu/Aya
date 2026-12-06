@@ -54,26 +54,17 @@ class AyaApp extends StatefulWidget {
 }
 
 class _AyaAppState extends State<AyaApp> {
-  String _activeTheme = 'dark';
   String _langCode = 'ar';
 
   @override
   void initState() {
     super.initState();
-    _activeTheme = widget.storage.getString(
-      'theme_preset',
-      defaultValue: 'dark',
-    );
     _langCode = widget.storage.getString('lang_code', defaultValue: 'ar');
     TranslationService.setLanguage(_langCode);
   }
 
   void _updateTheme() {
     setState(() {
-      _activeTheme = widget.storage.getString(
-        'theme_preset',
-        defaultValue: 'dark',
-      );
       _langCode = widget.storage.getString('lang_code', defaultValue: 'ar');
       TranslationService.setLanguage(_langCode);
     });
@@ -83,8 +74,10 @@ class _AyaAppState extends State<AyaApp> {
   Widget build(BuildContext context) {
     return DynamicColorBuilder(
       builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
+        // Dark theme is forced app-wide: the stored preset is ignored so the
+        // app always renders in the dark palette, whatever the device theme.
         final themeData = buildThemeData(
-          _activeTheme,
+          'dark',
           lightDynamic: lightDynamic,
           darkDynamic: darkDynamic,
         ).copyWith(

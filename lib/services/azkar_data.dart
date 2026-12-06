@@ -34,7 +34,7 @@ class AzkarData {
   static List<List<AzkarItem>> get allCategories => [
     morning, evening, postPrayer, daily,
     sleepWaking, salahSpecific, lifeEvents,
-    protectionRuqyah, forgivenessTawbah,
+    protectionRuqyah, forgivenessTawbah, illnessVisiting,
   ];
 
   static final List<AzkarItem> morning = [
@@ -109,11 +109,11 @@ class AzkarData {
     AzkarItem(
       id: "m7",
       arabic:
-          "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ.",
+          "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ.",
       transliteration:
-          "Allaahumma bika 'asbahnaa, wa bika 'amsaynaa, wa bika nahyaa, wa bika namootu wa 'ilaykan-nushoor.",
+          "Allaahumma bika 'asbahnaa, wa bika 'amsaynaa, wa bika nahyaa, wa bika namootu wa 'ilaykal-maseer.",
       translation:
-          "O Allah, by Your leave we have reached the morning and by Your leave we have reached the evening, by Your leave we live and by Your leave we die, and unto You is our resurrection.",
+          "O Allah, by Your leave we have reached the morning and by Your leave we have reached the evening, by Your leave we live and by Your leave we die, and unto You is our return.",
       count: 1,
       reference: "Al-Tirmidhi 3/142",
     ),
@@ -170,6 +170,69 @@ class AzkarData {
       count: 100,
       reference:
           "Muslim 4/2071 - Sins are wiped away even if they are like the foam of the sea.",
+    ),
+    AzkarItem(
+      id: "m13",
+      arabic:
+          "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ.",
+      transliteration:
+          "Allaahumma 'aafinee fee badanee, Allaahumma 'aafinee fee sam'ee, Allaahumma 'aafinee fee basaree, laa 'ilaaha 'illaa 'Anta. Allaahumma 'innee 'a'oodhu bika minal-kufri wal-faqr, wa 'a'oodhu bika min 'adhaabil-qabr, laa 'ilaaha 'illaa 'Anta.",
+      translation:
+          "O Allah, grant my body health, my hearing health, my sight health. There is no deity but You. O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave. There is no deity but You.",
+      count: 3,
+      reference: "Abu Dawud 5090 (Hasan in chain - Al-Albani)",
+    ),
+    AzkarItem(
+      id: "m14",
+      arabic:
+          "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِي وَعَنْ يَمِينِي وَعَنْ شِمَالِي وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي.",
+      transliteration:
+          "Allaahumma 'innee 'as'alukal-'afwa wal-'aafiyata fid-dunyaa wal-'aakhirah, Allaahumma 'innee 'as'alukal-'afwa wal-'aafiyata fee deenee wa dunyaaya wa 'ahlee wa maalee, Allaahummas-tur 'awraatee wa 'aamin raw'aatee, Allaahummah-fadhnee min bayni yadayya wa min khalfee wa 'an yameenee wa 'an shimaalee wa min fawqee, wa 'a'oodhu bi'adhamatika 'an 'ughtaala min tahtee.",
+      translation:
+          "O Allah, I ask You for pardon and well-being in this world and the next. O Allah, I ask You for pardon and well-being in my religion, my worldly affairs, my family and my wealth. O Allah, conceal my faults and calm my fears. O Allah, guard me from in front, from behind, from my right, from my left and from above, and I seek refuge in Your greatness from being taken from beneath me.",
+      count: 1,
+      reference: "Abu Dawud 5074; Ibn Majah 3871 (Sahih - Al-Albani)",
+    ),
+    AzkarItem(
+      id: "m15",
+      arabic:
+          "أَصْبَحْنَا عَلَى فِطْرَةِ الْإِسْلَامِ، وَعَلَى كَلِمَةِ الْإِخْلَاصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ حَنِيفًا مُسْلِمًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ.",
+      transliteration:
+          "Asbahnaa 'alaa fitratil-Islaam, wa 'alaa kalimatil-ikhlaas, wa 'alaa deeni nabiyyinaa Muhammadin sallallaahu 'alayhi wa sallam, wa 'alaa millati 'abeenaa Ibraaheema haneefan musliman wa maa kaana minal-mushrikeen.",
+      translation:
+          "We have entered the morning upon the natural religion of Islam, upon the word of sincere devotion, upon the religion of our Prophet Muhammad, and upon the way of our father Ibrahim, upright and Muslim, and he was not of those who associate partners with Allah.",
+      count: 1,
+      reference: "Ahmad 15363 (Sahih - Al-Albani, Silsilah Sahihah 6/1230) — morning only; the addition 'and when evening comes' is shadhdh",
+    ),
+    AzkarItem(
+      id: "m16",
+      arabic:
+          "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا.",
+      transliteration:
+          "Allaahumma 'innee 'as'aluka 'ilman naafi'an, wa rizqan tayyiban, wa 'amalan mutaqabbala.",
+      translation:
+          "O Allah, I ask You for knowledge that benefits, good provision, and accepted deeds.",
+      count: 1,
+      reference: "Ibn Majah 925 (Sahih - Darussalam) — said after the morning prayer",
+    ),
+    AzkarItem(
+      id: "m17",
+      arabic: "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ.",
+      transliteration: "Astaghfirullaaha wa 'atoobu 'ilayh.",
+      translation: "I seek the forgiveness of Allah and I turn to Him in repentance.",
+      count: 100,
+      reference: "Muslim 2702 (Sahih) — a hundred times a day",
+    ),
+    AzkarItem(
+      id: "m18",
+      arabic:
+          "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.",
+      transliteration:
+          "Laa 'ilaaha 'illallaahu wahdahu laa shareeka lah, lahul-mulku wa lahul-hamdu wa Huwa 'alaa kulli shay'in Qadeer.",
+      translation:
+          "There is no deity but Allah alone, with no partner. His is the dominion and His is the praise, and He is able to do all things.",
+      count: 100,
+      reference: "Al-Bukhari 3293; Muslim 2691 (Sahih) — a hundred times daily",
     ),
   ];
 
@@ -243,11 +306,11 @@ class AzkarData {
     AzkarItem(
       id: "e7",
       arabic:
-          "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ.",
+          "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ.",
       transliteration:
-          "Allaahumma bika 'amsaynaa, wa bika 'asbahnaa, wa bika nahyaa, wa bika namootu wa 'ilaykal-maseer.",
+          "Allaahumma bika 'amsaynaa, wa bika 'asbahnaa, wa bika nahyaa, wa bika namootu wa 'ilaykan-nushoor.",
       translation:
-          "O Allah, by Your leave we have reached the evening and by Your leave we have reached the morning, by Your leave we live and by Your leave we die, and unto You is our return.",
+          "O Allah, by Your leave we have reached the evening and by Your leave we have reached the morning, by Your leave we live and by Your leave we die, and unto You is our resurrection.",
       count: 1,
       reference: "Al-Tirmidhi 3/142",
     ),
@@ -281,8 +344,8 @@ class AzkarData {
           "Laa 'ilaaha 'illallaahu wahdahu laa shareeka lah, lahul-mulku wa lahul-hamdu wa Huwa 'alaa kulli shay'in Qadeer.",
       translation:
           "There is no deity worthy of worship except Allah alone, without any partner. To Him belongs sovereignty, to Him belongs all praise, and He is over all things Omnipotent.",
-      count: 10,
-      reference: "Al-Bukhari 3293, Muslim 2691 & 2693",
+      count: 100,
+      reference: "Al-Bukhari 3293; Muslim 2691 (Sahih) — recite 100x daily",
     ),
     AzkarItem(
       id: "e11",
@@ -302,6 +365,47 @@ class AzkarData {
       translation: "Glory be to Allah and His is the praise.",
       count: 100,
       reference: "Muslim 4/2071",
+    ),
+    AzkarItem(
+      id: "e13",
+      arabic:
+          "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ.",
+      transliteration:
+          "Allaahumma 'aafinee fee badanee, Allaahumma 'aafinee fee sam'ee, Allaahumma 'aafinee fee basaree, laa 'ilaaha 'illaa 'Anta. Allaahumma 'innee 'a'oodhu bika minal-kufri wal-faqr, wa 'a'oodhu bika min 'adhaabil-qabr, laa 'ilaaha 'illaa 'Anta.",
+      translation:
+          "O Allah, grant my body health, my hearing health, my sight health. There is no deity but You. O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave. There is no deity but You.",
+      count: 3,
+      reference: "Abu Dawud 5090 (Hasan in chain - Al-Albani)",
+    ),
+    AzkarItem(
+      id: "e14",
+      arabic:
+          "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِي وَعَنْ يَمِينِي وَعَنْ شِمَالِي وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي.",
+      transliteration:
+          "Allaahumma 'innee 'as'alukal-'afwa wal-'aafiyata fid-dunyaa wal-'aakhirah, Allaahumma 'innee 'as'alukal-'afwa wal-'aafiyata fee deenee wa dunyaaya wa 'ahlee wa maalee, Allaahummas-tur 'awraatee wa 'aamin raw'aatee, Allaahummah-fadhnee min bayni yadayya wa min khalfee wa 'an yameenee wa 'an shimaalee wa min fawqee, wa 'a'oodhu bi'adhamatika 'an 'ughtaala min tahtee.",
+      translation:
+          "O Allah, I ask You for pardon and well-being in this world and the next. O Allah, I ask You for pardon and well-being in my religion, my worldly affairs, my family and my wealth. O Allah, conceal my faults and calm my fears. O Allah, guard me from in front, from behind, from my right, from my left and from above, and I seek refuge in Your greatness from being taken from beneath me.",
+      count: 1,
+      reference: "Abu Dawud 5074; Ibn Majah 3871 (Sahih - Al-Albani)",
+    ),
+    AzkarItem(
+      id: "e15",
+      arabic: "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ.",
+      transliteration: "Astaghfirullaaha wa 'atoobu 'ilayh.",
+      translation: "I seek the forgiveness of Allah and I turn to Him in repentance.",
+      count: 100,
+      reference: "Muslim 2702 (Sahih) — a hundred times a day",
+    ),
+    AzkarItem(
+      id: "e16",
+      arabic:
+          "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.",
+      transliteration:
+          "Laa 'ilaaha 'illallaahu wahdahu laa shareeka lah, lahul-mulku wa lahul-hamdu wa Huwa 'alaa kulli shay'in Qadeer.",
+      translation:
+          "There is no deity but Allah alone, with no partner. His is the dominion and His is the praise, and He is able to do all things.",
+      count: 100,
+      reference: "Al-Bukhari 3293; Muslim 2691 (Sahih) — a hundred times daily",
     ),
   ];
 
@@ -616,62 +720,81 @@ class AzkarData {
   ];
 
   // ========== PROTECTION / RUQYAH AZKAR ==========
-  static final List<AzkarItem> protectionRuqyah = [
+    static final List<AzkarItem> protectionRuqyah = [
     AzkarItem(
       id: "pr1",
-      arabic: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.",
-      transliteration: "A'oodhu bikalimaatillaahit-taammaati min sharri maa khalaq.",
-      translation: "I seek refuge in the perfect words of Allah from the evil of what He has created.",
-      count: 3,
-      reference: "Muslim 2709",
+      arabic:
+          "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ. الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ. الرَّحْمَٰنِ الرَّحِيمِ. مَالِكِ يَوْمِ الدِّينِ. إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ. اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ. صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ.",
+      transliteration:
+          "Bismillaahir-Rahmaanir-Raheem. Alhamdu lillaahi Rabbil-'aalameen. Ar-Rahmaanir-Raheem. Maaliki yawmid-deen. Iyyaaka na'budu wa iyyaaka nasta'een. Ihdinas-siraatal-mustaqeem. Siraatal-ladheena an'amta 'alayhim ghayril-maghdoobi 'alayhim wa lad-daalleen.",
+      translation:
+          "In the Name of Allah, the Most Gracious, the Most Merciful. All praise is for Allah, Lord of the worlds, the Most Gracious, the Most Merciful, Master of the Day of Judgement. You alone we worship and You alone we ask for help. Guide us to the straight path, the path of those You have blessed, not of those who incurred Your anger nor of those who went astray. (Al-Fatihah — recited over the sick)",
+      count: 1,
+      reference: "Al-Bukhari 5736 (Sahih) — the Companion recited it as ruqyah and the Prophet approved it",
     ),
     AzkarItem(
       id: "pr2",
-      arabic: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ.",
-      transliteration: "Allaahumma 'innee 'a'oodhu bika minal-hammi wal-hazan, wal-'ajzi wal-kasal, wal-bukhli wal-jubn, wa dhala'id-dayni wa ghalabatir-rijaal.",
-      translation: "O Allah, I seek refuge in You from anxiety and sorrow, from inability and laziness, from miserliness and cowardice, from the burden of debt, and from being overpowered by men.",
-      count: 1,
-      reference: "Al-Bukhari 6369",
+      arabic:
+          "قُلْ هُوَ اللَّهُ أَحَدٌ ... قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ... قُلْ أَعُوذُ بِرَبِّ النَّاسِ ... (المعوذتان والإخلاص)",
+      transliteration:
+          "Qul Huwallaahu 'Ahad ... Qul 'a'oodhu birabbil-falaq ... Qul 'a'oodhu birabbin-naas ...",
+      translation:
+          "Surah Al-Ikhlas, Al-Falaq and An-Nas. Recite them, blow gently into the hands and wipe over the body. The Prophet used to do this when ill and in his final illness Aishah did it for him.",
+      count: 3,
+      reference: "Muslim 2192 (Sahih) — he blew over himself with the Mu'awwidhat and wiped with his hand",
     ),
     AzkarItem(
       id: "pr3",
-      arabic: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْبَرَصِ وَالْجُنُونِ وَالْجُذَامِ وَمِنْ سَيِّئِ الْأَسْقَامِ.",
-      transliteration: "Allaahumma 'innee 'a'oodhu bika minal-barasi wal-junooni wal-judhaami wa min sayyi'il-'asqaam.",
-      translation: "O Allah, I seek refuge in You from vitiligo, insanity, leprosy, and from all evil diseases.",
+      arabic:
+          "بِسْمِ اللَّهِ أَرْقِيكَ مِنْ كُلِّ شَيْءٍ يُؤْذِيكَ، وَمِنْ شَرِّ كُلِّ نَفْسٍ أَوْ عَيْنِ حَاسِدٍ، اللَّهُ يَشْفِيكَ، بِسْمِ اللَّهِ أَرْقِيكَ.",
+      transliteration:
+          "Bismillaahi arqeeka min kulli shay'in yu'dheek, wa min sharri kulli nafsin aw 'ayni haasid, Allaahu yashfeek, bismillaahi arqeek.",
+      translation:
+          "In the Name of Allah I recite over you, from everything that harms you, and from the evil of every soul or envious eye. Allah heals you; in the Name of Allah I recite over you.",
       count: 1,
-      reference: "Abu Dawud 1554",
+      reference: "Muslim 2186 (Sahih) — the ruqyah Jibril recited over the Prophet",
     ),
     AzkarItem(
       id: "pr4",
-      arabic: "اللَّهُمَّ رَحْمَتَكَ أَرْجُو فَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ، وَأَصْلِحْ لِي شَأْنِي كُلَّهُ، لَا إِلَهَ إِلَّا أَنْتَ.",
-      transliteration: "Allaahumma rahmataka 'arjoo fa laa takilnee 'ilaa nafsee tarfata 'aynin, wa 'aslih lee sha'nee kullahu, laa 'ilaaha 'illaa 'Anta.",
-      translation: "O Allah, it is Your mercy that I hope for, so do not leave me to myself even for the blink of an eye. Rectify all of my affairs for me. There is no deity but You.",
-      count: 1,
-      reference: "Abu Dawud 5090",
+      arabic: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.",
+      transliteration: "A'oodhu bikalimaatillaahit-taammaati min sharri maa khalaq.",
+      translation:
+          "I seek refuge in the perfect words of Allah from the evil of what He has created.",
+      count: 3,
+      reference: "Muslim 2708 (Sahih) — whoever says it on landing anywhere, nothing harms him until he leaves",
     ),
     AzkarItem(
       id: "pr5",
-      arabic: "اللَّهُمَّ إِنِّي عَبْدُكَ، ابْنُ عَبْدِكَ، ابْنُ أَمَتِكَ، نَاصِيَتِي بِيَدِكَ، مَاضٍ فِيَّ حُكْمُكَ، عَدْلٌ فِيَّ قَضَاؤُكَ. أَسْأَلُكَ بِكُلِّ اسْمٍ هُوَ لَكَ سَمَّيْتَ بِهِ نَفْسَكَ، أَوْ أَنْزَلْتَهُ فِي كِتَابِكَ، أَوْ عَلَّمْتَهُ أَحَدًا مِنْ خَلْقِكَ، أَوِ اسْتَأْثَرْتَ بِهِ فِي عِلْمِ الْغَيْبِ عِنْدَكَ، أَنْ تَجْعَلَ الْقُرْآنَ رَبِيعَ قَلْبِي، وَنُورَ صَدْرِي، وَجَلَاءَ حُزْنِي، وَذَهَابَ هَمِّي وَغَمِّي.",
-      transliteration: "Allaahumma 'innee 'abduka, ibnu 'abdika, ibnu 'amatika, naasiyatee biyadika, maadhin fiyya hukmuka, 'adlun fiyya qadhaa'uka. 'As'aluka bikulli ismin huwa laka sammayta bihi nafsaka, 'aw 'anzaltahu fee kitaabika, 'aw 'allamtahu 'ahadan min khalqika, 'awista'tharta bihi fee 'ilmil-ghaybi 'indaka, 'an taj'alal-Qur'aana rabee'a qalbee, wa noora sadree, wa jalaa'a huznee, wa dhahaaba hammee wa ghammee.",
-      translation: "O Allah, I am Your servant, son of Your servant, son of Your maidservant. My forelock is in Your hand. Your command over me is forever executed, and Your decree over me is just. I ask You by every Name belonging to You which You named Yourself with, or revealed in Your Book, or taught to any of Your creation, or have preserved in the knowledge of the unseen with You, that You make the Quran the life of my heart, the light of my breast, the departure of my sorrow, and the removal of my anxiety and grief. (For anxiety and distress)",
+      arabic:
+          "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لَامَّةٍ.",
+      transliteration:
+          "A'oodhu bikalimaatillaahit-taammati min kulli shaytaanin wa haammah, wa min kulli 'aynin laammah.",
+      translation:
+          "I seek refuge in the perfect words of Allah from every devil, every poisonous creature, and every harmful eye.",
       count: 1,
-      reference: "Ahmad 1/391, Ibn Hibban 972",
+      reference: "Al-Bukhari 3371 (Sahih) — the Prophet used it to seek refuge for Hasan and Husayn",
     ),
     AzkarItem(
       id: "pr6",
-      arabic: "لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ.",
-      transliteration: "Laa 'ilaaha 'illaa 'Anta subhaanaka 'innee kuntu minadh-dhaalimeen.",
-      translation: "There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers. (Dua of Yunus — no Muslim supplicates with it for anything except that Allah responds)",
-      count: 1,
-      reference: "Surah Al-Anbiya 21:87, At-Tirmidhi 3505",
+      arabic:
+          "بِسْمِ اللَّهِ (ثَلَاثًا). أَعُوذُ بِعِزَّةِ اللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ (سَبْعًا).",
+      transliteration:
+          "Bismillaah (3x). A'oodhu bi'izzatillaahi wa qudratihi min sharri maa 'ajidu wa 'uhaadhir (7x).",
+      translation:
+          "In the Name of Allah (three times). I seek refuge in the might and power of Allah from the evil of what I feel and fear (seven times). Place your hand on the place of pain while saying it.",
+      count: 7,
+      reference: "Muslim 2202 (Sahih)",
     ),
     AzkarItem(
       id: "pr7",
-      arabic: "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ.",
-      transliteration: "Allaahumma 'aafinee fee badanee, Allaahumma 'aafinee fee sam'ee, Allaahumma 'aafinee fee basaree, laa 'ilaaha 'illaa 'Anta.",
-      translation: "O Allah, grant me well-being in my body, my hearing, and my sight. There is no deity but You.",
-      count: 3,
-      reference: "Abu Dawud 5092",
+      arabic:
+          "اللَّهُمَّ إِنِّي عَبْدُكَ، ابْنُ عَبْدِكَ، ابْنُ أَمَتِكَ، نَاصِيَتِي بِيَدِكَ، مَاضٍ فِيَّ حُكْمُكَ، عَدْلٌ فِيَّ قَضَاؤُكَ. أَسْأَلُكَ بِكُلِّ اسْمٍ هُوَ لَكَ سَمَّيْتَ بِهِ نَفْسَكَ، أَوْ أَنْزَلْتَهُ فِي كِتَابِكَ، أَوْ عَلَّمْتَهُ أَحَدًا مِنْ خَلْقِكَ، أَوِ اسْتَأْثَرْتَ بِهِ فِي عِلْمِ الْغَيْبِ عِنْدَكَ، أَنْ تَجْعَلَ الْقُرْآنَ رَبِيعَ قَلْبِي، وَنُورَ صَدْرِي، وَجَلَاءَ حُزْنِي، وَذَهَابَ هَمِّي وَغَمِّي.",
+      transliteration:
+          "Allaahumma 'innee 'abduka, ibnu 'abdika, ibnu 'amatika, naasiyatee biyadika, maadhin fiyya hukmuka, 'adlun fiyya qadhaa'uka. 'As'aluka bikulli ismin huwa laka sammayta bihi nafsaka, 'aw 'anzaltahu fee kitaabika, 'aw 'allamtahu 'ahadan min khalqika, 'awista'tharta bihi fee 'ilmil-ghaybi 'indaka, 'an taj'alal-Qur'aana rabee'a qalbee, wa noora sadree, wa jalaa'a huznee, wa dhahaaba hammee wa ghammee.",
+      translation:
+          "O Allah, I am Your servant, son of Your servant, son of Your maidservant. My forelock is in Your hand; Your command over me is executed and Your decree over me is just. I ask You by every Name belonging to You, which You named Yourself with, or revealed in Your Book, or taught to any of Your creation, or kept in the knowledge of the unseen with You, to make the Quran the life of my heart, the light of my breast, the departure of my sorrow, and the removal of my anxiety and grief.",
+      count: 1,
+      reference: "Ahmad 3712; Ibn Hibban 972 (Sahih — Shu'ayb al-Arna'ut)",
     ),
   ];
 
@@ -757,7 +880,96 @@ class AzkarData {
       count: 1,
       reference: "Al-Bukhari 744, Muslim 598",
     ),
+    AzkarItem(
+      id: "ft11",
+      arabic: "رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ، إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ.",
+      transliteration: "Rabbigh-fir lee wa tub 'alayya, 'innaka 'Antat-Tawwaabur-Raheem.",
+      translation:
+          "My Lord, forgive me and accept my repentance; You are the Ever-Relenting, the Most Merciful.",
+      count: 100,
+      reference: "Abu Dawud 1516 (Sahih - Al-Albani) — a hundred times in one sitting",
+    ),
+    AzkarItem(
+      id: "ft12",
+      arabic:
+          "اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا، وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ، وَارْحَمْنِي، إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ.",
+      transliteration:
+          "Allaahumma 'innee zalamtu nafsee zulman katheeran, wa laa yaghfirudh-dhunooba 'illaa 'Ant, faghfir lee maghfiratan min 'indik, warhamnee, 'innaka 'Antal-Ghafoorur-Raheem.",
+      translation:
+          "O Allah, I have wronged myself greatly, and none forgives sins but You. Grant me forgiveness from You and have mercy on me; You are the Forgiving, the Merciful.",
+      count: 1,
+      reference: "Al-Bukhari 834; Muslim 2705 (Sahih)",
+    ),
   ];
+
+  // Ailments and visiting the sick.
+  static final List<AzkarItem> illnessVisiting = [
+    AzkarItem(
+      id: "iv1",
+      arabic: "أَسْأَلُ اللَّهَ الْعَظِيمَ رَبَّ الْعَرْشِ الْعَظِيمِ أَنْ يَشْفِيَكَ.",
+      transliteration: "As'alullaahal-'Adheema Rabbal-'Arshil-'Adheemi 'an yashfiyak.",
+      translation:
+          "I ask Allah the Mighty, Lord of the Mighty Throne, to cure you. (Seven times, for a sick person whose time has not come.)",
+      count: 7,
+      reference: "Abu Dawud 3106 (Sahih - Al-Albani)",
+    ),
+    AzkarItem(
+      id: "iv2",
+      arabic:
+          "اللَّهُمَّ رَبَّ النَّاسِ، أَذْهِبِ الْبَاسَ، اشْفِ أَنْتَ الشَّافِي، لَا شَافِيَ إِلَّا أَنْتَ.",
+      transliteration:
+          "Allaahumma Rabban-naas, adhhibil-baas, ishfi 'Antash-Shaafee, laa shaafiya 'illaa 'Anta.",
+      translation:
+          "O Allah, Lord of mankind, remove the harm. Heal, for You are the Healer; there is no healer but You.",
+      count: 1,
+      reference: "Al-Bukhari 5675 (Sahih) — what the Prophet said when visiting a patient",
+    ),
+    AzkarItem(
+      id: "iv3",
+      arabic:
+          "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ.",
+      transliteration:
+          "Allaahumma 'aafinee fee badanee, Allaahumma 'aafinee fee sam'ee, Allaahumma 'aafinee fee basaree, laa 'ilaaha 'illaa 'Anta.",
+      translation:
+          "O Allah, grant my body health, my hearing health, my sight health. There is no deity but You.",
+      count: 3,
+      reference: "Abu Dawud 5090 (Hasan in chain - Al-Albani)",
+    ),
+    AzkarItem(
+      id: "iv4",
+      arabic:
+          "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْبَرَصِ وَالْجُنُونِ وَالْجُذَامِ وَمِنْ سَيِّئِ الْأَسْقَامِ.",
+      transliteration:
+          "Allaahumma 'innee 'a'oodhu bika minal-barasi wal-junooni wal-judhaami wa min sayyi'il-'asqaam.",
+      translation:
+          "O Allah, I seek refuge in You from vitiligo, madness, leprosy, and from all evil diseases.",
+      count: 1,
+      reference: "Abu Dawud 1554 (Sahih - Al-Albani)",
+    ),
+    AzkarItem(
+      id: "iv5",
+      arabic:
+          "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ.",
+      transliteration:
+          "Allaahumma 'innee 'a'oodhu bika minal-hammi wal-hazan, wal-'ajzi wal-kasal, wal-bukhli wal-jubn, wa dhala'id-dayni wa ghalabatir-rijaal.",
+      translation:
+          "O Allah, I seek refuge in You from anxiety and sorrow, from inability and laziness, from miserliness and cowardice, from the burden of debt and from being overpowered by others.",
+      count: 1,
+      reference: "Al-Bukhari 6369 (Sahih)",
+    ),
+    AzkarItem(
+      id: "iv6",
+      arabic:
+          "بِسْمِ اللَّهِ (ثَلَاثًا). أَعُوذُ بِعِزَّةِ اللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ (سَبْعًا).",
+      transliteration:
+          "Bismillaah (3x). A'oodhu bi'izzatillaahi wa qudratihi min sharri maa 'ajidu wa 'uhaadhir (7x).",
+      translation:
+          "In the Name of Allah (three times). I seek refuge in the might and power of Allah from the evil of what I feel and fear (seven times). Say it with your hand on the place of pain.",
+      count: 7,
+      reference: "Muslim 2202 (Sahih)",
+    ),
+  ];
+
 }
 
 class NamesOfAllahData {
