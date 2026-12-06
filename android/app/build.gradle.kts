@@ -18,6 +18,19 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(keystorePropertiesFile.inputStream())
 }
 
+// Release signing is used only when key.properties is complete AND the keystore file exists.
+// Otherwise the release build falls back to the debug signing config. That fallback is for
+// local and CI builds only. APKs signed this way must NOT be uploaded to any store.
+val releaseKeystoreFile: File? = (keystoreProperties["storeFile"] as String?)
+    ?.takeIf { it.isNotBlank() }
+    ?.let { rootProject.file(it) }
+val hasReleaseSigning: Boolean =
+    keystorePropertiesFile.exists() &&
+        releaseKeystoreFile?.exists() == true &&
+        listOf("storePassword", "keyAlias", "keyPassword").all {
+            !(keystoreProperties[it] as String?).isNullOrBlank()
+        }
+
 android {
     namespace = "com.quran.aya"
     compileSdk = 36
@@ -58,8 +71,8 @@ android {
 
     signingConfigs {
         create("release") {
-            if (keystorePropertiesFile.exists()) {
-                storeFile = rootProject.file(keystoreProperties["storeFile"] as String)
+            if (hasReleaseSigning) {
+                storeFile = releaseKeystoreFile
                 storePassword = keystoreProperties["storePassword"] as String
                 keyAlias = keystoreProperties["keyAlias"] as String
                 keyPassword = keystoreProperties["keyPassword"] as String
@@ -75,7 +88,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = if (keystorePropertiesFile.exists())
+            signingConfig = if (hasReleaseSigning)
                 signingConfigs.getByName("release")
             else
                 signingConfigs.getByName("debug")
