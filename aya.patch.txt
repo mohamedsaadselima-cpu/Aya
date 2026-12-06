@@ -1,0 +1,1333 @@
+diff --git a/android/app/src/main/kotlin/com/quran/aya/AyaTasbihWidgetProvider.kt b/android/app/src/main/kotlin/com/quran/aya/AyaTasbihWidgetProvider.kt
+index a2d2f04..1d2d5ca 100644
+--- a/android/app/src/main/kotlin/com/quran/aya/AyaTasbihWidgetProvider.kt
++++ b/android/app/src/main/kotlin/com/quran/aya/AyaTasbihWidgetProvider.kt
+@@ -24,6 +24,9 @@ class AyaTasbihWidgetProvider : AppWidgetProvider() {
+             if (intent.action == "com.quran.aya.INCREMENT_TASBIH") {
+                 val prefs = WidgetUtils.getPrefs(context)
+                 val activeName = WidgetUtils.getSafeString(prefs, "active_dhikr_name", "SubhanAllah")
++                val countKey = WidgetUtils.getSafeString(
++                    prefs, "widget_tasbih_count_key", "tasbih_count_$activeName"
++                )
+                 var count = WidgetUtils.getSafeInt(prefs, "widget_tasbih_count", 0)
+                 val target = WidgetUtils.getSafeInt(prefs, "widget_tasbih_target", 33)
+ 
+@@ -34,7 +37,7 @@ class AyaTasbihWidgetProvider : AppWidgetProvider() {
+ 
+                 prefs.edit()
+                     .putLong("flutter.widget_tasbih_count", count.toLong())
+-                    .putLong("flutter.tasbih_count_$activeName", count.toLong())
++                    .putLong("flutter.$countKey", count.toLong())
+                     .apply()
+ 
+                 val appWidgetManager = AppWidgetManager.getInstance(context)
+diff --git a/lib/screens/tasbih_screen.dart b/lib/screens/tasbih_screen.dart
+index 52517f2..0ef5938 100644
+--- a/lib/screens/tasbih_screen.dart
++++ b/lib/screens/tasbih_screen.dart
+@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
+ import 'package:flutter/services.dart';
+ import '../services/storage_service.dart';
+ import '../services/translation_service.dart';
++import '../utils/tasbih_input.dart';
+ 
+ class TasbihScreen extends StatefulWidget {
+   final StorageService storage;
+@@ -23,6 +24,34 @@ class _TasbihScreenState extends State<TasbihScreen>
+   String _arabicText = 'سُبْحَانَ ٱللَّٰهِ';
+   String _translationText = 'Glory be to Allah';
+   String _currentDhikrName = 'SubhanAllah';
++  String _currentDhikrKey = 'SubhanAllah';
++  bool _loading = true;
++  bool _switching = false;
++
++  String _keyFor(Map<String, dynamic> item) =>
++      item['id'] == null ? item['name'] as String : 'custom:${item['id']}';
++
++  String get _countKey => 'tasbih_count_$_currentDhikrKey';
++
++  Map<String, dynamic>? get _activeCustom {
++    for (final item in _presets) {
++      if (item['id'] != null && _keyFor(item) == _currentDhikrKey) {
++        return item;
++      }
++    }
++    return null;
++  }
++
++  void _applyItem(Map<String, dynamic> item) {
++    _currentDhikrKey = _keyFor(item);
++    _currentDhikrName = item['name'] as String;
++    _arabicText = item['arabic'] as String? ?? '';
++    _translationText = item['translation'] as String? ?? '';
++    final target = item['target'] as int? ?? 33;
++    _target = target > 0 ? target : 33;
++    _count = widget.storage.getInt(_countKey, defaultValue: 0);
++    if (_count < 0) _count = 0;
++  }
+ 
+   List<Map<String, dynamic>> _presets = [];
+   Timer? _debouncer;
+@@ -71,24 +100,6 @@ class _TasbihScreenState extends State<TasbihScreen>
+       CurvedAnimation(parent: _bounceController, curve: Curves.easeOutCubic),
+     );
+ 
+-    // Restore active dhikr and count
+-    final activeName = widget.storage.getString(
+-      'active_dhikr_name',
+-      defaultValue: 'SubhanAllah',
+-    );
+-    final activeItem = _presets.firstWhere(
+-      (p) => p['name'] == activeName,
+-      orElse: () => _presets[0],
+-    );
+-    _currentDhikrName = activeItem['name'];
+-    _arabicText = activeItem['arabic'] ?? '';
+-    _translationText = activeItem['translation'] ?? '';
+-    _target = activeItem['target'] ?? 33;
+-    _count = widget.storage.getInt(
+-      'tasbih_count_$_currentDhikrName',
+-      defaultValue: 0,
+-    );
+-
+     _syncAndLoadPresets();
+   }
+ 
+@@ -100,13 +111,11 @@ class _TasbihScreenState extends State<TasbihScreen>
+   }
+ 
+   Future<void> _syncCountFromWidget() async {
++    if (_loading || _switching) return;
+     try {
+       await StorageService.prefs.reload();
+     } catch (_) {}
+-    final diskCount = widget.storage.getInt(
+-      'tasbih_count_$_currentDhikrName',
+-      defaultValue: _count,
+-    );
++    final diskCount = widget.storage.getInt(_countKey, defaultValue: _count);
+     if (mounted && diskCount != _count) {
+       setState(() => _count = diskCount);
+     }
+@@ -116,18 +125,19 @@ class _TasbihScreenState extends State<TasbihScreen>
+     try {
+       await StorageService.prefs.reload();
+     } catch (_) {}
+-    _loadPresets();
++    await _loadPresets();
+   }
+ 
+   @override
+   void dispose() {
+     WidgetsBinding.instance.removeObserver(this);
+     _debouncer?.cancel();
++    if (!_loading) unawaited(widget.storage.setInt(_countKey, _count));
+     _bounceController.dispose();
+     super.dispose();
+   }
+ 
+-  void _loadPresets() async {
++  Future<void> _loadPresets() async {
+     final List<Map<String, dynamic>> standard = [
+       {
+         'name': 'SubhanAllah',
+@@ -161,64 +171,91 @@ class _TasbihScreenState extends State<TasbihScreen>
+       },
+     ];
+ 
+-    final custom = await widget.storage.getCustomDhikrs();
+-    if (mounted) {
++    try {
++      final custom = await widget.storage.getCustomDhikrs();
++      // Keep the old shared snapshot once. Past duplicate-name counts cannot
++      // be separated retroactively; all future writes use the database ID.
++      for (final item in custom) {
++        final key = 'tasbih_count_${_keyFor(item)}';
++        if (!StorageService.prefs.containsKey(key)) {
++          final legacy = widget.storage.getInt(
++            'tasbih_count_${item['name']}',
++            defaultValue: 0,
++          );
++          await widget.storage.setInt(key, legacy < 0 ? 0 : legacy);
++        }
++      }
++      if (!mounted) return;
++      final all = [...standard, ...custom];
++      final activeKey = widget.storage.getString('active_dhikr_key');
++      final legacyName = widget.storage.getString(
++        'active_dhikr_name',
++        defaultValue: 'SubhanAllah',
++      );
++      final active = all.firstWhere(
++        (p) => activeKey.isNotEmpty
++            ? _keyFor(p) == activeKey
++            : p['name'] == legacyName,
++        orElse: () => all.first,
++      );
+       setState(() {
+-        _presets = [...standard, ...custom];
+-        // Re-align selection if it matches one of the newly loaded custom presets
+-        final activeName = widget.storage.getString(
+-          'active_dhikr_name',
+-          defaultValue: 'SubhanAllah',
+-        );
+-        final activeItem = _presets.firstWhere(
+-          (p) => p['name'] == activeName,
+-          orElse: () => _presets[0],
+-        );
+-        _currentDhikrName = activeItem['name'];
+-        _arabicText = activeItem['arabic'] ?? '';
+-        _translationText = activeItem['translation'] ?? '';
+-        _target = activeItem['target'] ?? 33;
+-        _count = widget.storage.getInt(
+-          'tasbih_count_$_currentDhikrName',
+-          defaultValue: 0,
+-        );
++        _presets = all;
++        _applyItem(active);
++        _loading = false;
+       });
+-      await _updateWidgetData();
++      await _persistSelection();
++    } catch (_) {
++      if (!mounted) return;
++      setState(() => _loading = false);
++      _showStorageError();
+     }
+   }
+ 
+-  void _selectDhikr(Map<String, dynamic> item) {
+-    _debouncer?.cancel();
+-    // Save current count immediately before switching
+-    widget.storage.setInt('tasbih_count_$_currentDhikrName', _count);
+-
+-    setState(() {
+-      _currentDhikrName = item['name'];
+-      _arabicText = item['arabic'] ?? '';
+-      _translationText = item['translation'] ?? '';
+-      _target = item['target'] ?? 33;
+-      _count = widget.storage.getInt(
+-        'tasbih_count_$_currentDhikrName',
+-        defaultValue: 0,
+-      );
+-    });
++  Future<void> _persistSelection() async {
++    await widget.storage.setString('active_dhikr_key', _currentDhikrKey);
++    await widget.storage.setString('active_dhikr_name', _currentDhikrName);
++    await _updateWidgetData();
++  }
+ 
+-    widget.storage.setString('active_dhikr_name', _currentDhikrName);
+-    widget.storage.setInt('tasbih_count_$_currentDhikrName', _count);
+-    _updateWidgetData();
++  Future<void> _selectDhikr(Map<String, dynamic> item) async {
++    if (_switching) return;
++    _switching = true;
++    try {
++      _debouncer?.cancel();
++      await widget.storage.setInt(_countKey, _count);
++      if (!mounted) return;
++      setState(() => _applyItem(item));
++      await _persistSelection();
++      HapticFeedback.mediumImpact();
++    } catch (_) {
++      if (mounted) _showStorageError();
++    } finally {
++      _switching = false;
++    }
++  }
+ 
+-    HapticFeedback.mediumImpact();
++  void _showStorageError() {
++    ScaffoldMessenger.of(context).showSnackBar(
++      SnackBar(
++        content: Text(
++          TranslationService.isArabic
++              ? 'تعذر حفظ التغييرات. حاول مرة أخرى.'
++              : 'Could not save changes. Please try again.',
++        ),
++      ),
++    );
+   }
+ 
+   void _saveCountDebounced() {
+     _debouncer?.cancel();
+     _debouncer = Timer(const Duration(milliseconds: 500), () {
+-      widget.storage.setInt('tasbih_count_$_currentDhikrName', _count);
++      widget.storage.setInt(_countKey, _count);
+       _updateWidgetData();
+     });
+   }
+ 
+   void _increment() {
++    if (_switching || _loading) return;
+     _bounceController
+         .forward(from: 0.0)
+         .then((_) => _bounceController.reverse());
+@@ -236,6 +273,7 @@ class _TasbihScreenState extends State<TasbihScreen>
+   }
+ 
+   void _reset() {
++    if (_switching || _loading) return;
+     unawaited(
+       showDialog(
+         context: context,
+@@ -272,9 +310,13 @@ class _TasbihScreenState extends State<TasbihScreen>
+               style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+               onPressed: () {
+                 Navigator.pop(dialogContext);
++                _debouncer?.cancel();
+                 // Save to daily history before resetting
+                 if (_count > 0) {
+-                  final today = DateTime.now().toIso8601String().substring(0, 10);
++                  final today = DateTime.now().toIso8601String().substring(
++                    0,
++                    10,
++                  );
+                   final key = 'tasbih_history_$today';
+                   final current = jsonDecode(
+                     widget.storage.getString(key, defaultValue: '[]'),
+@@ -290,7 +332,7 @@ class _TasbihScreenState extends State<TasbihScreen>
+                   _count = 0;
+                 });
+                 HapticFeedback.heavyImpact();
+-                widget.storage.setInt('tasbih_count_$_currentDhikrName', 0);
++                widget.storage.setInt(_countKey, 0);
+                 _updateWidgetData();
+               },
+               child: Text(TranslationService.isArabic ? "تصفير" : "Reset"),
+@@ -302,6 +344,7 @@ class _TasbihScreenState extends State<TasbihScreen>
+   }
+ 
+   Future<void> _updateWidgetData() async {
++    await widget.storage.setString('widget_tasbih_count_key', _countKey);
+     await widget.storage.setString('widget_tasbih_dhikr', _arabicText);
+     await widget.storage.setInt('widget_tasbih_count', _count);
+     await widget.storage.setInt('widget_tasbih_target', _target);
+@@ -325,102 +368,217 @@ class _TasbihScreenState extends State<TasbihScreen>
+     );
+   }
+ 
+-  void _showAddCustomDhikrDialog() {
+-    final nameController = TextEditingController();
+-    final arabicController = TextEditingController();
+-    final translationController = TextEditingController();
+-    final targetController = TextEditingController(text: '100');
+-
+-    showDialog(
+-      context: context,
+-      builder: (context) {
+-        final theme = Theme.of(context);
+-        return AlertDialog(
+-          backgroundColor: theme.cardColor,
+-          title: Text(
+-            TranslationService.t('add_custom_dhikr'),
+-            style: const TextStyle(
+-              color: Color(0xFFE5C158),
+-              fontWeight: FontWeight.bold,
+-            ),
+-          ),
+-          content: SingleChildScrollView(
+-            child: Column(
+-              mainAxisSize: MainAxisSize.min,
+-              children: [
+-                TextField(
+-                  controller: nameController,
+-                  decoration: InputDecoration(
+-                    labelText: TranslationService.t('dhikr_name'),
+-                  ),
++  Future<void> _showCustomDhikrDialog({Map<String, dynamic>? item}) async {
++    if (_switching || _loading) return;
++    final editing = item != null;
++    final formKey = GlobalKey<FormState>();
++    final nameController = TextEditingController(
++      text: item?['name'] as String?,
++    );
++    final arabicController = TextEditingController(
++      text: item?['arabic'] as String?,
++    );
++    final translationController = TextEditingController(
++      text: item?['translation'] as String?,
++    );
++    final targetController = TextEditingController(
++      text: (item?['target'] ?? 100).toString(),
++    );
++    var saving = false;
++    try {
++      final route = DialogRoute<void>(
++        context: context,
++        barrierDismissible: false,
++        builder: (dialogContext) => StatefulBuilder(
++          builder: (context, setDialogState) {
++            final isArabic = TranslationService.isArabic;
++            String? requiredText(String? value) =>
++                value == null || value.trim().isEmpty
++                ? (isArabic ? 'هذا الحقل مطلوب' : 'This field is required')
++                : null;
++            return PopScope(
++              canPop: !saving,
++              child: AlertDialog(
++                backgroundColor: Theme.of(context).cardColor,
++                title: Text(
++                  editing
++                      ? (isArabic ? 'تعديل الذكر' : 'Edit Dhikr')
++                      : TranslationService.t('add_custom_dhikr'),
+                 ),
+-                const SizedBox(height: 8),
+-                TextField(
+-                  controller: arabicController,
+-                  textDirection: TextDirection.rtl,
+-                  decoration: InputDecoration(
+-                    labelText: TranslationService.t('arabic_script'),
++                content: SingleChildScrollView(
++                  child: Form(
++                    key: formKey,
++                    child: Column(
++                      mainAxisSize: MainAxisSize.min,
++                      children: [
++                        TextFormField(
++                          controller: nameController,
++                          enabled: !saving,
++                          validator: requiredText,
++                          decoration: InputDecoration(
++                            labelText: TranslationService.t('dhikr_name'),
++                          ),
++                        ),
++                        const SizedBox(height: 8),
++                        TextFormField(
++                          controller: arabicController,
++                          enabled: !saving,
++                          validator: requiredText,
++                          textDirection: TextDirection.rtl,
++                          keyboardType: TextInputType.multiline,
++                          minLines: 3,
++                          maxLines: 8,
++                          decoration: InputDecoration(
++                            labelText: TranslationService.t('arabic_script'),
++                          ),
++                        ),
++                        const SizedBox(height: 8),
++                        TextFormField(
++                          controller: translationController,
++                          enabled: !saving,
++                          keyboardType: TextInputType.multiline,
++                          minLines: 1,
++                          maxLines: 5,
++                          decoration: InputDecoration(
++                            labelText: isArabic
++                                ? 'الترجمة (اختياري)'
++                                : 'Translation (Optional)',
++                          ),
++                        ),
++                        const SizedBox(height: 8),
++                        TextFormField(
++                          controller: targetController,
++                          enabled: !saving,
++                          keyboardType: TextInputType.number,
++                          textDirection: TextDirection.ltr,
++                          validator: (value) =>
++                              parseTasbihTarget(value ?? '') == null
++                              ? (isArabic
++                                    ? 'أدخل عددًا صحيحًا من 1 إلى $maxTasbihTarget'
++                                    : 'Enter a whole number from 1 to $maxTasbihTarget')
++                              : null,
++                          decoration: InputDecoration(
++                            labelText: TranslationService.t('target_count'),
++                          ),
++                        ),
++                      ],
++                    ),
+                   ),
+                 ),
+-                const SizedBox(height: 8),
+-                TextField(
+-                  controller: translationController,
+-                  decoration: InputDecoration(
+-                    labelText: TranslationService.isArabic
+-                        ? 'الترجمة (اختياري)'
+-                        : 'Translation (Optional)',
++                actions: [
++                  TextButton(
++                    onPressed: saving
++                        ? null
++                        : () => Navigator.pop(dialogContext),
++                    child: Text(TranslationService.t('cancel')),
+                   ),
+-                ),
+-                const SizedBox(height: 8),
+-                TextField(
+-                  controller: targetController,
+-                  keyboardType: TextInputType.number,
+-                  decoration: InputDecoration(
+-                    labelText: TranslationService.t('target_count'),
++                  ElevatedButton(
++                    onPressed: saving
++                        ? null
++                        : () async {
++                            if (!formKey.currentState!.validate()) return;
++                            setDialogState(() => saving = true);
++                            try {
++                              final name = nameController.text.trim();
++                              final arabic = arabicController.text.trim();
++                              final translation = translationController.text
++                                  .trim();
++                              final target = parseTasbihTarget(
++                                targetController.text,
++                              )!;
++                              if (item != null) {
++                                await widget.storage.updateCustomDhikr(
++                                  item['id'] as String,
++                                  name,
++                                  arabic,
++                                  translation,
++                                  target,
++                                );
++                              } else {
++                                await widget.storage.addCustomDhikr(
++                                  name,
++                                  arabic,
++                                  translation,
++                                  target,
++                                );
++                              }
++                              // Keep the count unchanged when editing, even if the
++                              // target is lower. Targets are goals, not count limits.
++                              _debouncer?.cancel();
++                              await widget.storage.setInt(_countKey, _count);
++                              await _loadPresets();
++                              if (dialogContext.mounted) {
++                                Navigator.pop(dialogContext);
++                              }
++                            } catch (_) {
++                              if (!context.mounted) return;
++                              setDialogState(() => saving = false);
++                              if (mounted) _showStorageError();
++                            }
++                          },
++                    child: Text(
++                      editing
++                          ? (isArabic ? 'حفظ' : 'Save')
++                          : TranslationService.t('add'),
++                    ),
+                   ),
+-                ),
+-              ],
+-            ),
+-          ),
+-          actions: [
+-            TextButton(
+-              onPressed: () => Navigator.pop(context),
+-              child: Text(
+-                TranslationService.t('cancel'),
+-                style: TextStyle(
+-                  color:
+-                      (Theme.of(context).textTheme.bodyMedium?.color ??
+-                              Colors.white)
+-                          .withValues(alpha: 0.7),
+-                ),
+-              ),
+-            ),
+-            ElevatedButton(
+-              style: ElevatedButton.styleFrom(
+-                backgroundColor: const Color(0xFFE5C158),
+-                foregroundColor: Colors.black,
++                ],
+               ),
+-              onPressed: () async {
+-                final name = nameController.text.trim();
+-                final targetVal = int.tryParse(targetController.text) ?? 100;
+-                if (name.isNotEmpty) {
+-                  await widget.storage.addCustomDhikr(
+-                    name,
+-                    arabicController.text.trim(),
+-                    translationController.text.trim(),
+-                    targetVal,
+-                  );
+-                  if (!context.mounted) return;
+-                  Navigator.pop(context);
+-                  _loadPresets();
+-                }
+-              },
+-              child: Text(TranslationService.t('add')),
+-            ),
+-          ],
+-        );
+-      },
++            );
++          },
++        ),
++      );
++      await Navigator.of(context).push(route);
++      await route.completed;
++    } finally {
++      nameController.dispose();
++      arabicController.dispose();
++      translationController.dispose();
++      targetController.dispose();
++    }
++  }
++
++  Future<void> _deleteCustomDhikr(Map<String, dynamic> item) async {
++    if (_switching || _loading) return;
++    final confirmed = await showDialog<bool>(
++      context: context,
++      builder: (dialogContext) => AlertDialog(
++        title: Text(
++          TranslationService.isArabic ? 'حذف الذكر؟' : 'Delete Dhikr?',
++        ),
++        content: Text(
++          TranslationService.isArabic
++              ? 'هل تريد حذف "${item['name']}" وعداد هذا الذكر؟ لا يمكن التراجع عن الحذف.'
++              : 'Delete "${item['name']}" and its counter? This cannot be undone.',
++        ),
++        actions: [
++          TextButton(
++            onPressed: () => Navigator.pop(dialogContext, false),
++            child: Text(TranslationService.t('cancel')),
++          ),
++          TextButton(
++            onPressed: () => Navigator.pop(dialogContext, true),
++            child: Text(TranslationService.isArabic ? 'حذف' : 'Delete'),
++          ),
++        ],
++      ),
+     );
++    if (confirmed != true || !mounted) return;
++    setState(() => _loading = true);
++    try {
++      _debouncer?.cancel();
++      await widget.storage.setInt(_countKey, _count);
++      await widget.storage.deleteCustomDhikr(item['id'] as String);
++      await widget.storage.remove('tasbih_count_${_keyFor(item)}');
++      // A missing active ID falls back to the first built-in, never to an
++      // unrelated entry with the same name. This also refreshes the widget.
++      await _loadPresets();
++    } catch (_) {
++      if (mounted) {
++        setState(() => _loading = false);
++        _showStorageError();
++      }
++    }
+   }
+ 
+   @override
+@@ -438,208 +596,261 @@ class _TasbihScreenState extends State<TasbihScreen>
+         backgroundColor: theme.appBarTheme.backgroundColor,
+         elevation: 0,
+       ),
+-      body: LayoutBuilder(
+-        builder: (context, constraints) {
+-          // Adapt layout for mobile sizes
+-          final isCompact = constraints.maxHeight < 550;
+-
+-          return SingleChildScrollView(
+-            child: Padding(
+-              padding: const EdgeInsets.all(16.0),
+-              child: Column(
+-                children: [
+-                  // Preset List (Horizontal selection)
+-                  SizedBox(
+-                    height: 48,
+-                    child: ListView.builder(
+-                      scrollDirection: Axis.horizontal,
+-                      physics: const BouncingScrollPhysics(),
+-                      itemCount: _presets.length + 1,
+-                      itemBuilder: (context, index) {
+-                        if (index == _presets.length) {
+-                          return Padding(
+-                            padding: const EdgeInsetsDirectional.only(end: 8.0),
+-                            child: ActionChip(
+-                              avatar: const Icon(
+-                                Icons.add,
+-                                size: 16,
+-                                color: Color(0xFFE5C158),
+-                              ),
+-                              label: Text(TranslationService.t('custom')),
+-                              backgroundColor: theme.cardColor,
+-                              onPressed: _showAddCustomDhikrDialog,
+-                            ),
+-                          );
+-                        }
+-
+-                        final preset = _presets[index];
+-                        final isSelected = preset['name'] == _currentDhikrName;
+-
+-                        return Padding(
+-                          padding: const EdgeInsetsDirectional.only(end: 8.0),
+-                          child: ChoiceChip(
+-                            selectedColor: const Color(
+-                              0xFFE5C158,
+-                            ).withValues(alpha: 0.2),
+-                            disabledColor: theme.cardColor,
+-                            label: Text(
+-                              preset['name'],
+-                              style: TextStyle(
+-                                color: isSelected
+-                                    ? const Color(0xFFE5C158)
+-                                    : theme.textTheme.bodyMedium?.color,
+-                                fontWeight: isSelected
+-                                    ? FontWeight.bold
+-                                    : FontWeight.normal,
+-                              ),
+-                            ),
+-                            selected: isSelected,
+-                            onSelected: (val) {
+-                              if (val) _selectDhikr(preset);
+-                            },
+-                          ),
+-                        );
+-                      },
+-                    ),
+-                  ),
+-                  SizedBox(height: isCompact ? 16 : 40),
+-
+-                  // Active Dhikr Texts
+-                  Container(
+-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+-                    height: 90,
+-                    alignment: Alignment.center,
++      body: _loading
++          ? const Center(child: CircularProgressIndicator())
++          : LayoutBuilder(
++              builder: (context, constraints) {
++                // Adapt layout for mobile sizes
++                final isCompact = constraints.maxHeight < 550;
++
++                return SingleChildScrollView(
++                  child: Padding(
++                    padding: const EdgeInsets.all(16.0),
+                     child: Column(
+-                      mainAxisAlignment: MainAxisAlignment.center,
+                       children: [
+-                        Text(
+-                          _arabicText,
+-                          style: const TextStyle(
+-                            fontFamily: 'Amiri',
+-                            fontSize: 26,
+-                            color: Color(0xFFE5C158),
+-                            fontWeight: FontWeight.bold,
++                        // Preset List (Horizontal selection)
++                        SizedBox(
++                          height: 48,
++                          child: ListView.builder(
++                            scrollDirection: Axis.horizontal,
++                            physics: const BouncingScrollPhysics(),
++                            itemCount: _presets.length + 1,
++                            itemBuilder: (context, index) {
++                              if (index == _presets.length) {
++                                return Padding(
++                                  padding: const EdgeInsetsDirectional.only(
++                                    end: 8.0,
++                                  ),
++                                  child: ActionChip(
++                                    avatar: const Icon(
++                                      Icons.add,
++                                      size: 16,
++                                      color: Color(0xFFE5C158),
++                                    ),
++                                    label: Text(TranslationService.t('custom')),
++                                    backgroundColor: theme.cardColor,
++                                    onPressed: () => _showCustomDhikrDialog(),
++                                  ),
++                                );
++                              }
++
++                              final preset = _presets[index];
++                              final isSelected =
++                                  _keyFor(preset) == _currentDhikrKey;
++
++                              return Padding(
++                                padding: const EdgeInsetsDirectional.only(
++                                  end: 8.0,
++                                ),
++                                child: GestureDetector(
++                                  onLongPress: preset['id'] == null
++                                      ? null
++                                      : () => _deleteCustomDhikr(preset),
++                                  child: ChoiceChip(
++                                  selectedColor: const Color(
++                                    0xFFE5C158,
++                                  ).withValues(alpha: 0.2),
++                                  disabledColor: theme.cardColor,
++                                  label: Text(
++                                    preset['name'],
++                                    style: TextStyle(
++                                      color: isSelected
++                                          ? const Color(0xFFE5C158)
++                                          : theme.textTheme.bodyMedium?.color,
++                                      fontWeight: isSelected
++                                          ? FontWeight.bold
++                                          : FontWeight.normal,
++                                    ),
++                                  ),
++                                  selected: isSelected,
++                                  onSelected: (val) {
++                                    if (val) _selectDhikr(preset);
++                                  },
++                                  ),
++                                ),
++                              );
++                            },
+                           ),
+-                          textAlign: TextAlign.center,
+                         ),
+-                        const SizedBox(height: 6),
+-                        Text(
+-                          _translationText,
+-                          style: TextStyle(
+-                            fontSize: 13,
+-                            color: theme.textTheme.bodyMedium?.color
+-                                ?.withValues(alpha: 0.6),
++                        if (_activeCustom != null)
++                          Wrap(
++                            alignment: WrapAlignment.center,
++                            spacing: 8,
++                            children: [
++                              TextButton.icon(
++                                onPressed: () => _showCustomDhikrDialog(
++                                  item: _activeCustom!,
++                                ),
++                                icon: const Icon(Icons.edit_outlined, size: 18),
++                                label: Text(
++                                  TranslationService.isArabic
++                                      ? 'تعديل'
++                                      : 'Edit',
++                                ),
++                              ),
++                              TextButton.icon(
++                                onPressed: () =>
++                                    _deleteCustomDhikr(_activeCustom!),
++                                icon: const Icon(
++                                  Icons.delete_outline,
++                                  size: 18,
++                                ),
++                                label: Text(
++                                  TranslationService.isArabic
++                                      ? 'حذف'
++                                      : 'Delete',
++                                ),
++                              ),
++                            ],
+                           ),
+-                          textAlign: TextAlign.center,
+-                          maxLines: 2,
+-                          overflow: TextOverflow.ellipsis,
+-                        ),
+-                      ],
+-                    ),
+-                  ),
+-                  SizedBox(height: isCompact ? 16 : 40),
+-
+-                  // Big Click Area
+-                  GestureDetector(
+-                    onTap: _increment,
+-                    child: ScaleTransition(
+-                      scale: _scaleAnimation,
+-                      child: Center(
+-                        child: Stack(
++                        SizedBox(height: isCompact ? 16 : 40),
++
++                        // Active Dhikr Texts
++                        Container(
++                          padding: const EdgeInsets.symmetric(horizontal: 16),
++                          constraints: const BoxConstraints(minHeight: 90),
+                           alignment: Alignment.center,
+-                          children: [
+-                            // Progress Circle Ring
+-                            SizedBox(
+-                              width: 250,
+-                              height: 250,
+-                              child: CircularProgressIndicator(
+-                                value: progressPercent,
+-                                strokeWidth: 8,
+-                                backgroundColor:
+-                                    (Theme.of(
+-                                              context,
+-                                            ).textTheme.bodyLarge?.color ??
+-                                            Colors.white)
+-                                        .withValues(alpha: 0.04),
+-                                valueColor: const AlwaysStoppedAnimation<Color>(
+-                                  Color(0xFFE5C158),
++                          child: Column(
++                            mainAxisSize: MainAxisSize.min,
++                            mainAxisAlignment: MainAxisAlignment.center,
++                            children: [
++                              Text(
++                                _arabicText,
++                                textDirection: TextDirection.rtl,
++                                softWrap: true,
++                                style: const TextStyle(
++                                  fontFamily: 'Amiri',
++                                  fontSize: 26,
++                                  color: Color(0xFFE5C158),
++                                  fontWeight: FontWeight.bold,
+                                 ),
++                                textAlign: TextAlign.center,
+                               ),
+-                            ),
+-                            // Inner Click Button
+-                            Container(
+-                              width: 220,
+-                              height: 220,
+-                              decoration: BoxDecoration(
+-                                color: theme.cardColor,
+-                                shape: BoxShape.circle,
+-                                boxShadow: [
+-                                  BoxShadow(
+-                                    color: Theme.of(
+-                                      context,
+-                                    ).shadowColor.withValues(alpha: 0.2),
+-                                    blurRadius: 15,
+-                                    offset: const Offset(0, 5),
+-                                  ),
+-                                ],
++                              const SizedBox(height: 6),
++                              Text(
++                                _translationText,
++                                style: TextStyle(
++                                  fontSize: 13,
++                                  color: theme.textTheme.bodyMedium?.color
++                                      ?.withValues(alpha: 0.6),
++                                ),
++                                textAlign: TextAlign.center,
++                                softWrap: true,
+                               ),
+-                              child: Column(
+-                                mainAxisAlignment: MainAxisAlignment.center,
++                            ],
++                          ),
++                        ),
++                        SizedBox(height: isCompact ? 16 : 40),
++
++                        // Big Click Area
++                        GestureDetector(
++                          onTap: _increment,
++                          child: ScaleTransition(
++                            scale: _scaleAnimation,
++                            child: Center(
++                              child: Stack(
++                                alignment: Alignment.center,
+                                 children: [
+-                                  Text(
+-                                    _count.toString(),
+-                                    style: const TextStyle(
+-                                      fontSize: 64,
+-                                      fontWeight: FontWeight.w800,
++                                  // Progress Circle Ring
++                                  SizedBox(
++                                    width: 250,
++                                    height: 250,
++                                    child: CircularProgressIndicator(
++                                      value: progressPercent,
++                                      strokeWidth: 8,
++                                      backgroundColor:
++                                          (Theme.of(context)
++                                                      .textTheme
++                                                      .bodyLarge
++                                                      ?.color ??
++                                                  Colors.white)
++                                              .withValues(alpha: 0.04),
++                                      valueColor:
++                                          const AlwaysStoppedAnimation<Color>(
++                                            Color(0xFFE5C158),
++                                          ),
+                                     ),
+                                   ),
+-                                  const SizedBox(height: 2),
+-                                  Text(
+-                                    "Target: $_target",
+-                                    style: TextStyle(
+-                                      fontSize: 13,
+-                                      color: theme.textTheme.bodyMedium?.color
+-                                          ?.withValues(alpha: 0.4),
+-                                      fontWeight: FontWeight.w600,
++                                  // Inner Click Button
++                                  Container(
++                                    width: 220,
++                                    height: 220,
++                                    decoration: BoxDecoration(
++                                      color: theme.cardColor,
++                                      shape: BoxShape.circle,
++                                      boxShadow: [
++                                        BoxShadow(
++                                          color: Theme.of(
++                                            context,
++                                          ).shadowColor.withValues(alpha: 0.2),
++                                          blurRadius: 15,
++                                          offset: const Offset(0, 5),
++                                        ),
++                                      ],
++                                    ),
++                                    child: Column(
++                                      mainAxisAlignment:
++                                          MainAxisAlignment.center,
++                                      children: [
++                                        Text(
++                                          _count.toString(),
++                                          style: const TextStyle(
++                                            fontSize: 64,
++                                            fontWeight: FontWeight.w800,
++                                          ),
++                                        ),
++                                        const SizedBox(height: 2),
++                                        Text(
++                                          "Target: $_target",
++                                          style: TextStyle(
++                                            fontSize: 13,
++                                            color: theme
++                                                .textTheme
++                                                .bodyMedium
++                                                ?.color
++                                                ?.withValues(alpha: 0.4),
++                                            fontWeight: FontWeight.w600,
++                                          ),
++                                        ),
++                                      ],
+                                     ),
+                                   ),
+                                 ],
+                               ),
+                             ),
+-                          ],
++                          ),
+                         ),
+-                      ),
+-                    ),
+-                  ),
+-                  SizedBox(height: isCompact ? 16 : 40),
+-
+-                  // Reset Action Button
+-                  OutlinedButton.icon(
+-                    style: OutlinedButton.styleFrom(
+-                      side: BorderSide(
+-                        color:
+-                            (Theme.of(context).textTheme.bodyMedium?.color ??
+-                                    Colors.white)
+-                                .withValues(alpha: 0.24),
+-                      ),
+-                      foregroundColor: theme.textTheme.bodyMedium?.color
+-                          ?.withValues(alpha: 0.7),
+-                      padding: const EdgeInsets.symmetric(
+-                        horizontal: 24,
+-                        vertical: 12,
+-                      ),
++                        SizedBox(height: isCompact ? 16 : 40),
++
++                        // Reset Action Button
++                        OutlinedButton.icon(
++                          style: OutlinedButton.styleFrom(
++                            side: BorderSide(
++                              color:
++                                  (Theme.of(
++                                            context,
++                                          ).textTheme.bodyMedium?.color ??
++                                          Colors.white)
++                                      .withValues(alpha: 0.24),
++                            ),
++                            foregroundColor: theme.textTheme.bodyMedium?.color
++                                ?.withValues(alpha: 0.7),
++                            padding: const EdgeInsets.symmetric(
++                              horizontal: 24,
++                              vertical: 12,
++                            ),
++                          ),
++                          icon: const Icon(Icons.refresh, size: 18),
++                          label: Text(TranslationService.t('reset_count')),
++                          onPressed: _reset,
++                        ),
++                        const SizedBox(height: 16),
++                      ],
+                     ),
+-                    icon: const Icon(Icons.refresh, size: 18),
+-                    label: Text(TranslationService.t('reset_count')),
+-                    onPressed: _reset,
+                   ),
+-                  const SizedBox(height: 16),
+-                ],
+-              ),
++                );
++              },
+             ),
+-          );
+-        },
+-      ),
+     );
+   }
+ }
+diff --git a/lib/services/database_service.dart b/lib/services/database_service.dart
+index 4461405..972bcf9 100644
+--- a/lib/services/database_service.dart
++++ b/lib/services/database_service.dart
+@@ -748,6 +748,26 @@ class DatabaseService {
+     }, conflictAlgorithm: ConflictAlgorithm.replace);
+   }
+ 
++  Future<void> updateCustomDhikr({
++    required String id,
++    required String name,
++    required String arabic,
++    required String translation,
++    required int target,
++  }) async {
++    final changed = await _database!.update(
++      'custom_dhikrs',
++      {'name': name, 'arabic': arabic, 'translation': translation, 'target': target},
++      where: 'id = ?',
++      whereArgs: [id],
++    );
++    if (changed != 1) throw StateError('Custom dhikr no longer exists');
++  }
++
++  Future<void> deleteCustomDhikr(String id) async {
++    await _database!.delete('custom_dhikrs', where: 'id = ?', whereArgs: [id]);
++  }
++
+   // ── Prayer Tracker ────────────────────────────────────────
+   Future<void> updatePrayerTracker(
+     String date,
+diff --git a/lib/services/storage_service.dart b/lib/services/storage_service.dart
+index 0097792..8b8b9a6 100644
+--- a/lib/services/storage_service.dart
++++ b/lib/services/storage_service.dart
+@@ -206,7 +206,7 @@ class StorageService {
+     String translation,
+     int target,
+   ) async {
+-    final id = DateTime.now().millisecondsSinceEpoch.toString();
++    final id = DateTime.now().microsecondsSinceEpoch.toString();
+     await _db!.addCustomDhikr(
+       id: id,
+       name: name,
+@@ -214,8 +214,18 @@ class StorageService {
+       translation: translation,
+       target: target,
+     );
++    // New entries must not inherit an unrelated legacy name-based count.
++    await setInt('tasbih_count_custom:$id', 0);
+   }
+ 
++  Future<void> updateCustomDhikr(
++    String id, String name, String arabic, String translation, int target,
++  ) => _db!.updateCustomDhikr(
++    id: id, name: name, arabic: arabic, translation: translation, target: target,
++  );
++
++  Future<void> deleteCustomDhikr(String id) => _db!.deleteCustomDhikr(id);
++
+   Future<bool> remove(String key) async {
+     return await prefs.remove(key);
+   }
+diff --git a/lib/utils/tasbih_input.dart b/lib/utils/tasbih_input.dart
+new file mode 100644
+index 0000000..1c93081
+--- /dev/null
++++ b/lib/utils/tasbih_input.dart
+@@ -0,0 +1,16 @@
++/// Accept decimal digits only, including Arabic-Indic and Persian digits.
++/// Signs, fractions, empty values and out-of-range integers are invalid.
++const int maxTasbihTarget = 1000000;
++
++int? parseTasbihTarget(String input) {
++  final normalized = String.fromCharCodes(
++    input.trim().runes.map((rune) {
++      if (rune >= 0x0660 && rune <= 0x0669) return rune - 0x0660 + 0x30;
++      if (rune >= 0x06f0 && rune <= 0x06f9) return rune - 0x06f0 + 0x30;
++      return rune;
++    }),
++  );
++  if (!RegExp(r'^[0-9]+$').hasMatch(normalized)) return null;
++  final value = int.tryParse(normalized);
++  return value != null && value > 0 && value <= maxTasbihTarget ? value : null;
++}
+diff --git a/test/tasbih_custom_test.dart b/test/tasbih_custom_test.dart
+new file mode 100644
+index 0000000..4ed0d30
+--- /dev/null
++++ b/test/tasbih_custom_test.dart
+@@ -0,0 +1,148 @@
++import 'dart:io';
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:shared_preferences/shared_preferences.dart';
++import 'package:sqflite_common_ffi/sqflite_ffi.dart';
++import 'package:aya_app/screens/tasbih_screen.dart';
++import 'package:aya_app/services/database_service.dart';
++import 'package:aya_app/services/storage_service.dart';
++import 'package:aya_app/services/translation_service.dart';
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++
++  testWidgets('long text, ID-based edit/delete and counter migration', (
++    tester,
++  ) async {
++    sqfliteFfiInit();
++    databaseFactory = databaseFactoryFfi;
++    final directory = await Directory.systemTemp.createTemp('aya_tasbih_');
++    await databaseFactoryFfi.setDatabasesPath(directory.path);
++    StorageService.resetForTesting();
++    SharedPreferences.setMockInitialValues({
++      'db_migrated_v1': true,
++      'quran_files_migrated_v1': true,
++      'active_dhikr_name': 'Same name',
++      'tasbih_count_Same name': 7,
++    });
++    TranslationService.setLanguage('en');
++    final storage = await StorageService.getInstance();
++    final db = await DatabaseService.getInstance();
++    final longArabic = List.filled(
++      50,
++      'سُبْحَانَ اللهِ وَبِحَمْدِهِ',
++    ).join(' ');
++    final longTranslation = List.filled(
++      25,
++      'Glory and praise be to Allah.',
++    ).join(' ');
++    await db.addCustomDhikr(
++      id: 'a',
++      name: 'Same name',
++      arabic: longArabic,
++      translation: longTranslation,
++      target: 100,
++    );
++    await db.addCustomDhikr(
++      id: 'b',
++      name: 'Same name',
++      arabic: 'الحمد لله',
++      target: 33,
++    );
++
++    // Narrow display and enlarged text are deliberate regression constraints.
++    await tester.binding.setSurfaceSize(const Size(320, 640));
++    addTearDown(() async {
++      await tester.binding.setSurfaceSize(null);
++      TranslationService.setLanguage('ar');
++      // The DatabaseService singleton owns its handle until process exit.
++      // Close it through the SQLite factory before removing the temp files.
++      await databaseFactoryFfi.deleteDatabase('${directory.path}/aya_app.db');
++      await directory.delete(recursive: true);
++    });
++    await tester.pumpWidget(
++      MaterialApp(
++        builder: (context, child) => MediaQuery(
++          data: MediaQuery.of(
++            context,
++          ).copyWith(textScaler: TextScaler.linear(1.5)),
++          child: child!,
++        ),
++        home: TasbihScreen(storage: storage),
++      ),
++    );
++    await tester.runAsync(() async {
++      await Future<void>.delayed(const Duration(milliseconds: 200));
++    });
++    await tester.pumpAndSettle();
++    expect(tester.takeException(), isNull);
++    expect(find.text(longArabic), findsOneWidget);
++    expect(find.text(longTranslation), findsOneWidget);
++    final arabicRect = tester.getRect(find.text(longArabic));
++    expect(arabicRect.height, greaterThan(90));
++    final circle = find.byType(CircularProgressIndicator);
++    expect(tester.getRect(circle).top, greaterThan(arabicRect.bottom));
++    expect(storage.getInt('tasbih_count_custom:a'), 7);
++    expect(storage.getInt('tasbih_count_custom:b'), 7);
++    expect(storage.getString('active_dhikr_key'), 'custom:a');
++
++    // Incrementing one duplicate must not alter its sibling's snapshot.
++    await tester.ensureVisible(find.byType(ScaleTransition).last);
++    await tester.tap(find.byType(ScaleTransition).last);
++    await tester.pump(const Duration(milliseconds: 600));
++    await tester.pumpAndSettle();
++    expect(storage.getInt('tasbih_count_custom:a'), 8);
++    expect(storage.getInt('tasbih_count_custom:b'), 7);
++    await tester.ensureVisible(find.text('Edit'));
++    await tester.tap(find.text('Edit'));
++    await tester.pumpAndSettle();
++    final fields = find.byType(TextFormField);
++    await tester.enterText(fields.at(0), 'Renamed');
++    await tester.enterText(fields.at(1), 'سبحان الله');
++    await tester.enterText(fields.at(3), '٠');
++    await tester.ensureVisible(find.text('Save'));
++    await tester.tap(find.text('Save'));
++    await tester.pumpAndSettle();
++    expect(find.text('Enter a whole number from 1 to 1000000'), findsOneWidget);
++    await tester.enterText(fields.at(3), '۱۲۳');
++    await tester.ensureVisible(find.text('Save'));
++    await tester.tap(find.text('Save'));
++    await tester.runAsync(() async {
++      await Future<void>.delayed(const Duration(milliseconds: 200));
++    });
++    await tester.pumpAndSettle();
++    final edited = (await db.getCustomDhikrs()).firstWhere(
++      (d) => d['id'] == 'a',
++    );
++    expect(edited['name'], 'Renamed');
++    expect(edited['target'], 123);
++    expect(storage.getInt('tasbih_count_custom:a'), 8);
++    expect(storage.getString('active_dhikr_key'), 'custom:a');
++
++    // Cancel must preserve the row; confirmation removes only that ID.
++    await tester.ensureVisible(find.text('Delete'));
++    await tester.tap(find.text('Delete'));
++    await tester.pumpAndSettle();
++    await tester.tap(find.text('Cancel'));
++    await tester.pumpAndSettle();
++    expect((await db.getCustomDhikrs()).length, 2);
++    await tester.tap(find.text('Delete'));
++    await tester.pumpAndSettle();
++    await tester.tap(find.widgetWithText(TextButton, 'Delete').last);
++    await tester.runAsync(() async {
++      await Future<void>.delayed(const Duration(milliseconds: 200));
++    });
++    await tester.pumpAndSettle();
++    expect((await db.getCustomDhikrs()).single['id'], 'b');
++    expect(storage.getString('active_dhikr_key'), 'SubhanAllah');
++    expect(
++      storage.getString('widget_tasbih_count_key'),
++      'tasbih_count_SubhanAllah',
++    );
++    expect(StorageService.prefs.containsKey('tasbih_count_custom:a'), isFalse);
++    expect(find.text('Edit'), findsNothing);
++    expect(tester.takeException(), isNull);
++    await tester.pumpWidget(const SizedBox.shrink());
++    await tester.pumpAndSettle();
++  });
++}
+diff --git a/test/tasbih_input_test.dart b/test/tasbih_input_test.dart
+new file mode 100644
+index 0000000..de46d65
+--- /dev/null
++++ b/test/tasbih_input_test.dart
+@@ -0,0 +1,32 @@
++import 'package:flutter_test/flutter_test.dart';
++import 'package:aya_app/utils/tasbih_input.dart';
++
++void main() {
++  test('normalizes Arabic-Indic and Persian decimal digits', () {
++    expect(parseTasbihTarget(' ١٠٠ '), 100);
++    expect(parseTasbihTarget('۳۳'), 33);
++    expect(parseTasbihTarget('1٢۳'), 123);
++    expect(parseTasbihTarget('0007'), 7);
++    expect(parseTasbihTarget('1000000'), 1000000);
++  });
++
++  test('rejects invalid or excessive targets instead of defaulting', () {
++    for (final value in [
++      '',
++      ' ',
++      '0',
++      '٠',
++      '-1',
++      '+1',
++      '1.5',
++      '١٫٥',
++      '1 2',
++      'abc',
++      '1e2',
++      '1000001',
++      '999999999999999999999999999999',
++    ]) {
++      expect(parseTasbihTarget(value), isNull, reason: value);
++    }
++  });
++}

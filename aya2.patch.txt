@@ -1,0 +1,734 @@
+diff --git a/lib/screens/azkar_screen.dart b/lib/screens/azkar_screen.dart
+index 31c0202..34c28f6 100644
+--- a/lib/screens/azkar_screen.dart
++++ b/lib/screens/azkar_screen.dart
+@@ -6,6 +6,7 @@ import '../services/azkar_data.dart';
+ import '../services/storage_service.dart';
+ import '../services/translation_service.dart';
+ import '../widgets/share_card_dialog.dart';
++import 'salah_guide_screen.dart';
+ 
+ class AzkarScreen extends StatefulWidget {
+   final StorageService storage;
+@@ -41,7 +42,7 @@ class _AzkarScreenState extends State<AzkarScreen>
+       defaultValue: !TranslationService.isArabic,
+     );
+     _tabController = TabController(
+-      length: 12,
++      length: 14,
+       vsync: this,
+       initialIndex: widget.initialTabIndex,
+     );
+@@ -820,6 +821,46 @@ class _AzkarScreenState extends State<AzkarScreen>
+                     ],
+                   ),
+                 ),
++                Tab(
++                  child: Column(
++                    mainAxisAlignment: MainAxisAlignment.center,
++                    children: [
++                      Text(
++                        TranslationService.isArabic ? "المطر" : "Rain",
++                      ),
++                      const SizedBox(height: 2),
++                      Text(
++                        _getTabProgress(AzkarData.rainIstisqa),
++                        style: TextStyle(
++                          fontSize: 10, fontWeight: FontWeight.w600,
++                          color: _tabController.index == 11
++                              ? const Color(0xFFE5C158)
++                              : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
++                        ),
++                      ),
++                    ],
++                  ),
++                ),
++                Tab(
++                  child: Column(
++                    mainAxisAlignment: MainAxisAlignment.center,
++                    children: [
++                      Text(
++                        TranslationService.isArabic ? "الكرب" : "Distress",
++                      ),
++                      const SizedBox(height: 2),
++                      Text(
++                        _getTabProgress(AzkarData.calamityDistress),
++                        style: TextStyle(
++                          fontSize: 10, fontWeight: FontWeight.w600,
++                          color: _tabController.index == 12
++                              ? const Color(0xFFE5C158)
++                              : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
++                        ),
++                      ),
++                    ],
++                  ),
++                ),
+                 Tab(
+                   child: Column(
+                     mainAxisAlignment: MainAxisAlignment.center,
+@@ -832,7 +873,7 @@ class _AzkarScreenState extends State<AzkarScreen>
+                         "${_myAzkar.length}",
+                         style: TextStyle(
+                           fontSize: 10, fontWeight: FontWeight.w600,
+-                          color: _tabController.index == 11
++                          color: _tabController.index == 13
+                               ? const Color(0xFFE5C158)
+                               : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
+                         ),
+@@ -856,11 +897,13 @@ class _AzkarScreenState extends State<AzkarScreen>
+                 _buildAzkarList(AzkarData.daily, theme),
+                 _buildNamesOfAllahGrid(theme),
+                 _buildAzkarList(AzkarData.sleepWaking, theme),
+-                _buildAzkarList(AzkarData.salahSpecific, theme),
++                _buildSalahTab(theme),
+                 _buildAzkarList(AzkarData.lifeEvents, theme),
+                 _buildAzkarList(AzkarData.protectionRuqyah, theme),
+                 _buildAzkarList(AzkarData.forgivenessTawbah, theme),
+                 _buildAzkarList(AzkarData.illnessVisiting, theme),
++                _buildAzkarList(AzkarData.rainIstisqa, theme),
++                _buildAzkarList(AzkarData.calamityDistress, theme),
+                 _buildMyAzkarList(theme),
+               ],
+             ),
+@@ -870,6 +913,46 @@ class _AzkarScreenState extends State<AzkarScreen>
+     );
+   }
+ 
++  Widget _buildSalahTab(ThemeData theme) {
++    return Column(
++      children: [
++        Padding(
++          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
++          child: SizedBox(
++            width: double.infinity,
++            child: ElevatedButton(
++              onPressed: () {
++                Navigator.of(context).push(
++                  MaterialPageRoute(
++                    builder: (_) => const SalahGuideScreen(),
++                  ),
++                );
++              },
++              style: ElevatedButton.styleFrom(
++                backgroundColor: const Color(0xFFE5C158),
++                foregroundColor: Colors.black,
++                padding: const EdgeInsets.symmetric(vertical: 12),
++                shape: RoundedRectangleBorder(
++                  borderRadius: BorderRadius.circular(12),
++                ),
++              ),
++              child: Text(
++                TranslationService.isArabic
++                    ? "وضع الصلاة: خطوة بخطوة"
++                    : "Prayer mode: step by step",
++                style: const TextStyle(
++                  fontSize: 13,
++                  fontWeight: FontWeight.bold,
++                ),
++              ),
++            ),
++          ),
++        ),
++        Expanded(child: _buildAzkarList(AzkarData.salahSpecific, theme)),
++      ],
++    );
++  }
++
+   Widget _buildAzkarList(List<AzkarItem> list, ThemeData theme) {
+     return Column(
+       children: [
+diff --git a/lib/screens/salah_guide_screen.dart b/lib/screens/salah_guide_screen.dart
+new file mode 100644
+index 0000000..5c996b0
+--- /dev/null
++++ b/lib/screens/salah_guide_screen.dart
+@@ -0,0 +1,260 @@
++import 'package:flutter/material.dart';
++import '../services/azkar_data.dart';
++import '../services/translation_service.dart';
++
++/// Guided prayer mode: walks through the prayer in order, one step per page,
++/// showing what is said at each step with its source.
++///
++/// The text comes from [AzkarData.salahSteps], which references the same
++/// AzkarItem objects used by the ordinary azkar lists, so the two stay in sync.
++class SalahGuideScreen extends StatefulWidget {
++  const SalahGuideScreen({super.key});
++
++  @override
++  State<SalahGuideScreen> createState() => _SalahGuideScreenState();
++}
++
++class _SalahGuideScreenState extends State<SalahGuideScreen> {
++  static const Color _gold = Color(0xFFE5C158);
++
++  final PageController _pageController = PageController();
++  int _index = 0;
++
++  List<SalahStep> get _steps => AzkarData.salahSteps;
++  bool get _isArabic => TranslationService.isArabic;
++
++  @override
++  void dispose() {
++    _pageController.dispose();
++    super.dispose();
++  }
++
++  void _goTo(int index) {
++    if (index < 0 || index >= _steps.length) return;
++    _pageController.animateToPage(
++      index,
++      duration: const Duration(milliseconds: 250),
++      curve: Curves.easeInOut,
++    );
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final theme = Theme.of(context);
++    final total = _steps.length;
++
++    return Scaffold(
++      backgroundColor: theme.scaffoldBackgroundColor,
++      appBar: AppBar(
++        backgroundColor: Colors.transparent,
++        elevation: 0,
++        title: Text(
++          _isArabic ? "وضع الصلاة" : "Prayer Mode",
++          style: const TextStyle(fontWeight: FontWeight.bold),
++        ),
++      ),
++      body: SafeArea(
++        child: Column(
++          children: [
++            Padding(
++              padding: const EdgeInsets.symmetric(horizontal: 16),
++              child: ClipRRect(
++                borderRadius: BorderRadius.circular(8),
++                child: LinearProgressIndicator(
++                  value: (_index + 1) / total,
++                  minHeight: 6,
++                  backgroundColor: theme.cardColor,
++                  valueColor: const AlwaysStoppedAnimation<Color>(_gold),
++                ),
++              ),
++            ),
++            Padding(
++              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
++              child: Align(
++                alignment: AlignmentDirectional.centerStart,
++                child: Text(
++                  "${_index + 1} / $total",
++                  style: TextStyle(
++                    fontSize: 11,
++                    fontWeight: FontWeight.bold,
++                    color: theme.textTheme.bodyMedium?.color?.withValues(
++                      alpha: 0.5,
++                    ),
++                  ),
++                ),
++              ),
++            ),
++            Expanded(
++              child: PageView.builder(
++                controller: _pageController,
++                physics: const BouncingScrollPhysics(),
++                itemCount: total,
++                onPageChanged: (value) => setState(() => _index = value),
++                itemBuilder: (context, index) =>
++                    _buildStep(_steps[index], theme),
++              ),
++            ),
++            _buildControls(theme),
++          ],
++        ),
++      ),
++    );
++  }
++
++  Widget _buildStep(SalahStep step, ThemeData theme) {
++    final direction = _isArabic ? TextDirection.rtl : TextDirection.ltr;
++
++    return ListView(
++      physics: const BouncingScrollPhysics(),
++      padding: const EdgeInsets.all(16),
++      children: [
++        Text(
++          _isArabic ? step.title : step.titleEn,
++          textDirection: direction,
++          style: const TextStyle(
++            fontSize: 20,
++            fontWeight: FontWeight.bold,
++            color: _gold,
++          ),
++        ),
++        if (step.note.isNotEmpty) ...[
++          const SizedBox(height: 6),
++          Text(
++            _isArabic ? step.note : step.noteEn,
++            textDirection: direction,
++            style: TextStyle(
++              fontSize: 13,
++              height: 1.5,
++              color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
++            ),
++          ),
++        ],
++        const SizedBox(height: 16),
++        for (final item in step.items) _buildItemCard(item, theme),
++      ],
++    );
++  }
++
++  Widget _buildItemCard(AzkarItem item, ThemeData theme) {
++    return Card(
++      color: theme.cardColor,
++      margin: const EdgeInsets.only(bottom: 16),
++      shape: RoundedRectangleBorder(
++        borderRadius: BorderRadius.circular(16),
++        side: BorderSide(color: theme.dividerColor.withValues(alpha: 0.1)),
++      ),
++      child: Padding(
++        padding: const EdgeInsets.all(16),
++        child: Column(
++          crossAxisAlignment: CrossAxisAlignment.stretch,
++          children: [
++            Align(
++              alignment: Alignment.centerRight,
++              child: Text(
++                item.arabic,
++                textDirection: TextDirection.rtl,
++                style: const TextStyle(
++                  fontFamily: 'Amiri',
++                  fontSize: 22,
++                  height: 1.8,
++                  fontWeight: FontWeight.bold,
++                ),
++              ),
++            ),
++            if (item.transliteration.isNotEmpty) ...[
++              const SizedBox(height: 12),
++              Text(
++                item.transliteration,
++                textAlign: TextAlign.left,
++                style: TextStyle(
++                  fontSize: 13,
++                  fontStyle: FontStyle.italic,
++                  height: 1.4,
++                  color: theme.textTheme.bodyMedium?.color?.withValues(
++                    alpha: 0.6,
++                  ),
++                ),
++              ),
++            ],
++            if (item.translation.isNotEmpty) ...[
++              const SizedBox(height: 10),
++              Text(
++                item.translation,
++                textAlign: TextAlign.left,
++                style: TextStyle(
++                  fontSize: 13,
++                  height: 1.4,
++                  color: theme.textTheme.bodyMedium?.color?.withValues(
++                    alpha: 0.8,
++                  ),
++                ),
++              ),
++            ],
++            const SizedBox(height: 12),
++            Text(
++              "${_isArabic ? 'المصدر' : 'Source'}: ${item.reference}",
++              style: TextStyle(
++                fontSize: 10,
++                color: theme.textTheme.bodyMedium?.color?.withValues(
++                  alpha: 0.4,
++                ),
++              ),
++            ),
++          ],
++        ),
++      ),
++    );
++  }
++
++  Widget _buildControls(ThemeData theme) {
++    final isFirst = _index == 0;
++    final isLast = _index == _steps.length - 1;
++
++    return Padding(
++      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
++      child: Row(
++        children: [
++          Expanded(
++            child: OutlinedButton(
++              onPressed: isFirst ? null : () => _goTo(_index - 1),
++              style: OutlinedButton.styleFrom(
++                foregroundColor: _gold,
++                side: BorderSide(color: _gold.withValues(alpha: 0.4)),
++                padding: const EdgeInsets.symmetric(vertical: 14),
++                shape: RoundedRectangleBorder(
++                  borderRadius: BorderRadius.circular(12),
++                ),
++              ),
++              child: Text(_isArabic ? "السابق" : "Previous"),
++            ),
++          ),
++          const SizedBox(width: 12),
++          Expanded(
++            child: ElevatedButton(
++              onPressed: () {
++                if (isLast) {
++                  Navigator.of(context).pop();
++                } else {
++                  _goTo(_index + 1);
++                }
++              },
++              style: ElevatedButton.styleFrom(
++                backgroundColor: _gold,
++                foregroundColor: Colors.black,
++                padding: const EdgeInsets.symmetric(vertical: 14),
++                shape: RoundedRectangleBorder(
++                  borderRadius: BorderRadius.circular(12),
++                ),
++              ),
++              child: Text(
++                isLast
++                    ? (_isArabic ? "تم" : "Done")
++                    : (_isArabic ? "التالي" : "Next"),
++              ),
++            ),
++          ),
++        ],
++      ),
++    );
++  }
++}
+diff --git a/lib/services/azkar_data.dart b/lib/services/azkar_data.dart
+index 7e5ce4f..8b07c27 100644
+--- a/lib/services/azkar_data.dart
++++ b/lib/services/azkar_data.dart
+@@ -35,6 +35,7 @@ class AzkarData {
+     morning, evening, postPrayer, daily,
+     sleepWaking, salahSpecific, lifeEvents,
+     protectionRuqyah, forgivenessTawbah, illnessVisiting,
++    rainIstisqa, calamityDistress,
+   ];
+ 
+   static final List<AzkarItem> morning = [
+@@ -641,6 +642,94 @@ class AzkarData {
+       count: 1,
+       reference: "Al-Bukhari 3370, Muslim 406",
+     ),
++    AzkarItem(
++      id: "ss9",
++      arabic: "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ، وَتَعَالَى جَدُّكَ، وَلَا إِلَهَ غَيْرُكَ.",
++      transliteration: "Subhaanakallaahumma wa bihamdika, wa tabaarakasmuka, wa ta'aalaa jadduka, wa laa 'ilaaha ghayruk.",
++      translation: "Glory be to You, O Allah, and praise be to You. Blessed is Your name, exalted is Your majesty, and there is no deity besides You. (Dua al-Istiftah, said at the start of the prayer)",
++      count: 1,
++      reference: "Abu Dawud 775 (Sahih - Al-Albani); At-Tirmidhi 243 (Hasan - Darussalam)",
++    ),
++    AzkarItem(
++      id: "ss10",
++      arabic: "سُبْحَانَ رَبِّيَ الْعَظِيمِ.",
++      transliteration: "Subhaana Rabbiyal-'Adheem.",
++      translation: "Glory be to my Lord, the Most Great. (In ruku, said three times)",
++      count: 3,
++      reference: "Abu Dawud 874 (Sahih - Al-Albani); Muslim 772",
++    ),
++    AzkarItem(
++      id: "ss11",
++      arabic: "سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ، رَبَّنَا وَلَكَ الْحَمْدُ، حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ.",
++      transliteration: "Sami'allaahu liman hamidah, Rabbanaa wa lakal-hamd, hamdan katheeran tayyiban mubaarakan feeh.",
++      translation: "Allah hears whoever praises Him. Our Lord, to You belongs all praise, abundant, good and blessed praise. (When rising from ruku)",
++      count: 1,
++      reference: "Al-Bukhari 799",
++    ),
++    AzkarItem(
++      id: "ss12",
++      arabic: "سُبْحَانَ رَبِّيَ الْأَعْلَى.",
++      transliteration: "Subhaana Rabbiyal-'A'laa.",
++      translation: "Glory be to my Lord, the Most High. (In sujud, said three times)",
++      count: 3,
++      reference: "Abu Dawud 874 (Sahih - Al-Albani); Muslim 772",
++    ),
++    AzkarItem(
++      id: "ss13",
++      arabic: "سُبْحَانَكَ اللَّهُمَّ رَبَّنَا وَبِحَمْدِكَ، اللَّهُمَّ اغْفِرْ لِي.",
++      transliteration: "Subhaanakallaahumma Rabbanaa wa bihamdika, Allaahummagh-fir lee.",
++      translation: "Glory be to You, O Allah, our Lord, and praise be to You. O Allah, forgive me. (Said in ruku and in sujud, acting on Surah An-Nasr 110:3)",
++      count: 1,
++      reference: "Al-Bukhari 794; Muslim 484",
++    ),
++    AzkarItem(
++      id: "ss14",
++      arabic: "رَبِّ اغْفِرْ لِي، رَبِّ اغْفِرْ لِي.",
++      transliteration: "Rabbigh-fir lee, Rabbigh-fir lee.",
++      translation: "My Lord, forgive me. My Lord, forgive me. (Sitting between the two sujud)",
++      count: 1,
++      reference: "Abu Dawud 874 (Sahih - Al-Albani)",
++    ),
++    AzkarItem(
++      id: "ss15",
++      arabic: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، وَمِنْ عَذَابِ النَّارِ، وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ، وَمِنْ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ.",
++      transliteration: "Allaahumma 'innee 'a'oodhu bika min 'adhaabil-qabr, wa min 'adhaabin-naar, wa min fitnatil-mahyaa wal-mamaat, wa min fitnatil-Maseehid-Dajjaal.",
++      translation: "O Allah, I seek refuge in You from the punishment of the grave, from the punishment of the Fire, from the trial of life and death, and from the trial of the false Messiah. (Before the salam, after the tashahhud)",
++      count: 1,
++      reference: "Al-Bukhari 1377; Muslim 588",
++    ),
++    AzkarItem(
++      id: "ss16",
++      arabic: "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ.",
++      transliteration: "'Ash-hadu 'an laa 'ilaaha 'illallaahu wahdahu laa shareeka lah, wa 'anna Muhammadan 'abduhu wa Rasooluh.",
++      translation: "I bear witness that there is no deity but Allah alone, with no partner, and that Muhammad is His servant and Messenger. (Said after finishing the wudu)",
++      count: 1,
++      reference: "Muslim 234; Abu Dawud 169 (Sahih - Al-Albani)",
++    ),
++    AzkarItem(
++      id: "ss17",
++      arabic: "اللهُ أَكْبَرُ.",
++      transliteration: "Allaahu 'Akbar.",
++      translation: "Allah is the Greatest. (Takbirat al-Ihram, said to begin the prayer)",
++      count: 1,
++      reference: "Abu Dawud 618 (Hasan Sahih - Al-Albani)",
++    ),
++    AzkarItem(
++      id: "ss18",
++      arabic: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ. الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ. الرَّحْمَٰنِ الرَّحِيمِ. مَالِكِ يَوْمِ الدِّينِ. إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ. اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ. صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ.",
++      transliteration: "Bismillaahir-Rahmaanir-Raheem. Al-hamdu lillaahi Rabbil-'aalameen. Ar-Rahmaanir-Raheem. Maaliki yawmid-deen. 'Iyyaaka na'budu wa 'iyyaaka nasta'een. Ihdinas-siraatal-mustaqeem. Siraatal-ladheena 'an'amta 'alayhim ghayril-maghdoobi 'alayhim wa lad-daalleen.",
++      translation: "In the Name of Allah, the Most Gracious, the Most Merciful. All praise is for Allah, Lord of the worlds, the Most Gracious, the Most Merciful, Master of the Day of Judgment. You alone we worship, and You alone we ask for help. Guide us to the straight path, the path of those You have favored, not of those who earned anger, nor of those who went astray. (Surah Al-Fatiha, recited in every rak'ah)",
++      count: 1,
++      reference: "Surah Al-Fatiha 1:1-7; Al-Bukhari 756",
++    ),
++    AzkarItem(
++      id: "ss19",
++      arabic: "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ، السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ.",
++      transliteration: "As-Salaamu 'alaykum wa rahmatullaah, As-Salaamu 'alaykum wa rahmatullaah.",
++      translation: "Peace be upon you and the mercy of Allah. (The two salams that end the prayer, turning to the right and then to the left)",
++      count: 1,
++      reference: "Abu Dawud 996 (Sahih - Al-Albani)",
++    ),
+   ];
+ 
+   // ========== LIFE EVENTS AZKAR ==========
+@@ -970,6 +1059,221 @@ class AzkarData {
+     ),
+   ];
+ 
++  // ========== RAIN AND ISTISQA ==========
++  static final List<AzkarItem> rainIstisqa = [
++    AzkarItem(
++      id: "rn1",
++      arabic: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ شَرِّهَا.",
++      transliteration: "Allaahumma 'innee 'a'oodhu bika min sharrihaa.",
++      translation: "O Allah, I seek refuge in You from its evil. (When a cloud formation appears in the sky)",
++      count: 1,
++      reference: "Abu Dawud 5099 (Sahih - Al-Albani)",
++    ),
++    AzkarItem(
++      id: "rn2",
++      arabic: "اللَّهُمَّ أَغِثْنَا، اللَّهُمَّ أَغِثْنَا، اللَّهُمَّ أَغِثْنَا.",
++      transliteration: "Allaahumma 'aghithnaa, Allaahumma 'aghithnaa, Allaahumma 'aghithnaa.",
++      translation: "O Allah, send us rain. O Allah, send us rain. O Allah, send us rain. (The Prophet's dua for rain, said three times)",
++      count: 1,
++      reference: "Al-Bukhari 1014; Muslim 897",
++    ),
++    AzkarItem(
++      id: "rn3",
++      arabic: "اللَّهُمَّ اسْقِ عِبَادَكَ وَبَهَائِمَكَ، وَانْشُرْ رَحْمَتَكَ، وَأَحْيِ بَلَدَكَ الْمَيِّتَ.",
++      transliteration: "Allaahummasqi 'ibaadaka wa bahaa'imaka, wanshur rahmataka, wa 'ahyi baladakal-mayyit.",
++      translation: "O Allah, give water to Your servants and Your livestock, spread Your mercy, and revive Your dead land. (The Prophet's dua when he prayed for rain)",
++      count: 1,
++      reference: "Abu Dawud 1176 (Hasan - Al-Albani)",
++    ),
++    AzkarItem(
++      id: "rn4",
++      arabic: "اللَّهُمَّ حَوَالَيْنَا وَلَا عَلَيْنَا، اللَّهُمَّ عَلَى الْآكَامِ وَالظِّرَابِ وَبُطُونِ الْأَوْدِيَةِ وَمَنَابِتِ الشَّجَرِ.",
++      transliteration: "Allaahumma hawaalaynaa wa laa 'alaynaa, Allaahumma 'alal-'aakaami waz-ziraabi wa butoonil-'awdiyati wa manaabitish-shajar.",
++      translation: "O Allah, around us and not upon us. O Allah, upon the hills, the mounds, the valleys and the places where trees grow. (When rain is heavy)",
++      count: 1,
++      reference: "Al-Bukhari 1014; Muslim 897",
++    ),
++  ];
++
++  // ========== CALAMITY AND DISTRESS ==========
++  static final List<AzkarItem> calamityDistress = [
++    AzkarItem(
++      id: "cl1",
++      arabic: "لَا إِلَهَ إِلَّا اللهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لَا إِلَهَ إِلَّا اللهُ رَبُّ السَّمَاوَاتِ وَرَبُّ الْأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ.",
++      transliteration: "Laa 'ilaaha 'illallaahul-'Adheemul-Haleem, laa 'ilaaha 'illallaahu Rabbul-'Arshil-'Adheem, laa 'ilaaha 'illallaahu Rabbus-samaawaati wa Rabbul-'ardhi wa Rabbul-'Arshil-Kareem.",
++      translation: "There is no deity but Allah, the Mighty, the Forbearing. There is no deity but Allah, Lord of the Mighty Throne. There is no deity but Allah, Lord of the heavens and Lord of the earth, and Lord of the Noble Throne. (Dua al-Karb, said at times of distress)",
++      count: 1,
++      reference: "Al-Bukhari 6346; Muslim 2730",
++    ),
++    AzkarItem(
++      id: "cl2",
++      arabic: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ جَهْدِ الْبَلَاءِ، وَدَرَكِ الشَّقَاءِ، وَسُوءِ الْقَضَاءِ، وَشَمَاتَةِ الْأَعْدَاءِ.",
++      transliteration: "Allaahumma 'innee 'a'oodhu bika min jahdil-balaa', wa darakish-shaqaa', wa soo'il-qadaa', wa shamaaatatil-'a'daa'.",
++      translation: "O Allah, I seek refuge in You from crushing calamity, from being overtaken by misery, from an evil decree, and from the gloating of enemies.",
++      count: 1,
++      reference: "Al-Bukhari 6347",
++    ),
++    AzkarItem(
++      id: "cl3",
++      arabic: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ زَوَالِ نِعْمَتِكَ، وَتَحَوُّلِ عَافِيَتِكَ، وَفُجَاءَةِ نِقْمَتِكَ، وَجَمِيعِ سَخَطِكَ.",
++      transliteration: "Allaahumma 'innee 'a'oodhu bika min zawaali ni'matika, wa tahawwuli 'aafiyatika, wa fujaa'ati niqmatika, wa jamee'i sakhatik.",
++      translation: "O Allah, I seek refuge in You from the loss of Your favor, the change of Your protection, the suddenness of Your punishment, and all that displeases You.",
++      count: 1,
++      reference: "Muslim 2739",
++    ),
++    AzkarItem(
++      id: "cl4",
++      arabic: "اللَّهُمَّ رَحْمَتَكَ أَرْجُو، فَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ، وَأَصْلِحْ لِي شَأْنِي كُلَّهُ، لَا إِلَهَ إِلَّا أَنْتَ.",
++      transliteration: "Allaahumma rahmataka 'arjoo, fa laa takilnee 'ilaa nafsee tarfata 'ayn, wa 'aslih lee sha'nee kullah, laa 'ilaaha 'illaa 'Ant.",
++      translation: "O Allah, it is Your mercy that I hope for, so do not leave me to myself for the blink of an eye. Set right all my affairs. There is no deity but You. (The dua of the distressed)",
++      count: 1,
++      reference: "Abu Dawud 5090 (Hasan in chain - Al-Albani)",
++    ),
++    AzkarItem(
++      id: "cl5",
++      arabic: "لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ.",
++      transliteration: "Laa 'ilaaha 'illaa 'Anta subhaanaka 'innee kuntu minaz-zaalimeen.",
++      translation: "There is no deity but You. Glory be to You. I have indeed been among the wrongdoers. (The dua of Yunus, from Surah Al-Anbiya 21:87)",
++      count: 1,
++      reference: "At-Tirmidhi 3505 (Sahih - Darussalam); Surah Al-Anbiya 21:87",
++    ),
++    AzkarItem(
++      id: "cl6",
++      arabic: "حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ.",
++      transliteration: "Hasbunallaahu wa ni'mal-wakeel.",
++      translation: "Allah is sufficient for us, and He is the best disposer of affairs. (Said by Ibrahim when he was thrown into the fire, and by the Prophet when the armies gathered against him)",
++      count: 1,
++      reference: "Al-Bukhari 4563; Surah Aal-Imran 3:173",
++    ),
++  ];
++
++  // ========== GUIDED PRAYER STEPS ==========
++  // Same AzkarItem objects as the lists above, in prayer order.
++  static final List<SalahStep> salahSteps = [
++    SalahStep(
++      title: "الوضوء",
++      titleEn: "Wudu",
++      note: "توضّأ أولاً، وقل هذا الذكر بعد الفراغ من الوضوء.",
++      noteEn: "Make wudu first, then say this when you have finished.",
++      items: [byId('ss16')],
++    ),
++    SalahStep(
++      title: "دخول المسجد",
++      titleEn: "Entering the mosque",
++      note: "قدّم رجلك اليمنى عند الدخول.",
++      noteEn: "Step in with your right foot.",
++      items: [byId('ss3')],
++    ),
++    SalahStep(
++      title: "تكبيرة الإحرام",
++      titleEn: "Takbirat al-Ihram",
++      note: "استقبل القبلة، وقلها لتبدأ الصلاة.",
++      noteEn: "Face the qibla and say it to begin the prayer.",
++      items: [byId('ss17')],
++    ),
++    SalahStep(
++      title: "دعاء الاستفتاح",
++      titleEn: "Dua al-Istiftah",
++      note: "يقال بعد التكبير وقبل الفاتحة.",
++      noteEn: "Said after the takbir and before al-Fatiha.",
++      items: [byId('ss9')],
++    ),
++    SalahStep(
++      title: "سورة الفاتحة",
++      titleEn: "Surah al-Fatiha",
++      note: "تقرأ في كل ركعة.",
++      noteEn: "Recited in every rak'ah.",
++      items: [byId('ss18')],
++    ),
++    SalahStep(
++      title: "الركوع",
++      titleEn: "Ruku",
++      note: "قل التسبيح ثلاث مرات أو أكثر في الركوع.",
++      noteEn: "Say the tasbih three times or more while bowing.",
++      items: [byId('ss10'), byId('ss13')],
++    ),
++    SalahStep(
++      title: "الرفع من الركوع",
++      titleEn: "Rising from ruku",
++      note: "قل: سمع الله لمن حمده، ثم: ربنا ولك الحمد.",
++      noteEn: "Say: Allah hears whoever praises Him, then: our Lord, to You belongs all praise.",
++      items: [byId('ss11')],
++    ),
++    SalahStep(
++      title: "السجود",
++      titleEn: "Sujud",
++      note: "قل التسبيح ثلاث مرات أو أكثر في السجود.",
++      noteEn: "Say the tasbih three times or more in prostration.",
++      items: [byId('ss12'), byId('ss13')],
++    ),
++    SalahStep(
++      title: "بين السجدتين",
++      titleEn: "Between the two sujud",
++      note: "اجلس مطمئناً وقل الدعاء.",
++      noteEn: "Sit calmly and say the dua.",
++      items: [byId('ss14')],
++    ),
++    SalahStep(
++      title: "الركعة الثانية",
++      titleEn: "The second rak'ah",
++      note: "قم للركعة الثانية، واقرأ الفاتحة، ثم كرر الركوع والسجود كما في الأولى.",
++      noteEn: "Stand for the second rak'ah, recite al-Fatiha, then repeat the ruku and sujud as in the first.",
++      items: [],
++    ),
++    SalahStep(
++      title: "التشهد",
++      titleEn: "Tashahhud",
++      note: "اجلس للتشهد واقرأه، ثم الصلاة على النبي ﷺ.",
++      noteEn: "Sit for the tashahhud, recite it, then send blessings on the Prophet.",
++      items: [byId('ss7'), byId('ss8')],
++    ),
++    SalahStep(
++      title: "دعاء قبل السلام",
++      titleEn: "Dua before the salam",
++      note: "يقال بعد التشهد وقبل السلام.",
++      noteEn: "Said after the tashahhud and before the salam.",
++      items: [byId('ss15')],
++    ),
++    SalahStep(
++      title: "السلام",
++      titleEn: "Salam",
++      note: "التفت إلى يمينك ثم إلى شمالك.",
++      noteEn: "Turn to your right, then to your left.",
++      items: [byId('ss19')],
++    ),
++    SalahStep(
++      title: "أذكار بعد السلام",
++      titleEn: "After the salam",
++      note: "أذكار ما بعد الصلاة.",
++      noteEn: "The adhkar said after the prayer.",
++      items: [byId('p1'), byId('p5'), byId('p6'), byId('p7'), byId('p8')],
++    ),
++  ];
++
++  static AzkarItem byId(String id) {
++    for (final list in allCategories) {
++      for (final item in list) {
++        if (item.id == id) return item;
++      }
++    }
++    throw StateError('Unknown azkar id: $id');
++  }
++}
++
++class SalahStep {
++  final String title;
++  final String titleEn;
++  final String note;
++  final String noteEn;
++  final List<AzkarItem> items;
++
++  SalahStep({
++    required this.title,
++    required this.titleEn,
++    this.note = '',
++    this.noteEn = '',
++    required this.items,
++  });
+ }
+ 
+ class NamesOfAllahData {
