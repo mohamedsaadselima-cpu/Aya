@@ -748,6 +748,26 @@ class DatabaseService {
     }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
+  Future<void> updateCustomDhikr({
+    required String id,
+    required String name,
+    required String arabic,
+    required String translation,
+    required int target,
+  }) async {
+    final changed = await _database!.update(
+      'custom_dhikrs',
+      {'name': name, 'arabic': arabic, 'translation': translation, 'target': target},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (changed != 1) throw StateError('Custom dhikr no longer exists');
+  }
+
+  Future<void> deleteCustomDhikr(String id) async {
+    await _database!.delete('custom_dhikrs', where: 'id = ?', whereArgs: [id]);
+  }
+
   // ── Prayer Tracker ────────────────────────────────────────
   Future<void> updatePrayerTracker(
     String date,

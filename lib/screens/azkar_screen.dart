@@ -6,6 +6,7 @@ import '../services/azkar_data.dart';
 import '../services/storage_service.dart';
 import '../services/translation_service.dart';
 import '../widgets/share_card_dialog.dart';
+import 'salah_guide_screen.dart';
 
 class AzkarScreen extends StatefulWidget {
   final StorageService storage;
@@ -41,7 +42,7 @@ class _AzkarScreenState extends State<AzkarScreen>
       defaultValue: !TranslationService.isArabic,
     );
     _tabController = TabController(
-      length: 12,
+      length: 14,
       vsync: this,
       initialIndex: widget.initialTabIndex,
     );
@@ -825,6 +826,46 @@ class _AzkarScreenState extends State<AzkarScreen>
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
+                        TranslationService.isArabic ? "المطر" : "Rain",
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _getTabProgress(AzkarData.rainIstisqa),
+                        style: TextStyle(
+                          fontSize: 10, fontWeight: FontWeight.w600,
+                          color: _tabController.index == 11
+                              ? const Color(0xFFE5C158)
+                              : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Tab(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        TranslationService.isArabic ? "الكرب" : "Distress",
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _getTabProgress(AzkarData.calamityDistress),
+                        style: TextStyle(
+                          fontSize: 10, fontWeight: FontWeight.w600,
+                          color: _tabController.index == 12
+                              ? const Color(0xFFE5C158)
+                              : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Tab(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
                         TranslationService.isArabic ? "أذكاري" : "My Azkar",
                       ),
                       const SizedBox(height: 2),
@@ -832,7 +873,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                         "${_myAzkar.length}",
                         style: TextStyle(
                           fontSize: 10, fontWeight: FontWeight.w600,
-                          color: _tabController.index == 11
+                          color: _tabController.index == 13
                               ? const Color(0xFFE5C158)
                               : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
                         ),
@@ -856,17 +897,59 @@ class _AzkarScreenState extends State<AzkarScreen>
                 _buildAzkarList(AzkarData.daily, theme),
                 _buildNamesOfAllahGrid(theme),
                 _buildAzkarList(AzkarData.sleepWaking, theme),
-                _buildAzkarList(AzkarData.salahSpecific, theme),
+                _buildSalahTab(theme),
                 _buildAzkarList(AzkarData.lifeEvents, theme),
                 _buildAzkarList(AzkarData.protectionRuqyah, theme),
                 _buildAzkarList(AzkarData.forgivenessTawbah, theme),
                 _buildAzkarList(AzkarData.illnessVisiting, theme),
+                _buildAzkarList(AzkarData.rainIstisqa, theme),
+                _buildAzkarList(AzkarData.calamityDistress, theme),
                 _buildMyAzkarList(theme),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildSalahTab(ThemeData theme) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const SalahGuideScreen(),
+                  ),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFE5C158),
+                foregroundColor: Colors.black,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: Text(
+                TranslationService.isArabic
+                    ? "وضع الصلاة: خطوة بخطوة"
+                    : "Prayer mode: step by step",
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+        ),
+        Expanded(child: _buildAzkarList(AzkarData.salahSpecific, theme)),
+      ],
     );
   }
 

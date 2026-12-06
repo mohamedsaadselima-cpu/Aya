@@ -16,6 +16,30 @@ class AyaDhikrWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
+        // Rotation period. The system calls onUpdate about hourly
+        // (updatePeriodMillis, inexact, no wake lock or service). The text is
+        // computed from the clock on every redraw, so a skipped or late update
+        // still shows a valid dhikr for the current slot.
+        private const val SLOT_MS = 60L * 60 * 1000
+
+        private val DHIKRS = listOf(
+            "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
+            "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ",
+            "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
+            "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ",
+            "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+            "الْحَمْدُ لِلَّهِ حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ",
+            "لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",
+            "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",
+        )
+
+        fun currentDhikr(): String {
+            val now = System.currentTimeMillis()
+            val local = now + java.util.TimeZone.getDefault().getOffset(now)
+            val slot = Math.floorDiv(local, SLOT_MS)
+            return DHIKRS[Math.floorMod(slot, DHIKRS.size.toLong()).toInt()]
+        }
+
         fun updateAppWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
             try {
                 val views = RemoteViews(context.packageName, R.layout.aya_dhikr_widget)

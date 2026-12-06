@@ -52,13 +52,18 @@
         <Chronometer
             android:id="@+id/next_prayer_chronometer"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:textColor="#E5C158"
-            android:textSize="28sp"
             android:textStyle="bold"
             android:countDown="true"
             android:format="%s"
-            android:fontFamily="sans-serif-medium" />
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="14sp"
+            android:autoSizeMaxTextSize="32sp"
+            android:autoSizeStepGranularity="1sp" />
 
         <TextView
             android:id="@+id/next_prayer_time"

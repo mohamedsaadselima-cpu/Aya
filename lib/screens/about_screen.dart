@@ -130,13 +130,11 @@ class AboutScreen extends StatelessWidget {
                         child: Icon(Icons.person, color: theme.primaryColor),
                       ),
                       title: const Text(
-                        "Abdalrahman Samir",
+                        "محمد سعد",
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      subtitle: Text(
-                        isArabic
-                            ? "مطور تطبيق آية — صُنع بكل حب لخدمة الإسلام"
-                            : "Developer of Aya — made with love to serve Islam",
+                      subtitle: const Text(
+                        "تم التطوير بواسطة محمد سعد — التطبيق صدقة جارية على روح أبي وجميع أموات المسلمين",
                       ),
                     ),
                     const Divider(),

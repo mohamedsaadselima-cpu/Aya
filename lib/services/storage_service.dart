@@ -206,7 +206,7 @@ class StorageService {
     String translation,
     int target,
   ) async {
-    final id = DateTime.now().millisecondsSinceEpoch.toString();
+    final id = DateTime.now().microsecondsSinceEpoch.toString();
     await _db!.addCustomDhikr(
       id: id,
       name: name,
@@ -214,7 +214,17 @@ class StorageService {
       translation: translation,
       target: target,
     );
+    // New entries must not inherit an unrelated legacy name-based count.
+    await setInt('tasbih_count_custom:$id', 0);
   }
+
+  Future<void> updateCustomDhikr(
+    String id, String name, String arabic, String translation, int target,
+  ) => _db!.updateCustomDhikr(
+    id: id, name: name, arabic: arabic, translation: translation, target: target,
+  );
+
+  Future<void> deleteCustomDhikr(String id) => _db!.deleteCustomDhikr(id);
 
   Future<bool> remove(String key) async {
     return await prefs.remove(key);

@@ -6,16 +6,22 @@
     android:orientation="vertical"
     android:gravity="center"
     android:background="@drawable/widget_background_dark"
-    android:padding="12dp">
+    android:padding="10dp">
 
     <TextView
         android:id="@+id/asma_arabic"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+            android:layout_weight="1"
         android:text="الرَّحْمَنُ"
         android:textColor="@android:color/system_accent1_500"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+        android:textStyle="bold"
+            android:gravity="center"
+            android:fontFamily="@font/amiri_regular"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="12sp"
+            android:autoSizeMaxTextSize="26sp"
+            android:autoSizeStepGranularity="1sp" />
 
     <TextView
         android:id="@+id/asma_english"

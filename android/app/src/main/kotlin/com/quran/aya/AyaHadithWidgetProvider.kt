@@ -16,6 +16,29 @@ class AyaHadithWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
+        @Volatile private var cache: org.json.JSONArray? = null
+        @Volatile private var cacheDay: Int = -1
+
+        private fun dailyHadith(context: Context): org.json.JSONObject? {
+            return try {
+                var arr = cache
+                if (arr == null) {
+                    arr = context.assets.open("daily_hadith.json").use {
+                        org.json.JSONArray(it.readBytes().toString(Charsets.UTF_8))
+                    }
+                    cache = arr
+                }
+                if (arr.length() == 0) return null
+                // Local calendar day number, so it rotates at local midnight.
+                val now = System.currentTimeMillis()
+                val day = Math.floorDiv(now + java.util.TimeZone.getDefault().getOffset(now), 86_400_000L)
+                arr.getJSONObject(Math.floorMod(day, arr.length().toLong()).toInt())
+            } catch (e: Throwable) {
+                Log.e("AyaHadithWidgetProvider", "Daily hadith asset unavailable: ${e.message}", e)
+                null
+            }
+        }
+
         fun updateAppWidget(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
             try {
                 val views = RemoteViews(context.packageName, R.layout.aya_hadith_widget)
@@ -23,8 +46,16 @@ class AyaHadithWidgetProvider : AppWidgetProvider() {
 
                 val isArabic = WidgetUtils.getSafeBoolean(prefs, "widget_is_arabic", true)
                 val isDark = WidgetUtils.getSafeBoolean(prefs, "widget_is_dark", true)
-                val text = WidgetUtils.getSafeString(prefs, "widget_hadith_text", "إنما الأعمال بالنيات وإنما لكل امرئ ما نوى")
-                val ref = WidgetUtils.getSafeString(prefs, "widget_hadith_ref", "رواه البخاري ومسلم")
+                var text = WidgetUtils.getSafeString(prefs, "widget_hadith_text", "إنما الأعمال بالنيات وإنما لكل امرئ ما نوى")
+                var ref = WidgetUtils.getSafeString(prefs, "widget_hadith_ref", "رواه البخاري ومسلم")
+                // Daily pick from the bundled offline list; falls back to the
+                // app-written prefs above if the asset cannot be read.
+                dailyHadith(context)?.let { o ->
+                    text = o.optString("t", text)
+                    val book = o.optString(if (isArabic) "a" else "e")
+                    val grade = o.optString(if (isArabic) "ga" else "ge")
+                    ref = "$book ${o.optInt("n")} · $grade"
+                }
 
                 val bgRes = if (isDark) R.drawable.widget_background_dark else R.drawable.widget_background_light
                 val titleColor = if (isDark) Color.parseColor("#E5C158") else Color.parseColor("#0D9488")

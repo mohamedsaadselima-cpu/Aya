@@ -11,7 +11,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="6dp"
+        android:layout_marginBottom="2dp"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
@@ -61,16 +61,16 @@
         android:orientation="vertical"
         android:gravity="center"
         android:background="@drawable/widget_hero_card_dark"
-        android:paddingVertical="8dp"
+        android:paddingVertical="3dp"
         android:paddingHorizontal="10dp"
-        android:layout_marginBottom="8dp">
+        android:layout_marginBottom="4dp">
 
         <Chronometer
             android:id="@+id/widget_countdown_timer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="#E5C158"
-            android:textSize="26sp"
+            android:textSize="20sp"
             android:textStyle="bold"
             android:countDown="true"
             android:format="%s"
