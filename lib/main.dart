@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:dorar_hadith_flutter/dorar_hadith_flutter.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -80,8 +79,8 @@ class _AyaAppState extends State<AyaApp> {
         final themeData = buildAyaTheme().copyWith(
           pageTransitionsTheme: const PageTransitionsTheme(
             builders: {
-              TargetPlatform.android: CupertinoPageTransitionsBuilder(),
-              TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+              TargetPlatform.android: _FullSlidePageTransitionsBuilder(),
+              TargetPlatform.iOS: _FullSlidePageTransitionsBuilder(),
             },
           ),
         );
@@ -111,6 +110,42 @@ class _AyaAppState extends State<AyaApp> {
           ),
         );
       },
+    );
+  }
+}
+
+/// A push where the incoming page and the outgoing page move together, so the
+/// two of them always cover the whole screen. The Cupertino builder moved the
+/// outgoing page only a third of the way, which left the surah list showing at
+/// the edges of the reader for the whole animation and made opening a surah
+/// look like the list was turning under it.
+class _FullSlidePageTransitionsBuilder extends PageTransitionsBuilder {
+  const _FullSlidePageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final bool rtl = Directionality.of(context) == TextDirection.rtl;
+    final Offset incomingFrom = rtl ? const Offset(-1, 0) : const Offset(1, 0);
+    final Offset outgoingTo = rtl ? const Offset(1, 0) : const Offset(-1, 0);
+
+    final Animation<Offset> enter = Tween<Offset>(
+      begin: incomingFrom,
+      end: Offset.zero,
+    ).chain(CurveTween(curve: Curves.fastOutSlowIn)).animate(animation);
+    final Animation<Offset> leave = Tween<Offset>(
+      begin: Offset.zero,
+      end: outgoingTo,
+    ).chain(CurveTween(curve: Curves.fastOutSlowIn)).animate(secondaryAnimation);
+
+    return SlideTransition(
+      position: leave,
+      child: SlideTransition(position: enter, child: child),
     );
   }
 }

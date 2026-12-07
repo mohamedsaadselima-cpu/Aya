@@ -118,6 +118,88 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
             return
         }
 
+        // ── Never ring while the phone is in a call ──────────────────────────
+        // AudioManager.mode is the in-call signal that needs no permission on
+        // Android 8 through 15: MODE_IN_CALL and MODE_IN_COMMUNICATION cover
+        // cellular and VoIP calls, MODE_RINGTONE covers an incoming call that
+        // has not been answered yet. TelephonyManager.callState would be more
+        // precise but needs READ_PHONE_STATE, so it is not used.
+        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val audioMode = audioManager.mode
+        val inCall = audioMode == AudioManager.MODE_IN_CALL ||
+            audioMode == AudioManager.MODE_IN_COMMUNICATION ||
+            audioMode == AudioManager.MODE_RINGTONE
+
+        if (inCall) {
+            val deferCount = intent.getIntExtra("ADHAN_DEFER_COUNT", 0)
+            val heldIcon = context.resources.getIdentifier(
+                "ic_notification", "drawable", context.packageName
+            )
+            val heldChannelId = "adhan_deferred_v1"
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val heldChannel = NotificationChannel(
+                    heldChannelId,
+                    if (isAr) "أذان مؤجل" else "Deferred Adhan",
+                    NotificationManager.IMPORTANCE_DEFAULT
+                ).apply {
+                    description = "Adhan held back while a call was in progress"
+                    setSound(null, null)
+                    enableVibration(false)
+                    setShowBadge(true)
+                }
+                notifManager.createNotificationChannel(heldChannel)
+            }
+
+            val heldTapIntent = context.packageManager
+                .getLaunchIntentForPackage(context.packageName)
+                ?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP) }
+            val heldTapPending = if (heldTapIntent != null) PendingIntent.getActivity(
+                context, alarmId + 10000, heldTapIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            ) else null
+
+            val heldNotif = NotificationCompat.Builder(context, heldChannelId)
+                .setSmallIcon(if (heldIcon != 0) heldIcon else android.R.drawable.ic_popup_reminder)
+                .setContentTitle(
+                    if (isAr) "حان الآن موعد أذان $prayerName"
+                    else "It is now time for $prayerName Adhan"
+                )
+                .setContentText(
+                    if (isAr) "الأذان هيرن بعد ما المكالمة تخلص"
+                    else "The adhan will play when your call ends"
+                )
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setAutoCancel(true)
+                .setOnlyAlertOnce(true)
+                .setContentIntent(heldTapPending)
+                .build()
+            notifManager.notify(alarmId, heldNotif)
+
+            // Re-check every 45s for up to six tries. A long call falls through
+            // to the missed-prayer notification above instead of ringing late.
+            if (deferCount < 6) {
+                val retryIntent = Intent(context, AdhanBroadcastReceiver::class.java).apply {
+                    putExtras(intent)
+                    putExtra("ADHAN_DEFER_COUNT", deferCount + 1)
+                }
+                val retryPending = PendingIntent.getBroadcast(
+                    context, alarmId + 70000, retryIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
+                val retryAt = System.currentTimeMillis() + 45_000L
+                try {
+                    alarmManager.setExactAndAllowWhileIdle(
+                        android.app.AlarmManager.RTC_WAKEUP, retryAt, retryPending
+                    )
+                } catch (_: SecurityException) {
+                    alarmManager.set(android.app.AlarmManager.RTC_WAKEUP, retryAt, retryPending)
+                }
+            }
+            return
+        }
+
         val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
         val wakeLock = powerManager.newWakeLock(
             PowerManager.PARTIAL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
