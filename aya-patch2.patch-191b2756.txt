@@ -1,0 +1,2969 @@
+diff --git a/lib/screens/dashboard_screen.dart b/lib/screens/dashboard_screen.dart
+index 13fee2d..34666fc 100644
+--- a/lib/screens/dashboard_screen.dart
++++ b/lib/screens/dashboard_screen.dart
+@@ -1140,7 +1140,7 @@ class _DashboardScreenState extends State<DashboardScreen>
+           ),
+           const SizedBox(height: 12),
+           Align(
+-            alignment: Alignment.centerLeft,
++            alignment: AlignmentDirectional.centerStart,
+             child: Text(
+               '${verse.surahNameAr} · ${AyaNum.of(verse.ayahNumber)}',
+               style: Aya.caption,
+diff --git a/lib/screens/full_book_reader_screen.dart b/lib/screens/full_book_reader_screen.dart
+index e8fea25..ef5875d 100644
+--- a/lib/screens/full_book_reader_screen.dart
++++ b/lib/screens/full_book_reader_screen.dart
+@@ -48,7 +48,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
+ 
+   late PageController _pageController;
+   int _currentPageIndex = 0;
+-  double _fontSize = 15.0;
++  double _fontSize = 18.0;
+   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+ 
+   @override
+@@ -58,7 +58,22 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
+     // translations (Stories of the Prophets, The Sealed Nectar) were removed.
+     _isEnglish = _hasEnglishEdition &&
+         widget.storage.getBool('book_reader_is_english', defaultValue: !TranslationService.isArabic);
+-    _fontSize = widget.storage.getDouble('book_reader_font_size', defaultValue: 15.0);
++    _fontSize = widget.storage.getDouble(
++      'book_reader_font_size',
++      defaultValue: 18.0,
++    );
++    // One-time migration: readers who never touched A+/A- still carry the old
++    // 15pt default in storage, so they would never see the readable default.
++    if (!widget.storage.getBool(
++      'book_reader_font_v2',
++      defaultValue: false,
++    )) {
++      if (_fontSize == 15.0) {
++        _fontSize = 18.0;
++        widget.storage.setDouble('book_reader_font_size', _fontSize);
++      }
++      widget.storage.setBool('book_reader_font_v2', true);
++    }
+     _isScopedMode = widget.startPage != null && widget.endPage != null;
+     _pageController = PageController(initialPage: 0);
+     _loadBook();
+@@ -66,6 +81,21 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
+ 
+   bool get _hasEnglishEdition => widget.bookKey == 'fiqh_muyassar';
+ 
++  /// «قصص الأنبياء (ابن كثير)» → («قصص الأنبياء», «ابن كثير»).
++  ///
++  /// The app bar has one line for the title and one for the subtitle, so the
++  /// parenthetical author moves down rather than being cut off with an ellipsis.
++  (String, String) get _splitTitle {
++    final raw = _isEnglish
++        ? (_book?.titleEn ?? widget.defaultTitleEn)
++        : (_book?.titleAr ?? widget.defaultTitleAr);
++    final open = raw.indexOf('(');
++    if (open < 0) return (raw, '');
++    final title = raw.substring(0, open).trim();
++    final source = raw.substring(open + 1).replaceAll(')', '').trim();
++    return (title.isEmpty ? raw : title, source);
++  }
++
+   Future<void> _loadBook() async {
+     try {
+       final activeKey = _isEnglish ? '${widget.bookKey}_en' : widget.bookKey;
+@@ -366,20 +396,29 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
+             crossAxisAlignment: CrossAxisAlignment.start,
+             children: [
+               Text(
+-                _isEnglish ? _book!.titleEn : _book!.titleAr,
++                _splitTitle.$1,
+                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                 maxLines: 1,
+                 overflow: TextOverflow.ellipsis,
+               ),
+-            Text(
+-              _isScopedMode
+-                  ? (TranslationService.isArabic ? 'قسم مخصص من الكتاب' : 'Dedicated Section')
+-                  : (TranslationService.isArabic ? 'الكتاب كاملاً' : 'Full Book'),
+-              style: TextStyle(
+-                fontSize: 11,
+-                color: theme.colorScheme.onSurface.withAlpha(160),
++              Text(
++                [
++                  if (_splitTitle.$2.isNotEmpty) _splitTitle.$2,
++                  _isScopedMode
++                      ? (TranslationService.isArabic
++                            ? 'قسم مخصص من الكتاب'
++                            : 'Dedicated Section')
++                      : (TranslationService.isArabic
++                            ? 'الكتاب كاملاً'
++                            : 'Full Book'),
++                ].join(' · '),
++                maxLines: 1,
++                overflow: TextOverflow.ellipsis,
++                style: TextStyle(
++                  fontSize: 11,
++                  color: theme.colorScheme.onSurface.withAlpha(160),
++                ),
+               ),
+-            ),
+           ],
+         ),
+         actions: [
+@@ -501,7 +540,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
+               children: [
+                 IconButton(
+                   icon: const Icon(Icons.text_decrease),
+-                  onPressed: _fontSize > 10
++                  onPressed: _fontSize > 14
+                       ? () {
+                           setState(() => _fontSize -= 2);
+                           widget.storage.setDouble('book_reader_font_size', _fontSize);
+@@ -570,14 +609,14 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
+                 final page = _book!.allPages[index];
+                 final cleanText = IslamicBookService.cleanText(page.text);
+                 return SingleChildScrollView(
+-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
++                  padding: const EdgeInsets.fromLTRB(26, 16, 26, 24),
+                   child: SelectableText(
+                     cleanText,
+                     textDirection: _isEnglish ? TextDirection.ltr : TextDirection.rtl,
+                     style: TextStyle(
+                       fontFamily: _isEnglish ? 'Inter' : 'Amiri',
+                       fontSize: _fontSize,
+-                      height: _isEnglish ? 1.65 : 1.85,
++                      height: _isEnglish ? 1.65 : 2.0,
+                       letterSpacing: _isEnglish ? 0.3 : 0.2,
+                       color: theme.colorScheme.onSurface,
+                     ),
+diff --git a/lib/screens/hadith_screen.dart b/lib/screens/hadith_screen.dart
+index c858007..6680f99 100644
+--- a/lib/screens/hadith_screen.dart
++++ b/lib/screens/hadith_screen.dart
+@@ -476,7 +476,6 @@ class _HadithScreenState extends State<HadithScreen> {
+   void _showHadithOptions(Map<String, dynamic> h) {
+     showModalBottomSheet(
+       context: context,
+-      backgroundColor: Theme.of(context).cardColor,
+       shape: const RoundedRectangleBorder(
+         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+       ),
+@@ -811,7 +810,7 @@ class _HadithScreenState extends State<HadithScreen> {
+                           decoration: BoxDecoration(
+                             color: isHighlighted
+                                 ? Aya.gold.withValues(alpha: 0.15)
+-                                : theme.cardColor.withValues(alpha: 0.7),
++                                : Aya.cardFill,
+                             borderRadius: BorderRadius.circular(16),
+                             border: Border.all(
+                               color: isHighlighted
+@@ -833,253 +832,247 @@ class _HadithScreenState extends State<HadithScreen> {
+                             ),
+                             child: ClipRRect(
+                               borderRadius: BorderRadius.circular(16),
+-                              child: BackdropFilter(
+-                                filter: ImageFilter.blur(
+-                                  sigmaX: 12,
+-                                  sigmaY: 12,
+-                                ),
+-                                child: InkWell(
+-                                  borderRadius: BorderRadius.circular(16),
+-                                  onTap: () => _handleHadithTap(h),
+-                                  child: Padding(
+-                                    padding: const EdgeInsets.all(16.0),
+-                                    child: Column(
+-                                      crossAxisAlignment:
+-                                          CrossAxisAlignment.stretch,
+-                                      children: [
+-                                        Row(
+-                                          mainAxisAlignment:
+-                                              MainAxisAlignment.spaceBetween,
+-                                          crossAxisAlignment:
+-                                              CrossAxisAlignment.start,
+-                                          children: [
+-                                            Row(
+-                                              mainAxisSize: MainAxisSize.min,
+-                                              children: [
++                              child: InkWell(
++                                borderRadius: BorderRadius.circular(16),
++                                onTap: () => _handleHadithTap(h),
++                                child: Padding(
++                                  padding: const EdgeInsets.all(16.0),
++                                  child: Column(
++                                    crossAxisAlignment:
++                                        CrossAxisAlignment.stretch,
++                                    children: [
++                                      Row(
++                                        mainAxisAlignment:
++                                            MainAxisAlignment.spaceBetween,
++                                        crossAxisAlignment:
++                                            CrossAxisAlignment.start,
++                                        children: [
++                                          Row(
++                                            mainAxisSize: MainAxisSize.min,
++                                            children: [
++                                              Container(
++                                                padding:
++                                                    const EdgeInsets.symmetric(
++                                                      horizontal: 8,
++                                                      vertical: 4,
++                                                    ),
++                                                decoration: BoxDecoration(
++                                                  color: Colors.white.withValues(alpha: 
++                                                    0.15,
++                                                  ),
++                                                  borderRadius:
++                                                      BorderRadius.circular(8),
++                                                ),
++                                                child: Text(
++                                                  "${TranslationService.isArabic ? 'حديث' : 'Hadith'} ${h['number']}",
++                                                  style: TextStyle(
++                                                    fontWeight: FontWeight.bold,
++                                                    color: theme.colorScheme.primary,
++                                                    fontSize: 12,
++                                                  ),
++                                                ),
++                                              ),
++                                              if (_crossSearchResults != null &&
++                                                  h['_bookName'] != null) ...[
++                                                const SizedBox(width: 6),
+                                                 Container(
+                                                   padding:
+                                                       const EdgeInsets.symmetric(
+-                                                        horizontal: 8,
++                                                        horizontal: 6,
+                                                         vertical: 4,
+                                                       ),
+                                                   decoration: BoxDecoration(
+-                                                    color: Colors.white.withValues(alpha: 
+-                                                      0.15,
+-                                                    ),
++                                                    color: Aya.gold.withValues(alpha: 0.15),
+                                                     borderRadius:
+-                                                        BorderRadius.circular(8),
++                                                        BorderRadius.circular(6),
+                                                   ),
+                                                   child: Text(
+-                                                    "${TranslationService.isArabic ? 'حديث' : 'Hadith'} ${h['number']}",
++                                                    h['_bookName'],
+                                                     style: TextStyle(
+-                                                      fontWeight: FontWeight.bold,
+-                                                      color: theme.colorScheme.primary,
+-                                                      fontSize: 12,
++                                                      fontWeight:
++                                                          FontWeight.w600,
++                                                      color: Aya.gold,
++                                                      fontSize: 10,
+                                                     ),
+                                                   ),
+                                                 ),
+-                                                if (_crossSearchResults != null &&
+-                                                    h['_bookName'] != null) ...[
+-                                                  const SizedBox(width: 6),
+-                                                  Container(
+-                                                    padding:
+-                                                        const EdgeInsets.symmetric(
+-                                                          horizontal: 6,
+-                                                          vertical: 4,
+-                                                        ),
+-                                                    decoration: BoxDecoration(
+-                                                      color: Aya.gold.withValues(alpha: 0.15),
+-                                                      borderRadius:
+-                                                          BorderRadius.circular(6),
+-                                                    ),
+-                                                    child: Text(
+-                                                      h['_bookName'],
+-                                                      style: TextStyle(
+-                                                        fontWeight:
+-                                                            FontWeight.w600,
+-                                                        color: Aya.gold,
+-                                                        fontSize: 10,
+-                                                      ),
+-                                                    ),
+-                                                  ),
+-                                                ],
+                                               ],
+-                                            ),
+-                                            const SizedBox(width: 8),
+-                                            Expanded(
+-                                              child: Wrap(
+-                                                alignment: WrapAlignment.end,
+-                                                spacing: 4,
+-                                                runSpacing: 4,
+-                                                children: () {
+-                                                  final grades =
+-                                                      List<dynamic>.from(
+-                                                        h['grades'] ?? [],
++                                            ],
++                                          ),
++                                          const SizedBox(width: 8),
++                                          Expanded(
++                                            child: Wrap(
++                                              alignment: WrapAlignment.end,
++                                              spacing: 4,
++                                              runSpacing: 4,
++                                              children: () {
++                                                final grades =
++                                                    List<dynamic>.from(
++                                                      h['grades'] ?? [],
++                                                    );
++                                                final effectiveBookId =
++                                                    h['_bookId'] ??
++                                                        _selectedBook.id;
++                                                if (grades.isEmpty) {
++                                                  final isSahihCol = effectiveBookId == 'bukhari' ||
++                                                      effectiveBookId == 'muslim';
++                                                  grades.add({
++                                                    'grade': TranslationService.isArabic
++                                                        ? (isSahihCol ? 'صحيح' : 'غير مخرّج')
++                                                        : (isSahihCol ? 'Sahih' : 'Ungraded'),
++                                                  });
++                                                }
++                                                return grades.map<Widget>((
++                                                  g,
++                                                ) {
++                                                  final gradeStr =
++                                                      g['grade']
++                                                          ?.toString() ??
++                                                      '';
++                                                  final isSahih =
++                                                      gradeStr
++                                                          .toLowerCase()
++                                                          .contains(
++                                                            'sahih',
++                                                          ) ||
++                                                      gradeStr.contains(
++                                                        'صحيح',
+                                                       );
+-                                                  final effectiveBookId =
+-                                                      h['_bookId'] ??
+-                                                          _selectedBook.id;
+-                                                  if (grades.isEmpty) {
+-                                                    final isSahihCol = effectiveBookId == 'bukhari' ||
+-                                                        effectiveBookId == 'muslim';
+-                                                    grades.add({
+-                                                      'grade': TranslationService.isArabic
+-                                                          ? (isSahihCol ? 'صحيح' : 'غير مخرّج')
+-                                                          : (isSahihCol ? 'Sahih' : 'Ungraded'),
+-                                                    });
+-                                                  }
+-                                                  return grades.map<Widget>((
+-                                                    g,
+-                                                  ) {
+-                                                    final gradeStr =
+-                                                        g['grade']
+-                                                            ?.toString() ??
+-                                                        '';
+-                                                    final isSahih =
+-                                                        gradeStr
+-                                                            .toLowerCase()
+-                                                            .contains(
+-                                                              'sahih',
+-                                                            ) ||
+-                                                        gradeStr.contains(
+-                                                          'صحيح',
+-                                                        );
+-                                                    final isHasan =
+-                                                        gradeStr
+-                                                            .toLowerCase()
+-                                                            .contains(
+-                                                              'hasan',
+-                                                            ) ||
+-                                                        gradeStr.contains(
+-                                                          'حسن',
+-                                                        ) ||
+-                                                        gradeStr.contains(
+-                                                          'مقبول',
+-                                                        );
+-                                                    final isDaif =
+-                                                        gradeStr
+-                                                            .toLowerCase()
+-                                                            .contains(
+-                                                              'daif',
+-                                                            ) ||
+-                                                        gradeStr.contains(
+-                                                          'ضعيف',
+-                                                        ) ||
+-                                                        gradeStr.contains(
+-                                                          'منكر',
+-                                                        ) ||
+-                                                        gradeStr.contains(
+-                                                          'موضوع',
+-                                                        );
+-                                                    final color = isSahih
+-                                                        ? Colors.green
+-                                                        : (isHasan
+-                                                            ? Colors.teal
+-                                                            : (isDaif
+-                                                                ? Colors.redAccent
+-                                                                : Aya.gold));
+-
+-                                                      return Container(
+-                                                        padding:
+-                                                            const EdgeInsets.symmetric(
+-                                                              horizontal: 6,
+-                                                              vertical: 2,
+-                                                            ),
+-                                                        decoration: BoxDecoration(
+-                                                          color: color
+-                                                              .withValues(alpha: 0.1),
+-                                                          border: Border.all(
+-                                                            color: color
+-                                                                .withValues(alpha: 
+-                                                                  0.5,
+-                                                                ),
++                                                  final isHasan =
++                                                      gradeStr
++                                                          .toLowerCase()
++                                                          .contains(
++                                                            'hasan',
++                                                          ) ||
++                                                      gradeStr.contains(
++                                                        'حسن',
++                                                      ) ||
++                                                      gradeStr.contains(
++                                                        'مقبول',
++                                                      );
++                                                  final isDaif =
++                                                      gradeStr
++                                                          .toLowerCase()
++                                                          .contains(
++                                                            'daif',
++                                                          ) ||
++                                                      gradeStr.contains(
++                                                        'ضعيف',
++                                                      ) ||
++                                                      gradeStr.contains(
++                                                        'منكر',
++                                                      ) ||
++                                                      gradeStr.contains(
++                                                        'موضوع',
++                                                      );
++                                                  final color = isSahih
++                                                      ? Colors.green
++                                                      : (isHasan
++                                                          ? Colors.teal
++                                                          : (isDaif
++                                                              ? Colors.redAccent
++                                                              : Aya.gold));
++
++                                                    return Container(
++                                                      padding:
++                                                          const EdgeInsets.symmetric(
++                                                            horizontal: 6,
++                                                            vertical: 2,
+                                                           ),
+-                                                          borderRadius:
+-                                                              BorderRadius.circular(
+-                                                                4,
++                                                      decoration: BoxDecoration(
++                                                        color: color
++                                                            .withValues(alpha: 0.1),
++                                                        border: Border.all(
++                                                          color: color
++                                                              .withValues(alpha: 
++                                                                0.5,
+                                                               ),
+                                                         ),
+-                                                        child: Text(
+-                                                          gradeStr,
+-                                                          style: TextStyle(
+-                                                            fontSize: 10,
+-                                                            fontWeight:
+-                                                                FontWeight.bold,
+-                                                            color: color,
+-                                                          ),
+-                                                          textAlign:
+-                                                              TextAlign.center,
++                                                        borderRadius:
++                                                            BorderRadius.circular(
++                                                              4,
++                                                            ),
++                                                      ),
++                                                      child: Text(
++                                                        gradeStr,
++                                                        style: TextStyle(
++                                                          fontSize: 10,
++                                                          fontWeight:
++                                                              FontWeight.bold,
++                                                          color: color,
+                                                         ),
+-                                                      );
+-                                                    }).toList();
+-                                                  }(),
++                                                        textAlign:
++                                                            TextAlign.center,
++                                                      ),
++                                                    );
++                                                  }).toList();
++                                                }(),
++                                              ),
++                                            ),
++                                        ],
++                                      ),
++                                      const SizedBox(height: 12),
++                                      if (h['arabic'].toString().isNotEmpty &&
++                                          _displayLang == 'ara')
++                                        _searchController.text.trim().isNotEmpty
++                                            ? _buildHighlightedText(
++                                                text: h['arabic'].toString(),
++                                                query: _searchController.text,
++                                                style: TextStyle(
++                                                  fontFamily: 'Amiri',
++                                                  fontSize: 18,
++                                                  height: 1.8,
++                                                  fontWeight: FontWeight.w500,
++                                                  color: theme.textTheme.bodyLarge?.color,
++                                                ),
++                                                highlightColor: Aya.gold,
++                                                textDirection: TextDirection.rtl,
++                                              )
++                                            : Text(
++                                                h['arabic'].toString(),
++                                                style: TextStyle(
++                                                  fontFamily: 'Amiri',
++                                                  fontSize: 18,
++                                                  height: 1.8,
++                                                  fontWeight: FontWeight.w500,
++                                                  color: theme.textTheme.bodyLarge?.color,
+                                                 ),
++                                                textAlign: TextAlign.start,
++                                                textDirection: TextDirection.rtl,
+                                               ),
+-                                          ],
+-                                        ),
+-                                        const SizedBox(height: 12),
+-                                        if (h['arabic'].toString().isNotEmpty &&
+-                                            _displayLang == 'ara')
+-                                          _searchController.text.trim().isNotEmpty
+-                                              ? _buildHighlightedText(
+-                                                  text: h['arabic'].toString(),
+-                                                  query: _searchController.text,
+-                                                  style: TextStyle(
+-                                                    fontFamily: 'Amiri',
+-                                                    fontSize: 18,
+-                                                    height: 1.8,
+-                                                    fontWeight: FontWeight.w500,
+-                                                    color: theme.textTheme.bodyLarge?.color,
+-                                                  ),
+-                                                  highlightColor: Aya.gold,
+-                                                  textDirection: TextDirection.rtl,
+-                                                )
+-                                              : Text(
+-                                                  h['arabic'].toString(),
+-                                                  style: TextStyle(
+-                                                    fontFamily: 'Amiri',
+-                                                    fontSize: 18,
+-                                                    height: 1.8,
+-                                                    fontWeight: FontWeight.w500,
+-                                                    color: theme.textTheme.bodyLarge?.color,
+-                                                  ),
+-                                                  textAlign: TextAlign.start,
+-                                                  textDirection: TextDirection.rtl,
++                                      if (h['english']
++                                              .toString()
++                                              .isNotEmpty &&
++                                          _displayLang == 'eng')
++                                        _searchController.text.trim().isNotEmpty
++                                            ? _buildHighlightedText(
++                                                text: _cleanEnglish(h['english'].toString()),
++                                                query: _searchController.text,
++                                                style: TextStyle(
++                                                  fontSize: 14,
++                                                  height: 1.5,
++                                                  color: theme
++                                                      .textTheme
++                                                      .bodyMedium
++                                                      ?.color,
+                                                 ),
+-                                        if (h['english']
+-                                                .toString()
+-                                                .isNotEmpty &&
+-                                            _displayLang == 'eng')
+-                                          _searchController.text.trim().isNotEmpty
+-                                              ? _buildHighlightedText(
+-                                                  text: _cleanEnglish(h['english'].toString()),
+-                                                  query: _searchController.text,
+-                                                  style: TextStyle(
+-                                                    fontSize: 14,
+-                                                    height: 1.5,
+-                                                    color: theme
+-                                                        .textTheme
+-                                                        .bodyMedium
+-                                                        ?.color,
+-                                                  ),
+-                                                  highlightColor: Aya.gold,
+-                                                  textDirection: TextDirection.ltr,
+-                                                )
+-                                              : Text(
+-                                                  _cleanEnglish(h['english'].toString()),
+-                                                  style: TextStyle(
+-                                                    fontSize: 14,
+-                                                    height: 1.5,
+-                                                    color: theme
+-                                                        .textTheme
+-                                                        .bodyMedium
+-                                                        ?.color,
+-                                                  ),
+-                                                  textAlign: TextAlign.start,
+-                                                  textDirection: TextDirection.ltr,
++                                                highlightColor: Aya.gold,
++                                                textDirection: TextDirection.ltr,
++                                              )
++                                            : Text(
++                                                _cleanEnglish(h['english'].toString()),
++                                                style: TextStyle(
++                                                  fontSize: 14,
++                                                  height: 1.5,
++                                                  color: theme
++                                                      .textTheme
++                                                      .bodyMedium
++                                                      ?.color,
+                                                 ),
+-                                      ],
+-                                    ),
++                                                textAlign: TextAlign.start,
++                                                textDirection: TextDirection.ltr,
++                                              ),
++                                    ],
+                                   ),
+                                 ),
+                               ),
+@@ -1114,7 +1107,7 @@ class _HadithScreenState extends State<HadithScreen> {
+       height: 38,
+       padding: const EdgeInsets.symmetric(horizontal: 4),
+       decoration: BoxDecoration(
+-        color: theme.cardColor.withValues(alpha: 0.94),
++        color: Aya.panelBottom,
+         borderRadius: BorderRadius.circular(20),
+         border: Border.all(
+           color: Aya.gold.withValues(alpha: 0.45),
+@@ -1130,72 +1123,69 @@ class _HadithScreenState extends State<HadithScreen> {
+       ),
+       child: ClipRRect(
+         borderRadius: BorderRadius.circular(20),
+-        child: BackdropFilter(
+-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+-          child: Row(
+-            mainAxisSize: MainAxisSize.min,
+-            children: [
+-              IconButton(
+-                icon: Icon(
+-                  isAr ? Icons.chevron_right : Icons.chevron_left,
+-                  size: 18,
+-                  color: _currentPage > 1
+-                      ? Aya.gold
+-                      : theme.disabledColor.withValues(alpha: 0.35),
+-                ),
+-                padding: EdgeInsets.zero,
+-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+-                splashRadius: 16,
+-                tooltip: isAr ? 'الصفحة السابقة' : 'Previous Page',
+-                onPressed: _currentPage > 1
+-                    ? () {
+-                        setState(() => _currentPage--);
+-                        _scrollController.jumpTo(0.0);
+-                        if (_activeSearchQuery.isEmpty) {
+-                          _loadCurrentPageHadiths();
+-                        }
+-                      }
+-                    : null,
++        child: Row(
++          mainAxisSize: MainAxisSize.min,
++          children: [
++            IconButton(
++              icon: Icon(
++                isAr ? Icons.chevron_right : Icons.chevron_left,
++                size: 18,
++                color: _currentPage > 1
++                    ? Aya.gold
++                    : theme.disabledColor.withValues(alpha: 0.35),
+               ),
+-              InkWell(
+-                borderRadius: BorderRadius.circular(12),
+-                onTap: () => _showHadithPageJumpDialog(totalPages),
+-                child: Padding(
+-                  padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+-                  child: Text(
+-                    "${isAr ? toArabicDigits(_currentPage) : _currentPage} / ${isAr ? toArabicDigits(totalPages) : totalPages}",
+-                    style: TextStyle(
+-                      fontSize: 12,
+-                      fontWeight: FontWeight.bold,
+-                      color: theme.textTheme.bodyLarge?.color,
+-                    ),
++              padding: EdgeInsets.zero,
++              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
++              splashRadius: 16,
++              tooltip: isAr ? 'الصفحة السابقة' : 'Previous Page',
++              onPressed: _currentPage > 1
++                  ? () {
++                      setState(() => _currentPage--);
++                      _scrollController.jumpTo(0.0);
++                      if (_activeSearchQuery.isEmpty) {
++                        _loadCurrentPageHadiths();
++                      }
++                    }
++                  : null,
++            ),
++            InkWell(
++              borderRadius: BorderRadius.circular(12),
++              onTap: () => _showHadithPageJumpDialog(totalPages),
++              child: Padding(
++                padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
++                child: Text(
++                  "${isAr ? toArabicDigits(_currentPage) : _currentPage} / ${isAr ? toArabicDigits(totalPages) : totalPages}",
++                  style: TextStyle(
++                    fontSize: 12,
++                    fontWeight: FontWeight.bold,
++                    color: theme.textTheme.bodyLarge?.color,
+                   ),
+                 ),
+               ),
+-              IconButton(
+-                icon: Icon(
+-                  isAr ? Icons.chevron_left : Icons.chevron_right,
+-                  size: 18,
+-                  color: _currentPage < totalPages
+-                      ? Aya.gold
+-                      : theme.disabledColor.withValues(alpha: 0.35),
+-                ),
+-                padding: EdgeInsets.zero,
+-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+-                splashRadius: 16,
+-                tooltip: isAr ? 'الصفحة التالية' : 'Next Page',
+-                onPressed: _currentPage < totalPages
+-                    ? () {
+-                        setState(() => _currentPage++);
+-                        _scrollController.jumpTo(0.0);
+-                        if (_activeSearchQuery.isEmpty) {
+-                          _loadCurrentPageHadiths();
+-                        }
+-                      }
+-                    : null,
++            ),
++            IconButton(
++              icon: Icon(
++                isAr ? Icons.chevron_left : Icons.chevron_right,
++                size: 18,
++                color: _currentPage < totalPages
++                    ? Aya.gold
++                    : theme.disabledColor.withValues(alpha: 0.35),
+               ),
+-            ],
+-          ),
++              padding: EdgeInsets.zero,
++              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
++              splashRadius: 16,
++              tooltip: isAr ? 'الصفحة التالية' : 'Next Page',
++              onPressed: _currentPage < totalPages
++                  ? () {
++                      setState(() => _currentPage++);
++                      _scrollController.jumpTo(0.0);
++                      if (_activeSearchQuery.isEmpty) {
++                        _loadCurrentPageHadiths();
++                      }
++                    }
++                  : null,
++            ),
++          ],
+         ),
+       ),
+     );
+diff --git a/lib/screens/prayer_times_screen.dart b/lib/screens/prayer_times_screen.dart
+index 8eca68a..b0e0032 100644
+--- a/lib/screens/prayer_times_screen.dart
++++ b/lib/screens/prayer_times_screen.dart
+@@ -1227,7 +1227,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
+                             ? Aya.gold.withValues(alpha: 0.10)
+                             : (hasEvent
+                                   ? Aya.gold.withValues(alpha: 0.04)
+-                                  : theme.cardColor.withValues(alpha: 0.5)),
++                                  : Aya.cardFill),
+                         borderRadius: BorderRadius.circular(10),
+                         border: Border.all(
+                           color: isSelected
+diff --git a/lib/screens/settings/settings_about.dart b/lib/screens/settings/settings_about.dart
+index 2cf678a..1e00965 100644
+--- a/lib/screens/settings/settings_about.dart
++++ b/lib/screens/settings/settings_about.dart
+@@ -12,7 +12,7 @@ extension SettingsAboutSection on _SettingsScreenState {
+         title: isAr ? "عن التطبيق والدعم" : "About & Support",
+       ),
+       Card(
+-        color: theme.cardColor.withValues(alpha: 0.7),
++        color: Aya.cardFill,
+         elevation: 0,
+         shape: RoundedRectangleBorder(
+           borderRadius: BorderRadius.circular(16),
+@@ -23,30 +23,27 @@ extension SettingsAboutSection on _SettingsScreenState {
+         ),
+         child: ClipRRect(
+           borderRadius: BorderRadius.circular(16),
+-          child: BackdropFilter(
+-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+-            child: Column(
+-              children: [
+-                ListTile(
+-                  leading: Icon(Icons.info_outline, color: primary),
+-                  title: Text(
+-                    isAr ? "حول تطبيق الندى" : "About Al Nada App",
+-                    style: const TextStyle(fontWeight: FontWeight.bold),
+-                  ),
+-                  subtitle: Text(
+-                    isAr ? "معلومات الإصدار وتفاصيل الحقوق والتطوير" : "App version, licenses, and development credits",
+-                    style: const TextStyle(fontSize: 12),
+-                  ),
+-                  trailing: const Icon(Icons.chevron_right),
+-                  onTap: () {
+-                    Navigator.push(
+-                      context,
+-                      MaterialPageRoute(builder: (context) => const AboutScreen()),
+-                    );
+-                  },
++          child: Column(
++            children: [
++              ListTile(
++                leading: Icon(Icons.info_outline, color: primary),
++                title: Text(
++                  isAr ? "حول تطبيق الندى" : "About Al Nada App",
++                  style: const TextStyle(fontWeight: FontWeight.bold),
+                 ),
+-              ],
+-            ),
++                subtitle: Text(
++                  isAr ? "معلومات الإصدار وتفاصيل الحقوق والتطوير" : "App version, licenses, and development credits",
++                  style: const TextStyle(fontSize: 12),
++                ),
++                trailing: const Icon(Icons.chevron_right),
++                onTap: () {
++                  Navigator.push(
++                    context,
++                    MaterialPageRoute(builder: (context) => const AboutScreen()),
++                  );
++                },
++              ),
++            ],
+           ),
+         ),
+       ),
+diff --git a/lib/screens/settings/settings_appearance.dart b/lib/screens/settings/settings_appearance.dart
+index 52e8608..95ad093 100644
+--- a/lib/screens/settings/settings_appearance.dart
++++ b/lib/screens/settings/settings_appearance.dart
+@@ -33,7 +33,7 @@ extension SettingsAppearanceSection on _SettingsScreenState {
+         title: isAr ? 'التخصيص والمظهر' : 'Personalization',
+       ),
+       Card(
+-        color: theme.cardColor.withValues(alpha: 0.7),
++        color: Aya.cardFill,
+         elevation: 0,
+         shape: RoundedRectangleBorder(
+           borderRadius: BorderRadius.circular(16),
+@@ -44,138 +44,135 @@ extension SettingsAppearanceSection on _SettingsScreenState {
+         ),
+         child: ClipRRect(
+           borderRadius: BorderRadius.circular(16),
+-          child: BackdropFilter(
+-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+-            child: Column(
+-              children: [
+-                // App Language
+-                ListTile(
+-                  leading: Icon(Icons.language, color: primary),
+-                  title: Text(isAr ? 'لغة التطبيق' : 'App Language'),
+-                  trailing: SettingsValueChip<String>(
+-                    value: TranslationService.currentLanguage,
+-                    label: isAr ? 'اختر لغة التطبيق' : 'Select App Language',
+-                    items: const [
+-                      DropdownMenuItem(value: 'ar', child: Text('العربية')),
+-                      DropdownMenuItem(value: 'en', child: Text('English')),
+-                    ],
+-                    onChanged: (val) {
+-                      if (val != null) {
+-                        _changeLanguage(val);
+-                      }
+-                    },
+-                  ),
+-                ),
+-                Divider(
+-                  height: 1,
+-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++          child: Column(
++            children: [
++              // App Language
++              ListTile(
++                leading: Icon(Icons.language, color: primary),
++                title: Text(isAr ? 'لغة التطبيق' : 'App Language'),
++                trailing: SettingsValueChip<String>(
++                  value: TranslationService.currentLanguage,
++                  label: isAr ? 'اختر لغة التطبيق' : 'Select App Language',
++                  items: const [
++                    DropdownMenuItem(value: 'ar', child: Text('العربية')),
++                    DropdownMenuItem(value: 'en', child: Text('English')),
++                  ],
++                  onChanged: (val) {
++                    if (val != null) {
++                      _changeLanguage(val);
++                    }
++                  },
+                 ),
++              ),
++              Divider(
++                height: 1,
++                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++              ),
+ 
+-                // Quran Font
+-                ListTile(
+-                  leading: Icon(Icons.font_download_outlined, color: primary),
+-                  title: Text(TranslationService.t('quran_font')),
+-                  subtitle: Text(TranslationService.t('quran_font_sub')),
+-                  trailing: SettingsValueChip<String>(
+-                    value: _quranFont,
+-                    label: isAr ? 'خط المصحف' : 'Quran Font',
+-                    items: [
+-                      DropdownMenuItem(
+-                        value: 'font-scheherazade',
+-                        child: Text(isAr ? "خط شهرزاد" : "Scheherazade Font"),
+-                      ),
+-                      DropdownMenuItem(
+-                        value: 'font-amiri',
+-                        child: Text(isAr ? "الخط الأميري" : "Amiri Font"),
+-                      ),
+-                    ],
+-                    onChanged: (val) {
+-                      if (val != null) {
+-                        _changeFont(val);
+-                      }
+-                    },
+-                  ),
+-                ),
+-                Divider(
+-                  height: 1,
+-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++              // Quran Font
++              ListTile(
++                leading: Icon(Icons.font_download_outlined, color: primary),
++                title: Text(TranslationService.t('quran_font')),
++                subtitle: Text(TranslationService.t('quran_font_sub')),
++                trailing: SettingsValueChip<String>(
++                  value: _quranFont,
++                  label: isAr ? 'خط المصحف' : 'Quran Font',
++                  items: [
++                    DropdownMenuItem(
++                      value: 'font-scheherazade',
++                      child: Text(isAr ? "خط شهرزاد" : "Scheherazade Font"),
++                    ),
++                    DropdownMenuItem(
++                      value: 'font-amiri',
++                      child: Text(isAr ? "الخط الأميري" : "Amiri Font"),
++                    ),
++                  ],
++                  onChanged: (val) {
++                    if (val != null) {
++                      _changeFont(val);
++                    }
++                  },
+                 ),
++              ),
++              Divider(
++                height: 1,
++                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++              ),
+ 
+-                // First Day of Week
+-                ListTile(
+-                  leading: Icon(Icons.today_outlined, color: primary),
+-                  title: Text(isAr ? 'أول يوم في الأسبوع' : 'First Day of the Week'),
+-                  trailing: SettingsValueChip<int>(
+-                    value: _firstDayOfWeek,
+-                    label: isAr ? 'أول يوم في الأسبوع' : 'First Day of Week',
+-                    items: [
+-                      DropdownMenuItem(value: 6, child: Text(isAr ? 'السبت' : 'Saturday')),
+-                      DropdownMenuItem(value: 7, child: Text(isAr ? 'الأحد' : 'Sunday')),
+-                      DropdownMenuItem(value: 1, child: Text(isAr ? 'الإثنين' : 'Monday')),
+-                    ],
+-                    onChanged: (val) {
+-                      if (val != null) {
+-                        _changeFirstDayOfWeek(val);
+-                      }
+-                    },
+-                  ),
+-                ),
+-                Divider(
+-                  height: 1,
+-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++              // First Day of Week
++              ListTile(
++                leading: Icon(Icons.today_outlined, color: primary),
++                title: Text(isAr ? 'أول يوم في الأسبوع' : 'First Day of the Week'),
++                trailing: SettingsValueChip<int>(
++                  value: _firstDayOfWeek,
++                  label: isAr ? 'أول يوم في الأسبوع' : 'First Day of Week',
++                  items: [
++                    DropdownMenuItem(value: 6, child: Text(isAr ? 'السبت' : 'Saturday')),
++                    DropdownMenuItem(value: 7, child: Text(isAr ? 'الأحد' : 'Sunday')),
++                    DropdownMenuItem(value: 1, child: Text(isAr ? 'الإثنين' : 'Monday')),
++                  ],
++                  onChanged: (val) {
++                    if (val != null) {
++                      _changeFirstDayOfWeek(val);
++                    }
++                  },
+                 ),
++              ),
++              Divider(
++                height: 1,
++                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++              ),
+ 
+-                // 24h Clock Format
+-                SwitchListTile(
+-                  secondary: Icon(Icons.schedule, color: primary),
+-                  title: Text(
+-                    isAr ? "تنسيق الوقت ٢٤ ساعة" : "24-Hour Time Format",
+-                  ),
+-                  subtitle: Text(
+-                    isAr
+-                        ? "عرض أوقات الصلاة بتنسيق ٢٤ ساعة بدلاً من ١٢ ساعة"
+-                        : "Display prayer times in 24h format instead of 12h",
+-                  ),
+-                  activeColor: primary,
+-                  value: _use24hFormat,
+-                  onChanged: _toggleUse24hFormat,
++              // 24h Clock Format
++              SwitchListTile(
++                secondary: Icon(Icons.schedule, color: primary),
++                title: Text(
++                  isAr ? "تنسيق الوقت ٢٤ ساعة" : "24-Hour Time Format",
+                 ),
+-                Divider(
+-                  height: 1,
+-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++                subtitle: Text(
++                  isAr
++                      ? "عرض أوقات الصلاة بتنسيق ٢٤ ساعة بدلاً من ١٢ ساعة"
++                      : "Display prayer times in 24h format instead of 12h",
+                 ),
++                activeColor: primary,
++                value: _use24hFormat,
++                onChanged: _toggleUse24hFormat,
++              ),
++              Divider(
++                height: 1,
++                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++              ),
+ 
+-                // Swipe Navigation
+-                SwitchListTile(
+-                  secondary: Icon(Icons.swipe_outlined, color: primary),
+-                  title: Text(
+-                    isAr ? "سحب الشاشة للانتقال بين السور" : "Swipe to Navigate Surahs",
+-                  ),
+-                  subtitle: Text(
+-                    isAr
+-                        ? "اسحب لليمين أو اليسار للانتقال إلى السورة التالية أو السابقة"
+-                        : "Swipe left or right to read the previous or next Surah",
+-                  ),
+-                  activeColor: primary,
+-                  value: _swipeSurahNavigation,
+-                  onChanged: _toggleSwipeSurahNavigation,
++              // Swipe Navigation
++              SwitchListTile(
++                secondary: Icon(Icons.swipe_outlined, color: primary),
++                title: Text(
++                  isAr ? "سحب الشاشة للانتقال بين السور" : "Swipe to Navigate Surahs",
+                 ),
+-                Divider(
+-                  height: 1,
+-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++                subtitle: Text(
++                  isAr
++                      ? "اسحب لليمين أو اليسار للانتقال إلى السورة التالية أو السابقة"
++                      : "Swipe left or right to read the previous or next Surah",
+                 ),
++                activeColor: primary,
++                value: _swipeSurahNavigation,
++                onChanged: _toggleSwipeSurahNavigation,
++              ),
++              Divider(
++                height: 1,
++                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++              ),
+ 
+-                // Keep Screen Awake
+-                SwitchListTile(
+-                  secondary: Icon(Icons.screen_lock_portrait_outlined, color: theme.colorScheme.primary),
+-                  title: Text(TranslationService.t('wake_lock')),
+-                  subtitle: Text(TranslationService.t('wake_lock_sub')),
+-                  activeColor: theme.colorScheme.primary,
+-                  value: _keepScreenAwake,
+-                  onChanged: _toggleKeepScreenAwake,
+-                ),
+-              ],
+-            ),
++              // Keep Screen Awake
++              SwitchListTile(
++                secondary: Icon(Icons.screen_lock_portrait_outlined, color: theme.colorScheme.primary),
++                title: Text(TranslationService.t('wake_lock')),
++                subtitle: Text(TranslationService.t('wake_lock_sub')),
++                activeColor: theme.colorScheme.primary,
++                value: _keepScreenAwake,
++                onChanged: _toggleKeepScreenAwake,
++              ),
++            ],
+           ),
+         ),
+       ),
+diff --git a/lib/screens/settings/settings_audio.dart b/lib/screens/settings/settings_audio.dart
+index 2feaca9..b491ab3 100644
+--- a/lib/screens/settings/settings_audio.dart
++++ b/lib/screens/settings/settings_audio.dart
+@@ -12,7 +12,7 @@ extension SettingsAudioSection on _SettingsScreenState {
+         title: isAr ? 'القرآن والتلاوة والصوت' : 'Quran, Audio & Reading',
+       ),
+       Card(
+-        color: theme.cardColor.withValues(alpha: 0.7),
++        color: Aya.cardFill,
+         elevation: 0,
+         shape: RoundedRectangleBorder(
+           borderRadius: BorderRadius.circular(16),
+@@ -23,189 +23,186 @@ extension SettingsAudioSection on _SettingsScreenState {
+         ),
+         child: ClipRRect(
+           borderRadius: BorderRadius.circular(16),
+-          child: BackdropFilter(
+-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+-            child: Column(
+-              children: [
+-                // Qira'at Recitations Tile
+-                ListTile(
+-                  leading: Icon(Icons.record_voice_over_outlined, color: primary),
+-                  title: Text(
+-                    isAr ? 'تلاوات القراءات' : "Qira'at Recitations",
+-                  ),
+-                  subtitle: Text(
+-                    isAr
+-                        ? 'الاستماع للروايات المختلفة مثل ورش وقالون'
+-                        : 'Listen to different readings like Warsh and Qalun',
+-                  ),
+-                  trailing: const Icon(Icons.chevron_right),
+-                  onTap: () {
+-                    Navigator.push(
+-                      context,
+-                      MaterialPageRoute(
+-                        builder: (context) => const QiraatScreen(),
+-                      ),
+-                    );
+-                  },
++          child: Column(
++            children: [
++              // Qira'at Recitations Tile
++              ListTile(
++                leading: Icon(Icons.record_voice_over_outlined, color: primary),
++                title: Text(
++                  isAr ? 'تلاوات القراءات' : "Qira'at Recitations",
+                 ),
+-                Divider(
+-                  height: 1,
+-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++                subtitle: Text(
++                  isAr
++                      ? 'الاستماع للروايات المختلفة مثل ورش وقالون'
++                      : 'Listen to different readings like Warsh and Qalun',
+                 ),
++                trailing: const Icon(Icons.chevron_right),
++                onTap: () {
++                  Navigator.push(
++                    context,
++                    MaterialPageRoute(
++                      builder: (context) => const QiraatScreen(),
++                    ),
++                  );
++                },
++              ),
++              Divider(
++                height: 1,
++                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++              ),
+ 
+-                // Quran Downloads Tile
+-                ListTile(
+-                  leading: Icon(Icons.download_for_offline_outlined, color: primary),
+-                  title: Text(TranslationService.t('quran_downloads')),
+-                  subtitle: Text(TranslationService.t('quran_downloads_sub')),
+-                  trailing: const Icon(Icons.chevron_right),
+-                  onTap: () {
+-                    Navigator.push(
+-                      context,
+-                      MaterialPageRoute(
+-                        builder: (context) => QuranDownloadScreen(storage: widget.storage),
+-                      ),
+-                    );
+-                  },
+-                ),
+-                Divider(
+-                  height: 1,
+-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
+-                ),
++              // Quran Downloads Tile
++              ListTile(
++                leading: Icon(Icons.download_for_offline_outlined, color: primary),
++                title: Text(TranslationService.t('quran_downloads')),
++                subtitle: Text(TranslationService.t('quran_downloads_sub')),
++                trailing: const Icon(Icons.chevron_right),
++                onTap: () {
++                  Navigator.push(
++                    context,
++                    MaterialPageRoute(
++                      builder: (context) => QuranDownloadScreen(storage: widget.storage),
++                    ),
++                  );
++                },
++              ),
++              Divider(
++                height: 1,
++                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++              ),
+ 
+-                // Continuous Recitation
+-                SwitchListTile(
+-                  secondary: Icon(Icons.play_circle_outline, color: primary),
+-                  title: Text(TranslationService.t('continuous_rec_label')),
+-                  subtitle: Text(TranslationService.t('continuous_rec_sub')),
+-                  activeColor: primary,
+-                  value: _continuousPlay,
+-                  onChanged: _toggleContinuousPlay,
+-                ),
+-                Divider(
+-                  height: 1,
+-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++              // Continuous Recitation
++              SwitchListTile(
++                secondary: Icon(Icons.play_circle_outline, color: primary),
++                title: Text(TranslationService.t('continuous_rec_label')),
++                subtitle: Text(TranslationService.t('continuous_rec_sub')),
++                activeColor: primary,
++                value: _continuousPlay,
++                onChanged: _toggleContinuousPlay,
++              ),
++              Divider(
++                height: 1,
++                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++              ),
++              SwitchListTile(
++                secondary: Icon(Icons.border_clear_outlined, color: primary),
++                title: Text(
++                  isAr ? "إخفاء حدود القراءة المتواصلة" : "Hide Continuous Mode Borders",
+                 ),
+-                SwitchListTile(
+-                  secondary: Icon(Icons.border_clear_outlined, color: primary),
+-                  title: Text(
+-                    isAr ? "إخفاء حدود القراءة المتواصلة" : "Hide Continuous Mode Borders",
+-                  ),
+-                  subtitle: Text(
+-                    isAr
+-                        ? "إزالة الحواف والظلال لتصبح الصفحات متصلة تماماً"
+-                        : "Remove section borders and shadows for seamless reading",
+-                  ),
+-                  activeColor: primary,
+-                  value: _hideContinuousBorders,
+-                  onChanged: _toggleHideContinuousBorders,
+-                ),
+-                Divider(
+-                  height: 1,
+-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++                subtitle: Text(
++                  isAr
++                      ? "إزالة الحواف والظلال لتصبح الصفحات متصلة تماماً"
++                      : "Remove section borders and shadows for seamless reading",
+                 ),
++                activeColor: primary,
++                value: _hideContinuousBorders,
++                onChanged: _toggleHideContinuousBorders,
++              ),
++              Divider(
++                height: 1,
++                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++              ),
+ 
+-                // Auto-Bookmark
+-                SwitchListTile(
+-                  secondary: Icon(Icons.bookmark_add_outlined, color: primary),
+-                  title: Text(
+-                    isAr ? "حفظ المرجعية تلقائياً" : "Auto-Bookmark on Play",
+-                  ),
+-                  subtitle: Text(
+-                    isAr
+-                        ? "حفظ الآية الحالية كعلامة مرجعية تلقائياً عند البدء بتشغيل التلاوة"
+-                        : "Automatically save current verse as bookmark when playback starts",
+-                  ),
+-                  activeColor: primary,
+-                  value: _autoBookmark,
+-                  onChanged: _toggleAutoBookmark,
++              // Auto-Bookmark
++              SwitchListTile(
++                secondary: Icon(Icons.bookmark_add_outlined, color: primary),
++                title: Text(
++                  isAr ? "حفظ المرجعية تلقائياً" : "Auto-Bookmark on Play",
+                 ),
+-                Divider(
+-                  height: 1,
+-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++                subtitle: Text(
++                  isAr
++                      ? "حفظ الآية الحالية كعلامة مرجعية تلقائياً عند البدء بتشغيل التلاوة"
++                      : "Automatically save current verse as bookmark when playback starts",
+                 ),
++                activeColor: primary,
++                value: _autoBookmark,
++                onChanged: _toggleAutoBookmark,
++              ),
++              Divider(
++                height: 1,
++                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++              ),
+ 
+-                // Immersive Reader
+-                SwitchListTile(
+-                  secondary: Icon(Icons.fullscreen_outlined, color: primary),
+-                  title: Text(
+-                    isAr ? "وضع القارئ الغامر" : "Immersive Reader Mode",
+-                  ),
+-                  subtitle: Text(
+-                    isAr
+-                        ? "إخفاء أشرطة النظام أثناء قراءة القرآن لتقليل التشتيت"
+-                        : "Hide status and navigation bars while reading",
+-                  ),
+-                  activeColor: primary,
+-                  value: _immersiveReader,
+-                  onChanged: _toggleImmersiveReader,
++              // Immersive Reader
++              SwitchListTile(
++                secondary: Icon(Icons.fullscreen_outlined, color: primary),
++                title: Text(
++                  isAr ? "وضع القارئ الغامر" : "Immersive Reader Mode",
+                 ),
+-                Divider(
+-                  height: 1,
+-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++                subtitle: Text(
++                  isAr
++                      ? "إخفاء أشرطة النظام أثناء قراءة القرآن لتقليل التشتيت"
++                      : "Hide status and navigation bars while reading",
+                 ),
++                activeColor: primary,
++                value: _immersiveReader,
++                onChanged: _toggleImmersiveReader,
++              ),
++              Divider(
++                height: 1,
++                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++              ),
+ 
+-                // Refresh Reciters List
+-                ValueListenableBuilder<bool>(
+-                  valueListenable: RecitersCacheService.loadingNotifier,
+-                  builder: (context, loading, _) {
+-                    return ListTile(
+-                      leading: loading
+-                          ? SizedBox(
+-                              width: 24,
+-                              height: 24,
+-                              child: CircularProgressIndicator(
+-                                strokeWidth: 2,
+-                                color: primary,
+-                              ),
+-                            )
+-                          : Icon(Icons.refresh, color: primary),
+-                      title: Text(
+-                        isAr ? 'تحديث قائمة القراء' : 'Refresh Reciters List',
+-                      ),
+-                      subtitle: Text(
+-                        isAr
+-                            ? 'جلب أحدث قائمة القراء من الخادم'
+-                            : 'Fetch the latest reciter list from the server',
+-                      ),
+-                      onTap: loading
+-                          ? null
+-                          : () async {
+-                              final messenger = ScaffoldMessenger.of(context);
+-                              try {
+-                                await RecitersCacheService.refresh();
+-                                if (mounted) {
+-                                  messenger.showSnackBar(
+-                                    SnackBar(
+-                                      content: Text(
+-                                        isAr
+-                                            ? 'تم تحديث قائمة القراء بنجاح'
+-                                            : 'Reciters list refreshed successfully',
+-                                      ),
+-                                      backgroundColor: Colors.green,
++              // Refresh Reciters List
++              ValueListenableBuilder<bool>(
++                valueListenable: RecitersCacheService.loadingNotifier,
++                builder: (context, loading, _) {
++                  return ListTile(
++                    leading: loading
++                        ? SizedBox(
++                            width: 24,
++                            height: 24,
++                            child: CircularProgressIndicator(
++                              strokeWidth: 2,
++                              color: primary,
++                            ),
++                          )
++                        : Icon(Icons.refresh, color: primary),
++                    title: Text(
++                      isAr ? 'تحديث قائمة القراء' : 'Refresh Reciters List',
++                    ),
++                    subtitle: Text(
++                      isAr
++                          ? 'جلب أحدث قائمة القراء من الخادم'
++                          : 'Fetch the latest reciter list from the server',
++                    ),
++                    onTap: loading
++                        ? null
++                        : () async {
++                            final messenger = ScaffoldMessenger.of(context);
++                            try {
++                              await RecitersCacheService.refresh();
++                              if (mounted) {
++                                messenger.showSnackBar(
++                                  SnackBar(
++                                    content: Text(
++                                      isAr
++                                          ? 'تم تحديث قائمة القراء بنجاح'
++                                          : 'Reciters list refreshed successfully',
+                                     ),
+-                                  );
+-                                }
+-                              } catch (_) {
+-                                if (mounted) {
+-                                  messenger.showSnackBar(
+-                                    SnackBar(
+-                                      content: Text(
+-                                        isAr
+-                                            ? 'فشل تحديث قائمة القراء'
+-                                            : 'Failed to refresh reciters list',
+-                                      ),
+-                                      backgroundColor: Colors.redAccent,
++                                    backgroundColor: Colors.green,
++                                  ),
++                                );
++                              }
++                            } catch (_) {
++                              if (mounted) {
++                                messenger.showSnackBar(
++                                  SnackBar(
++                                    content: Text(
++                                      isAr
++                                          ? 'فشل تحديث قائمة القراء'
++                                          : 'Failed to refresh reciters list',
+                                     ),
+-                                  );
+-                                }
++                                    backgroundColor: Colors.redAccent,
++                                  ),
++                                );
+                               }
+-                            },
+-                    );
+-                  },
+-                ),
+-              ],
+-            ),
++                            }
++                          },
++                  );
++                },
++              ),
++            ],
+           ),
+         ),
+       ),
+diff --git a/lib/screens/settings/settings_backup.dart b/lib/screens/settings/settings_backup.dart
+index 1cb281b..91dde3f 100644
+--- a/lib/screens/settings/settings_backup.dart
++++ b/lib/screens/settings/settings_backup.dart
+@@ -13,7 +13,7 @@ extension SettingsBackupSection on _SettingsScreenState {
+         title: isArabic ? "إدارة البيانات والنسخ الاحتياطي" : "Data & Backup Management",
+       ),
+       Card(
+-        color: theme.cardColor.withValues(alpha: 0.7),
++        color: Aya.cardFill,
+         elevation: 0,
+         shape: RoundedRectangleBorder(
+           borderRadius: BorderRadius.circular(16),
+@@ -24,85 +24,162 @@ extension SettingsBackupSection on _SettingsScreenState {
+         ),
+         child: ClipRRect(
+           borderRadius: BorderRadius.circular(16),
+-          child: BackdropFilter(
+-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+-            child: Column(
+-              children: [
+-                ListTile(
+-                  leading: Icon(Icons.upload_outlined, color: primary),
+-                  title: Text(isArabic ? "تصدير البيانات" : "Export Data"),
+-                  subtitle: Text(
+-                    isArabic
+-                        ? "مشاركة نسخة احتياطية من الإشارات والإعدادات"
+-                        : "Share backup of bookmarks, settings & tracker",
+-                    style: const TextStyle(fontSize: 12),
+-                  ),
+-                  onTap: () async {
+-                    try {
+-                      await BackupService.shareBackup();
+-                    } catch (e) {
++          child: Column(
++            children: [
++              ListTile(
++                leading: Icon(Icons.upload_outlined, color: primary),
++                title: Text(isArabic ? "تصدير البيانات" : "Export Data"),
++                subtitle: Text(
++                  isArabic
++                      ? "مشاركة نسخة احتياطية من الإشارات والإعدادات"
++                      : "Share backup of bookmarks, settings & tracker",
++                  style: const TextStyle(fontSize: 12),
++                ),
++                onTap: () async {
++                  try {
++                    await BackupService.shareBackup();
++                  } catch (e) {
++                    if (mounted) {
++                      ScaffoldMessenger.of(context).showSnackBar(
++                        SnackBar(content: Text('${isArabic ? "فشل" : "Failed"}: $e')),
++                      );
++                    }
++                  }
++                },
++              ),
++              Divider(
++                height: 1,
++                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++              ),
++              ListTile(
++                leading: Icon(Icons.download_outlined, color: primary),
++                title: Text(isArabic ? "استيراد البيانات" : "Import Data"),
++                subtitle: Text(
++                  isArabic
++                      ? "استعادة من نسخة احتياطية سابقة"
++                      : "Restore from a previous backup",
++                  style: const TextStyle(fontSize: 12),
++                ),
++                onTap: () async {
++                  try {
++                    final path = await _platform
++                        .invokeMethod<String?>('pickFile');
++                    if (path == null || path.isEmpty) return;
++
++                    final content =
++                        await BackupService.readBackupFromPath(path);
++                    if (content == null) {
+                       if (mounted) {
+                         ScaffoldMessenger.of(context).showSnackBar(
+-                          SnackBar(content: Text('${isArabic ? "فشل" : "Failed"}: $e')),
++                          SnackBar(
++                            content: Text(
++                              isArabic
++                                  ? "تعذر فتح الملف. تأكد أنه ملف JSON صالح."
++                                  : "Could not open file. Make sure it's a valid JSON.",
++                            ),
++                          ),
+                         );
+                       }
++                      return;
+                     }
+-                  },
+-                ),
+-                Divider(
+-                  height: 1,
+-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++
++                    final data =
++                        jsonDecode(content) as Map<String, dynamic>;
++                    final count = await BackupService.importData(data);
++                    TranslationService.setLanguage(
++                      widget.storage.getString('lang_code', defaultValue: 'ar'),
++                    );
++                    await _rescheduleAlarms();
++                    await NotificationService().scheduleDailyReminders(
++                      widget.storage,
++                    );
++                    if (mounted) {
++                      widget.onThemeChanged();
++                      ScaffoldMessenger.of(context).showSnackBar(
++                        SnackBar(
++                          content: Text(
++                            isArabic
++                                ? "✅ تم استيراد $count عنصر بنجاح"
++                                : "✅ $count items imported successfully",
++                          ),
++                          backgroundColor: Colors.teal,
++                        ),
++                      );
++                    }
++                  } catch (e) {
++                    if (mounted) {
++                      ScaffoldMessenger.of(context).showSnackBar(
++                        SnackBar(
++                          content: Text(
++                            '${isArabic ? "فشل" : "Failed"}: $e',
++                          ),
++                        ),
++                      );
++                    }
++                  }
++                },
++              ),
++              Divider(
++                height: 1,
++                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++              ),
++              ListTile(
++                leading: Icon(Icons.cleaning_services_outlined, color: primary),
++                title: Text(isArabic ? "إدارة التخزين والتخزين المؤقت" : "Storage & Cache Management"),
++                subtitle: Text(
++                  isArabic
++                      ? "مسح الملفات المؤقتة وذاكرة التخزين التلقائية"
++                      : "Clear temporary audio & system cache files",
++                  style: const TextStyle(fontSize: 12),
+                 ),
+-                ListTile(
+-                  leading: Icon(Icons.download_outlined, color: primary),
+-                  title: Text(isArabic ? "استيراد البيانات" : "Import Data"),
+-                  subtitle: Text(
+-                    isArabic
+-                        ? "استعادة من نسخة احتياطية سابقة"
+-                        : "Restore from a previous backup",
+-                    style: const TextStyle(fontSize: 12),
+-                  ),
+-                  onTap: () async {
++                onTap: () async {
++                  final confirm = await showDialog<bool>(
++                    context: context,
++                    builder: (ctx) => AlertDialog(
++                      backgroundColor: Theme.of(context).cardColor,
++                      title: Text(
++                        isArabic ? "مسح ذاكرة التخزين؟" : "Clear Cache?",
++                        style: const TextStyle(
++                          fontWeight: FontWeight.bold,
++                        ),
++                      ),
++                      content: Text(
++                        isArabic
++                            ? "سيتم حذف الملفات المؤقتة فقط. لن تفقد إشاراتك أو إعداداتك."
++                            : "This will only delete temporary files. Your bookmarks and settings will remain safe.",
++                      ),
++                      actions: [
++                        TextButton(
++                          onPressed: () => Navigator.pop(ctx, false),
++                          child: Text(TranslationService.t('cancel')),
++                        ),
++                        ElevatedButton(
++                          onPressed: () => Navigator.pop(ctx, true),
++                          child: Text(
++                            isArabic ? "مسح" : "Clear",
++                          ),
++                        ),
++                      ],
++                    ),
++                  );
++                  if (confirm == true) {
+                     try {
+-                      final path = await _platform
+-                          .invokeMethod<String?>('pickFile');
+-                      if (path == null || path.isEmpty) return;
+-
+-                      final content =
+-                          await BackupService.readBackupFromPath(path);
+-                      if (content == null) {
+-                        if (mounted) {
+-                          ScaffoldMessenger.of(context).showSnackBar(
+-                            SnackBar(
+-                              content: Text(
+-                                isArabic
+-                                    ? "تعذر فتح الملف. تأكد أنه ملف JSON صالح."
+-                                    : "Could not open file. Make sure it's a valid JSON.",
+-                              ),
+-                            ),
+-                          );
++                      final tempDir = await getTemporaryDirectory();
++                      if (await tempDir.exists()) {
++                        final entities = tempDir.listSync();
++                        for (final entity in entities) {
++                          try {
++                            entity.deleteSync(recursive: true);
++                          } catch (_) {}
+                         }
+-                        return;
+                       }
+-
+-                      final data =
+-                          jsonDecode(content) as Map<String, dynamic>;
+-                      final count = await BackupService.importData(data);
+-                      TranslationService.setLanguage(
+-                        widget.storage.getString('lang_code', defaultValue: 'ar'),
+-                      );
+-                      await _rescheduleAlarms();
+-                      await NotificationService().scheduleDailyReminders(
+-                        widget.storage,
+-                      );
+                       if (mounted) {
+-                        widget.onThemeChanged();
+                         ScaffoldMessenger.of(context).showSnackBar(
+                           SnackBar(
+                             content: Text(
+                               isArabic
+-                                  ? "✅ تم استيراد $count عنصر بنجاح"
+-                                  : "✅ $count items imported successfully",
++                                  ? "✅ تم مسح ذاكرة التخزين المؤقت."
++                                  : "✅ Temporary cache cleared.",
+                             ),
+                             backgroundColor: Colors.teal,
+                           ),
+@@ -112,95 +189,15 @@ extension SettingsBackupSection on _SettingsScreenState {
+                       if (mounted) {
+                         ScaffoldMessenger.of(context).showSnackBar(
+                           SnackBar(
+-                            content: Text(
+-                              '${isArabic ? "فشل" : "Failed"}: $e',
+-                            ),
++                            content: Text('${isArabic ? "فشل" : "Failed"}: $e'),
+                           ),
+                         );
+                       }
+                     }
+-                  },
+-                ),
+-                Divider(
+-                  height: 1,
+-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
+-                ),
+-                ListTile(
+-                  leading: Icon(Icons.cleaning_services_outlined, color: primary),
+-                  title: Text(isArabic ? "إدارة التخزين والتخزين المؤقت" : "Storage & Cache Management"),
+-                  subtitle: Text(
+-                    isArabic
+-                        ? "مسح الملفات المؤقتة وذاكرة التخزين التلقائية"
+-                        : "Clear temporary audio & system cache files",
+-                    style: const TextStyle(fontSize: 12),
+-                  ),
+-                  onTap: () async {
+-                    final confirm = await showDialog<bool>(
+-                      context: context,
+-                      builder: (ctx) => AlertDialog(
+-                        backgroundColor: Theme.of(context).cardColor,
+-                        title: Text(
+-                          isArabic ? "مسح ذاكرة التخزين؟" : "Clear Cache?",
+-                          style: const TextStyle(
+-                            fontWeight: FontWeight.bold,
+-                          ),
+-                        ),
+-                        content: Text(
+-                          isArabic
+-                              ? "سيتم حذف الملفات المؤقتة فقط. لن تفقد إشاراتك أو إعداداتك."
+-                              : "This will only delete temporary files. Your bookmarks and settings will remain safe.",
+-                        ),
+-                        actions: [
+-                          TextButton(
+-                            onPressed: () => Navigator.pop(ctx, false),
+-                            child: Text(TranslationService.t('cancel')),
+-                          ),
+-                          ElevatedButton(
+-                            onPressed: () => Navigator.pop(ctx, true),
+-                            child: Text(
+-                              isArabic ? "مسح" : "Clear",
+-                            ),
+-                          ),
+-                        ],
+-                      ),
+-                    );
+-                    if (confirm == true) {
+-                      try {
+-                        final tempDir = await getTemporaryDirectory();
+-                        if (await tempDir.exists()) {
+-                          final entities = tempDir.listSync();
+-                          for (final entity in entities) {
+-                            try {
+-                              entity.deleteSync(recursive: true);
+-                            } catch (_) {}
+-                          }
+-                        }
+-                        if (mounted) {
+-                          ScaffoldMessenger.of(context).showSnackBar(
+-                            SnackBar(
+-                              content: Text(
+-                                isArabic
+-                                    ? "✅ تم مسح ذاكرة التخزين المؤقت."
+-                                    : "✅ Temporary cache cleared.",
+-                              ),
+-                              backgroundColor: Colors.teal,
+-                            ),
+-                          );
+-                        }
+-                      } catch (e) {
+-                        if (mounted) {
+-                          ScaffoldMessenger.of(context).showSnackBar(
+-                            SnackBar(
+-                              content: Text('${isArabic ? "فشل" : "Failed"}: $e'),
+-                            ),
+-                          );
+-                        }
+-                      }
+-                    }
+-                  },
+-                ),
+-              ],
+-            ),
++                  }
++                },
++              ),
++            ],
+           ),
+         ),
+       ),
+diff --git a/lib/screens/settings/settings_calculations.dart b/lib/screens/settings/settings_calculations.dart
+index 9b3c62d..bbddbf6 100644
+--- a/lib/screens/settings/settings_calculations.dart
++++ b/lib/screens/settings/settings_calculations.dart
+@@ -13,7 +13,7 @@ extension SettingsCalculationsSection on _SettingsScreenState {
+         title: isAr ? 'مواقيت الصلاة والحساب' : 'Prayer Times & Calculation',
+       ),
+       Card(
+-        color: theme.cardColor.withValues(alpha: 0.7),
++        color: Aya.cardFill,
+         elevation: 0,
+         shape: RoundedRectangleBorder(
+           borderRadius: BorderRadius.circular(16),
+@@ -25,272 +25,269 @@ extension SettingsCalculationsSection on _SettingsScreenState {
+         ),
+         child: ClipRRect(
+           borderRadius: BorderRadius.circular(16),
+-          child: BackdropFilter(
+-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+-            child: Column(
+-              children: [
+-                // Calculation Method
+-                ListTile(
+-                  leading: Icon(Icons.calculate_outlined, color: primary),
+-                  title: Text(TranslationService.t('calc_method')),
+-                  subtitle: Text(
+-                    _calcMethod == 0
+-                        ? (isAr
+-                              ? 'تلقائي: ${_getSmartMethodName(isAr)}'
+-                              : 'Auto: ${_getSmartMethodName(isAr)}')
+-                        : _calcMethod == -1
+-                        ? (isAr
+-                              ? 'فجر: ${_customFajrAngle.toStringAsFixed(1)}° • عشاء: ${_customIshaAngle.toStringAsFixed(1)}°'
+-                              : 'Fajr: ${_customFajrAngle.toStringAsFixed(1)}° • Isha: ${_customIshaAngle.toStringAsFixed(1)}°')
+-                        : TranslationService.t('calc_settings'),
+-                  ),
+-                  trailing: SettingsValueChip<int>(
+-                    value: _calcMethod,
+-                    label: isAr ? 'طريقة الحساب' : 'Calculation Method',
+-                    items: [
+-                      DropdownMenuItem(
+-                        value: 0,
+-                        child: Text(
+-                          isAr
+-                              ? "تلقائي (حسب الموقع)"
+-                              : "Auto (Based on Location)",
+-                        ),
+-                      ),
+-                      DropdownMenuItem(
+-                        value: 1,
+-                        child: Text(
+-                          isAr
+-                              ? "جامعة العلوم الإسلامية بكراتشي"
+-                              : "Karachi (UISK)",
+-                        ),
+-                      ),
+-                      DropdownMenuItem(
+-                        value: 2,
+-                        child: Text(
+-                          isAr
+-                              ? "أمريكا الشمالية (ISNA)"
+-                              : "ISNA (North America)",
+-                        ),
++          child: Column(
++            children: [
++              // Calculation Method
++              ListTile(
++                leading: Icon(Icons.calculate_outlined, color: primary),
++                title: Text(TranslationService.t('calc_method')),
++                subtitle: Text(
++                  _calcMethod == 0
++                      ? (isAr
++                            ? 'تلقائي: ${_getSmartMethodName(isAr)}'
++                            : 'Auto: ${_getSmartMethodName(isAr)}')
++                      : _calcMethod == -1
++                      ? (isAr
++                            ? 'فجر: ${_customFajrAngle.toStringAsFixed(1)}° • عشاء: ${_customIshaAngle.toStringAsFixed(1)}°'
++                            : 'Fajr: ${_customFajrAngle.toStringAsFixed(1)}° • Isha: ${_customIshaAngle.toStringAsFixed(1)}°')
++                      : TranslationService.t('calc_settings'),
++                ),
++                trailing: SettingsValueChip<int>(
++                  value: _calcMethod,
++                  label: isAr ? 'طريقة الحساب' : 'Calculation Method',
++                  items: [
++                    DropdownMenuItem(
++                      value: 0,
++                      child: Text(
++                        isAr
++                            ? "تلقائي (حسب الموقع)"
++                            : "Auto (Based on Location)",
+                       ),
+-                      DropdownMenuItem(
+-                        value: 3,
+-                        child: Text(
+-                          isAr
+-                              ? "رابطة العالم الإسلامي"
+-                              : "Muslim World League",
+-                        ),
++                    ),
++                    DropdownMenuItem(
++                      value: 1,
++                      child: Text(
++                        isAr
++                            ? "جامعة العلوم الإسلامية بكراتشي"
++                            : "Karachi (UISK)",
+                       ),
+-                      DropdownMenuItem(
+-                        value: 4,
+-                        child: Text(
+-                          isAr
+-                              ? "جامعة أم القرى (مكة)"
+-                              : "Umm Al-Qura (Makkah)",
+-                        ),
++                    ),
++                    DropdownMenuItem(
++                      value: 2,
++                      child: Text(
++                        isAr
++                            ? "أمريكا الشمالية (ISNA)"
++                            : "ISNA (North America)",
+                       ),
+-                      DropdownMenuItem(
+-                        value: 5,
+-                        child: Text(
+-                          isAr
+-                              ? "الهيئة المصرية العامة للمساحة"
+-                              : "Egyptian Survey",
+-                        ),
++                    ),
++                    DropdownMenuItem(
++                      value: 3,
++                      child: Text(
++                        isAr
++                            ? "رابطة العالم الإسلامي"
++                            : "Muslim World League",
+                       ),
+-                      DropdownMenuItem(
+-                        value: 6,
+-                        child: Text(
+-                          isAr
+-                              ? "ديوان الوقف السني (العراق)"
+-                              : "Sunni Endowment (Iraq)",
+-                        ),
++                    ),
++                    DropdownMenuItem(
++                      value: 4,
++                      child: Text(
++                        isAr
++                            ? "جامعة أم القرى (مكة)"
++                            : "Umm Al-Qura (Makkah)",
+                       ),
+-                      DropdownMenuItem(
+-                        value: 10,
+-                        child: Text(
+-                          isAr ? "وزارة الأوقاف (قطر)" : "Qatar Awqaf",
+-                        ),
++                    ),
++                    DropdownMenuItem(
++                      value: 5,
++                      child: Text(
++                        isAr
++                            ? "الهيئة المصرية العامة للمساحة"
++                            : "Egyptian Survey",
+                       ),
+-                      DropdownMenuItem(
+-                        value: 11,
+-                        child: Text(
+-                          isAr
+-                              ? "المجلس الإسلامي السنغافوري"
+-                              : "Singapore (MUIS)",
+-                        ),
++                    ),
++                    DropdownMenuItem(
++                      value: 6,
++                      child: Text(
++                        isAr
++                            ? "ديوان الوقف السني (العراق)"
++                            : "Sunni Endowment (Iraq)",
+                       ),
+-                      DropdownMenuItem(
+-                        value: 12,
+-                        child: Text(
+-                          isAr ? "اتحاد المنظمات (فرنسا)" : "France (UOIF)",
+-                        ),
++                    ),
++                    DropdownMenuItem(
++                      value: 10,
++                      child: Text(
++                        isAr ? "وزارة الأوقاف (قطر)" : "Qatar Awqaf",
+                       ),
+-                      DropdownMenuItem(
+-                        value: 13,
+-                        child: Text(
+-                          isAr ? "تركيا (الشؤون الدينية)" : "Turkey (Diyanet)",
+-                        ),
++                    ),
++                    DropdownMenuItem(
++                      value: 11,
++                      child: Text(
++                        isAr
++                            ? "المجلس الإسلامي السنغافوري"
++                            : "Singapore (MUIS)",
+                       ),
+-                      DropdownMenuItem(
+-                        value: 14,
+-                        child: Text(
+-                          isAr ? "الإدارة الدينية (روسيا)" : "Russia (SAMR)",
+-                        ),
++                    ),
++                    DropdownMenuItem(
++                      value: 12,
++                      child: Text(
++                        isAr ? "اتحاد المنظمات (فرنسا)" : "France (UOIF)",
+                       ),
+-                      DropdownMenuItem(
+-                        value: 16,
+-                        child: Text(
+-                          isAr
+-                              ? "الهيئة العامة للأوقاف (الإمارات)"
+-                              : "UAE (GAIAE)",
+-                        ),
++                    ),
++                    DropdownMenuItem(
++                      value: 13,
++                      child: Text(
++                        isAr ? "تركيا (الشؤون الدينية)" : "Turkey (Diyanet)",
+                       ),
+-                      DropdownMenuItem(
+-                        value: -1,
+-                        child: Text(
+-                          isAr
+-                              ? "مخصص (زوايا الفجر والعشاء)"
+-                              : "Custom (Fajr & Isha Angles)",
+-                        ),
++                    ),
++                    DropdownMenuItem(
++                      value: 14,
++                      child: Text(
++                        isAr ? "الإدارة الدينية (روسيا)" : "Russia (SAMR)",
+                       ),
+-                    ],
+-                    onChanged: (val) {
+-                      if (val != null) {
+-                        _changeCalcMethod(val);
+-                      }
+-                    },
+-                  ),
+-                ),
+-                if (_calcMethod == -1) ...[
+-                  Divider(
+-                    height: 1,
+-                    color: Theme.of(
+-                      context,
+-                    ).dividerColor.withValues(alpha: 0.1),
+-                  ),
+-                  Container(
+-                    margin: const EdgeInsets.symmetric(
+-                      horizontal: 16,
+-                      vertical: 12,
+                     ),
+-                    padding: const EdgeInsets.all(14),
+-                    decoration: BoxDecoration(
+-                      color: primary.withValues(alpha: 0.06),
+-                      borderRadius: BorderRadius.circular(14),
+-                      border: Border.all(color: primary.withValues(alpha: 0.2)),
++                    DropdownMenuItem(
++                      value: 16,
++                      child: Text(
++                        isAr
++                            ? "الهيئة العامة للأوقاف (الإمارات)"
++                            : "UAE (GAIAE)",
++                      ),
+                     ),
+-                    child: Column(
+-                      crossAxisAlignment: CrossAxisAlignment.start,
+-                      children: [
+-                        Row(
+-                          children: [
+-                            Icon(Icons.tune, size: 18, color: primary),
+-                            const SizedBox(width: 8),
+-                            Text(
+-                              isAr
+-                                  ? 'ضبط الزوايا الفلكية المخصصة'
+-                                  : 'Custom Astronomical Angles',
+-                              style: TextStyle(
+-                                fontWeight: FontWeight.bold,
+-                                fontSize: 13,
+-                                color: primary,
+-                              ),
+-                            ),
+-                          ],
+-                        ),
+-                        const SizedBox(height: 12),
+-                        _buildAngleSlider(
+-                          context: context,
+-                          label: isAr ? 'زاوية الفجر (درجة)' : 'Fajr Angle (°)',
+-                          value: _customFajrAngle,
+-                          min: 10.0,
+-                          max: 22.0,
+-                          primaryColor: primary,
+-                          onChanged: _changeCustomFajrAngle,
+-                        ),
+-                        const SizedBox(height: 10),
+-                        _buildAngleSlider(
+-                          context: context,
+-                          label: isAr
+-                              ? 'زاوية العشاء (درجة)'
+-                              : 'Isha Angle (°)',
+-                          value: _customIshaAngle,
+-                          min: 10.0,
+-                          max: 22.0,
+-                          primaryColor: primary,
+-                          onChanged: _changeCustomIshaAngle,
+-                        ),
+-                      ],
++                    DropdownMenuItem(
++                      value: -1,
++                      child: Text(
++                        isAr
++                            ? "مخصص (زوايا الفجر والعشاء)"
++                            : "Custom (Fajr & Isha Angles)",
++                      ),
+                     ),
+-                  ),
+-                ],
++                  ],
++                  onChanged: (val) {
++                    if (val != null) {
++                      _changeCalcMethod(val);
++                    }
++                  },
++                ),
++              ),
++              if (_calcMethod == -1) ...[
+                 Divider(
+                   height: 1,
+-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++                  color: Theme.of(
++                    context,
++                  ).dividerColor.withValues(alpha: 0.1),
+                 ),
+-
+-                // Asr Method
+-                ListTile(
+-                  leading: Icon(
+-                    Icons.access_time_filled_outlined,
+-                    color: primary,
++                Container(
++                  margin: const EdgeInsets.symmetric(
++                    horizontal: 16,
++                    vertical: 12,
++                  ),
++                  padding: const EdgeInsets.all(14),
++                  decoration: BoxDecoration(
++                    color: primary.withValues(alpha: 0.06),
++                    borderRadius: BorderRadius.circular(14),
++                    border: Border.all(color: primary.withValues(alpha: 0.2)),
+                   ),
+-                  title: Text(TranslationService.t('asr_calc_label')),
+-                  subtitle: Text(TranslationService.t('asr_calc_sub')),
+-                  trailing: SettingsValueChip<int>(
+-                    value: _asrMethod,
+-                    label: isAr ? 'مذهب صلاة العصر' : 'Asr Method',
+-                    items: [
+-                      DropdownMenuItem(
+-                        value: 0,
+-                        child: Text(
+-                          isAr
+-                              ? "جمهور العلماء (الشافعي/المالكي/الحنبلي)"
+-                              : "Standard (Shafi'i, Maliki, Hanbali)",
+-                        ),
++                  child: Column(
++                    crossAxisAlignment: CrossAxisAlignment.start,
++                    children: [
++                      Row(
++                        children: [
++                          Icon(Icons.tune, size: 18, color: primary),
++                          const SizedBox(width: 8),
++                          Text(
++                            isAr
++                                ? 'ضبط الزوايا الفلكية المخصصة'
++                                : 'Custom Astronomical Angles',
++                            style: TextStyle(
++                              fontWeight: FontWeight.bold,
++                              fontSize: 13,
++                              color: primary,
++                            ),
++                          ),
++                        ],
++                      ),
++                      const SizedBox(height: 12),
++                      _buildAngleSlider(
++                        context: context,
++                        label: isAr ? 'زاوية الفجر (درجة)' : 'Fajr Angle (°)',
++                        value: _customFajrAngle,
++                        min: 10.0,
++                        max: 22.0,
++                        primaryColor: primary,
++                        onChanged: _changeCustomFajrAngle,
+                       ),
+-                      DropdownMenuItem(
+-                        value: 1,
+-                        child: Text(isAr ? "المذهب الحنفي" : "Hanafi School"),
++                      const SizedBox(height: 10),
++                      _buildAngleSlider(
++                        context: context,
++                        label: isAr
++                            ? 'زاوية العشاء (درجة)'
++                            : 'Isha Angle (°)',
++                        value: _customIshaAngle,
++                        min: 10.0,
++                        max: 22.0,
++                        primaryColor: primary,
++                        onChanged: _changeCustomIshaAngle,
+                       ),
+                     ],
+-                    onChanged: (val) {
+-                      if (val != null) {
+-                        _changeAsrMethod(val);
+-                      }
+-                    },
+                   ),
+                 ),
+-                Divider(
+-                  height: 1,
+-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
+-                ),
++              ],
++              Divider(
++                height: 1,
++                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++              ),
+ 
+-                // Fine-Tune Navigation Tile
+-                ListTile(
+-                  leading: Icon(Icons.tune_outlined, color: primary),
+-                  title: Text(
+-                    isAr
+-                        ? 'تعديل مواقيت الصلاة (بالدقائق)'
+-                        : 'Fine-Tune Prayer Times',
+-                  ),
+-                  subtitle: Text(
+-                    isAr
+-                        ? 'تقديم أو تأخير دقائق لضبط المواعيد حسب مسجدك المحلي'
+-                        : 'Adjust minutes to match your local mosque',
+-                  ),
+-                  trailing: const Icon(Icons.chevron_right),
+-                  onTap: () {
+-                    Navigator.push(
+-                      context,
+-                      MaterialPageRoute(
+-                        builder: (_) =>
+-                            PrayerTimeAdjustScreen(storage: widget.storage),
++              // Asr Method
++              ListTile(
++                leading: Icon(
++                  Icons.access_time_filled_outlined,
++                  color: primary,
++                ),
++                title: Text(TranslationService.t('asr_calc_label')),
++                subtitle: Text(TranslationService.t('asr_calc_sub')),
++                trailing: SettingsValueChip<int>(
++                  value: _asrMethod,
++                  label: isAr ? 'مذهب صلاة العصر' : 'Asr Method',
++                  items: [
++                    DropdownMenuItem(
++                      value: 0,
++                      child: Text(
++                        isAr
++                            ? "جمهور العلماء (الشافعي/المالكي/الحنبلي)"
++                            : "Standard (Shafi'i, Maliki, Hanbali)",
+                       ),
+-                    );
++                    ),
++                    DropdownMenuItem(
++                      value: 1,
++                      child: Text(isAr ? "المذهب الحنفي" : "Hanafi School"),
++                    ),
++                  ],
++                  onChanged: (val) {
++                    if (val != null) {
++                      _changeAsrMethod(val);
++                    }
+                   },
+                 ),
+-              ],
+-            ),
++              ),
++              Divider(
++                height: 1,
++                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
++              ),
++
++              // Fine-Tune Navigation Tile
++              ListTile(
++                leading: Icon(Icons.tune_outlined, color: primary),
++                title: Text(
++                  isAr
++                      ? 'تعديل مواقيت الصلاة (بالدقائق)'
++                      : 'Fine-Tune Prayer Times',
++                ),
++                subtitle: Text(
++                  isAr
++                      ? 'تقديم أو تأخير دقائق لضبط المواعيد حسب مسجدك المحلي'
++                      : 'Adjust minutes to match your local mosque',
++                ),
++                trailing: const Icon(Icons.chevron_right),
++                onTap: () {
++                  Navigator.push(
++                    context,
++                    MaterialPageRoute(
++                      builder: (_) =>
++                          PrayerTimeAdjustScreen(storage: widget.storage),
++                    ),
++                  );
++                },
++              ),
++            ],
+           ),
+         ),
+       ),
+diff --git a/lib/screens/settings/settings_notifications.dart b/lib/screens/settings/settings_notifications.dart
+index 98d2db5..4248b68 100644
+--- a/lib/screens/settings/settings_notifications.dart
++++ b/lib/screens/settings/settings_notifications.dart
+@@ -104,7 +104,7 @@ extension SettingsNotificationsSection on _SettingsScreenState {
+         title: isAr ? 'الأذان والتنبيهات' : 'Adhan & Alerts',
+       ),
+       Card(
+-        color: theme.cardColor.withValues(alpha: 0.7),
++        color: Aya.cardFill,
+         elevation: 0,
+         shape: RoundedRectangleBorder(
+           borderRadius: BorderRadius.circular(16),
+@@ -270,7 +270,7 @@ extension SettingsNotificationsSection on _SettingsScreenState {
+         title: isAr ? 'التذكيرات اليومية والإسلامية' : 'Daily & Islamic Reminders',
+       ),
+       Card(
+-        color: theme.cardColor.withValues(alpha: 0.7),
++        color: Aya.cardFill,
+         elevation: 0,
+         shape: RoundedRectangleBorder(
+           borderRadius: BorderRadius.circular(16),
+diff --git a/lib/screens/settings/settings_permissions.dart b/lib/screens/settings/settings_permissions.dart
+index 76ce913..743ee78 100644
+--- a/lib/screens/settings/settings_permissions.dart
++++ b/lib/screens/settings/settings_permissions.dart
+@@ -60,7 +60,7 @@ extension SettingsPermissionsSection on _SettingsScreenState {
+       const SizedBox(height: 8),
+ 
+       Card(
+-        color: theme.cardColor.withValues(alpha: 0.7),
++        color: Aya.cardFill,
+         elevation: 0,
+         shape: RoundedRectangleBorder(
+           borderRadius: BorderRadius.circular(16),
+@@ -71,79 +71,76 @@ extension SettingsPermissionsSection on _SettingsScreenState {
+         ),
+         child: ClipRRect(
+           borderRadius: BorderRadius.circular(16),
+-          child: BackdropFilter(
+-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+-            child: Column(
+-              children: [
+-                _buildPermissionStatusTile(
+-                  icon: Icons.alarm_on_outlined,
+-                  title: TranslationService.t('exact_alarms'),
+-                  subtitle: TranslationService.t('exact_alarms_sub'),
+-                  isGranted: _exactAlarmPermitted,
+-                  onTap: _requestExactAlarm,
+-                ),
+-                _buildDivider(),
+-                _buildPermissionStatusTile(
+-                  icon: Icons.notifications_active_outlined,
+-                  title: isAr ? "الإشعارات" : "Notifications",
+-                  subtitle: isAr
+-                      ? "إشعارات الأذان والتهجُّد والأذكار اليومية"
+-                      : "Adhan & daily dhikr notifications",
+-                  isGranted: _notificationPermitted,
+-                  onTap: _requestNotificationPermission,
+-                ),
++          child: Column(
++            children: [
++              _buildPermissionStatusTile(
++                icon: Icons.alarm_on_outlined,
++                title: TranslationService.t('exact_alarms'),
++                subtitle: TranslationService.t('exact_alarms_sub'),
++                isGranted: _exactAlarmPermitted,
++                onTap: _requestExactAlarm,
++              ),
++              _buildDivider(),
++              _buildPermissionStatusTile(
++                icon: Icons.notifications_active_outlined,
++                title: isAr ? "الإشعارات" : "Notifications",
++                subtitle: isAr
++                    ? "إشعارات الأذان والتهجُّد والأذكار اليومية"
++                    : "Adhan & daily dhikr notifications",
++                isGranted: _notificationPermitted,
++                onTap: _requestNotificationPermission,
++              ),
++              _buildDivider(),
++              _buildPermissionStatusTile(
++                icon: Icons.location_on_outlined,
++                title: isAr ? "خدمات الموقع" : "Location Services",
++                subtitle: isAr
++                    ? "حساب مواقيت الصلاة واتجاه القبلة تلقائياً"
++                    : "Auto-calculate prayer times and Qibla direction",
++                isGranted: _locationPermitted,
++                onTap: _requestLocationPermission,
++              ),
++              if (_fullScreenIntentPermitted != null) ...[
+                 _buildDivider(),
+                 _buildPermissionStatusTile(
+-                  icon: Icons.location_on_outlined,
+-                  title: isAr ? "خدمات الموقع" : "Location Services",
++                  icon: Icons.open_in_full_rounded,
++                  title: isAr
++                      ? "شاشة الأذان الكاملة"
++                      : "Full-Screen Adhan Alert",
+                   subtitle: isAr
+-                      ? "حساب مواقيت الصلاة واتجاه القبلة تلقائياً"
+-                      : "Auto-calculate prayer times and Qibla direction",
+-                  isGranted: _locationPermitted,
+-                  onTap: _requestLocationPermission,
++                      ? "إظهار شاشة الأذان فوق شاشة القفل. بدونها يظهر الأذان كتنبيه عادي فقط"
++                      : "Show the adhan screen over the lock screen. Without it adhan still plays as a normal alert",
++                  isGranted: _fullScreenIntentPermitted!,
++                  onTap: _requestFullScreenIntentPermission,
+                 ),
+-                if (_fullScreenIntentPermitted != null) ...[
+-                  _buildDivider(),
+-                  _buildPermissionStatusTile(
+-                    icon: Icons.open_in_full_rounded,
+-                    title: isAr
+-                        ? "شاشة الأذان الكاملة"
+-                        : "Full-Screen Adhan Alert",
+-                    subtitle: isAr
+-                        ? "إظهار شاشة الأذان فوق شاشة القفل. بدونها يظهر الأذان كتنبيه عادي فقط"
+-                        : "Show the adhan screen over the lock screen. Without it adhan still plays as a normal alert",
+-                    isGranted: _fullScreenIntentPermitted!,
+-                    onTap: _requestFullScreenIntentPermission,
+-                  ),
+-                ],
+-                _buildDivider(),
+-                _buildPermissionStatusTile(
+-                  icon: Icons.do_not_disturb_outlined,
+-                  title: isAr ? "وصول وضع عدم الإزعاج" : "Do Not Disturb Access",
+-                  subtitle: isAr
+-                      ? "كتم صوت الهاتف تلقائياً أثناء وقت الصلاة"
+-                      : "Auto-silence ringer during prayer times",
+-                  isGranted: _dndPolicyPermitted,
+-                  onTap: _requestDndPermission,
++              ],
++              _buildDivider(),
++              _buildPermissionStatusTile(
++                icon: Icons.do_not_disturb_outlined,
++                title: isAr ? "وصول وضع عدم الإزعاج" : "Do Not Disturb Access",
++                subtitle: isAr
++                    ? "كتم صوت الهاتف تلقائياً أثناء وقت الصلاة"
++                    : "Auto-silence ringer during prayer times",
++                isGranted: _dndPolicyPermitted,
++                onTap: _requestDndPermission,
++              ),
++              _buildDivider(),
++              ListTile(
++                leading: const Icon(Icons.launch_outlined, color: Aya.goldMid),
++                title: Text(
++                  isAr ? "إعدادات التشغيل التلقائي (OEM)" : "OEM Autostart Settings",
+                 ),
+-                _buildDivider(),
+-                ListTile(
+-                  leading: const Icon(Icons.launch_outlined, color: Aya.goldMid),
+-                  title: Text(
+-                    isAr ? "إعدادات التشغيل التلقائي (OEM)" : "OEM Autostart Settings",
+-                  ),
+-                  subtitle: Text(
+-                    isAr
+-                        ? "حماية الأذان من الإغلاق في هواتف (Xiaomi, Samsung, Huawei, Oppo...)"
+-                        : "Protect adhan from being killed on OEM battery savers",
+-                  ),
+-                  trailing: const Icon(Icons.chevron_right),
+-                  onTap: () {
+-                    AdhanNativeController.instance.requestOemAutostart();
+-                  },
++                subtitle: Text(
++                  isAr
++                      ? "حماية الأذان من الإغلاق في هواتف (Xiaomi, Samsung, Huawei, Oppo...)"
++                      : "Protect adhan from being killed on OEM battery savers",
+                 ),
+-              ],
+-            ),
++                trailing: const Icon(Icons.chevron_right),
++                onTap: () {
++                  AdhanNativeController.instance.requestOemAutostart();
++                },
++              ),
++            ],
+           ),
+         ),
+       ),
+diff --git a/lib/screens/surah_reader/surah_pager_screen.dart b/lib/screens/surah_reader/surah_pager_screen.dart
+index 27530ed..719ec17 100644
+--- a/lib/screens/surah_reader/surah_pager_screen.dart
++++ b/lib/screens/surah_reader/surah_pager_screen.dart
+@@ -404,7 +404,6 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
+     showModalBottomSheet(
+       context: context,
+       isScrollControlled: true,
+-      backgroundColor: theme.cardColor,
+       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+       builder: (ctx) {
+         return StatefulBuilder(
+diff --git a/lib/screens/surah_reader/surah_reader_actions.dart b/lib/screens/surah_reader/surah_reader_actions.dart
+index ebaaafc..f6d6316 100644
+--- a/lib/screens/surah_reader/surah_reader_actions.dart
++++ b/lib/screens/surah_reader/surah_reader_actions.dart
+@@ -23,7 +23,6 @@ extension SurahReaderActions on _SurahReaderScreenState {
+     showModalBottomSheet(
+       context: context,
+       isScrollControlled: true,
+-      backgroundColor: Theme.of(context).cardColor,
+       shape: const RoundedRectangleBorder(
+         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+       ),
+@@ -371,7 +370,6 @@ extension SurahReaderActions on _SurahReaderScreenState {
+     final theme = Theme.of(context);
+     showModalBottomSheet(
+       context: context,
+-      backgroundColor: theme.cardColor,
+       shape: const RoundedRectangleBorder(
+         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+       ),
+@@ -558,7 +556,6 @@ extension SurahReaderActions on _SurahReaderScreenState {
+ 
+     showModalBottomSheet(
+       context: context,
+-      backgroundColor: Theme.of(context).cardColor,
+       shape: const RoundedRectangleBorder(
+         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+       ),
+diff --git a/lib/screens/surah_reader/surah_reader_screen.dart b/lib/screens/surah_reader/surah_reader_screen.dart
+index a05df98..2e4d441 100644
+--- a/lib/screens/surah_reader/surah_reader_screen.dart
++++ b/lib/screens/surah_reader/surah_reader_screen.dart
+@@ -562,7 +562,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
+             onPressed: () {
+               showModalBottomSheet(
+                 context: context,
+-                backgroundColor: theme.cardColor,
+                 isScrollControlled: true,
+                 useSafeArea: true,
+                 shape: const RoundedRectangleBorder(
+diff --git a/lib/services/quran_verses.dart b/lib/services/quran_verses.dart
+index 4d88a01..4d3500c 100644
+--- a/lib/services/quran_verses.dart
++++ b/lib/services/quran_verses.dart
+@@ -29,7 +29,7 @@ class QuranVersesData {
+     PredefinedVerse(
+       surahNumber: 2,
+       ayahNumber: 152,
+-      arabic: "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ",
++      arabic: "فَٱذْكُرُونِىٓ أَذْكُرْكُمْ وَٱشْكُرُوا۟ لِى وَلَا تَكْفُرُونِ",
+       translation:
+           "So remember Me; I will remember you. And be grateful to Me and do not deny Me.",
+       surahNameAr: "البقرة",
+@@ -38,7 +38,7 @@ class QuranVersesData {
+     PredefinedVerse(
+       surahNumber: 94,
+       ayahNumber: 5,
+-      arabic: "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا",
++      arabic: "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+       translation: "For indeed, with hardship [will be] ease.",
+       surahNameAr: "الشرح",
+       surahNameEn: "Ash-Sharh",
+@@ -46,8 +46,8 @@ class QuranVersesData {
+     PredefinedVerse(
+       surahNumber: 2,
+       ayahNumber: 286,
+-      arabic: "لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا...",
+-      translation: "Allah does not burden a soul beyond that it can bear...",
++      arabic: "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا ٱكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَآ إِن نَّسِينَآ أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَآ إِصْرًۭا كَمَا حَمَلْتَهُۥ عَلَى ٱلَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِۦ ۖ وَٱعْفُ عَنَّا وَٱغْفِرْ لَنَا وَٱرْحَمْنَآ ۚ أَنتَ مَوْلَىٰنَا فَٱنصُرْنَا عَلَى ٱلْقَوْمِ ٱلْكَٰفِرِينَ",
++      translation: "Allah does not charge a soul except [with that within] its capacity. It will have [the consequence of] what [good] it has gained, and it will bear [the consequence of] what [evil] it has earned. \"Our Lord, do not impose blame upon us if we have forgotten or erred. Our Lord, and lay not upon us a burden like that which You laid upon those before us. Our Lord, and burden us not with that which we have no ability to bear. And pardon us; and forgive us; and have mercy upon us. You are our protector, so give us victory over the disbelieving people.\"",
+       surahNameAr: "البقرة",
+       surahNameEn: "Al-Baqarah",
+     ),
+@@ -55,9 +55,9 @@ class QuranVersesData {
+       surahNumber: 2,
+       ayahNumber: 186,
+       arabic:
+-          "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ...",
++          "وَإِذَا سَأَلَكَ عِبَادِى عَنِّى فَإِنِّى قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ ٱلدَّاعِ إِذَا دَعَانِ ۖ فَلْيَسْتَجِيبُوا۟ لِى وَلْيُؤْمِنُوا۟ بِى لَعَلَّهُمْ يَرْشُدُونَ",
+       translation:
+-          "And when My servants ask you concerning Me - indeed I am near. I respond to the invocation of the supplicant when he calls upon Me...",
++          "And when My servants ask you, [O Muhammad], concerning Me - indeed I am near. I respond to the invocation of the supplicant when he calls upon Me. So let them respond to Me [by obedience] and believe in Me that they may be [rightly] guided.",
+       surahNameAr: "البقرة",
+       surahNameEn: "Al-Baqarah",
+     ),
+@@ -65,35 +65,35 @@ class QuranVersesData {
+       surahNumber: 39,
+       ayahNumber: 53,
+       arabic:
+-          "...لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ ۚ إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا...",
++          "۞ قُلْ يَٰعِبَادِىَ ٱلَّذِينَ أَسْرَفُوا۟ عَلَىٰٓ أَنفُسِهِمْ لَا تَقْنَطُوا۟ مِن رَّحْمَةِ ٱللَّهِ ۚ إِنَّ ٱللَّهَ يَغْفِرُ ٱلذُّنُوبَ جَمِيعًا ۚ إِنَّهُۥ هُوَ ٱلْغَفُورُ ٱلرَّحِيمُ",
+       translation:
+-          "...Do not despair of the mercy of Allah. Indeed, Allah forgives all sins...",
++          "Say, \"O My servants who have transgressed against themselves [by sinning], do not despair of the mercy of Allah. Indeed, Allah forgives all sins. Indeed, it is He who is the Forgiving, the Merciful.\"",
+       surahNameAr: "الزمر",
+       surahNameEn: "Az-Zumar",
+     ),
+     PredefinedVerse(
+       surahNumber: 13,
+       ayahNumber: 28,
+-      arabic: "...أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",
++      arabic: "ٱلَّذِينَ ءَامَنُوا۟ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ",
+       translation:
+-          "...Unquestionably, by the remembrance of Allah hearts are assured.",
++          "Those who have believed and whose hearts are assured by the remembrance of Allah. Unquestionably, by the remembrance of Allah hearts are assured.\"",
+       surahNameAr: "الرعد",
+       surahNameEn: "Ar-Ra'd",
+     ),
+     PredefinedVerse(
+       surahNumber: 14,
+       ayahNumber: 7,
+-      arabic: "...لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ...",
++      arabic: "وَإِذْ تَأَذَّنَ رَبُّكُمْ لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ ۖ وَلَئِن كَفَرْتُمْ إِنَّ عَذَابِى لَشَدِيدٌۭ",
+       translation:
+-          "...If you are grateful, I will surely increase you [in favor]...",
++          "And [remember] when your Lord proclaimed, 'If you are grateful, I will surely increase you [in favor]; but if you deny, indeed, My punishment is severe.' \"",
+       surahNameAr: "إبراهيم",
+       surahNameEn: "Ibrahim",
+     ),
+     PredefinedVerse(
+       surahNumber: 20,
+       ayahNumber: 46,
+-      arabic: "...لَا تَخَافَا ۖ إِنَّنِي مَعَكُمَا أَسْمَعُ وَأَرَىٰ",
+-      translation: "...Fear not. Indeed, I am with you both; I hear and I see.",
++      arabic: "قَالَ لَا تَخَافَآ ۖ إِنَّنِى مَعَكُمَآ أَسْمَعُ وَأَرَىٰ",
++      translation: "[Allah] said, \"Fear not. Indeed, I am with you both; I hear and I see.",
+       surahNameAr: "طه",
+       surahNameEn: "Taha",
+     ),
+@@ -101,7 +101,7 @@ class QuranVersesData {
+       surahNumber: 3,
+       ayahNumber: 139,
+       arabic:
+-          "وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنتُمُ الْأَعْلَوْنَ إِن كُنتُم مُّؤْمِنِينَ",
++          "وَلَا تَهِنُوا۟ وَلَا تَحْزَنُوا۟ وَأَنتُمُ ٱلْأَعْلَوْنَ إِن كُنتُم مُّؤْمِنِينَ",
+       translation:
+           "So do not weaken and do not grieve, and you will be superior if you are [true] believers.",
+       surahNameAr: "آل عمران",
+@@ -110,18 +110,18 @@ class QuranVersesData {
+     PredefinedVerse(
+       surahNumber: 65,
+       ayahNumber: 3,
+-      arabic: "...وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ...",
++      arabic: "وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ ۚ وَمَن يَتَوَكَّلْ عَلَى ٱللَّهِ فَهُوَ حَسْبُهُۥٓ ۚ إِنَّ ٱللَّهَ بَٰلِغُ أَمْرِهِۦ ۚ قَدْ جَعَلَ ٱللَّهُ لِكُلِّ شَىْءٍۢ قَدْرًۭا",
+       translation:
+-          "...And whoever relies upon Allah - then He is sufficient for him...",
++          "And will provide for him from where he does not expect. And whoever relies upon Allah - then He is sufficient for him. Indeed, Allah will accomplish His purpose. Allah has already set for everything a [decreed] extent.",
+       surahNameAr: "الطلاق",
+       surahNameEn: "At-Talaq",
+     ),
+     PredefinedVerse(
+       surahNumber: 40,
+       ayahNumber: 60,
+-      arabic: "وَقَالَ رَبُّكُمُ ادْعُونِي أَسْتَجِبْ لَكُمْ...",
++      arabic: "وَقَالَ رَبُّكُمُ ٱدْعُونِىٓ أَسْتَجِبْ لَكُمْ ۚ إِنَّ ٱلَّذِينَ يَسْتَكْبِرُونَ عَنْ عِبَادَتِى سَيَدْخُلُونَ جَهَنَّمَ دَاخِرِينَ",
+       translation:
+-          "And your Lord says, \"Call upon Me; I will respond to you...\"",
++          "And your Lord says, \"Call upon Me; I will respond to you.\" Indeed, those who disdain My worship will enter Hell [rendered] contemptible.",
+       surahNameAr: "غافر",
+       surahNameEn: "Ghafir",
+     ),
+@@ -129,7 +129,7 @@ class QuranVersesData {
+       surahNumber: 2,
+       ayahNumber: 156,
+       arabic:
+-          "الَّذِينَ إِذَا أَصَابَتْهُم مُّصِيبَةٌ قَالُوا إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ",
++          "ٱلَّذِينَ إِذَآ أَصَٰبَتْهُم مُّصِيبَةٌۭ قَالُوٓا۟ إِنَّا لِلَّهِ وَإِنَّآ إِلَيْهِ رَٰجِعُونَ",
+       translation:
+           "Who, when disaster strikes them, say, \"Indeed we belong to Allah, and indeed to Him we will return.\"",
+       surahNameAr: "البقرة",
+@@ -139,9 +139,9 @@ class QuranVersesData {
+       surahNumber: 17,
+       ayahNumber: 82,
+       arabic:
+-          "وَنُنَزِّلُ مِنَ الْقُرْآنِ مَا هُوَ شِفَاءٌ وَرَحْمَةٌ لِّلْمُؤْمِنِينَ...",
++          "وَنُنَزِّلُ مِنَ ٱلْقُرْءَانِ مَا هُوَ شِفَآءٌۭ وَرَحْمَةٌۭ لِّلْمُؤْمِنِينَ ۙ وَلَا يَزِيدُ ٱلظَّٰلِمِينَ إِلَّا خَسَارًۭا",
+       translation:
+-          "And We send down of the Quran that which is healing and mercy for the believers...",
++          "And We send down of the Qur'an that which is healing and mercy for the believers, but it does not increase the wrongdoers except in loss.",
+       surahNameAr: "الإسراء",
+       surahNameEn: "Al-Isra",
+     ),
+@@ -149,16 +149,16 @@ class QuranVersesData {
+       surahNumber: 21,
+       ayahNumber: 87,
+       arabic:
+-          "...لَا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ",
++          "وَذَا ٱلنُّونِ إِذ ذَّهَبَ مُغَٰضِبًۭا فَظَنَّ أَن لَّن نَّقْدِرَ عَلَيْهِ فَنَادَىٰ فِى ٱلظُّلُمَٰتِ أَن لَّآ إِلَٰهَ إِلَّآ أَنتَ سُبْحَٰنَكَ إِنِّى كُنتُ مِنَ ٱلظَّٰلِمِينَ",
+       translation:
+-          "...There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers.",
++          "And [mention] the man of the fish, when he went off in anger and thought that We would not decree [anything] upon him. And he called out within the darknesses, \"There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers.\"",
+       surahNameAr: "الأنبياء",
+       surahNameEn: "Al-Anbya",
+     ),
+     PredefinedVerse(
+       surahNumber: 21,
+       ayahNumber: 107,
+-      arabic: "وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِّلْعَالَمِينَ",
++      arabic: "وَمَآ أَرْسَلْنَٰكَ إِلَّا رَحْمَةًۭ لِّلْعَٰلَمِينَ",
+       translation:
+           "And We have not sent you, [O Muhammad], except as a mercy to the worlds.",
+       surahNameAr: "الأنبياء",
+@@ -167,15 +167,15 @@ class QuranVersesData {
+     PredefinedVerse(
+       surahNumber: 50,
+       ayahNumber: 16,
+-      arabic: "...وَنَحْنُ أَقْرَبُ إِلَيْهِ مِنْ حَبْلِ الْوَرِيدِ",
+-      translation: "...And We are closer to him than [his] jugular vein.",
++      arabic: "وَلَقَدْ خَلَقْنَا ٱلْإِنسَٰنَ وَنَعْلَمُ مَا تُوَسْوِسُ بِهِۦ نَفْسُهُۥ ۖ وَنَحْنُ أَقْرَبُ إِلَيْهِ مِنْ حَبْلِ ٱلْوَرِيدِ",
++      translation: "And We have already created man and know what his soul whispers to him, and We are closer to him than [his] jugular vein",
+       surahNameAr: "ق",
+       surahNameEn: "Qaf",
+     ),
+     PredefinedVerse(
+       surahNumber: 55,
+       ayahNumber: 60,
+-      arabic: "هَلْ جَزَاءُ الْإِحْسَانِ إِلَّا الْإِحْسَانُ",
++      arabic: "هَلْ جَزَآءُ ٱلْإِحْسَٰنِ إِلَّا ٱلْإِحْسَٰنُ",
+       translation: "Is the reward for good [anything] but good?",
+       surahNameAr: "الرحمن",
+       surahNameEn: "Ar-Rahman",
+@@ -183,8 +183,8 @@ class QuranVersesData {
+     PredefinedVerse(
+       surahNumber: 57,
+       ayahNumber: 4,
+-      arabic: "...وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ...",
+-      translation: "...And He is with you wherever you are...",
++      arabic: "هُوَ ٱلَّذِى خَلَقَ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ فِى سِتَّةِ أَيَّامٍۢ ثُمَّ ٱسْتَوَىٰ عَلَى ٱلْعَرْشِ ۚ يَعْلَمُ مَا يَلِجُ فِى ٱلْأَرْضِ وَمَا يَخْرُجُ مِنْهَا وَمَا يَنزِلُ مِنَ ٱلسَّمَآءِ وَمَا يَعْرُجُ فِيهَا ۖ وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ ۚ وَٱللَّهُ بِمَا تَعْمَلُونَ بَصِيرٌۭ",
++      translation: "It is He who created the heavens and earth in six days and then established Himself above the Throne. He knows what penetrates into the earth and what emerges from it and what descends from the heaven and what ascends therein; and He is with you wherever you are. And Allah, of what you do, is Seeing.",
+       surahNameAr: "الحديد",
+       surahNameEn: "Al-Hadid",
+     ),
+@@ -192,9 +192,9 @@ class QuranVersesData {
+       surahNumber: 25,
+       ayahNumber: 63,
+       arabic:
+-          "وَعِبَادُ الرَّحْمَٰنِ الَّذِينَ يَمْشُونَ عَلَى الْأَرْضِ هَوْنًا وَإِذَا خَاطَبَهُمُ الْجَاهِلُونَ قَالُوا سَلَامًا",
++          "وَعِبَادُ ٱلرَّحْمَٰنِ ٱلَّذِينَ يَمْشُونَ عَلَى ٱلْأَرْضِ هَوْنًۭا وَإِذَا خَاطَبَهُمُ ٱلْجَٰهِلُونَ قَالُوا۟ سَلَٰمًۭا",
+       translation:
+-          "And the servants of the Most Merciful are those who walk upon the earth easily, and when the ignorant address them, they say, \"Peace.\"",
++          "And the servants of the Most Merciful are those who walk upon the earth easily, and when the ignorant address them [harshly], they say [words of] peace,",
+       surahNameAr: "الفرقان",
+       surahNameEn: "Al-Furqan",
+     ),
+@@ -202,9 +202,9 @@ class QuranVersesData {
+       surahNumber: 30,
+       ayahNumber: 21,
+       arabic:
+-          "وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً...",
++          "وَمِنْ ءَايَٰتِهِۦٓ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَٰجًۭا لِّتَسْكُنُوٓا۟ إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةًۭ وَرَحْمَةً ۚ إِنَّ فِى ذَٰلِكَ لَءَايَٰتٍۢ لِّقَوْمٍۢ يَتَفَكَّرُونَ",
+       translation:
+-          "And of His signs is that He created for you from yourselves mates that you may find tranquility in them; and He placed between you affection and mercy...",
++          "And of His signs is that He created for you from yourselves mates that you may find tranquillity in them; and He placed between you affection and mercy. Indeed in that are signs for a people who give thought.",
+       surahNameAr: "الروم",
+       surahNameEn: "Ar-Rum",
+     ),
+@@ -212,9 +212,9 @@ class QuranVersesData {
+       surahNumber: 33,
+       ayahNumber: 56,
+       arabic:
+-          "إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ ۚ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا",
++          "إِنَّ ٱللَّهَ وَمَلَٰٓئِكَتَهُۥ يُصَلُّونَ عَلَى ٱلنَّبِىِّ ۚ يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ صَلُّوا۟ عَلَيْهِ وَسَلِّمُوا۟ تَسْلِيمًا",
+       translation:
+-          "Indeed, Allah and His angels confer blessing upon the Prophet. O you who have believed, ask [Allah to confer] blessing upon him and ask [Allah to grant him] peace.",
++          "Indeed, Allah confers blessing upon the Prophet, and His angels [ask Him to do so]. O you who have believed, ask [Allah to confer] blessing upon him and ask [Allah to grant him] peace.",
+       surahNameAr: "الأحزاب",
+       surahNameEn: "Al-Ahzab",
+     ),
+@@ -222,9 +222,9 @@ class QuranVersesData {
+       surahNumber: 49,
+       ayahNumber: 10,
+       arabic:
+-          "إِنَّمَا الْمُؤْمِنُونَ إِخْوَةٌ فَأَصْلِحُوا بَيْنَ أَخَوَيْكُمْ...",
++          "إِنَّمَا ٱلْمُؤْمِنُونَ إِخْوَةٌۭ فَأَصْلِحُوا۟ بَيْنَ أَخَوَيْكُمْ ۚ وَٱتَّقُوا۟ ٱللَّهَ لَعَلَّكُمْ تُرْحَمُونَ",
+       translation:
+-          "The believers are but brothers, so make settlement between your brothers...",
++          "The believers are but brothers, so make settlement between your brothers. And fear Allah that you may receive mercy.",
+       surahNameAr: "الحجرات",
+       surahNameEn: "Al-Hujurat",
+     ),
+@@ -232,18 +232,18 @@ class QuranVersesData {
+       surahNumber: 49,
+       ayahNumber: 12,
+       arabic:
+-          "يَا أَيُّهَا الَّذِينَ آمَنُوا اجْتَنِبُوا كَثِيرًا مِّنَ الظَّنِّ إِنَّ بَعْضَ الظَّنِّ إِثْمٌ...",
++          "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱجْتَنِبُوا۟ كَثِيرًۭا مِّنَ ٱلظَّنِّ إِنَّ بَعْضَ ٱلظَّنِّ إِثْمٌۭ ۖ وَلَا تَجَسَّسُوا۟ وَلَا يَغْتَب بَّعْضُكُم بَعْضًا ۚ أَيُحِبُّ أَحَدُكُمْ أَن يَأْكُلَ لَحْمَ أَخِيهِ مَيْتًۭا فَكَرِهْتُمُوهُ ۚ وَٱتَّقُوا۟ ٱللَّهَ ۚ إِنَّ ٱللَّهَ تَوَّابٌۭ رَّحِيمٌۭ",
+       translation:
+-          "O you who have believed, avoid much [negative] assumption. Indeed, some assumption is sin...",
++          "O you who have believed, avoid much [negative] assumption. Indeed, some assumption is sin. And do not spy or backbite each other. Would one of you like to eat the flesh of his brother when dead? You would detest it. And fear Allah; indeed, Allah is Accepting of repentance and Merciful.",
+       surahNameAr: "الحجرات",
+       surahNameEn: "Al-Hujurat",
+     ),
+     PredefinedVerse(
+       surahNumber: 29,
+       ayahNumber: 69,
+-      arabic: "وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا...",
++      arabic: "وَٱلَّذِينَ جَٰهَدُوا۟ فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا ۚ وَإِنَّ ٱللَّهَ لَمَعَ ٱلْمُحْسِنِينَ",
+       translation:
+-          "And those who strive for Us - We will surely guide them to Our ways...",
++          "And those who strive for Us - We will surely guide them to Our ways. And indeed, Allah is with the doers of good.",
+       surahNameAr: "العنكبوت",
+       surahNameEn: "Al-'Ankabut",
+     ),
+@@ -251,17 +251,17 @@ class QuranVersesData {
+       surahNumber: 8,
+       ayahNumber: 30,
+       arabic:
+-          "...وَيَمْكُرُونَ وَيَمْكُرُ اللَّهُ ۖ وَاللَّهُ خَيْرُ الْمَاكِرِينَ",
++          "وَإِذْ يَمْكُرُ بِكَ ٱلَّذِينَ كَفَرُوا۟ لِيُثْبِتُوكَ أَوْ يَقْتُلُوكَ أَوْ يُخْرِجُوكَ ۚ وَيَمْكُرُونَ وَيَمْكُرُ ٱللَّهُ ۖ وَٱللَّهُ خَيْرُ ٱلْمَٰكِرِينَ",
+       translation:
+-          "...But they plan, and Allah plans. And Allah is the best of planners.",
++          "And [remember, O Muhammad], when those who disbelieved plotted against you to restrain you or kill you or evict you [from Makkah]. But they plan, and Allah plans. And Allah is the best of planners.",
+       surahNameAr: "الأنفال",
+       surahNameEn: "Al-Anfal",
+     ),
+     PredefinedVerse(
+       surahNumber: 112,
+       ayahNumber: 1,
+-      arabic: "قُلْ هُوَ اللَّهُ أَحَدٌ",
+-      translation: "Say, \"He is Allah, [who is] One.\"",
++      arabic: "قُلْ هُوَ ٱللَّهُ أَحَدٌ",
++      translation: "Say, \"He is Allah, [who is] One,",
+       surahNameAr: "الإخلاص",
+       surahNameEn: "Al-Ikhlas",
+     ),
+@@ -269,9 +269,9 @@ class QuranVersesData {
+       surahNumber: 25,
+       ayahNumber: 65,
+       arabic:
+-          "...رَبَّنَا اصْرِفْ عَنَّا عَذَابَ جَهَنَّمَ ۖ إِنَّ عَذَابَهَا كَانَ غَرَامًا",
++          "وَٱلَّذِينَ يَقُولُونَ رَبَّنَا ٱصْرِفْ عَنَّا عَذَابَ جَهَنَّمَ ۖ إِنَّ عَذَابَهَا كَانَ غَرَامًا",
+       translation:
+-          "...Our Lord, avert from us the punishment of Hell. Indeed, its punishment is ever adhering.",
++          "And those who say, \"Our Lord, avert from us the punishment of Hell. Indeed, its punishment is ever adhering;",
+       surahNameAr: "الفرقان",
+       surahNameEn: "Al-Furqan",
+     ),
+@@ -279,9 +279,9 @@ class QuranVersesData {
+       surahNumber: 4,
+       ayahNumber: 86,
+       arabic:
+-          "وَإِذَا حُيِّيتُم بِتَحِيَّةٍ فَحَيُّوا بِأَحْسَنَ مِنْهَا أَوْ رُدُّوهَا...",
++          "وَإِذَا حُيِّيتُم بِتَحِيَّةٍۢ فَحَيُّوا۟ بِأَحْسَنَ مِنْهَآ أَوْ رُدُّوهَآ ۗ إِنَّ ٱللَّهَ كَانَ عَلَىٰ كُلِّ شَىْءٍ حَسِيبًا",
+       translation:
+-          "And when you are greeted with a greeting, greet with one better than it or return it...",
++          "And when you are greeted with a greeting, greet [in return] with one better than it or [at least] return it [in a like manner]. Indeed, Allah is ever, over all things, an Accountant.",
+       surahNameAr: "النساء",
+       surahNameEn: "An-Nisa",
+     ),
+@@ -289,9 +289,9 @@ class QuranVersesData {
+       surahNumber: 17,
+       ayahNumber: 23,
+       arabic:
+-          "وَقَضَىٰ رَبُّكَ أَلَّا تَعْبُدُوا إِلَّا إِيَّاهُ وَبِالْوَالِدَيْنِ إِحْسَانًا...",
++          "۞ وَقَضَىٰ رَبُّكَ أَلَّا تَعْبُدُوٓا۟ إِلَّآ إِيَّاهُ وَبِٱلْوَٰلِدَيْنِ إِحْسَٰنًا ۚ إِمَّا يَبْلُغَنَّ عِندَكَ ٱلْكِبَرَ أَحَدُهُمَآ أَوْ كِلَاهُمَا فَلَا تَقُل لَّهُمَآ أُفٍّۢ وَلَا تَنْهَرْهُمَا وَقُل لَّهُمَا قَوْلًۭا كَرِيمًۭا",
+       translation:
+-          "And your Lord has decreed that you not worship except Him, and to parents, good treatment...",
++          "And your Lord has decreed that you not worship except Him, and to parents, good treatment. Whether one or both of them reach old age [while] with you, say not to them [so much as], \"uff,\" and do not repel them but speak to them a noble word.",
+       surahNameAr: "الإسراء",
+       surahNameEn: "Al-Isra",
+     ),
+@@ -299,9 +299,9 @@ class QuranVersesData {
+       surahNumber: 67,
+       ayahNumber: 19,
+       arabic:
+-          "أَوَلَمْ يَرَوْا إِلَى الطَّيْرِ فَوْقَهُمْ صَافَّاتٍ وَيَقْبِضْنَ ۚ مَا يُمْسِكُهُنَّ إِلَّا الرَّحْمَٰنُ...",
++          "أَوَلَمْ يَرَوْا۟ إِلَى ٱلطَّيْرِ فَوْقَهُمْ صَٰٓفَّٰتٍۢ وَيَقْبِضْنَ ۚ مَا يُمْسِكُهُنَّ إِلَّا ٱلرَّحْمَٰنُ ۚ إِنَّهُۥ بِكُلِّ شَىْءٍۭ بَصِيرٌ",
+       translation:
+-          "Do they not see the birds above them with wings outspread and [sometimes] folded? None holds them except the Most Merciful...",
++          "Do they not see the birds above them with wings outspread and [sometimes] folded in? None holds them [aloft] except the Most Merciful. Indeed He is, of all things, Seeing.",
+       surahNameAr: "الملك",
+       surahNameEn: "Al-Mulk",
+     ),
+diff --git a/lib/theme/aya_design.dart b/lib/theme/aya_design.dart
+index 6f8185d..b8ce811 100644
+--- a/lib/theme/aya_design.dart
++++ b/lib/theme/aya_design.dart
+@@ -332,11 +332,14 @@ class AyaIconTile extends StatelessWidget {
+       width: size,
+       height: size,
+       decoration: BoxDecoration(
+-        color: Aya.gold.withValues(alpha: 0.06),
+         borderRadius: BorderRadius.circular(Aya.radiusIconTile),
+-        border: Border.all(color: Aya.gold.withValues(alpha: 0.18), width: 1),
++        border: Border.all(color: Aya.gold.withValues(alpha: 0.22), width: 1),
++      ),
++      child: Icon(
++        icon,
++        size: size * 0.46,
++        color: Aya.gold.withValues(alpha: 0.72),
+       ),
+-      child: Icon(icon, size: size * 0.46, color: Aya.gold),
+     );
+   }
+ }
+diff --git a/lib/theme/aya_theme.dart b/lib/theme/aya_theme.dart
+index b762823..0dae1bf 100644
+--- a/lib/theme/aya_theme.dart
++++ b/lib/theme/aya_theme.dart
+@@ -195,8 +195,9 @@ ThemeData buildAyaTheme() {
+       backgroundColor: Aya.panelTop,
+       surfaceTintColor: Colors.transparent,
+       modalBackgroundColor: Aya.panelTop,
+-      shape: RoundedRectangleBorder(
++      shape: const RoundedRectangleBorder(
+         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
++        side: BorderSide(color: Aya.hairline, width: 1),
+       ),
+       showDragHandle: true,
+       dragHandleColor: Aya.hairline,
+diff --git a/lib/widgets/aya_next_prayer_card.dart b/lib/widgets/aya_next_prayer_card.dart
+index 31ac2aa..6787459 100644
+--- a/lib/widgets/aya_next_prayer_card.dart
++++ b/lib/widgets/aya_next_prayer_card.dart
+@@ -251,13 +251,10 @@ class AyaNextPrayerCard extends StatelessWidget {
+                           child: ValueListenableBuilder<Duration>(
+                             valueListenable: countdown,
+                             builder: (context, value, _) {
+-                              return ShaderMask(
+-                                shaderCallback: (rect) =>
+-                                    Aya.numberGradient.createShader(rect),
+-                                blendMode: BlendMode.srcIn,
+-                                child: Text(
+-                                  _format(value),
+-                                  style: Aya.countdown,
++                              return Text(
++                                _format(value),
++                                style: Aya.countdown.copyWith(
++                                  color: Aya.textPrimary,
+                                 ),
+                               );
+                             },
