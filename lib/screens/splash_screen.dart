@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'dart:async';
-import 'dart:math';
 import 'package:flutter/material.dart';
 import '../services/storage_service.dart';
 import '../services/translation_service.dart';
@@ -125,85 +124,76 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = widget.storage.isDarkMode();
-
     return Scaffold(
-      backgroundColor: isDark
-          ? const Color(0xFF07090E)
-          : const Color(0xFFFAF9F5),
-      body: Center(
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            return Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // Glowing Animated Vector Logo
-                ScaleTransition(
-                  scale: _logoScaleAnimation,
-                  child: Container(
-                    width: 180,
-                    height: 180,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFFE5C158).withValues(alpha: 
-                            0.08 + 0.08 * sin(_controller.value * 2 * pi),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF138A6B), Color(0xFF073A2D)],
+          ),
+        ),
+        child: Center(
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              return Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // Arch + crescent mark, with the app name inside the arch
+                  ScaleTransition(
+                    scale: _logoScaleAnimation,
+                    child: SizedBox(
+                      width: 242,
+                      height: 456,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          CustomPaint(
+                            size: const Size(242, 456),
+                            painter: IslamicLogoPainter(
+                              animationValue: _controller.value,
+                              color: const Color(0xFFE5C158),
+                            ),
                           ),
-                          blurRadius: 40,
-                          spreadRadius: 10,
-                        ),
-                      ],
-                    ),
-                    child: CustomPaint(
-                      painter: IslamicLogoPainter(
-                        animationValue: _controller.value,
-                        color: const Color(0xFFE5C158),
+                          FadeTransition(
+                            opacity: _textFadeAnimation,
+                            child: Align(
+                              alignment: const Alignment(0, 0.20),
+                              child: Text(
+                                TranslationService.t('app_title'),
+                                style: const TextStyle(
+                                  fontFamily: 'Amiri',
+                                  fontSize: 52,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.1,
+                                  color: Color(0xFFFBF6E9),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 32),
-
-                // Animated App Name and Subtitle
-                FadeTransition(
-                  opacity: _textFadeAnimation,
-                  child: Column(
-                    children: [
-                      Text(
-                        "AYA",
-                        style: TextStyle(fontFamily: 'Outfit',
-                          fontSize: 32,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 8,
-                          color: const Color(0xFFE5C158),
-                        ),
+                  const SizedBox(height: 26),
+                  FadeTransition(
+                    opacity: _textFadeAnimation,
+                    child: Text(
+                      TranslationService.t('welcome_spiritual_companion'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 1.2,
+                        color: Color(0xFFBFE3D5),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        TranslationService.isArabic
-                            ? "رفيقك الإسلامي اليومي"
-                            : "YOUR DAILY ISLAMIC COMPANION",
-                        style: TextStyle(fontFamily: 'Inter',
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 2.5,
-                          color: isDark
-                              ? (Theme.of(
-                                          context,
-                                        ).textTheme.bodyMedium?.color ??
-                                        Colors.white)
-                                    .withValues(alpha: 0.3)
-                              : Colors.black38,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

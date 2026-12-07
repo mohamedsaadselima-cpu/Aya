@@ -9,7 +9,13 @@ import '../services/translation_service.dart';
 /// differ. The texts come from [AzkarData.salahSteps], which reuses the
 /// AzkarItem objects of the ordinary azkar lists so the two stay in sync.
 class SalahGuideScreen extends StatefulWidget {
-  const SalahGuideScreen({super.key});
+  /// Which section to open the guide at, so a home-screen tile lands straight
+  /// on its own prayer. Empty opens at the top. Otherwise one of the step
+  /// groups: "during" (the fard), "istikhara", "janazah", "qiyam", "nawafil"
+  /// or "kusuf".
+  final String initialGroup;
+
+  const SalahGuideScreen({super.key, this.initialGroup = ''});
 
   @override
   State<SalahGuideScreen> createState() => _SalahGuideScreenState();
@@ -26,6 +32,37 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
 
   /// Indices of the steps the reader has opened. The first step starts open.
   final Set<int> _open = <int>{0};
+
+  final ScrollController _scrollController = ScrollController();
+
+  /// One key per step group, so [initialGroup] can scroll straight to it.
+  final Map<String, GlobalKey> _groupKeys = <String, GlobalKey>{};
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialGroup.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToGroup());
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _jumpToGroup() {
+    if (!mounted) return;
+    final target = _groupKeys[widget.initialGroup]?.currentContext;
+    if (target == null) return;
+    Scrollable.ensureVisible(
+      target,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOut,
+      alignment: 0.02,
+    );
+  }
 
   bool get _isArabic => TranslationService.isArabic;
 
@@ -63,16 +100,22 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
           ),
         ),
         body: SafeArea(
-          child: ListView(
+          // A plain scroll view rather than a lazy list: every step is built at
+          // once, so a tile can scroll to its section on the first frame.
+          child: SingleChildScrollView(
+            controller: _scrollController,
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-            children: [
-              _buildHeader(
-                theme,
-                steps.where((step) => step.summary.isEmpty).length,
-              ),
-              ..._buildSteps(theme, steps),
-            ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildHeader(
+                  theme,
+                  steps.where((step) => step.summary.isEmpty).length,
+                ),
+                ..._buildSteps(theme, steps),
+              ],
+            ),
           ),
         ),
       ),
@@ -168,29 +211,32 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
         label = _isArabic ? "في الصلاة" : "In the prayer";
     }
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 6, 4, 10),
-      child: Row(
-        children: [
-          Container(
-            width: 4,
-            height: 18,
-            decoration: BoxDecoration(
-              color: _gold,
-              borderRadius: BorderRadius.circular(2),
+    return KeyedSubtree(
+      key: _groupKeys.putIfAbsent(group, () => GlobalKey()),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(4, 6, 4, 10),
+        child: Row(
+          children: [
+            Container(
+              width: 4,
+              height: 18,
+              decoration: BoxDecoration(
+                color: _gold,
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: TextStyle(
-              color: goldInk,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.2,
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: TextStyle(
+                color: goldInk,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.2,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

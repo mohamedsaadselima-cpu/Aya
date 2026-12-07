@@ -1,14 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Crescent Moon -->
+    <!-- Al Nada mark for the status bar: a dew drop with the crescent cut out
+         of it. Android paints this as a flat silhouette, so the shape has to
+         carry the meaning on its own, with no star and no fine detail. -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10c0.34,0 0.68,-0.02 1.01,-0.06 -2.99,-1.42 -5.01,-4.52 -5.01,-8.04s2.02,-6.62 5.01,-8.04C12.68,2.02 12.34,2 12,2z" />
-    <!-- Star -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M19,9.5l0.7,1.4 1.5,0.2 -1.1,1.1 0.3,1.5 -1.4,-0.7 -1.4,0.7 0.3,-1.5 -1.1,-1.1 1.5,-0.2z" />
+        android:fillType="evenOdd"
+        android:pathData="M12.00,2.00 L17.72,12.24 A6.56,6.56 0 1 1 6.28,12.24 Z M8.81,15.25 A3.80,3.80 0 0 1 16.42,15.25 A3.80,3.80 0 0 1 8.81,15.25 Z M10.64,15.02 A3.27,3.27 0 0 1 17.18,15.02 A3.27,3.27 0 0 1 10.64,15.02 Z" />
 </vector>

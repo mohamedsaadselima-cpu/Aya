@@ -30,6 +30,20 @@ class _AzkarScreenState extends State<AzkarScreen>
   bool _showTransliteration = true;
   List<AzkarItem> _myAzkar = [];
 
+  /// The soft yellow-green a dhikr or a name of Allah takes once it is done.
+  /// Deliberately not the app's deep green, so it reads on a dark background.
+  static const Color _doneGreen = Color(0xFFA9C46A);
+
+  /// A deeper olive for the check and border on the light themes, where the
+  /// soft green above would nearly disappear.
+  static const Color _doneGreenInk = Color(0xFF5C7222);
+
+  Color _doneInk(ThemeData theme) =>
+      theme.brightness == Brightness.dark ? _doneGreen : _doneGreenInk;
+
+  /// Numbers of the names of Allah the reader has marked as read.
+  final Set<int> _readNames = <int>{};
+
   @override
   void initState() {
     super.initState();
@@ -53,6 +67,7 @@ class _AzkarScreenState extends State<AzkarScreen>
     });
     _initializeCounts();
     _loadMyAzkar();
+    _loadReadNames();
   }
 
   @override
@@ -96,6 +111,24 @@ class _AzkarScreenState extends State<AzkarScreen>
     } catch (_) {
       _myAzkar = [];
     }
+  }
+
+  void _loadReadNames() {
+    for (final name in NamesOfAllahData.names) {
+      if (widget.storage.getBool('asma_read_${name.number}')) {
+        _readNames.add(name.number);
+      }
+    }
+  }
+
+  void _toggleNameRead(int number) {
+    setState(() {
+      if (!_readNames.remove(number)) {
+        _readNames.add(number);
+      }
+    });
+    widget.storage.setBool('asma_read_$number', _readNames.contains(number));
+    HapticFeedback.selectionClick();
   }
 
   void _saveMyAzkar() {
@@ -866,26 +899,6 @@ class _AzkarScreenState extends State<AzkarScreen>
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        TranslationService.isArabic ? "أذكاري" : "My Azkar",
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        "${_myAzkar.length}",
-                        style: TextStyle(
-                          fontSize: 10, fontWeight: FontWeight.w600,
-                          color: _tabController.index == 13
-                              ? const Color(0xFFE5C158)
-                              : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Tab(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
                         TranslationService.isArabic
                             ? "الدعاء للمتوفين"
                             : "For the departed",
@@ -896,7 +909,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
-                          color: _tabController.index == 14
+                          color: _tabController.index == 13
                               ? const Color(0xFFE5C158)
                               : theme.textTheme.bodyMedium?.color?.withValues(
                                   alpha: 0.4,
@@ -921,11 +934,44 @@ class _AzkarScreenState extends State<AzkarScreen>
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
-                          color: _tabController.index == 15
+                          color: _tabController.index == 14
                               ? const Color(0xFFE5C158)
                               : theme.textTheme.bodyMedium?.color?.withValues(
                                   alpha: 0.4,
                                 ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Tab(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.add_circle,
+                            size: 14,
+                            color: Color(0xFFE5C158),
+                          ),
+                          const SizedBox(width: 3),
+                          Text(
+                            TranslationService.isArabic
+                                ? "أذكاري"
+                                : "My Azkar",
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        "${_myAzkar.length}",
+                        style: TextStyle(
+                          fontSize: 10, fontWeight: FontWeight.w600,
+                          color: _tabController.index == 15
+                              ? const Color(0xFFE5C158)
+                              : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
                         ),
                       ),
                     ],
@@ -954,9 +1000,9 @@ class _AzkarScreenState extends State<AzkarScreen>
                 _buildAzkarList(AzkarData.illnessVisiting, theme),
                 _buildAzkarList(AzkarData.rainIstisqa, theme),
                 _buildAzkarList(AzkarData.calamityDistress, theme),
-                _buildMyAzkarList(theme),
                 _buildAzkarList(AzkarData.parentsDuas, theme),
                 _buildAzkarList(AzkarData.ramadanDuas, theme),
+                _buildMyAzkarList(theme),
               ],
             ),
           ),
@@ -1005,6 +1051,65 @@ class _AzkarScreenState extends State<AzkarScreen>
     );
   }
 
+  /// The short line under a dhikr: when it is said, how many times, and for
+  /// the Ramadan duas the occasion the Prophet ﷺ said it.
+  ///
+  /// It deliberately does not use Amiri. The dhikr itself is Amiri; this is the
+  /// app's default sans, smaller, italic and muted, in the app's deep green, so
+  /// it reads as an aside and never as part of the dhikr.
+  Widget _buildExplainLine(AzkarItem item, ThemeData theme) {
+    final isAr = TranslationService.isArabic;
+    final parts = <String>[];
+    if (item.when.isNotEmpty) {
+      parts.add('${isAr ? 'يُقال' : 'Said'}: ${item.when}');
+    }
+    if (item.howMany.isNotEmpty) {
+      parts.add('${isAr ? 'العدد' : 'Times'}: ${item.howMany}');
+    }
+    if (item.occasion.isNotEmpty) {
+      parts.add('${isAr ? 'المناسبة' : 'Occasion'}: ${item.occasion}');
+    }
+    if (parts.isEmpty) return const SizedBox.shrink();
+
+    final accent = theme.brightness == Brightness.dark
+        ? const Color(0xFF7ED9BE)
+        : const Color(0xFF0F7B5F);
+
+    return Container(
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: accent.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(Icons.info_outline, size: 13, color: accent),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              parts.join(' · '),
+              textDirection: isAr ? TextDirection.rtl : TextDirection.ltr,
+              textAlign: isAr ? TextAlign.right : TextAlign.left,
+              style: TextStyle(
+                fontSize: 11.5,
+                height: 1.6,
+                fontStyle: FontStyle.italic,
+                fontWeight: FontWeight.w500,
+                color: accent,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildAzkarList(List<AzkarItem> list, ThemeData theme) {
     return Column(
       children: [
@@ -1047,13 +1152,18 @@ class _AzkarScreenState extends State<AzkarScreen>
               return GestureDetector(
                 onLongPress: () => _showAzkarOptionsSheet(item),
                 child: Card(
-                  color: theme.cardColor,
+                  color: isDone
+                      ? Color.alphaBlend(
+                          _doneGreen.withValues(alpha: 0.14),
+                          theme.cardColor,
+                        )
+                      : theme.cardColor,
                   margin: const EdgeInsets.only(bottom: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                     side: BorderSide(
                       color: isDone
-                          ? const Color(0xFF10B981).withValues(alpha: 0.5)
+                          ? _doneInk(theme).withValues(alpha: 0.6)
                           : (Theme.of(context).textTheme.bodyLarge?.color ??
                                     Colors.white)
                                 .withValues(alpha: 0.04),
@@ -1078,13 +1188,26 @@ class _AzkarScreenState extends State<AzkarScreen>
                                 color: const Color(0xFFE5C158).withValues(alpha: 0.08),
                                 borderRadius: BorderRadius.circular(4),
                               ),
-                              child: Text(
-                                "${TranslationService.t('read')} ${item.count} ${TranslationService.t('times')}",
-                                style: const TextStyle(
-                                  color: Color(0xFFE5C158),
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    "${TranslationService.t('read')} ${item.count} ${TranslationService.t('times')}",
+                                    style: const TextStyle(
+                                      color: Color(0xFFE5C158),
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  if (isDone) ...[
+                                    const SizedBox(width: 4),
+                                    Icon(
+                                      Icons.check_circle,
+                                      size: 12,
+                                      color: _doneInk(theme),
+                                    ),
+                                  ],
+                                ],
                               ),
                             ),
                             // Interactive decrement counter
@@ -1139,6 +1262,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                             ),
                           ),
                         ),
+                        _buildExplainLine(item, theme),
                         const SizedBox(height: 16),
                         if ((_showTransliteration &&
                                 item.transliteration.isNotEmpty) ||
@@ -1215,85 +1339,105 @@ class _AzkarScreenState extends State<AzkarScreen>
       itemCount: list.length,
       itemBuilder: (context, index) {
         final item = list[index];
+        final isRead = _readNames.contains(item.number);
         return Card(
-          color: theme.cardColor,
+          color: isRead
+              ? Color.alphaBlend(
+                  _doneGreen.withValues(alpha: 0.16),
+                  theme.cardColor,
+                )
+              : theme.cardColor,
           elevation: 2,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(
-              color:
-                  (Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white)
-                      .withValues(alpha: 0.04),
-              width: 1.0,
+              color: isRead
+                  ? _doneInk(theme).withValues(alpha: 0.6)
+                  : (Theme.of(context).textTheme.bodyLarge?.color ??
+                            Colors.white)
+                        .withValues(alpha: 0.04),
+              width: isRead ? 1.4 : 1.0,
             ),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Align(
-                  alignment: Alignment.topRight,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE5C158).withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      "#${item.number}",
-                      style: const TextStyle(
-                        color: Color(0xFFE5C158),
-                        fontSize: 9,
-                        fontWeight: FontWeight.bold,
+          child: InkWell(
+            onTap: () => _toggleNameRead(item.number),
+            borderRadius: BorderRadius.circular(16),
+            child: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE5C158).withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          "#${item.number}",
+                          style: const TextStyle(
+                            color: Color(0xFFE5C158),
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
-                    ),
+                      if (isRead)
+                        Icon(
+                          Icons.check_circle,
+                          size: 14,
+                          color: _doneInk(theme),
+                        ),
+                    ],
                   ),
-                ),
-                const Spacer(),
-                Text(
-                  item.arabic,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontFamily: 'Amiri',
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFFE5C158),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                if (_showTransliteration)
+                  const Spacer(),
                   Text(
-                    item.transliteration,
+                    item.arabic,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontStyle: FontStyle.italic,
-                      color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 
-                        0.6,
-                      ),
+                    style: const TextStyle(
+                      fontFamily: 'Amiri',
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFFE5C158),
                     ),
                   ),
-                if (_showTranslation) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    item.translation,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 
-                        0.8,
+                  const SizedBox(height: 4),
+                  if (_showTransliteration)
+                    Text(
+                      item.transliteration,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontStyle: FontStyle.italic,
+                        color: theme.textTheme.bodyMedium?.color?.withValues(
+                          alpha: 0.6,
+                        ),
                       ),
                     ),
-                  ),
+                  if (_showTranslation) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      item.translation,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: theme.textTheme.bodyMedium?.color?.withValues(
+                          alpha: 0.8,
+                        ),
+                      ),
+                    ),
+                  ],
+                  const Spacer(),
                 ],
-                const Spacer(),
-              ],
+              ),
             ),
           ),
         );

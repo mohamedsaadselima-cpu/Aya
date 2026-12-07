@@ -326,10 +326,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             animation: _logoController,
             builder: (context, child) {
               return Container(
-                width: 140,
-                height: 140,
+                width: 150,
+                height: 220,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
                       color: primaryColor.withValues(alpha: 
@@ -355,7 +354,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             style: TextStyle(
               fontSize: 36,
               fontWeight: FontWeight.w900,
-              letterSpacing: 4,
+              letterSpacing: TranslationService.isArabic ? 0 : 4,
               color: primaryColor,
             ),
           ),

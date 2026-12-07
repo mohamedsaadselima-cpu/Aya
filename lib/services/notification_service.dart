@@ -182,6 +182,7 @@ class NotificationService {
       channelDescription: 'Reminders for special Islamic Hijri events',
       importance: Importance.high,
       priority: Priority.high,
+      largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
     );
     const notificationDetails = NotificationDetails(android: androidDetails);
 
@@ -468,6 +469,7 @@ class NotificationService {
         'Permission Required',
         channelDescription: 'Alerts when exact alarm permission is missing',
         importance: Importance.high,
+        largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
       );
       const details = NotificationDetails(android: androidDetails);
       await plugin.zonedSchedule(
@@ -810,9 +812,10 @@ class NotificationService {
                       ? Int64List.fromList([0, 500, 200, 500, 200, 200])
                       : null,
                   icon: 'ic_notification',
-                  color: const Color(0xFF0F766E),
+                  color: const Color(0xFF0F7B5F),
                   visibility: NotificationVisibility.public,
                   audioAttributesUsage: AudioAttributesUsage.alarm,
+                  largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
                 );
 
                 final preDetails = NotificationDetails(
@@ -900,9 +903,10 @@ class NotificationService {
                       ? Int64List.fromList([0, 500, 200, 500, 200, 200])
                       : null,
                   icon: 'ic_notification',
-                  color: const Color(0xFF0F766E),
+                  color: const Color(0xFF0F7B5F),
                   visibility: NotificationVisibility.public,
                   audioAttributesUsage: AudioAttributesUsage.alarm,
+                  largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
                 );
 
                 final earlyMinUnit = (earlyMins >= 3 && earlyMins <= 10)
@@ -988,9 +992,10 @@ class NotificationService {
                       ? Int64List.fromList([0, 500, 200, 500, 200, 200])
                       : null,
                   icon: 'ic_notification',
-                  color: const Color(0xFF0F766E),
+                  color: const Color(0xFF0F7B5F),
                   visibility: NotificationVisibility.public,
                   audioAttributesUsage: AudioAttributesUsage.alarm,
+                  largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
                 );
 
                 try {
@@ -1225,8 +1230,9 @@ class NotificationService {
                           200,
                         ]),
                         icon: 'ic_notification',
-                        color: const Color(0xFF0F766E),
+                        color: const Color(0xFF0F7B5F),
                         audioAttributesUsage: AudioAttributesUsage.alarm,
+                        largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
                       ),
                     ),
                     androidScheduleMode:
@@ -1275,8 +1281,9 @@ class NotificationService {
                           200,
                         ]),
                         icon: 'ic_notification',
-                        color: const Color(0xFF0F766E),
+                        color: const Color(0xFF0F7B5F),
                         audioAttributesUsage: AudioAttributesUsage.alarm,
+                        largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
                       ),
                     ),
                     androidScheduleMode:
@@ -1309,7 +1316,8 @@ class NotificationService {
                         importance: Importance.high,
                         priority: Priority.high,
                         icon: 'ic_notification',
-                        color: Color(0xFF0F766E),
+                        color: Color(0xFF0F7B5F),
+                        largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
                       ),
                     ),
                     androidScheduleMode:
@@ -1381,6 +1389,7 @@ class NotificationService {
                       cancelNotification: true,
                     ),
                   ],
+                  largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
                 ),
               );
 
@@ -1427,6 +1436,7 @@ class NotificationService {
               importance: Importance.high,
               priority: Priority.high,
               icon: 'ic_notification',
+              largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
             ),
             iOS: DarwinNotificationDetails(
               presentAlert: true,
@@ -1510,8 +1520,9 @@ class NotificationService {
           priority: Priority.high,
           playSound: true,
           icon: 'ic_notification',
-          color: Color(0xFF0F766E),
+          color: Color(0xFF0F7B5F),
           styleInformation: BigTextStyleInformation(''),
+          largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
         );
 
     const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
@@ -1633,12 +1644,13 @@ class NotificationService {
               priority: Priority.high,
               playSound: true,
               icon: 'ic_notification',
-              color: const Color(0xFF0F766E),
+              color: const Color(0xFF0F7B5F),
               styleInformation: BigTextStyleInformation(
                 verseBody,
                 contentTitle: isArabic ? 'آية اليوم 📖' : "Today's Verse 📖",
                 summaryText: isArabic ? 'آية اليوم' : "Today's Verse",
               ),
+              largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
             );
 
         final NotificationDetails verseNotificationDetails =
@@ -1747,7 +1759,8 @@ class NotificationService {
                 importance: Importance.high,
                 priority: Priority.high,
                 icon: 'ic_notification',
-                color: Color(0xFF0F766E),
+                color: Color(0xFF0F7B5F),
+                largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
               ),
             ),
             androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,

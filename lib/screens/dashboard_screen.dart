@@ -19,6 +19,7 @@ import 'prayer_tracker_screen.dart';
 import 'prophets_stories_screen.dart';
 import 'sirah_screen.dart';
 import 'fiqh/fiqh_screen.dart';
+import 'salah_guide_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   final StorageService storage;
@@ -651,6 +652,117 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   @override
+  /// The six prayers of the guide, as six tiles of their own at the head of
+  /// the home grid. Each one opens the existing guide at its own section, so a
+  /// prayer is one tap away instead of being buried behind the الصلاة tab.
+  ///
+  /// They sit above the general grid rather than inside it, under a short gold
+  /// heading, so they read as a group at first glance. Nothing is shrunk: same
+  /// tile, same three columns.
+  Widget _buildPrayerGuides(ThemeData theme) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 4,
+              height: 16,
+              decoration: BoxDecoration(
+                color: const Color(0xFFE5C158),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              TranslationService.isArabic ? 'الصلوات' : 'The prayers',
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFFE5C158),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        GridView.count(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisCount: 3,
+          crossAxisSpacing: 10,
+          mainAxisSpacing: 10,
+          childAspectRatio: 0.95,
+          children: [
+            _prayerGuideTile(
+              theme,
+              Icons.self_improvement,
+              'الفريضة',
+              'The fard',
+              'during',
+            ),
+            _prayerGuideTile(
+              theme,
+              Icons.help_outline,
+              'الاستخارة',
+              'Istikhara',
+              'istikhara',
+            ),
+            _prayerGuideTile(
+              theme,
+              Icons.volunteer_activism,
+              'الجنازة',
+              'Funeral',
+              'janazah',
+            ),
+            _prayerGuideTile(
+              theme,
+              Icons.nights_stay,
+              'قيام الليل',
+              'Qiyam al-layl',
+              'qiyam',
+            ),
+            _prayerGuideTile(
+              theme,
+              Icons.auto_awesome,
+              'النوافل',
+              'Nawafil',
+              'nawafil',
+            ),
+            _prayerGuideTile(
+              theme,
+              Icons.brightness_3,
+              'الكسوف',
+              'Eclipse',
+              'kusuf',
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _prayerGuideTile(
+    ThemeData theme,
+    IconData icon,
+    String arabic,
+    String english,
+    String group,
+  ) {
+    return GridServiceCard(
+      theme: theme,
+      icon: icon,
+      title: TranslationService.isArabic ? arabic : english,
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => SalahGuideScreen(initialGroup: group),
+          ),
+        );
+      },
+    );
+  }
+
   Widget build(BuildContext context) {
     final location = widget.storage.getLocation();
     final isDark = widget.storage.isDarkMode();
@@ -898,6 +1010,8 @@ class _DashboardScreenState extends State<DashboardScreen>
                   },
                 ),
                 const SizedBox(height: 12),
+                _buildPrayerGuides(theme),
+                const SizedBox(height: 10),
                 GridView.count(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),

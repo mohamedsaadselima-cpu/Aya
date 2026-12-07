@@ -201,8 +201,8 @@ class TranslationService {
       'speed_ultra': 'Ultra',
       'quran_downloads': 'Quran Downloads',
       'quran_downloads_sub': 'Download Surahs to listen offline',
-      'welcome_app_name': 'AYA',
-      'welcome_spiritual_companion': 'Your Spiritual & Worship Companion',
+      'welcome_app_name': 'Al Nada',
+      'welcome_spiritual_companion': 'A drop of calm, every day',
       'welcome_intro_desc':
           'Ultra-accurate prayer times, audio recitations, Qibla compass, and daily dhikr in a premium design supporting light and dark modes.',
       'welcome_features_title': 'Premium App Features',
@@ -449,8 +449,8 @@ class TranslationService {
       'speed_ultra': 'فائق',
       'quran_downloads': 'إدارة التحميلات',
       'quran_downloads_sub': 'تحميل سور القرآن للاستماع بدون إنترنت',
-      'welcome_app_name': 'آيَة',
-      'welcome_spiritual_companion': 'رفيقك الروحي والعبادي',
+      'welcome_app_name': 'الندى',
+      'welcome_spiritual_companion': 'قطرة طمأنينة كل يوم',
       'welcome_intro_desc':
           'أوقات صلاة دقيقة للغاية، وتلاوات صوتية عطرة، وتحديد اتجاه القبلة، والأذكار اليومية في تصميم فاخر يدعم الوضعين الداكن والفاتح.',
       'welcome_features_title': 'ميزات التطبيق الفاخرة',

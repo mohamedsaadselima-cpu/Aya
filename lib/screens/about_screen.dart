@@ -136,19 +136,6 @@ class AboutScreen extends StatelessWidget {
                         "تم التطوير بواسطة محمد سعد — التطبيق صدقة جارية على روح أبي وجميع أموات المسلمين",
                       ),
                     ),
-                    const Divider(),
-                    ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: const Color(0xFFE5C158).withValues(alpha: 0.15),
-                        child: const Icon(Icons.auto_awesome, color: Color(0xFFE5C158), size: 20),
-                      ),
-                      title: Text(
-                        isArabic
-                            ? "شكر خاص لـ AYA"
-                            : "Special Thanks to AYA",
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                    ),
                   ],
                 ),
               ),

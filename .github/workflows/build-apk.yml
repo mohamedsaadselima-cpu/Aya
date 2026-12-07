@@ -1,4 +1,4 @@
-name: Aya Release Build
+name: Al-Nada Release Build
 
 on:
   workflow_dispatch:
@@ -90,10 +90,10 @@ jobs:
           for arch in arm64-v8a x86_64; do
             if [ -f build/app/outputs/flutter-apk/app-${arch}-play-release.apk ]; then
               cp build/app/outputs/flutter-apk/app-${arch}-play-release.apk \
-                 release_apks/Aya-v${VER}-googleplay-${arch}.apk
+                 release_apks/AlNada-v${VER}-googleplay-${arch}.apk
             elif [ -f build/app/outputs/flutter-apk/app-play-${arch}-release.apk ]; then
               cp build/app/outputs/flutter-apk/app-play-${arch}-release.apk \
-                 release_apks/Aya-v${VER}-googleplay-${arch}.apk
+                 release_apks/AlNada-v${VER}-googleplay-${arch}.apk
             fi
           done
 
@@ -158,10 +158,10 @@ jobs:
           for arch in arm64-v8a x86_64; do
             if [ -f build/app/outputs/flutter-apk/app-${arch}-fdroid-release.apk ]; then
               cp build/app/outputs/flutter-apk/app-${arch}-fdroid-release.apk \
-                 release_apks/Aya-v${VER}-fdroid-${arch}.apk
+                 release_apks/AlNada-v${VER}-fdroid-${arch}.apk
             elif [ -f build/app/outputs/flutter-apk/app-fdroid-${arch}-release.apk ]; then
               cp build/app/outputs/flutter-apk/app-fdroid-${arch}-release.apk \
-                 release_apks/Aya-v${VER}-fdroid-${arch}.apk
+                 release_apks/AlNada-v${VER}-fdroid-${arch}.apk
             fi
           done
 
