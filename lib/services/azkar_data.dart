@@ -83,7 +83,7 @@ class AzkarNotes {
     'e13': AzkarNote('في المساء', 'ثلاث مرات'),
     'e14': AzkarNote('في المساء', 'مرة واحدة'),
     'e15': AzkarNote('في المساء وفي كل وقت', 'مئة مرة في اليوم'),
-    'e16': AzkarNote('في المساء', 'مئة مرة'),
+    'e17': AzkarNote('في المساء', 'مرة واحدة'),
     'p1': AzkarNote('بعد السلام من كل فريضة', 'الاستغفار ثلاث مرات، ثم باقي الذكر مرة'),
     'p2': AzkarNote('بعد السلام من كل فريضة', 'مرة واحدة'),
     'p3': AzkarNote('بعد السلام من كل فريضة', 'مرة واحدة'),
@@ -160,6 +160,7 @@ class AzkarNotes {
     'pr5': AzkarNote('تقرأ على الأطفال عند الخوف عليهم', 'مرة واحدة، وتكرر عند الحاجة'),
     'pr6': AzkarNote('عند وجع في الجسد، تضع يدك على موضع الألم', 'البسملة ثلاثا والاستعاذة سبعا'),
     'pr7': AzkarNote('عند الهم والغم والكرب', 'مرة واحدة'),
+    'pr8': AzkarNote('تقرأ على المريض، وتُمسح بها موضع الألم', 'بلا عدد محدد'),
     'ft1': AzkarNote('في أي وقت، وعند الذنب', 'مرة واحدة تكفي، ويستكثر منها'),
     'ft2': AzkarNote('في السجود، وفي أي وقت', 'مرة واحدة'),
     'ft3': AzkarNote('في ليلة القدر، وفي أي وقت', 'بلا عدد محدد، وتكرر ما شئت'),
@@ -178,6 +179,9 @@ class AzkarNotes {
     'iv4': AzkarNote('في الصباح والمساء، وعند الخوف من المرض', 'مرة واحدة'),
     'iv5': AzkarNote('عند الهم أو المرض', 'مرة واحدة'),
     'iv6': AzkarNote('عند وجع في الجسد، تضع يدك على موضع الألم', 'البسملة ثلاثا والاستعاذة سبعا'),
+    'iv7': AzkarNote('عند المرض والحمى', 'بلا عدد محدد'),
+    'iv8': AzkarNote('في المرض؛ طلب النبي ﷺ أن يمرَّض في بيت عائشة', 'بلا عدد محدد'),
+    'iv9': AzkarNote('في المرض الشديد، وعند دنو الأجل', 'مرة واحدة'),
     'rn1': AzkarNote('عند رؤية الريح أو السحاب أو المطر الشديد', 'مرة واحدة'),
     'rn2': AzkarNote('في الاستسقاء، وعند انقطاع المطر', 'ثلاث مرات، وتكرر حتى يغاث الناس'),
     'rn3': AzkarNote('في الاستسقاء', 'مرة واحدة'),
@@ -249,7 +253,7 @@ class AzkarData {
       translation:
           "O Allah, I ask You for knowledge that benefits, good provision, and accepted deeds.",
       count: 1,
-      reference: "Ibn Majah 925 (Sahih - Darussalam) — said after the morning prayer",
+      reference: "Ibn Majah 925 (Sahih - Darussalam; the chain is disputed) — said after the salam of the Fajr prayer, not as a general morning dhikr",
     ),
     AzkarItem(
       id: "m2",
@@ -294,7 +298,7 @@ class AzkarData {
       translation:
           "We have entered the morning and at this very time the whole universe belongs to Allah, and all praise is for Allah. There is no deity but Allah, Alone, with no partner. His is the sovereignty and His is the praise, and He is Able to do all things. My Lord, I ask You for the good of this day and the good of what follows it, and I seek refuge in You from the evil of this day and the evil of what follows it. My Lord, I seek refuge in You from laziness and senility. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave.",
       count: 1,
-      reference: "Muslim 4/2088",
+      reference: "Muslim 2723",
     ),
     AzkarItem(
       id: "m6",
@@ -306,7 +310,7 @@ class AzkarData {
           "O Allah, You are my Lord, there is no deity but You. You created me and I am Your servant, and I am faithful to Your covenant and promise as much as I am able. I seek refuge in You from the evil of what I have done. I acknowledge before You Your favor upon me, and I acknowledge my sin, so forgive me, for indeed, no one forgives sins except You. (Sayyid al-Istighfar)",
       count: 1,
       reference:
-          "Al-Bukhari 7/150 - Entry to Paradise if recited and dying on the same day.",
+          "Al-Bukhari 6306 - Entry to Paradise if recited and dying on the same day.",
     ),
     AzkarItem(
       id: "m7",
@@ -317,7 +321,7 @@ class AzkarData {
       translation:
           "O Allah, by Your leave we have reached the morning and by Your leave we have reached the evening, by Your leave we live and by Your leave we die, and unto You is our return.",
       count: 1,
-      reference: "Al-Tirmidhi 3/142",
+      reference: "Al-Tirmidhi 3391",
     ),
     AzkarItem(
       id: "m8",
@@ -329,7 +333,7 @@ class AzkarData {
           "In the Name of Allah, Who with His Name nothing can cause harm in the earth nor in the heavens, and He is the All-Hearing, the All-Knowing.",
       count: 3,
       reference:
-          "Abu Dawud 4/323 - Nothing will harm whoever recites it 3 times.",
+          "Abu Dawud 5088 - Nothing will harm whoever recites it 3 times.",
     ),
     AzkarItem(
       id: "m9",
@@ -360,7 +364,7 @@ class AzkarData {
       translation: "Glory be to Allah and His is the praise.",
       count: 100,
       reference:
-          "Muslim 4/2071 - Sins are wiped away even if they are like the foam of the sea.",
+          "Muslim 2691; Al-Bukhari 6405 - Sins are wiped away even if they are like the foam of the sea, a hundred times a day; in the morning and evening: Muslim 2692.",
     ),
     AzkarItem(
       id: "m13",
@@ -423,7 +427,7 @@ class AzkarData {
       translation:
           "O Ever Living One, O Self-Sustaining One, in Your mercy I seek relief. Correct all of my affairs for me and do not leave me to myself even for the blink of an eye.",
       count: 1,
-      reference: "Al-Hakim 1/545",
+      reference: "Al-Hakim 1/545; An-Nasa'i, Amal al-Yawm 570; Sahihah 227",
     ),
 
   ];
@@ -482,7 +486,7 @@ class AzkarData {
       translation:
           "We have entered the evening and at this very time the whole universe belongs to Allah, and all praise is for Allah. There is no deity but Allah, Alone, with no partner. His is the sovereignty and His is the praise, and He is Able to do all things. My Lord, I ask You for the good of this night and the good of what follows it, and I seek refuge in You from the evil of this night and the evil of what follows it. My Lord, I seek refuge in You from laziness and senility. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave.",
       count: 1,
-      reference: "Muslim 4/2088",
+      reference: "Muslim 2723",
     ),
     AzkarItem(
       id: "e6",
@@ -493,7 +497,7 @@ class AzkarData {
       translation:
           "O Allah, You are my Lord, there is no deity but You. You created me and I am Your servant, and I am faithful to Your covenant and promise as much as I am able. I seek refuge in You from the evil of what I have done. I acknowledge before You Your favor upon me, and I acknowledge my sin, so forgive me, for indeed, no one forgives sins except You. (Sayyid al-Istighfar)",
       count: 1,
-      reference: "Al-Bukhari 7/150",
+      reference: "Al-Bukhari 6306",
     ),
     AzkarItem(
       id: "e7",
@@ -504,7 +508,7 @@ class AzkarData {
       translation:
           "O Allah, by Your leave we have reached the evening and by Your leave we have reached the morning, by Your leave we live and by Your leave we die, and unto You is our resurrection.",
       count: 1,
-      reference: "Al-Tirmidhi 3/142",
+      reference: "Al-Tirmidhi 3391",
     ),
     AzkarItem(
       id: "e8",
@@ -515,7 +519,7 @@ class AzkarData {
       translation:
           "In the Name of Allah, Who with His Name nothing can cause harm in the earth nor in the heavens, and He is the All-Hearing, the All-Knowing.",
       count: 3,
-      reference: "Abu Dawud 4/323",
+      reference: "Abu Dawud 5088",
     ),
     AzkarItem(
       id: "e9",
@@ -556,7 +560,7 @@ class AzkarData {
       transliteration: "Subhaanallaahi wa bihamdih.",
       translation: "Glory be to Allah and His is the praise.",
       count: 100,
-      reference: "Muslim 4/2071",
+      reference: "Muslim 2691; Al-Bukhari 6405 - Sins are wiped away even if they are like the foam of the sea, a hundred times a day; in the morning and evening: Muslim 2692.",
     ),
     AzkarItem(
       id: "e13",
@@ -589,15 +593,15 @@ class AzkarData {
       reference: "Muslim 2702 (Sahih) — a hundred times a day",
     ),
     AzkarItem(
-      id: "e16",
+      id: "e17",
       arabic:
-          "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.",
+          "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.",
       transliteration:
-          "Laa 'ilaaha 'illallaahu wahdahu laa shareeka lah, lahul-mulku wa lahul-hamdu wa Huwa 'alaa kulli shay'in Qadeer.",
+          "Yaa Hayyu yaa Qayyoomu birahmatika 'astagheethu 'aslih lee sha'nee kullahu wa laa takilnee 'ilaa nafsee tarfata 'aynin.",
       translation:
-          "There is no deity but Allah alone, with no partner. His is the dominion and His is the praise, and He is able to do all things.",
-      count: 100,
-      reference: "Al-Bukhari 3293; Muslim 2691 (Sahih) — a hundred times daily",
+          "O Ever Living One, O Self-Sustaining One, in Your mercy I seek relief. Correct all of my affairs for me and do not leave me to myself even for the blink of an eye.",
+      count: 1,
+      reference: "An-Nasa'i, Amal al-Yawm 570; Sahihah 227",
     ),
 
   ];
@@ -612,7 +616,7 @@ class AzkarData {
       translation:
           "I seek the forgiveness of Allah (three times). O Allah, You are Peace and from You comes peace. Blessed are You, O Owner of majesty and honor.",
       count: 1,
-      reference: "Muslim 1/414",
+      reference: "Muslim 591",
     ),
     AzkarItem(
       id: "p2",
@@ -623,7 +627,7 @@ class AzkarData {
       translation:
           "There is no deity but Allah Alone, with no partner. His is the sovereignty and His is the praise, and He is Able to do all things. There is no might or power except with Allah. There is no deity but Allah, and we worship none but Him. To Him belongs all favor, grace, and noble praise. There is no deity but Allah, to Whom we are sincere in devotion, even if the disbelievers dislike it.",
       count: 1,
-      reference: "Muslim 1/415",
+      reference: "Muslim 594",
     ),
     AzkarItem(
       id: "p3",
@@ -634,7 +638,7 @@ class AzkarData {
       translation:
           "O Allah, none can prevent what You have given, and none can give what You have prevented, and no wealth or majesty can benefit its possessor against You.",
       count: 1,
-      reference: "Al-Bukhari 1/205, Muslim 1/414",
+      reference: "Al-Bukhari 844, Muslim 593",
     ),
     AzkarItem(
       id: "p4",
@@ -645,7 +649,7 @@ class AzkarData {
       translation:
           "O Allah, help me to remember You, to give thanks to You, and to worship You in the best manner.",
       count: 1,
-      reference: "Abu Dawud 2/86, An-Nasa'i 3/53",
+      reference: "Abu Dawud 1522, An-Nasa'i 1303",
     ),
     AzkarItem(
       id: "p5",
@@ -654,7 +658,7 @@ class AzkarData {
       translation:
           "Glory be to Allah, Praise be to Allah, Allah is the Greatest. (Recited 33 times each)",
       count: 33,
-      reference: "Muslim 1/418",
+      reference: "Muslim 597",
     ),
     AzkarItem(
       id: "p6",
@@ -665,7 +669,7 @@ class AzkarData {
       translation:
           "There is no deity but Allah Alone, with no partner. His is the sovereignty and His is the praise, and He is Able to do all things. (Recite once after Tasbih to complete 100)",
       count: 1,
-      reference: "Muslim 1/418",
+      reference: "Muslim 597",
     ),
     AzkarItem(
       id: "p7",
@@ -713,7 +717,7 @@ class AzkarData {
       translation:
           "In the name of Allah, I place my trust in Allah, and there is no might or power except with Allah. (Dua when leaving home)",
       count: 1,
-      reference: "Abu Dawud 4/325",
+      reference: "Abu Dawud 5095",
     ),
     AzkarItem(
       id: "le1",
@@ -1276,15 +1280,15 @@ class AzkarData {
       reference: "Muslim 2708 (Sahih) — whoever says it on landing anywhere, nothing harms him until he leaves",
     ),
     AzkarItem(
-      id: "pr7",
+      id: "pr8",
       arabic:
-          "اللَّهُمَّ إِنِّي عَبْدُكَ، ابْنُ عَبْدِكَ، ابْنُ أَمَتِكَ، نَاصِيَتِي بِيَدِكَ، مَاضٍ فِيَّ حُكْمُكَ، عَدْلٌ فِيَّ قَضَاؤُكَ. أَسْأَلُكَ بِكُلِّ اسْمٍ هُوَ لَكَ سَمَّيْتَ بِهِ نَفْسَكَ، أَوْ أَنْزَلْتَهُ فِي كِتَابِكَ، أَوْ عَلَّمْتَهُ أَحَدًا مِنْ خَلْقِكَ، أَوِ اسْتَأْثَرْتَ بِهِ فِي عِلْمِ الْغَيْبِ عِنْدَكَ، أَنْ تَجْعَلَ الْقُرْآنَ رَبِيعَ قَلْبِي، وَنُورَ صَدْرِي، وَجَلَاءَ حُزْنِي، وَذَهَابَ هَمِّي وَغَمِّي.",
+          "بِسْمِ اللَّهِ، تُرْبَةُ أَرْضِنَا، بِرِيقَةِ بَعْضِنَا، يُشْفَى سَقِيمُنَا بِإِذْنِ رَبِّنَا.",
       transliteration:
-          "Allaahumma 'innee 'abduka, ibnu 'abdika, ibnu 'amatika, naasiyatee biyadika, maadhin fiyya hukmuka, 'adlun fiyya qadhaa'uka. 'As'aluka bikulli ismin huwa laka sammayta bihi nafsaka, 'aw 'anzaltahu fee kitaabika, 'aw 'allamtahu 'ahadan min khalqika, 'awista'tharta bihi fee 'ilmil-ghaybi 'indaka, 'an taj'alal-Qur'aana rabee'a qalbee, wa noora sadree, wa jalaa'a huznee, wa dhahaaba hammee wa ghammee.",
+          "Bismillaahi, turbatu 'ardhinaa, bireeqati ba'dhinaa, yushfaa saqeemunaa bi'idhni Rabbinaa.",
       translation:
-          "O Allah, I am Your servant, son of Your servant, son of Your maidservant. My forelock is in Your hand; Your command over me is executed and Your decree over me is just. I ask You by every Name belonging to You, which You named Yourself with, or revealed in Your Book, or taught to any of Your creation, or kept in the knowledge of the unseen with You, to make the Quran the life of my heart, the light of my breast, the departure of my sorrow, and the removal of my anxiety and grief.",
+          "In the Name of Allah. The earth of our land, with the saliva of some of us, heals our sick one by the permission of our Lord.",
       count: 1,
-      reference: "Ahmad 3712; Ibn Hibban 972 (Sahih — Shu'ayb al-Arna'ut)",
+      reference: "Al-Bukhari 5745 (Sahih) — the ruqyah the Prophet said to the sick",
     ),
 
   ];
@@ -1460,6 +1464,37 @@ class AzkarData {
       count: 1,
       reference: "Abu Dawud 1554 (Sahih - Al-Albani)",
     ),
+    AzkarItem(
+      id: "iv7",
+      arabic:
+          "مَا مِنْ مُسْلِمٍ يُصِيبُهُ أَذًى شَوْكَةٌ فَمَا فَوْقَهَا، إِلَّا كَفَّرَ اللَّهُ بِهَا سَيِّئَاتِهِ، كَمَا تَحُطُّ الشَّجَرَةُ وَرَقَهَا.",
+      transliteration:
+          "Maa min muslimin yuseebuhu adhan shawkatun famaa fawqahaa, 'illaa kaffarallaahu bihaa sayyi'aatihi, kamaa tahuttush-shajaratu waraqahaa.",
+      translation:
+          "No Muslim is afflicted with any harm, even the prick of a thorn, but that Allah expiates his sins because of it, as a tree sheds its leaves.",
+      count: 1,
+      reference: "Al-Bukhari 5648 (Sahih) — fever and illness wipe out sins as a tree sheds its leaves",
+    ),
+    AzkarItem(
+      id: "iv8",
+      arabic:
+          "لَمَّا ثَقُلَ النَّبِيُّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ وَاشْتَدَّ بِهِ وَجَعُهُ، اسْتَأْذَنَ أَزْوَاجَهُ فِي أَنْ يُمَرَّضَ فِي بَيْتِي، فَأَذِنَّ لَهُ.",
+      transliteration:
+          "Lammaa thaqulan-nabiyyu sallallaahu 'alayhi wa sallam wash-tadda bihi waja'uhu, ista'dhana azwaajahu fee 'an yumarrada fee baytee, fa'adhinnahu.",
+      translation:
+          "When the Prophet's illness grew severe he asked his wives to let him be nursed in my house, and they gave him permission. (Aishah)",
+      count: 1,
+      reference: "Al-Bukhari 198 (Sahih) — the Prophet asked to be nursed in Aishah's house in his final illness",
+    ),
+    AzkarItem(
+      id: "iv9",
+      arabic: "اللَّهُمَّ اغْفِرْ لِي وَارْحَمْنِي، وَأَلْحِقْنِي بِالرَّفِيقِ.",
+      transliteration: "Allaahummagh-fir lee warhamnee, wa 'alhiqnee bir-rafeeq.",
+      translation:
+          "O Allah, forgive me, have mercy on me, and join me with the highest companions.",
+      count: 1,
+      reference: "Al-Bukhari 4440 (Sahih) — what the Prophet said leaning on Aishah in his final illness",
+    ),
 
   ];
 
@@ -1557,6 +1592,17 @@ class AzkarData {
       translation: "O Allah, I seek refuge in You from the loss of Your favor, the change of Your protection, the suddenness of Your punishment, and all that displeases You.",
       count: 1,
       reference: "Muslim 2739",
+    ),
+    AzkarItem(
+      id: "pr7",
+      arabic:
+          "اللَّهُمَّ إِنِّي عَبْدُكَ، ابْنُ عَبْدِكَ، ابْنُ أَمَتِكَ، نَاصِيَتِي بِيَدِكَ، مَاضٍ فِيَّ حُكْمُكَ، عَدْلٌ فِيَّ قَضَاؤُكَ. أَسْأَلُكَ بِكُلِّ اسْمٍ هُوَ لَكَ سَمَّيْتَ بِهِ نَفْسَكَ، أَوْ أَنْزَلْتَهُ فِي كِتَابِكَ، أَوْ عَلَّمْتَهُ أَحَدًا مِنْ خَلْقِكَ، أَوِ اسْتَأْثَرْتَ بِهِ فِي عِلْمِ الْغَيْبِ عِنْدَكَ، أَنْ تَجْعَلَ الْقُرْآنَ رَبِيعَ قَلْبِي، وَنُورَ صَدْرِي، وَجَلَاءَ حُزْنِي، وَذَهَابَ هَمِّي وَغَمِّي.",
+      transliteration:
+          "Allaahumma 'innee 'abduka, ibnu 'abdika, ibnu 'amatika, naasiyatee biyadika, maadhin fiyya hukmuka, 'adlun fiyya qadhaa'uka. 'As'aluka bikulli ismin huwa laka sammayta bihi nafsaka, 'aw 'anzaltahu fee kitaabika, 'aw 'allamtahu 'ahadan min khalqika, 'awista'tharta bihi fee 'ilmil-ghaybi 'indaka, 'an taj'alal-Qur'aana rabee'a qalbee, wa noora sadree, wa jalaa'a huznee, wa dhahaaba hammee wa ghammee.",
+      translation:
+          "O Allah, I am Your servant, son of Your servant, son of Your maidservant. My forelock is in Your hand; Your command over me is executed and Your decree over me is just. I ask You by every Name belonging to You, which You named Yourself with, or revealed in Your Book, or taught to any of Your creation, or kept in the knowledge of the unseen with You, to make the Quran the life of my heart, the light of my breast, the departure of my sorrow, and the removal of my anxiety and grief.",
+      count: 1,
+      reference: "Ahmad 3712; Ibn Hibban 972 (Sahih — Shu'ayb al-Arna'ut)",
     ),
 
   ];
