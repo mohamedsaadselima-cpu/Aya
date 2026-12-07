@@ -50,7 +50,7 @@ android {
 
 
     defaultConfig {
-        applicationId = "com.quran.aya"
+        applicationId = "com.mohamedsaad.alnada"
         minSdk = flutter.minSdkVersion // Android 5.0
         targetSdk = 36 // Android 16
         versionCode = flutter.versionCode
@@ -61,11 +61,11 @@ android {
     productFlavors {
         create("fdroid") {
             dimension = "distribution"
-            applicationId = "com.quran.aya"
+            applicationId = "com.mohamedsaad.alnada"
         }
         create("play") {
             dimension = "distribution"
-            applicationId = "com.quran.aya"
+            applicationId = "com.mohamedsaad.alnada"
         }
     }
 

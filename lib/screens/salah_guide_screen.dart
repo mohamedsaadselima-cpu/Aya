@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import '../services/azkar_data.dart';
 import '../services/translation_service.dart';
 
-/// Guided prayer mode: walks through the prayer in order, one step per page,
-/// showing what is said at each step with its source.
+/// How the prayer is performed, step by step.
 ///
-/// The text comes from [AzkarData.salahSteps], which references the same
-/// AzkarItem objects used by the ordinary azkar lists, so the two stay in sync.
+/// Each step is a gold card that opens when tapped, showing what is said in
+/// that step with its source, plus one short line wherever the four schools
+/// differ. The texts come from [AzkarData.salahSteps], which reuses the
+/// AzkarItem objects of the ordinary azkar lists so the two stay in sync.
 class SalahGuideScreen extends StatefulWidget {
   const SalahGuideScreen({super.key});
 
@@ -15,242 +16,467 @@ class SalahGuideScreen extends StatefulWidget {
 }
 
 class _SalahGuideScreenState extends State<SalahGuideScreen> {
+  /// The app's gold, used for fills and borders.
   static const Color _gold = Color(0xFFE5C158);
 
-  final PageController _pageController = PageController();
-  int _index = 0;
+  /// A deeper gold so gold text stays readable on the light themes.
+  static const Color _goldDeep = Color(0xFF8A6A1F);
 
-  List<SalahStep> get _steps => AzkarData.salahSteps;
+  static const Color _inkOnGold = Color(0xFF1A1206);
+
+  /// Indices of the steps the reader has opened. The first step starts open.
+  final Set<int> _open = <int>{0};
+
   bool get _isArabic => TranslationService.isArabic;
 
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
+  Color _goldInk(ThemeData theme) =>
+      theme.brightness == Brightness.light ? _goldDeep : _gold;
 
-  void _goTo(int index) {
-    if (index < 0 || index >= _steps.length) return;
-    _pageController.animateToPage(
-      index,
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeInOut,
-    );
+  void _toggle(int index) {
+    setState(() {
+      if (_open.contains(index)) {
+        _open.remove(index);
+      } else {
+        _open.add(index);
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final total = _steps.length;
+    final steps = <SalahStep>[
+      ...AzkarData.salahSteps,
+      ...AzkarData.salahMoreSteps,
+    ];
 
-    return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(
-          _isArabic ? "وضع الصلاة" : "Prayer Mode",
-          style: const TextStyle(fontWeight: FontWeight.bold),
+    return Directionality(
+      textDirection: _isArabic ? TextDirection.rtl : TextDirection.ltr,
+      child: Scaffold(
+        backgroundColor: theme.scaffoldBackgroundColor,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          title: Text(
+            _isArabic ? "كيفية الصلاة" : "How to pray",
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: LinearProgressIndicator(
-                  value: (_index + 1) / total,
-                  minHeight: 6,
-                  backgroundColor: theme.cardColor,
-                  valueColor: const AlwaysStoppedAnimation<Color>(_gold),
-                ),
+        body: SafeArea(
+          child: ListView(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+            children: [
+              _buildHeader(
+                theme,
+                steps.where((step) => step.summary.isEmpty).length,
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  "${_index + 1} / $total",
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: theme.textTheme.bodyMedium?.color?.withValues(
-                      alpha: 0.5,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                physics: const BouncingScrollPhysics(),
-                itemCount: total,
-                onPageChanged: (value) => setState(() => _index = value),
-                itemBuilder: (context, index) =>
-                    _buildStep(_steps[index], theme),
-              ),
-            ),
-            _buildControls(theme),
-          ],
+              ..._buildSteps(theme, steps),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildStep(SalahStep step, ThemeData theme) {
-    final direction = _isArabic ? TextDirection.rtl : TextDirection.ltr;
-
-    return ListView(
-      physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.all(16),
-      children: [
-        Text(
-          _isArabic ? step.title : step.titleEn,
-          textDirection: direction,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: _gold,
-          ),
+  Widget _buildHeader(ThemeData theme, int total) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFFE5C158), Color(0xFFC9A03C)],
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
         ),
-        if (step.note.isNotEmpty) ...[
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _isArabic ? "الصلاة خطوة بخطوة" : "The prayer, step by step",
+            style: const TextStyle(
+              color: _inkOnGold,
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           const SizedBox(height: 6),
           Text(
-            _isArabic ? step.note : step.noteEn,
-            textDirection: direction,
-            style: TextStyle(
-              fontSize: 13,
+            _isArabic
+                ? "$total خطوة: الفريضة من الوضوء إلى السلام، ثم صلاة الاستخارة والجنازة وقيام الليل والنوافل والكسوف، كل خطوة بما يُقال فيها ومصدره. اضغط على أي خطوة."
+                : "$total steps: the fard from wudu to the salam, then istikhara, the funeral prayer, qiyam al-layl, the nawafil and the eclipse prayer, each with what is said and its source. Tap any step.",
+            style: const TextStyle(
+              color: _inkOnGold,
+              fontSize: 12.5,
               height: 1.5,
-              color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
             ),
           ),
         ],
-        const SizedBox(height: 16),
-        for (final item in step.items) _buildItemCard(item, theme),
-      ],
+      ),
     );
   }
 
-  Widget _buildItemCard(AzkarItem item, ThemeData theme) {
-    return Card(
-      color: theme.cardColor,
-      margin: const EdgeInsets.only(bottom: 16),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: theme.dividerColor.withValues(alpha: 0.1)),
+  List<Widget> _buildSteps(ThemeData theme, List<SalahStep> steps) {
+    final widgets = <Widget>[];
+    String currentGroup = '';
+    var number = 0;
+
+    for (var i = 0; i < steps.length; i++) {
+      final step = steps[i];
+      if (step.group != currentGroup) {
+        currentGroup = step.group;
+        widgets.add(_buildGroupLabel(theme, currentGroup));
+      }
+      if (step.summary.isNotEmpty) {
+        widgets.add(_buildSummaryCard(theme, step));
+      } else {
+        number += 1;
+        widgets.add(_buildStepCard(theme, i, number, step));
+      }
+    }
+    return widgets;
+  }
+
+  Widget _buildGroupLabel(ThemeData theme, String group) {
+    final goldInk = _goldInk(theme);
+    late final String label;
+    switch (group) {
+      case 'before':
+        label = _isArabic ? "قبل الصلاة" : "Before the prayer";
+        break;
+      case 'after':
+        label = _isArabic ? "بعد الصلاة" : "After the prayer";
+        break;
+      case 'istikhara':
+        label = _isArabic ? "صلاة الاستخارة" : "The istikhara prayer";
+        break;
+      case 'janazah':
+        label = _isArabic ? "صلاة الجنازة" : "The funeral prayer";
+        break;
+      case 'qiyam':
+        label = _isArabic ? "قيام الليل" : "Qiyam al-layl";
+        break;
+      case 'nawafil':
+        label = _isArabic ? "النوافل" : "The nawafil";
+        break;
+      case 'kusuf':
+        label = _isArabic ? "صلاة الكسوف والخسوف" : "The eclipse prayer";
+        break;
+      default:
+        label = _isArabic ? "في الصلاة" : "In the prayer";
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 6, 4, 10),
+      child: Row(
+        children: [
+          Container(
+            width: 4,
+            height: 18,
+            decoration: BoxDecoration(
+              color: _gold,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            label,
+            style: TextStyle(
+              color: goldInk,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.2,
+            ),
+          ),
+        ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                item.arabic,
-                textDirection: TextDirection.rtl,
-                style: const TextStyle(
-                  fontFamily: 'Amiri',
-                  fontSize: 22,
-                  height: 1.8,
-                  fontWeight: FontWeight.bold,
+    );
+  }
+
+  /// The one-line card that opens each prayer: rak'ahs, time, and whether it
+  /// is prayed alone or in congregation.
+  Widget _buildSummaryCard(ThemeData theme, SalahStep step) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFFE5C158), Color(0xFFC9A03C)],
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+        ),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: _gold.withValues(alpha: 0.18),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _isArabic ? step.title : step.titleEn,
+            style: const TextStyle(
+              color: _inkOnGold,
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            _isArabic ? step.summary : step.summaryEn,
+            style: const TextStyle(
+              color: _inkOnGold,
+              fontSize: 12.5,
+              height: 1.55,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStepCard(ThemeData theme, int index, int number, SalahStep step) {
+    final isOpen = _open.contains(index);
+    final goldInk = _goldInk(theme);
+    final muted =
+        theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.72) ??
+        theme.textTheme.bodyMedium?.color;
+
+    final title = _isArabic ? step.title : step.titleEn;
+    final note = _isArabic ? step.note : step.noteEn;
+    final body = _isArabic ? step.body : step.bodyEn;
+    final diff = _isArabic ? step.diff : step.diffEn;
+    final repeatText = _isArabic ? step.repeat : step.repeatEn;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => _toggle(index),
+          child: Ink(
+            decoration: BoxDecoration(
+              color: theme.cardColor,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: _gold.withValues(alpha: isOpen ? 0.95 : 0.45),
+                width: isOpen ? 1.8 : 1.2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: _gold.withValues(alpha: isOpen ? 0.20 : 0.07),
+                  blurRadius: isOpen ? 16 : 8,
+                  offset: const Offset(0, 4),
                 ),
+              ],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 34,
+                        height: 34,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: _gold,
+                          borderRadius: BorderRadius.circular(11),
+                        ),
+                        child: Text(
+                          "$number",
+                          style: const TextStyle(
+                            color: _inkOnGold,
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: TextStyle(
+                            color: goldInk,
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        isOpen ? Icons.expand_less : Icons.expand_more,
+                        color: _gold,
+                        size: 24,
+                      ),
+                    ],
+                  ),
+                  if (repeatText.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Icon(Icons.repeat, size: 13, color: _goldInk(theme)),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            repeatText,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: _goldInk(theme),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  if (isOpen) ...[
+                    if (note.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        note,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.55,
+                          color: muted,
+                        ),
+                      ),
+                    ],
+                    if (body.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        body,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.6,
+                          color: muted,
+                        ),
+                      ),
+                    ],
+                    if (diff.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                        decoration: BoxDecoration(
+                          color: _gold.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: _gold.withValues(alpha: 0.35),
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.compare_arrows, size: 15, color: goldInk),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                diff,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  height: 1.5,
+                                  color: goldInk,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    if (step.source.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        "${_isArabic ? 'المصدر' : 'Source'}: ${step.source}",
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                          color: _goldInk(theme),
+                        ),
+                      ),
+                    ],
+                    for (final item in step.items) _buildItem(item, theme),
+                  ] else ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      _isArabic
+                          ? "اضغط لعرض النص والمصدر"
+                          : "Tap to show the text and source",
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: _goldInk(theme).withValues(alpha: 0.75),
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
-            if (item.transliteration.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Text(
-                item.transliteration,
-                textAlign: TextAlign.left,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontStyle: FontStyle.italic,
-                  height: 1.4,
-                  color: theme.textTheme.bodyMedium?.color?.withValues(
-                    alpha: 0.6,
-                  ),
-                ),
-              ),
-            ],
-            if (item.translation.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              Text(
-                item.translation,
-                textAlign: TextAlign.left,
-                style: TextStyle(
-                  fontSize: 13,
-                  height: 1.4,
-                  color: theme.textTheme.bodyMedium?.color?.withValues(
-                    alpha: 0.8,
-                  ),
-                ),
-              ),
-            ],
-            const SizedBox(height: 12),
-            Text(
-              "${_isArabic ? 'المصدر' : 'Source'}: ${item.reference}",
-              style: TextStyle(
-                fontSize: 10,
-                color: theme.textTheme.bodyMedium?.color?.withValues(
-                  alpha: 0.4,
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildControls(ThemeData theme) {
-    final isFirst = _index == 0;
-    final isLast = _index == _steps.length - 1;
+  Widget _buildItem(AzkarItem item, ThemeData theme) {
+    final muted =
+        theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.55) ??
+        theme.textTheme.bodyMedium?.color;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-      child: Row(
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+      decoration: BoxDecoration(
+        color: _gold.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _gold.withValues(alpha: 0.22)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: OutlinedButton(
-              onPressed: isFirst ? null : () => _goTo(_index - 1),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: _gold,
-                side: BorderSide(color: _gold.withValues(alpha: 0.4)),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: Text(_isArabic ? "السابق" : "Previous"),
+          Text(
+            item.arabic,
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.right,
+            style: const TextStyle(
+              fontFamily: 'Amiri',
+              fontSize: 21,
+              height: 1.95,
+              fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: ElevatedButton(
-              onPressed: () {
-                if (isLast) {
-                  Navigator.of(context).pop();
-                } else {
-                  _goTo(_index + 1);
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _gold,
-                foregroundColor: Colors.black,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+          if (!_isArabic && item.transliteration.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              item.transliteration,
+              style: TextStyle(
+                fontSize: 12,
+                fontStyle: FontStyle.italic,
+                height: 1.4,
+                color: muted,
               ),
-              child: Text(
-                isLast
-                    ? (_isArabic ? "تم" : "Done")
-                    : (_isArabic ? "التالي" : "Next"),
-              ),
+            ),
+          ],
+          if (!_isArabic && item.translation.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              item.translation,
+              style: TextStyle(fontSize: 12, height: 1.4, color: muted),
+            ),
+          ],
+          const SizedBox(height: 8),
+          Text(
+            "${_isArabic ? 'المصدر' : 'Source'}: ${item.reference}",
+            style: TextStyle(
+              fontSize: 10.5,
+              color: _goldInk(theme).withValues(alpha: 0.85),
             ),
           ),
         ],

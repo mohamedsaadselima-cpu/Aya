@@ -109,7 +109,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen> {
   void _shareSummary(bool isArabic) {
     final String summary = isArabic
         ? '''
-حساب الزكاة الشرعية (تطبيق آية):
+حساب الزكاة الشرعية (تطبيق الندى):
 ----------------------------------
 صافي الأموال الخاضعة للزكاة: ${_netWealth.toStringAsFixed(2)}
 قيمة النصاب الشرعي: ${_nisabThreshold > 0 ? _nisabThreshold.toStringAsFixed(2) : 'غير محدد'}
@@ -117,10 +117,10 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen> {
 مقدار الزكاة الواجبة (2.5%): ${_zakatAmount.toStringAsFixed(2)}
 ----------------------------------
 ﴿وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ﴾
-تم الحساب عبر تطبيق آية
+تم الحساب عبر تطبيق الندى
 '''
         : '''
-Zakah Calculation Summary (Aya App):
+Zakah Calculation Summary (Al Nada App):
 ----------------------------------
 Net Zakah-Eligible Wealth: ${_netWealth.toStringAsFixed(2)}
 Nisab Threshold: ${_nisabThreshold > 0 ? _nisabThreshold.toStringAsFixed(2) : 'Not specified'}
@@ -128,7 +128,7 @@ Status: ${_isNisabReached ? 'Nisab Reached' : 'Below Nisab'}
 Zakah Due (2.5%): ${_zakatAmount.toStringAsFixed(2)}
 ----------------------------------
 "And establish prayer and give Zakah" (Quran 2:43)
-Calculated via Aya App
+Calculated via Al Nada App
 ''';
     SharePlus.instance.share(
       ShareParams(text: summary),

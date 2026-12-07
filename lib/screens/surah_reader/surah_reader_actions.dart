@@ -587,7 +587,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                       .join("\n");
                   final ref = "${_currentSurah.name} (${sorted.first}-${sorted.last})";
                   SharePlus.instance.share(
-                    ShareParams(text: "$selectedTextList\n\n— $ref • Aya"),
+                    ShareParams(text: "$selectedTextList\n\n— $ref • Al Nada"),
                   );
                   _clearAyahSelection();
                 },

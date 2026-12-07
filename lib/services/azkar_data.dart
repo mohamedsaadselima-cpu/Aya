@@ -35,7 +35,7 @@ class AzkarData {
     morning, evening, postPrayer, daily,
     sleepWaking, salahSpecific, lifeEvents,
     protectionRuqyah, forgivenessTawbah, illnessVisiting,
-    rainIstisqa, calamityDistress,
+    rainIstisqa, calamityDistress, parentsDuas, ramadanDuas,
   ];
 
   static final List<AzkarItem> morning = [
@@ -522,6 +522,189 @@ class AzkarData {
       count: 1,
       reference: "Surah Al-Baqarah 2:201",
     ),
+    AzkarItem(
+      id: "d3",
+      arabic:
+          "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ.",
+      transliteration:
+          "Alhamdu lillaahil-ladhee 'ahyaanaa ba'da maa 'amaatanaa wa 'ilayhin-nushoor.",
+      translation:
+          "All praise is for Allah who gave us life after He had caused us to die, and to Him is the return. (On waking)",
+      count: 1,
+      reference: "Al-Bukhari 6312; Muslim 2711",
+    ),
+    AzkarItem(
+      id: "d4",
+      arabic: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ.",
+      transliteration: "Allaahumma 'innee 'a'oodhu bika minal-khubuthi wal-khabaa'ith.",
+      translation:
+          "O Allah, I seek refuge in You from male and female devils. (On entering the toilet)",
+      count: 1,
+      reference: "Al-Bukhari 142",
+    ),
+    AzkarItem(
+      id: "d5",
+      arabic: "غُفْرَانَكَ.",
+      transliteration: "Ghufraanak.",
+      translation: "Your forgiveness. (On leaving the toilet)",
+      count: 1,
+      reference: "Abu Dawud 30 (Sahih - Al-Albani)",
+    ),
+    AzkarItem(
+      id: "d6",
+      arabic: "بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ.",
+      transliteration: "Bismillaahi 'awwalahu wa 'aakhirah.",
+      translation:
+          "In the name of Allah at its beginning and its end. (Said over food if you forgot to name Allah first)",
+      count: 1,
+      reference: "At-Tirmidhi 1858 (Sahih - Darussalam)",
+    ),
+    AzkarItem(
+      id: "d7",
+      arabic:
+          "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ.",
+      transliteration:
+          "Alhamdu lillaahil-ladhee 'at'amanee haadhaa wa razaqaneehi min ghayri hawlin minnee wa laa quwwah.",
+      translation:
+          "All praise is for Allah who fed me this and provided it for me without any strength or power on my part. (After eating)",
+      count: 1,
+      reference: "At-Tirmidhi 3458 (Hasan - Darussalam)",
+    ),
+    AzkarItem(
+      id: "d8",
+      arabic:
+          "اللَّهُمَّ لَكَ الْحَمْدُ أَنْتَ كَسَوْتَنِيهِ، أَسْأَلُكَ مِنْ خَيْرِهِ وَخَيْرِ مَا صُنِعَ لَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّهِ وَشَرِّ مَا صُنِعَ لَهُ.",
+      transliteration:
+          "Allaahumma lakal-hamdu 'Anta kasawtaneeh, 'as'aluka min khayrihi wa khayri maa suni'a lah, wa 'a'oodhu bika min sharrihi wa sharri maa suni'a lah.",
+      translation:
+          "O Allah, praise is Yours; You clothed me with it. I ask You for its good and the good of what it was made for, and I seek refuge in You from its evil and the evil of what it was made for. (On wearing a new garment)",
+      count: 1,
+      reference: "Abu Dawud 4020 (Sahih - Al-Albani)",
+    ),
+    AzkarItem(
+      id: "d9",
+      arabic:
+          "الْحَمْدُ لِلَّهِ، فَيَقُولُ لَهُ أَخُوهُ: يَرْحَمُكَ اللَّهُ، فَيَقُولُ: يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ.",
+      transliteration:
+          "Alhamdu lillaah. — Yarhamukallaah. — Yahdeekumullaahu wa yuslihu baalakum.",
+      translation:
+          "All praise is for Allah (when you sneeze). Your brother says: may Allah have mercy on you. You reply: may Allah guide you and set your affairs right. (The sneeze and its reply)",
+      count: 1,
+      reference: "Al-Bukhari 6224",
+    ),
+    AzkarItem(
+      id: "d10",
+      arabic: "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ.",
+      transliteration: "'A'oodhu billaahi minash-shaytaan.",
+      translation:
+          "I seek refuge in Allah from the devil. (Said when anger rises, or when a whisper comes)",
+      count: 1,
+      reference: "Al-Bukhari 3282",
+    ),
+    AzkarItem(
+      id: "d11",
+      arabic: "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ.",
+      transliteration: "'Astaghfirullaaha wa 'atoobu 'ilayh.",
+      translation:
+          "I seek the forgiveness of Allah and turn to Him in repentance. (The Prophet said he said it more than seventy times a day)",
+      count: 100,
+      reference: "Al-Bukhari 6307",
+    ),
+    AzkarItem(
+      id: "d12",
+      arabic:
+          "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ.",
+      transliteration:
+          "Allaahumma 'Anta Rabbee laa 'ilaaha 'illaa 'Ant, khalaqtanee wa 'anaa 'abduk, wa 'anaa 'alaa 'ahdika wa wa'dika mastata't, 'a'oodhu bika min sharri maa sana't, 'aboo'u laka bini'matika 'alayy, wa 'aboo'u laka bidhanbee, faghfir lee fa'innahu laa yaghfirudh-dhunooba 'illaa 'Ant.",
+      translation:
+          "O Allah, You are my Lord, there is no god but You. You created me and I am Your servant, and I keep Your covenant and promise as much as I can. I seek refuge in You from the evil I have done. I acknowledge Your favour on me and I acknowledge my sin, so forgive me, for no one forgives sins but You. (Sayyid al-Istighfar: whoever says it in the day or the night, certain of it, and dies that day or night, is of the people of Paradise)",
+      count: 1,
+      reference: "Al-Bukhari 6306",
+    ),
+    AzkarItem(
+      id: "d13",
+      arabic: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.",
+      transliteration: "Subhaanallaahi wa bihamdih.",
+      translation:
+          "Glory be to Allah and praise be to Him. (Whoever says it a hundred times a day, his sins fall away even if they are like the foam of the sea)",
+      count: 100,
+      reference: "Muslim 2691",
+    ),
+    AzkarItem(
+      id: "d14",
+      arabic: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ.",
+      transliteration: "Laa hawla wa laa quwwata 'illaa billaah.",
+      translation:
+          "There is no might and no power except with Allah. (A treasure from the treasures of Paradise)",
+      count: 1,
+      reference: "Al-Bukhari 6384",
+    ),
+    AzkarItem(
+      id: "d15",
+      arabic: "سُبْحَانَ اللَّهِ الْعَظِيمِ، سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.",
+      transliteration: "Subhaanallaahil-'Adheem, subhaanallaahi wa bihamdih.",
+      translation:
+          "Glory be to Allah the Mighty, glory be to Allah and praise be to Him. (Two words light on the tongue, heavy in the balance, beloved to the Most Merciful)",
+      count: 1,
+      reference: "Al-Bukhari 6406",
+    ),
+    AzkarItem(
+      id: "d16",
+      arabic: "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ.",
+      transliteration: "Subhaanallaah, walhamdu lillaah, wa laa 'ilaaha 'illallaah, wallaahu 'akbar.",
+      translation:
+          "Glory be to Allah, praise be to Allah, there is no god but Allah, and Allah is the Greatest. (The most beloved words to Allah; it does not matter which you begin with)",
+      count: 1,
+      reference: "Muslim 2137",
+    ),
+    AzkarItem(
+      id: "d17",
+      arabic:
+          "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْجُبْنِ وَالْبُخْلِ، وَضَلَعِ الدَّيْنِ، وَغَلَبَةِ الرِّجَالِ.",
+      transliteration:
+          "Allaahumma 'innee 'a'oodhu bika minal-hammi wal-hazan, wal-'ajzi wal-kasal, wal-jubni wal-bukhl, wa dala'id-dayni wa ghalabatir-rijaal.",
+      translation:
+          "O Allah, I seek refuge in You from worry and grief, from weakness and laziness, from cowardice and miserliness, from the burden of debt and from being overpowered by others. (The Prophet said it often)",
+      count: 1,
+      reference: "Al-Bukhari 6369",
+    ),
+    AzkarItem(
+      id: "d18",
+      arabic: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى.",
+      transliteration: "Allaahumma 'innee 'as'alukal-hudaa wat-tuqaa wal-'afaafa wal-ghinaa.",
+      translation:
+          "O Allah, I ask You for guidance, piety, chastity and contentment. (The Prophet used to say it)",
+      count: 1,
+      reference: "Muslim 2721",
+    ),
+    AzkarItem(
+      id: "d19",
+      arabic: "اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ.",
+      transliteration: "Allaahummak-finee bihalaalika 'an haraamik, wa 'aghninee bifadlika 'amman siwaak.",
+      translation:
+          "O Allah, suffice me with what You have made lawful against what You have made unlawful, and make me independent of everyone but You. (Taught for a man burdened by debt)",
+      count: 1,
+      reference: "At-Tirmidhi 3563 (Hasan - Darussalam)",
+    ),
+    AzkarItem(
+      id: "d20",
+      arabic:
+          "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ.",
+      transliteration:
+          "Allaahumma 'aafinee fee badanee, Allaahumma 'aafinee fee sam'ee, Allaahumma 'aafinee fee basaree, laa 'ilaaha 'illaa 'Ant.",
+      translation:
+          "O Allah, grant my body health, O Allah, grant my hearing health, O Allah, grant my sight health. There is no god but You. (Said three times in the morning and three times in the evening)",
+      count: 3,
+      reference: "Abu Dawud 5090 (Hasan in chain - Al-Albani)",
+    ),
+    AzkarItem(
+      id: "d21",
+      arabic: "صَيِّبًا نَافِعًا.",
+      transliteration: "Sayyiban naafi'aa.",
+      translation: "A beneficial rain. (When the Prophet saw rain he said this)",
+      count: 1,
+      reference: "Al-Bukhari 1032",
+    ),
   ];
 
   // ========== SLEEP / WAKING AZKAR ==========
@@ -616,7 +799,7 @@ class AzkarData {
       transliteration: "Allaahumma 'innee 'astakheeruka bi'ilmika, wa 'astaqdiruka biqudratika, wa 'as'aluka min fadhlikal-'adheem, fa'innaka taqdiru wa laa 'aqdiru, wa ta'lamu wa laa 'a'lamu, wa 'Anta 'Allaamul-Ghuyoob. Allaahumma 'in kunta ta'lamu 'anna haadhal-'amra khayrun lee fee deenee wa ma'aashee wa 'aaqibati 'amree faqdurhu lee wa yassirhu lee thumma baarik lee feeh, wa 'in kunta ta'lamu 'anna haadhal-'amra sharrun lee fee deenee wa ma'aashee wa 'aaqibati 'amree fasrifhu 'annee wasrifnee 'anh, waqdur liyal-khayra haythu kaana thumma 'ardhinee bih.",
       translation: "O Allah, I seek Your guidance by Your knowledge, and I seek empowerment by Your power, and I ask You from Your immense bounty. For You have power and I have none; You know and I know not; You are the Knower of hidden things. O Allah, if You know this matter to be good for my religion, my livelihood, and the outcome of my affairs, then decree it for me, facilitate it for me, and bless me in it. If You know this matter to be evil for my religion, my livelihood, and the outcome of my affairs, then turn it away from me and turn me away from it, and decree for me good wherever it may be, and make me content with it. (Salat al-Istikhara)",
       count: 1,
-      reference: "Al-Bukhari 1162",
+      reference: "Al-Bukhari 1166",
     ),
     AzkarItem(
       id: "ss6",
@@ -729,6 +912,71 @@ class AzkarData {
       translation: "Peace be upon you and the mercy of Allah. (The two salams that end the prayer, turning to the right and then to the left)",
       count: 1,
       reference: "Abu Dawud 996 (Sahih - Al-Albani)",
+    ),
+    AzkarItem(
+      id: "ss20",
+      arabic:
+          "اللَّهُمَّ بَاعِدْ بَيْنِي وَبَيْنَ خَطَايَايَ كَمَا بَاعَدْتَ بَيْنَ الْمَشْرِقِ وَالْمَغْرِبِ، اللَّهُمَّ نَقِّنِي مِنَ الْخَطَايَا كَمَا يُنَقَّى الثَّوْبُ الْأَبْيَضُ مِنَ الدَّنَسِ، اللَّهُمَّ اغْسِلْنِي مِنْ خَطَايَايَ بِالثَّلْجِ وَالْمَاءِ وَالْبَرَدِ.",
+      transliteration:
+          "Allaahumma baa'id baynee wa bayna khataayaaya kamaa baa'adta baynal-mashriqi wal-maghrib. Allaahumma naqqinee minal-khataayaa kamaa yunaqqath-thawbul-'abyadu minad-danas. Allaahummagh-silnee min khataayaaya bith-thalji wal-maa'i wal-barad.",
+      translation:
+          "O Allah, put a distance between me and my sins as You have put a distance between the East and the West. O Allah, cleanse me of my sins as a white garment is cleansed of dirt. O Allah, wash away my sins with snow, water and hail. (A second authentic form of the opening supplication)",
+      count: 1,
+      reference: "Al-Bukhari 744; Muslim 598",
+    ),
+    AzkarItem(
+      id: "ss21",
+      arabic:
+          "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ. قُلْ هُوَ اللَّهُ أَحَدٌ. اللَّهُ الصَّمَدُ. لَمْ يَلِدْ وَلَمْ يُولَدْ. وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ.",
+      transliteration:
+          "Bismillaahir-Rahmaanir-Raheem. Qul Huwallaahu 'Ahad. Allaahus-Samad. Lam yalid wa lam yoolad. Wa lam yakul-lahu kufuwan 'ahad.",
+      translation:
+          "In the Name of Allah, the Most Gracious, the Most Merciful. Say: He is Allah, the One. Allah, the Eternal Refuge. He neither begets nor is born, and there is nothing comparable to Him. (Surah Al-Ikhlas 112, an example of a surah recited after al-Fatiha)",
+      count: 1,
+      reference: "Surah Al-Ikhlas 112:1-4",
+    ),
+    AzkarItem(
+      id: "ss22",
+      arabic:
+          "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ. إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ. فَصَلِّ لِرَبِّكَ وَانْحَرْ. إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ.",
+      transliteration:
+          "Bismillaahir-Rahmaanir-Raheem. Innaa 'a'taynaakal-Kawthar. Fasalli li Rabbika wanhar. Inna shaani'aka huwal-'abtar.",
+      translation:
+          "In the Name of Allah, the Most Gracious, the Most Merciful. Indeed, We have granted you al-Kawthar. So pray to your Lord and sacrifice. Indeed, the one who hates you, he is the one cut off. (Surah Al-Kawthar 108, a short surah for the second rak'ah)",
+      count: 1,
+      reference: "Surah Al-Kawthar 108:1-3",
+    ),
+    AzkarItem(
+      id: "ss23",
+      arabic:
+          "اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا، وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ، وَارْحَمْنِي، إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ.",
+      transliteration:
+          "Allaahumma 'innee zalamtu nafsee zulman katheeran, wa laa yaghfirudh-dhunooba 'illaa 'Ant, faghfir lee maghfiratan min 'indik, warhamnee, 'innaka 'Antal-Ghafoorur-Raheem.",
+      translation:
+          "O Allah, I have wronged myself greatly, and no one forgives sins but You, so forgive me with a forgiveness from You and have mercy on me. You are the Forgiving, the Merciful. (Said before the salam, taught to Abu Bakr)",
+      count: 1,
+      reference: "Al-Bukhari 834; Muslim 2705",
+    ),
+    AzkarItem(
+      id: "ss24",
+      arabic:
+          "اللَّهُمَّ لَكَ الْحَمْدُ أَنْتَ قَيِّمُ السَّمَوَاتِ وَالأَرْضِ وَمَنْ فِيهِنَّ وَلَكَ الْحَمْدُ، لَكَ مُلْكُ السَّمَوَاتِ وَالأَرْضِ وَمَنْ فِيهِنَّ، وَلَكَ الْحَمْدُ أَنْتَ نُورُ السَّمَوَاتِ وَالأَرْضِ، وَلَكَ الْحَمْدُ أَنْتَ الْحَقُّ، وَوَعْدُكَ الْحَقُّ، وَلِقَاؤُكَ حَقٌّ، وَقَوْلُكَ حَقٌّ، وَالْجَنَّةُ حَقٌّ، وَالنَّارُ حَقٌّ، وَالنَّبِيُّونَ حَقٌّ، وَمُحَمَّدٌ صلى الله عليه وسلم حَقٌّ، وَالسَّاعَةُ حَقٌّ، اللَّهُمَّ لَكَ أَسْلَمْتُ، وَبِكَ آمَنْتُ وَعَلَيْكَ تَوَكَّلْتُ، وَإِلَيْكَ أَنَبْتُ، وَبِكَ خَاصَمْتُ، وَإِلَيْكَ حَاكَمْتُ، فَاغْفِرْ لِي مَا قَدَّمْتُ وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ وَمَا أَعْلَنْتُ، أَنْتَ الْمُقَدِّمُ وَأَنْتَ الْمُؤَخِّرُ، لاَ إِلَهَ إِلاَّ أَنْتَ.",
+      transliteration: "",
+      translation:
+          "O Allah, all praise is Yours: You are the Sustainer of the heavens and the earth and all who are in them. Yours is the dominion of the heavens and the earth and all who are in them. You are the light of the heavens and the earth. You are the Truth, Your promise is true, meeting You is true, Your word is true, Paradise is true, the Fire is true, the prophets are true, Muhammad is true, and the Hour is true. O Allah, to You I submit, in You I believe, on You I rely, to You I turn, by You I argue, and to You I bring my case. Forgive me what I sent ahead and what I left behind, what I hid and what I made public. You are the One who brings forward and the One who holds back. There is no god but You. (The dua the Prophet said when he rose for the night prayer)",
+      count: 1,
+      reference: "Al-Bukhari 1120",
+    ),
+    AzkarItem(
+      id: "ss25",
+      arabic:
+          "إِنَّ الشَّمْسَ وَالْقَمَرَ آيَتَانِ مِنْ آيَاتِ اللَّهِ، لَا يَنْخَسِفَانِ لِمَوْتِ أَحَدٍ وَلَا لِحَيَاتِهِ، فَإِذَا رَأَيْتُمْ ذَلِكَ فَادْعُوا اللَّهَ وَكَبِّرُوا، وَصَلُّوا وَتَصَدَّقُوا.",
+      transliteration:
+          "Innash-shamsa wal-qamara aayaataani min aayaatillaah, laa yankhasifaani limawti ahadin wa laa lihayaatih, fa-idhaa ra-aytum dhaalika fad'ullaaha wa kabbiruu, wa salluu wa tasaddaquu.",
+      translation:
+          "The sun and the moon are two signs of Allah; they are not eclipsed for anyone's death or life. So when you see that, call on Allah, say the takbir, pray and give charity.",
+      count: 1,
+      reference: "Al-Bukhari 1044; Muslim 901",
     ),
   ];
 
@@ -1147,106 +1395,866 @@ class AzkarData {
     ),
   ];
 
+  // ========== DUAS FOR DECEASED PARENTS ==========
+  // Qur'anic verses and duas from the two Sahih collections only.
+  static final List<AzkarItem> parentsDuas = [
+    AzkarItem(
+      id: "pd1",
+      arabic:
+          "وَاخْفِضْ لَهُمَا جَنَاحَ الذُّلِّ مِنَ الرَّحْمَةِ وَقُل رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا.",
+      transliteration:
+          "Wakhfid lahumaa janaahadh-dhulli minar-rahmah, wa qul Rabbir-hamhumaa kamaa rabbayaanee sagheeraa.",
+      translation:
+          "And lower to them the wing of humility out of mercy, and say: My Lord, have mercy on them both as they raised me when I was small. (Surah Al-Isra 17:24)",
+      count: 1,
+      reference: "Surah Al-Isra 17:24",
+    ),
+    AzkarItem(
+      id: "pd2",
+      arabic:
+          "رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ.",
+      transliteration:
+          "Rabbana-ghfir lee wa liwaalidayya wa lil-mu'mineena yawma yaqoomul-hisaab.",
+      translation:
+          "Our Lord, forgive me and my parents and the believers on the Day the account is established. (Surah Ibrahim 14:41)",
+      count: 1,
+      reference: "Surah Ibrahim 14:41",
+    ),
+    AzkarItem(
+      id: "pd3",
+      arabic:
+          "رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ وَلِمَن دَخَلَ بَيْتِيَ مُؤْمِنًا وَلِلْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ.",
+      transliteration:
+          "Rabbigh-fir lee wa liwaalidayya wa liman dakhala baytiya mu'minan wa lil-mu'mineena wal-mu'minaat.",
+      translation:
+          "My Lord, forgive me and my parents, and whoever enters my house as a believer, and the believing men and women. (Surah Nuh 71:28)",
+      count: 1,
+      reference: "Surah Nuh 71:28",
+    ),
+    AzkarItem(
+      id: "pd4",
+      arabic:
+          "اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ وَعَافِهِ وَاعْفُ عَنْهُ، وَأَكْرِمْ نُزُلَهُ وَوَسِّعْ مُدْخَلَهُ، وَاغْسِلْهُ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ، وَنَقِّهِ مِنَ الْخَطَايَا كَمَا نَقَّيْتَ الثَّوْبَ الْأَبْيَضَ مِنَ الدَّنَسِ، وَأَبْدِلْهُ دَارًا خَيْرًا مِنْ دَارِهِ، وَأَهْلًا خَيْرًا مِنْ أَهْلِهِ، وَأَدْخِلْهُ الْجَنَّةَ، وَأَعِذْهُ مِنْ عَذَابِ الْقَبْرِ وَمِنْ عَذَابِ النَّارِ.",
+      transliteration:
+          "Allaahummagh-fir lahu warhamhu wa 'aafihi wa'fu 'anh, wa 'akrim nuzulahu wa wassi' mudkhalah, wagh-silhu bil-maa'i wath-thalji wal-barad, wa naqqihi minal-khataayaa kamaa naqqaytath-thawbal-'abyada minad-danas, wa 'abdilhu daaran khayran min daarih, wa 'ahlan khayran min 'ahlih, wa 'adkhilhul-jannah, wa 'a'idhhu min 'adhaabil-qabri wa min 'adhaabin-naar.",
+      translation:
+          "O Allah, forgive him and have mercy on him, grant him peace and pardon him, honour his place and make his resting place wide, wash him with water, snow and hail, cleanse him of his faults as a white garment is cleansed of dirt, give him a home better than his home and a family better than his family, admit him to Paradise, and protect him from the punishment of the grave and the Fire. (For a father; the same words in the feminine form are for a mother)",
+      count: 1,
+      reference: "Muslim 963 (the Prophet's dua in the funeral prayer)",
+    ),
+    AzkarItem(
+      id: "pd5",
+      arabic:
+          "اللَّهُمَّ اغْفِرْ لَهَا وَارْحَمْهَا وَعَافِهَا وَاعْفُ عَنْهَا، وَأَكْرِمْ نُزُلَهَا وَوَسِّعْ مُدْخَلَهَا، وَاغْسِلْهَا بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ، وَنَقِّهَا مِنَ الْخَطَايَا كَمَا نَقَّيْتَ الثَّوْبَ الْأَبْيَضَ مِنَ الدَّنَسِ، وَأَبْدِلْهَا دَارًا خَيْرًا مِنْ دَارِهَا، وَأَهْلًا خَيْرًا مِنْ أَهْلِهَا، وَأَدْخِلْهَا الْجَنَّةَ، وَأَعِذْهَا مِنْ عَذَابِ الْقَبْرِ وَمِنْ عَذَابِ النَّارِ.",
+      transliteration:
+          "Allaahummagh-fir lahaa warhamhaa wa 'aafihaa wa'fu 'anhaa, wa 'akrim nuzulahaa wa wassi' mudkhalahaa, wagh-silhaa bil-maa'i wath-thalji wal-barad, wa naqqihaa minal-khataayaa kamaa naqqaytath-thawbal-'abyada minad-danas, wa 'abdilhaa daaran khayran min daarihaa, wa 'ahlan khayran min 'ahlihaa, wa 'adkhilhal-jannah, wa 'a'idhhaa min 'adhaabil-qabri wa min 'adhaabin-naar.",
+      translation:
+          "O Allah, forgive her and have mercy on her, grant her peace and pardon her, honour her place and make her resting place wide, wash her with water, snow and hail, cleanse her of her faults as a white garment is cleansed of dirt, give her a home better than her home and a family better than her family, admit her to Paradise, and protect her from the punishment of the grave and the Fire. (For a mother)",
+      count: 1,
+      reference: "Muslim 963, in the feminine form taught in the funeral prayer",
+    ),
+    AzkarItem(
+      id: "pd6",
+      arabic:
+          "اللَّهُمَّ اغْفِرْ لِحَيِّنَا وَمَيِّتِنَا، وَشَاهِدِنَا وَغَائِبِنَا، وَصَغِيرِنَا وَكَبِيرِنَا، وَذَكَرِنَا وَأُنْثَانَا. اللَّهُمَّ مَنْ أَحْيَيْتَهُ مِنَّا فَأَحْيِهِ عَلَى الْإِسْلَامِ، وَمَنْ تَوَفَّيْتَهُ مِنَّا فَتَوَفَّهُ عَلَى الْإِيمَانِ.",
+      transliteration:
+          "Allaahummagh-fir li hayyinaa wa mayyitinaa, wa shaahidinaa wa ghaa'ibinaa, wa sagheerinaa wa kabeerinaa, wa dhakarinaa wa unthaanaa. Allaahumma man 'ahyaytahu minnaa fa'ahyihi 'alal-Islaam, wa man tawaffaytahu minnaa fatawaffahu 'alal-eemaan.",
+      translation:
+          "O Allah, forgive our living and our dead, those present and those absent, our young and our old, our males and our females. O Allah, whoever of us You keep alive, keep him alive in Islam, and whoever of us You take, take him in faith.",
+      count: 1,
+      reference: "Abu Dawud 3201 (Sahih - Al-Albani); At-Tirmidhi 1024 (Sahih - Darussalam)",
+    ),
+    AzkarItem(
+      id: "pd7",
+      arabic:
+          "رَبَّنَا اغْفِرْ لَنَا وَلِإِخْوَانِنَا الَّذِينَ سَبَقُونَا بِالْإِيمَانِ وَلَا تَجْعَلْ فِي قُلُوبِنَا غِلًّا لِّلَّذِينَ آمَنُوا رَبَّنَا إِنَّكَ رَءُوفٌ رَّحِيمٌ.",
+      transliteration:
+          "Rabbanagh-fir lanaa wa li'ikhwaaninal-ladheena sabaqoonaa bil-eemaan, wa laa taj'al fee quloobinaa ghillan lilladheena aamanoo, Rabbanaa 'innaka Ra'oofur-Raheem.",
+      translation:
+          "Our Lord, forgive us and our brothers who preceded us in faith, and leave no resentment in our hearts toward those who believe. Our Lord, You are Kind, Merciful. (Surah Al-Hashr 59:10)",
+      count: 1,
+      reference: "Surah Al-Hashr 59:10",
+    ),
+    AzkarItem(
+      id: "pd8",
+      arabic:
+          "السَّلَامُ عَلَيْكُمْ أَهْلَ الدِّيَارِ مِنَ الْمُؤْمِنِينَ وَالْمُسْلِمِينَ، وَإِنَّا إِنْ شَاءَ اللَّهُ لَلَاحِقُونَ، أَسْأَلُ اللَّهَ لَنَا وَلَكُمُ الْعَافِيَةَ.",
+      transliteration:
+          "As-Salaamu 'alaykum 'ahlad-diyaari minal-mu'mineena wal-muslimeen, wa 'innaa 'in shaa' Allaahu lalaahiqoon, 'as'alullaaha lanaa wa lakumul-'aafiyah.",
+      translation:
+          "Peace be upon you, people of these dwellings, among the believers and the Muslims. We shall, God willing, join you. I ask Allah for well-being for us and for you. (Said when visiting a grave, for a father or a mother)",
+      count: 1,
+      reference: "Muslim 975",
+    ),
+  ];
+
   // ========== GUIDED PRAYER STEPS ==========
-  // Same AzkarItem objects as the lists above, in prayer order.
+  // The steps in prayer order. Most steps reuse the AzkarItem objects from the
+  // lists above (by id) so the texts stay in sync; steps that only need an
+  // explanation carry a [body] instead of items, and a step whose detail the
+  // schools differ on carries one short [diff] line rather than choosing sides.
   static final List<SalahStep> salahSteps = [
     SalahStep(
-      title: "الوضوء",
-      titleEn: "Wudu",
-      note: "توضّأ أولاً، وقل هذا الذكر بعد الفراغ من الوضوء.",
-      noteEn: "Make wudu first, then say this when you have finished.",
+      group: "before",
+      title: "الطهارة والوضوء",
+      titleEn: "Purity and wudu",
+      note:
+          "الوضوء شرط لصحة الصلاة. أسبغ الوضوء، ويُستحب السواك قبله، فإذا فرغت فقل هذا الذكر.",
+      noteEn:
+          "Wudu is a condition of a valid prayer. Make it well (the siwak before it is recommended), and when you finish say this.",
       items: [byId('ss16')],
     ),
     SalahStep(
-      title: "دخول المسجد",
-      titleEn: "Entering the mosque",
-      note: "قدّم رجلك اليمنى عند الدخول.",
-      noteEn: "Step in with your right foot.",
-      items: [byId('ss3')],
-    ),
-    SalahStep(
-      title: "تكبيرة الإحرام",
-      titleEn: "Takbirat al-Ihram",
-      note: "استقبل القبلة، وقلها لتبدأ الصلاة.",
-      noteEn: "Face the qibla and say it to begin the prayer.",
-      items: [byId('ss17')],
-    ),
-    SalahStep(
-      title: "دعاء الاستفتاح",
-      titleEn: "Dua al-Istiftah",
-      note: "يقال بعد التكبير وقبل الفاتحة.",
-      noteEn: "Said after the takbir and before al-Fatiha.",
-      items: [byId('ss9')],
-    ),
-    SalahStep(
-      title: "سورة الفاتحة",
-      titleEn: "Surah al-Fatiha",
-      note: "تقرأ في كل ركعة.",
-      noteEn: "Recited in every rak'ah.",
-      items: [byId('ss18')],
-    ),
-    SalahStep(
-      title: "الركوع",
-      titleEn: "Ruku",
-      note: "قل التسبيح ثلاث مرات أو أكثر في الركوع.",
-      noteEn: "Say the tasbih three times or more while bowing.",
-      items: [byId('ss10'), byId('ss13')],
-    ),
-    SalahStep(
-      title: "الرفع من الركوع",
-      titleEn: "Rising from ruku",
-      note: "قل: سمع الله لمن حمده، ثم: ربنا ولك الحمد.",
-      noteEn: "Say: Allah hears whoever praises Him, then: our Lord, to You belongs all praise.",
-      items: [byId('ss11')],
-    ),
-    SalahStep(
-      title: "السجود",
-      titleEn: "Sujud",
-      note: "قل التسبيح ثلاث مرات أو أكثر في السجود.",
-      noteEn: "Say the tasbih three times or more in prostration.",
-      items: [byId('ss12'), byId('ss13')],
-    ),
-    SalahStep(
-      title: "بين السجدتين",
-      titleEn: "Between the two sujud",
-      note: "اجلس مطمئناً وقل الدعاء.",
-      noteEn: "Sit calmly and say the dua.",
-      items: [byId('ss14')],
-    ),
-    SalahStep(
-      title: "الركعة الثانية",
-      titleEn: "The second rak'ah",
-      note: "قم للركعة الثانية، واقرأ الفاتحة، ثم كرر الركوع والسجود كما في الأولى.",
-      noteEn: "Stand for the second rak'ah, recite al-Fatiha, then repeat the ruku and sujud as in the first.",
+      group: "before",
+      title: "شروط الصلاة والنية",
+      titleEn: "Conditions of the prayer and the intention",
+      body:
+          "قبل التكبير تتأكد من: دخول الوقت، والطهارة، وستر العورة، واستقبال القبلة، والنية. والنية محلها القلب، ومعناها قصد الصلاة المعينة لله تعالى، ولا يلزمك أن تقولها بلسانك.",
+      bodyEn:
+          "Before the takbir, check: the time has begun, you are pure, your awrah is covered, you face the qibla, and you have formed the intention. The intention is in the heart: it is simply resolving to pray this particular prayer for Allah, and saying it out loud is not required.",
+      diff:
+          "الجمهور (الحنفية والشافعية والحنابلة): لا يُشرع التلفظ بالنية، والمالكية استحبوا التلفظ بها.",
+      diffEn:
+          "Most schools (Hanafi, Shafi'i, Hanbali) hold that the intention is not said out loud; the Malikis consider saying it recommended.",
       items: [],
     ),
     SalahStep(
+      group: "before",
+      title: "الأذان والإقامة",
+      titleEn: "Adhan and iqama",
+      note:
+          "قل مثل ما يقول المؤذن، ثم صلِّ على النبي ﷺ، ثم قل هذا الدعاء بعد فراغ الأذان.",
+      noteEn:
+          "Repeat what the muezzin says, send blessings on the Prophet, then say this dua when the adhan ends.",
+      items: [byId('ss1')],
+    ),
+    SalahStep(
+      group: "before",
+      title: "دخول المسجد",
+      titleEn: "Entering the mosque",
+      note: "قدّم رجلك اليمنى عند الدخول وقل الدعاء، وصلِّ ركعتين قبل أن تجلس.",
+      noteEn: "Step in with your right foot, say the dua, and pray two rak'ahs before sitting.",
+      items: [byId('ss3')],
+    ),
+    SalahStep(
+      group: "during",
+      title: "تكبيرة الإحرام",
+      titleEn: "The opening takbir",
+      note:
+          "استقبل القبلة، وارفع يديك حذو منكبيك أو أذنيك، وقل: الله أكبر، وبها تبدأ الصلاة.",
+      noteEn:
+          "Face the qibla, raise your hands to shoulder or ear level, and say Allahu akbar. The prayer begins with it.",
+      diff:
+          "وضع اليدين بعد التكبير: الجمهور على وضع اليمنى على اليسرى، والمالكية على السدل (إرسالهما).",
+      diffEn:
+          "Hands after the takbir: most schools place the right hand over the left; the Malikis pray with the hands at the sides.",
+      items: [byId('ss17')],
+    ),
+    SalahStep(
+      group: "during",
+      title: "دعاء الاستفتاح",
+      titleEn: "The opening supplication",
+      note:
+          "يُقال بعد التكبير وقبل الفاتحة، وأي صيغة ثبتت عن النبي ﷺ أجزأت، ومنها هاتان.",
+      noteEn:
+          "Said after the takbir and before al-Fatiha. Any form authentically reported from the Prophet is valid; these are two of them.",
+      items: [byId('ss9'), byId('ss20')],
+    ),
+    SalahStep(
+      group: "during",
+      title: "سورة الفاتحة",
+      titleEn: "Surah al-Fatiha",
+      note: "ركن لا تصح الصلاة بدونه، تُقرأ في كل ركعة من الفريضة والنافلة.",
+      noteEn: "A pillar without which the prayer is invalid, recited in every rak'ah.",
+      diff:
+          "البسملة: يجهر بها الحنفية والشافعية في الصلاة الجهرية، ويُسرّ بها المالكية والحنابلة.",
+      diffEn:
+          "The basmala: the Hanafis and Shafi'is say it aloud in the audible prayers; the Malikis and Hanbalis say it quietly.",
+      items: [byId('ss18')],
+    ),
+    SalahStep(
+      group: "during",
+      title: "سورة بعد الفاتحة",
+      titleEn: "A surah after al-Fatiha",
+      note:
+          "يُسنّ أن تقرأ بعد الفاتحة سورة كاملة أو ما تيسر من القرآن في الركعتين الأوليين، وتُطيل في الأولى أكثر من الثانية.",
+      noteEn:
+          "After al-Fatiha it is recommended to recite a surah or whatever is easy of the Qur'an, in the first two rak'ahs, making the first longer than the second.",
+      body:
+          "قال تعالى: ﴿فَاقْرَءُوا مَا تَيَسَّرَ مِنَ الْقُرْآنِ﴾، فالمطلوب ما تيسر وحفظت، ولو آية أو ثلاث. وهذان مثالان: الإخلاص، والكوثر.",
+      bodyEn:
+          "Allah says: \"so recite what is easy of the Qur'an\". Whatever you have memorised is enough, even one or three verses. These two surahs are examples.",
+      diff:
+          "الركعتان الثالثة والرابعة من الفريضة: تُقرأ الفاتحة فقط عند الجمهور، ويُسنّ في النافلة أن تُقرأ سورة بعدها.",
+      diffEn:
+          "Third and fourth rak'ahs of an obligatory prayer: most schools recite al-Fatiha only; in voluntary prayers a surah after it is recommended.",
+      items: [byId('ss21'), byId('ss22')],
+    ),
+    SalahStep(
+      group: "during",
+      title: "الركوع",
+      titleEn: "Ruku (bowing)",
+      note:
+          "قل: الله أكبر وأنت تهوي، ثم ضع يديك على ركبتيك واستوِ ظهرك وقل التسبيح ثلاثاً أو أكثر.",
+      noteEn:
+          "Say Allahu akbar as you go down, place your hands on your knees, keep your back level, and say the tasbih three times or more.",
+      diff:
+          "التسبيح في الركوع: ثلاث تسبيحات هي أقل الكمال عند الجمهور، والواجب عند الحنفية تسبيحة واحدة.",
+      diffEn:
+          "The tasbih in ruku: three is the minimum for full reward in most schools; the Hanafis require one.",
+      items: [byId('ss10'), byId('ss13')],
+    ),
+    SalahStep(
+      group: "during",
+      title: "الرفع من الركوع",
+      titleEn: "Rising from ruku",
+      note: "قل: سمع الله لمن حمده وأنت ترفع، ثم: ربنا ولك الحمد وأنت قائم مطمئن.",
+      noteEn:
+          "Say \"Allah hears whoever praises Him\" as you rise, then \"our Lord, to You belongs all praise\" standing calmly.",
+      items: [byId('ss11')],
+    ),
+    SalahStep(
+      group: "during",
+      title: "السجود",
+      titleEn: "Sujud (prostration)",
+      note:
+          "قل: الله أكبر واسجد على سبعة أعضاء: الجبهة مع الأنف، واليدين، والركبتين، وأطراف القدمين.",
+      noteEn:
+          "Say Allahu akbar and prostrate on seven limbs: the forehead with the nose, both hands, both knees, and the toes.",
+      items: [byId('ss12'), byId('ss13')],
+    ),
+    SalahStep(
+      group: "during",
+      title: "الجلوس بين السجدتين",
+      titleEn: "Sitting between the two prostrations",
+      note: "اجلس مطمئناً وقل الدعاء، ثم قل: الله أكبر واسجد السجدة الثانية.",
+      noteEn: "Sit calmly, say the dua, then say Allahu akbar and make the second prostration.",
+      items: [byId('ss14')],
+    ),
+    SalahStep(
+      group: "during",
+      title: "الركعة الثانية",
+      titleEn: "The second rak'ah",
+      body:
+          "قُم للركعة الثانية، واقرأ الفاتحة وسورة بعدها، ثم اركع واسجد كما في الأولى، ثم اجلس للتشهد. وفي الصلاة الرباعية تقوم بعد التشهد الأول وتصلي ركعتين بالفاتحة فقط.",
+      bodyEn:
+          "Stand for the second rak'ah, recite al-Fatiha and a surah after it, then bow and prostrate as in the first, then sit for the tashahhud. In a four-rak'ah prayer you stand after the first tashahhud and pray two rak'ahs with al-Fatiha only.",
+      items: [],
+    ),
+    SalahStep(
+      group: "during",
       title: "التشهد",
       titleEn: "Tashahhud",
-      note: "اجلس للتشهد واقرأه، ثم الصلاة على النبي ﷺ.",
+      note: "اجلس للتشهد واقرأه، ثم صلِّ على النبي ﷺ بعده.",
       noteEn: "Sit for the tashahhud, recite it, then send blessings on the Prophet.",
-      items: [byId('ss7'), byId('ss8')],
+      diff:
+          "رفع السبابة: الشافعية عند (إلا الله) ويبقونها إلى السلام، والحنفية عند (لا إله إلا الله) ثم يقبضون، والحنابلة يشيرون بها عند الدعاء.",
+      diffEn:
+          "The index finger: the Shafi'is raise it at \"except Allah\" and keep it to the salam, the Hanafis at \"there is no god but Allah\" then close the hand, the Hanbalis point with it during the dua.",
+      items: [byId('ss7')],
     ),
     SalahStep(
+      group: "during",
+      title: "الصلاة على النبي",
+      titleEn: "Blessings on the Prophet",
+      note: "تُقال بعد التشهد، وآكدها في التشهد الأخير قبل الدعاء.",
+      noteEn: "Said after the tashahhud, and most emphasised in the final one before the dua.",
+      items: [byId('ss8')],
+    ),
+    SalahStep(
+      group: "during",
       title: "دعاء قبل السلام",
       titleEn: "Dua before the salam",
-      note: "يقال بعد التشهد وقبل السلام.",
-      noteEn: "Said after the tashahhud and before the salam.",
-      items: [byId('ss15')],
+      note: "أفضل ما تدعو به ما ثبت عن النبي ﷺ، ومنه هذان الدعاءان.",
+      noteEn: "The best dua is what is authentically reported from the Prophet; these two are among them.",
+      items: [byId('ss15'), byId('ss23')],
     ),
     SalahStep(
+      group: "during",
       title: "السلام",
-      titleEn: "Salam",
-      note: "التفت إلى يمينك ثم إلى شمالك.",
-      noteEn: "Turn to your right, then to your left.",
+      titleEn: "The salams that end the prayer",
+      note: "التفت إلى يمينك وقل: السلام عليكم ورحمة الله، ثم إلى شمالك.",
+      noteEn: "Turn to your right and say the salam, then to your left.",
+      diff: "عدد التسليمات: تسليمتان عند الجمهور، والمالكية يكتفون بتسليمة واحدة.",
+      diffEn:
+          "The number of salams: two in most schools; the Malikis consider one sufficient.",
       items: [byId('ss19')],
     ),
     SalahStep(
+      group: "after",
       title: "أذكار بعد السلام",
-      titleEn: "After the salam",
-      note: "أذكار ما بعد الصلاة.",
-      noteEn: "The adhkar said after the prayer.",
-      items: [byId('p1'), byId('p5'), byId('p6'), byId('p7'), byId('p8')],
+      titleEn: "Adhkar after the prayer",
+      body:
+          "بعد التسليم: استغفر ثلاثاً، ثم قل أذكار ما بعد الصلاة، ثم سبّح ثلاثاً وثلاثين، واحمد ثلاثاً وثلاثين، وكبّر ثلاثاً وثلاثين، وأتمّ المئة بالتهليل، ثم اقرأ آية الكرسي، ثم المعوذات.",
+      bodyEn:
+          "After the salams: ask forgiveness three times, then the adhkar of the prayer, then say subhanallah, alhamdulillah and Allahu akbar thirty-three times each and complete a hundred with the tahlil, then recite Ayat al-Kursi and the three mu'awwidhat.",
+      items: [
+        byId('p1'),
+        byId('p2'),
+        byId('p3'),
+        byId('p4'),
+        byId('p5'),
+        byId('p6'),
+        byId('p7'),
+        byId('p8'),
+      ],
+    ),
+  ];
+
+  // The body of every prayer whose structure is two rak'ahs. Istikhara, the
+  // rawatib, duha and tahiyyat al-masjid all use this same cycle, so the
+  // words are written once and every one of them stays performable.
+  static List<SalahStep> _twoRakah(String group) => [
+    SalahStep(
+      group: group,
+      title: "تكبيرة الإحرام",
+      titleEn: "The opening takbir",
+      note: "استقبل القبلة، وارفع يديك حذو منكبيك، وقل: الله أكبر.",
+      noteEn: "Face the qibla, raise your hands to your shoulders, and say Allahu akbar.",
+      repeat: "مرة واحدة، وبها تبدأ الصلاة",
+      repeatEn: "once, and it opens the prayer",
+      items: [byId('ss17')],
+    ),
+    SalahStep(
+      group: group,
+      title: "دعاء الاستفتاح",
+      titleEn: "The opening supplication",
+      note: "بعد التكبير وقبل الفاتحة.",
+      noteEn: "After the takbir and before al-Fatiha.",
+      repeat: "مرة واحدة في أول الصلاة",
+      repeatEn: "once, at the start of the prayer",
+      items: [byId('ss9')],
+    ),
+    SalahStep(
+      group: group,
+      title: "الفاتحة ثم ما تيسر",
+      titleEn: "Al-Fatiha, then what is easy",
+      note: "تقرأ الفاتحة، ثم سورة أو ما تحفظ من القرآن.",
+      noteEn: "Recite al-Fatiha, then a surah or whatever you have memorised.",
+      repeat: "في كل ركعة",
+      repeatEn: "in every rak'ah",
+      items: [byId('ss18'), byId('ss21')],
+    ),
+    SalahStep(
+      group: group,
+      title: "الركوع",
+      titleEn: "Ruku",
+      note: "قل: الله أكبر واركع، وضع يديك على ركبتيك، واستوِ ظهرك.",
+      noteEn: "Say Allahu akbar and bow, hands on the knees, back level.",
+      repeat: "ركوع واحد في كل ركعة",
+      repeatEn: "one ruku in each rak'ah",
+      items: [byId('ss10')],
+    ),
+    SalahStep(
+      group: group,
+      title: "الرفع من الركوع",
+      titleEn: "Rising from ruku",
+      note: "ارفع قائماً وقل: سمع الله لمن حمده، ثم: ربنا ولك الحمد.",
+      noteEn: "Rise and say: Allah hears whoever praises Him, then: our Lord, to You belongs all praise.",
+      repeat: "مرة بعد كل ركوع",
+      repeatEn: "once after each ruku",
+      items: [byId('ss11')],
+    ),
+    SalahStep(
+      group: group,
+      title: "السجود",
+      titleEn: "Sujud",
+      note: "قل: الله أكبر واسجد على سبعة أعضاء، وقل التسبيح ثلاثاً.",
+      noteEn: "Say Allahu akbar and prostrate on seven limbs, saying the tasbih three times.",
+      repeat: "سجدتان في كل ركعة",
+      repeatEn: "two prostrations in each rak'ah",
+      items: [byId('ss12'), byId('ss13')],
+    ),
+    SalahStep(
+      group: group,
+      title: "الجلوس بين السجدتين",
+      titleEn: "Sitting between the two prostrations",
+      note: "اجلس مطمئناً وقل: رب اغفر لي، ثم اسجد الثانية.",
+      noteEn: "Sit calmly and say: my Lord, forgive me, then make the second prostration.",
+      repeat: "بين كل سجدتين",
+      repeatEn: "between each pair of prostrations",
+      items: [byId('ss14')],
+    ),
+    SalahStep(
+      group: group,
+      title: "الركعة الثانية",
+      titleEn: "The second rak'ah",
+      note: "قُم وافعل كما فعلت في الأولى: الفاتحة وسورة، ثم ركوع وسجود.",
+      noteEn: "Stand and do as you did in the first: al-Fatiha and a surah, then ruku and sujud.",
+      body: "إن كانت الصلاة أكثر من ركعتين جلست للتشهد بعد الثانية، ثم قمت للثالثة بالفاتحة وحدها.",
+      bodyEn: "If the prayer has more than two rak'ahs, sit for the tashahhud after the second, then stand for the third with al-Fatiha alone.",
+      repeat: "حتى تتم ركعتين",
+      repeatEn: "until the two rak'ahs are complete",
+      items: [],
+    ),
+    SalahStep(
+      group: group,
+      title: "التشهد والصلاة على النبي",
+      titleEn: "Tashahhud and the blessings on the Prophet",
+      note: "اجلس للتشهد، واقرأه، ثم صلِّ على النبي ﷺ.",
+      noteEn: "Sit for the tashahhud, recite it, then send blessings on the Prophet.",
+      repeat: "في التشهد الأخير",
+      repeatEn: "in the final sitting",
+      items: [byId('ss7'), byId('ss8')],
+    ),
+    SalahStep(
+      group: group,
+      title: "السلام",
+      titleEn: "The salam",
+      note: "التفت إلى يمينك وقل: السلام عليكم ورحمة الله، ثم إلى شمالك.",
+      noteEn: "Turn right and say the salam, then left.",
+      repeat: "تسليمتان، وبها تنتهي الصلاة",
+      repeatEn: "two salams, and the prayer ends",
+      items: [byId('ss19')],
+    ),
+  ];
+
+  // ========== ISTIKHARA, JANAZAH, QIYAM, NAWAFIL AND THE ECLIPSE ==========
+  // One canonical walkthrough per prayer, all drawn with the same card widget
+  // as the fard steps above. Every step carries the action, the words said at
+  // that position, and its repetition count.
+  static final List<SalahStep> salahMoreSteps = [
+    // ---------------- Istikhara ----------------
+    SalahStep(
+      group: "istikhara",
+      title: "صلاة الاستخارة",
+      titleEn: "The istikhara prayer",
+      summary:
+          "ركعتان من غير الفريضة، تُصلَّى فرادى في أي وقت غير أوقات النهي، ثم تدعو بدعاء الاستخارة بعد السلام وتسمّي حاجتك.",
+      summaryEn:
+          "Two rak'ahs other than the obligatory prayer, prayed alone at any time outside the disliked times, then the istikhara dua after the salam, naming your need.",
+      items: [],
+    ),
+    SalahStep(
+      group: "istikhara",
+      title: "قبل أن تبدأ",
+      titleEn: "Before you begin",
+      note: "توضأ، واستحضر الأمر الذي تريد، ولا تستخر في واجب ولا في حرام.",
+      noteEn: "Make wudu, bring the matter to mind, and do not seek guidance about what is obligatory or forbidden.",
+      body:
+          "قال النبي ﷺ: «إذا همَّ أحدكم بالأمر فليركع ركعتين من غير الفريضة ثم ليقل…». فالاستخارة تكون في الأمور المباحة التي لا تعرف وجه الصواب فيها.",
+      bodyEn:
+          "The Prophet said: «When one of you is about to do something, let him pray two rak'ahs other than the obligatory, then say…». Istikhara is for permissible matters where the right way is unclear.",
+      source: "Al-Bukhari 1166",
+      items: [],
+    ),
+    ..._twoRakah("istikhara"),
+    SalahStep(
+      group: "istikhara",
+      title: "دعاء الاستخارة",
+      titleEn: "The istikhara dua",
+      note: "بعد السلام تسمّي حاجتك مكان «هذا الأمر»، ثم تمضي لما انشرح له صدرك.",
+      noteEn: "After the salam, name your need where the dua says «this matter», then go ahead with what your heart is at ease with.",
+      repeat: "مرة واحدة بعد كل استخارة",
+      repeatEn: "once after each istikhara",
+      diff:
+          "موضع الدعاء: بعد السلام هو ظاهر الحديث، وذهب بعض أهل العلم إلى جوازه قبل السلام.",
+      diffEn:
+          "Where the dua is said: after the salam is what the hadith shows; some scholars allow it before the salam.",
+      items: [byId('ss5')],
+    ),
+    // ---------------- The funeral prayer ----------------
+    SalahStep(
+      group: "janazah",
+      title: "صلاة الجنازة",
+      titleEn: "The funeral prayer",
+      summary:
+          "أربع تكبيرات بلا ركوع ولا سجود، تُصلَّى قائماً في جماعة، ووقتها بعد تغسيل الميت وتكفينه وقبل الدفن.",
+      summaryEn:
+          "Four takbirs with no bowing or prostration, prayed standing, in congregation, after the body is washed and shrouded and before burial.",
+      items: [],
+    ),
+    SalahStep(
+      group: "janazah",
+      title: "التكبيرة الأولى ثم الفاتحة",
+      titleEn: "The first takbir, then al-Fatiha",
+      note: "تكبّر وأنت قائم، ثم تقرأ الفاتحة سراً.",
+      noteEn: "Make the takbir standing, then recite al-Fatiha quietly.",
+      repeat: "التكبيرة ١ من ٤",
+      repeatEn: "takbir 1 of 4",
+      diff:
+          "الفاتحة في صلاة الجنازة: يقرأها الجمهور بعد التكبير الأول، والحنفية يقرأون الثناء بدلها.",
+      diffEn:
+          "Al-Fatiha here: most schools recite it after the first takbir; the Hanafis recite the opening praise instead.",
+      source: "Al-Bukhari 1335",
+      items: [byId('ss18')],
+    ),
+    SalahStep(
+      group: "janazah",
+      title: "التكبيرة الثانية ثم الصلاة على النبي",
+      titleEn: "The second takbir, then the blessings",
+      note: "تكبّر الثانية، ثم تصلّي على النبي ﷺ بالصلاة الإبراهيمية.",
+      noteEn: "Make the second takbir, then send the Ibrahimiyya blessings.",
+      repeat: "التكبيرة ٢ من ٤",
+      repeatEn: "takbir 2 of 4",
+      source: "Al-Bukhari 3370; Muslim 406",
+      items: [byId('ss8')],
+    ),
+    SalahStep(
+      group: "janazah",
+      title: "التكبيرة الثالثة ثم الدعاء للميت",
+      titleEn: "The third takbir, then the dua for the deceased",
+      note: "تكبّر الثالثة ثم تدعو. وإن كانت امرأة قل: «اغفر لها وارحمها».",
+      noteEn: "Make the third takbir, then supplicate. For a woman, say «forgive her and have mercy on her».",
+      repeat: "التكبيرة ٣ من ٤",
+      repeatEn: "takbir 3 of 4",
+      source: "Muslim 963; Abu Dawud 3201 (Sahih - Al-Albani)",
+      items: [byId('pd4'), byId('pd6')],
+    ),
+    SalahStep(
+      group: "janazah",
+      title: "التكبيرة الرابعة",
+      titleEn: "The fourth takbir",
+      note: "تكبّر الرابعة ثم تسلّم تسليمة واحدة عن يمينك.",
+      noteEn: "Make the fourth takbir, then give one salam to your right.",
+      repeat: "التكبيرة ٤ من ٤",
+      repeatEn: "takbir 4 of 4",
+      source: "Al-Bukhari 1333; Muslim 951; Abu Dawud 61 (Hasan Sahih - Al-Albani)",
+      items: [],
+    ),
+    SalahStep(
+      group: "janazah",
+      title: "بعد الصلاة",
+      titleEn: "After the prayer",
+      note: "ادعُ للميت ولأهله، واذكرهم بالخير، ولا ترفع صوتك.",
+      noteEn: "Supplicate for the deceased and the family, mention them well, and do not raise your voice.",
+      source: "Muslim 975",
+      items: [byId('pd8')],
+    ),
+    // ---------------- Qiyam al-layl ----------------
+    SalahStep(
+      group: "qiyam",
+      title: "قيام الليل",
+      titleEn: "Qiyam al-layl",
+      summary:
+          "ركعتان ركعتان من بعد العشاء إلى الفجر، وأفضله الثلث الأخير، ويُختم بالوتر، والبيت أفضل من المسجد.",
+      summaryEn:
+          "Two rak'ahs at a time, from after Isha until Fajr, best in the last third, closed with witr, and better prayed at home.",
+      items: [],
+    ),
+    SalahStep(
+      group: "qiyam",
+      title: "النية وعدد الركعات",
+      titleEn: "The intention and the number of rak'ahs",
+      note: "انوِ بقلبك قيام الليل، وصلِّ ركعتين ركعتين، والنية لا تُقال بلسانك.",
+      noteEn: "Resolve in your heart to pray at night, two rak'ahs at a time; the intention is not said out loud.",
+      body:
+          "لم يكن النبي ﷺ يزيد في رمضان ولا في غيره على إحدى عشرة ركعة: يصلي أربعاً ثم أربعاً ثم ثلاثاً، ويجوز أقل من ذلك، والمهم الطمأنينة والإطالة.",
+      bodyEn:
+          "The Prophet never went beyond eleven rak'ahs in Ramadan or outside it: four, then four, then three. Less is allowed; what matters is calm and length.",
+      repeat: "ركعتان ركعتان",
+      repeatEn: "two rak'ahs at a time",
+      source: "Al-Bukhari 1; Al-Bukhari 990; Al-Bukhari 1147",
+      items: [],
+    ),
+    SalahStep(
+      group: "qiyam",
+      title: "أفضل وقتها",
+      titleEn: "The best time",
+      note: "الثلث الأخير من الليل أفضل وقتها.",
+      noteEn: "The last third of the night is best.",
+      body:
+          "قال النبي ﷺ: «ينزل ربنا تبارك وتعالى كل ليلة إلى السماء الدنيا حين يبقى ثلث الليل الآخر، يقول: من يدعوني فأستجيب له، من يسألني فأعطيه، من يستغفرني فأغفر له».",
+      bodyEn:
+          "The Prophet said: «Our Lord descends every night to the lowest heaven when the last third remains, saying: who calls on Me that I may answer, who asks that I may give, who seeks forgiveness that I may forgive.»",
+      repeat: "كل ليلة",
+      repeatEn: "every night",
+      source: "Al-Bukhari 1145",
+      items: [],
+    ),
+    SalahStep(
+      group: "qiyam",
+      title: "دعاء الاستفتاح",
+      titleEn: "The opening dua",
+      note: "إذا قمت من الليل فابدأ بهذا الدعاء بعد تكبيرة الإحرام.",
+      noteEn: "When you rise at night, begin with this after the opening takbir.",
+      repeat: "مرة واحدة في أول كل قيام",
+      repeatEn: "once at the start of each night prayer",
+      items: [byId('ss24')],
+    ),
+    SalahStep(
+      group: "qiyam",
+      title: "الركعتان: الفاتحة وما تيسر",
+      titleEn: "Each pair: al-Fatiha and what is easy",
+      note: "تقرأ الفاتحة ثم ما تيسر، وتُطيل القيام والركوع والسجود.",
+      noteEn: "Recite al-Fatiha then what is easy, and make the standing, bowing and prostration long.",
+      body:
+          "ثم تركع وتطيل، وترفع، وتسجد سجدتين، وتجلس بينهما، ثم تقوم للركعة الثانية وتفعل كما فعلت.",
+      bodyEn:
+          "Then bow at length, rise, make two prostrations, sit between them, then stand for the second rak'ah and do the same.",
+      repeat: "في كل ركعة",
+      repeatEn: "in every rak'ah",
+      source: "Al-Bukhari 1147",
+      items: [byId('ss18'), byId('ss21')],
+    ),
+    SalahStep(
+      group: "qiyam",
+      title: "التشهد والسلام",
+      titleEn: "Tashahhud and salam",
+      note: "تتشهد وتصلّي على النبي ﷺ وتسلّم بعد كل ركعتين.",
+      noteEn: "Recite the tashahhud, send blessings on the Prophet, and give the salam after each pair.",
+      repeat: "بعد كل ركعتين",
+      repeatEn: "after every two rak'ahs",
+      items: [byId('ss7'), byId('ss8'), byId('ss19')],
+    ),
+    SalahStep(
+      group: "qiyam",
+      title: "الوتر",
+      titleEn: "Witr",
+      note: "أوتر بركعة بعد الشفع، أو بثلاث، واجعل الوتر آخر صلاتك بالليل.",
+      noteEn: "Pray witr as one rak'ah after the even ones, or three, and make it your last prayer at night.",
+      body:
+          "قال النبي ﷺ: «يا أهل القرآن أوتروا فإن الله وتر يحب الوتر»، وقال: «اجعلوا آخر صلاتكم بالليل وتراً».",
+      bodyEn:
+          "The Prophet said: «O people of the Qur'an, pray witr, for Allah is One and loves the odd», and: «Make your last prayer at night the witr.»",
+      repeat: "ركعة، وأدنى الكمال ثلاث",
+      repeatEn: "one rak'ah, three is fuller",
+      diff: "الوتر: سنة مؤكدة عند الجمهور، وواجب عند الحنفية.",
+      diffEn: "Witr is a confirmed sunnah for most schools and obligatory for the Hanafis.",
+      source: "Abu Dawud 1416 (Sahih - Al-Albani); Al-Bukhari 998",
+      items: [byId('ss6')],
+    ),
+    // ---------------- The regular nawafil ----------------
+    SalahStep(
+      group: "nawafil",
+      title: "النوافل",
+      titleEn: "The regular nawafil",
+      summary:
+          "كل نافلة هنا ركعتان تُصلَّى فرادى: الرواتب قبل الفريضة وبعدها، والضحى بعد طلوع الشمس، وتحية المسجد عند الدخول. والوتر في قسم قيام الليل.",
+      summaryEn:
+          "Every prayer here is two rak'ahs prayed alone: the rawatib before and after the fard, duha after sunrise, and the mosque greeting on entry. Witr is in the qiyam section.",
+      items: [],
+    ),
+    ..._twoRakah("nawafil"),
+    SalahStep(
+      group: "nawafil",
+      title: "السنن الرواتب: اثنتا عشرة ركعة",
+      titleEn: "The rawatib: twelve rak'ahs",
+      note: "أربع قبل الظهر وركعتان بعدها، وركعتان بعد المغرب، وركعتان بعد العشاء، وركعتان قبل الفجر.",
+      noteEn: "Four before Dhuhr and two after, two after Maghrib, two after Isha, and two before Fajr.",
+      body:
+          "قال النبي ﷺ: «من صلى اثنتي عشرة ركعة في يوم وليلة بُني له بيت في الجنة»، وكان لا يدع أربعاً قبل الظهر وركعتين قبل الغداة.",
+      bodyEn:
+          "The Prophet said: «Whoever prays twelve rak'ahs in a day and a night, a house is built for him in Paradise», and he never left four before Dhuhr and two before dawn.",
+      repeat: "اثنتا عشرة ركعة في اليوم والليلة",
+      repeatEn: "twelve rak'ahs a day and night",
+      source: "Muslim 728; Al-Bukhari 1182",
+      items: [],
+    ),
+    SalahStep(
+      group: "nawafil",
+      title: "ركعتا الفجر",
+      titleEn: "The two rak'ahs before Fajr",
+      note: "أوكد النوافل، تُصليان بعد طلوع الفجر وقبل الإقامة.",
+      noteEn: "The most emphasised, prayed after dawn breaks and before the iqama.",
+      body: "قال النبي ﷺ: «ركعتا الفجر خير من الدنيا وما فيها».",
+      bodyEn: "The Prophet said: «The two rak'ahs of Fajr are better than the world and all it contains.»",
+      repeat: "ركعتان",
+      repeatEn: "two rak'ahs",
+      source: "Muslim 725; Al-Bukhari 1163",
+      items: [],
+    ),
+    SalahStep(
+      group: "nawafil",
+      title: "صلاة الضحى",
+      titleEn: "The duha prayer",
+      note: "أقلها ركعتان، ووقتها من ارتفاع الشمس إلى قرب الظهر.",
+      noteEn: "At least two rak'ahs, from when the sun has risen until near noon.",
+      body: "كان النبي ﷺ يصلي الضحى أربعاً ويزيد ما شاء الله، وأوصى أبا هريرة ألا يدعها حتى يموت.",
+      bodyEn:
+          "The Prophet used to pray four rak'ahs of duha and add what Allah willed, and he advised Abu Hurairah never to leave it until he died.",
+      repeat: "ركعتان فأكثر",
+      repeatEn: "two or more",
+      source: "Muslim 719; Al-Bukhari 1178",
+      items: [],
+    ),
+    SalahStep(
+      group: "nawafil",
+      title: "تحية المسجد",
+      titleEn: "The greeting of the mosque",
+      note: "إذا دخلت المسجد فلا تجلس حتى تصلي ركعتين، ولو كان الإمام يخطب.",
+      noteEn: "On entering the mosque, do not sit until you have prayed two rak'ahs, even during the khutbah.",
+      body: "أمر النبي ﷺ رجلاً دخل يوم الجمعة والنبي ﷺ يخطب أن يقوم فيركع ركعتين.",
+      bodyEn: "The Prophet ordered a man who entered on Friday during the sermon to get up and pray two rak'ahs.",
+      repeat: "ركعتان عند كل دخول",
+      repeatEn: "two rak'ahs at each entry",
+      source: "Al-Bukhari 1167; Muslim 714; Al-Bukhari 930",
+      items: [],
+    ),
+    // ---------------- The eclipse prayer ----------------
+    SalahStep(
+      group: "kusuf",
+      title: "صلاة الكسوف والخسوف",
+      titleEn: "The eclipse prayer",
+      summary:
+          "ركعتان، في كل ركعة قيامان وركوعان وسجدتان. تُصلَّى من ظهور الكسوف أو الخسوف إلى انجلائه، فرادى أو جماعة، والجماعة أفضل.",
+      summaryEn:
+          "Two rak'ahs, each with two standings, two rukus and two sujuds, from the start of the eclipse until it clears, alone or in congregation, congregation better.",
+      items: [],
+    ),
+    SalahStep(
+      group: "kusuf",
+      title: "التكبيرة والقيام الأول",
+      titleEn: "The takbir and the first standing",
+      note: "تكبّر، ثم تقرأ الفاتحة وسورة طويلة.",
+      noteEn: "Make the takbir, then recite al-Fatiha and a long surah.",
+      repeat: "القيام ١ من ٢ في الركعة الأولى",
+      repeatEn: "standing 1 of 2 in the first rak'ah",
+      source: "Al-Bukhari 1044; Muslim 901",
+      items: [byId('ss17'), byId('ss18')],
+    ),
+    SalahStep(
+      group: "kusuf",
+      title: "الركوع الأول",
+      titleEn: "The first ruku",
+      note: "اركع ركوعاً طويلاً وتسبّح فيه.",
+      noteEn: "Bow at length and say the tasbih.",
+      repeat: "الركوع ١ من ٢",
+      repeatEn: "ruku 1 of 2",
+      source: "Al-Bukhari 1044",
+      items: [byId('ss10')],
+    ),
+    SalahStep(
+      group: "kusuf",
+      title: "القيام الثاني",
+      titleEn: "The second standing",
+      note: "ارفع وقل: سمع الله لمن حمده، ثم اقرأ الفاتحة وسورة أقصر من الأولى.",
+      noteEn: "Rise saying Allah hears whoever praises Him, then recite al-Fatiha and a shorter surah.",
+      repeat: "القيام ٢ من ٢",
+      repeatEn: "standing 2 of 2",
+      source: "Al-Bukhari 1044",
+      items: [byId('ss11'), byId('ss18'), byId('ss21')],
+    ),
+    SalahStep(
+      group: "kusuf",
+      title: "الركوع الثاني",
+      titleEn: "The second ruku",
+      note: "اركع مرة أخرى، وهو دون الأول في الطول.",
+      noteEn: "Bow again, shorter than the first.",
+      repeat: "الركوع ٢ من ٢",
+      repeatEn: "ruku 2 of 2",
+      source: "Al-Bukhari 1044",
+      items: [byId('ss10')],
+    ),
+    SalahStep(
+      group: "kusuf",
+      title: "السجود",
+      titleEn: "The two sujuds",
+      note: "اسجد سجدتين طويلتين، واجلس بينهما.",
+      noteEn: "Make two long prostrations, sitting between them.",
+      repeat: "سجدتان",
+      repeatEn: "two prostrations",
+      source: "Al-Bukhari 1044",
+      items: [byId('ss12'), byId('ss14')],
+    ),
+    SalahStep(
+      group: "kusuf",
+      title: "الركعة الثانية",
+      titleEn: "The second rak'ah",
+      note: "قُم وافعل كما فعلت في الأولى: قيامان وقراءتان وركوعان وسجدتان، وكلها أقصر.",
+      noteEn: "Stand and repeat the first rak'ah: two standings, two recitations, two rukus and two sujuds, all shorter.",
+      repeat: "مثل الأولى وأقصر",
+      repeatEn: "like the first, but shorter",
+      source: "Al-Bukhari 1044; Muslim 901",
+      items: [],
+    ),
+    SalahStep(
+      group: "kusuf",
+      title: "التشهد والسلام",
+      titleEn: "Tashahhud and salam",
+      note: "تتشهد وتصلّي على النبي ﷺ وتسلّم.",
+      noteEn: "Recite the tashahhud, send blessings on the Prophet, and give the salam.",
+      repeat: "مرة واحدة في آخر الصلاة",
+      repeatEn: "once, at the end",
+      items: [byId('ss7'), byId('ss8'), byId('ss19')],
+    ),
+    SalahStep(
+      group: "kusuf",
+      title: "الجهر والإسرار",
+      titleEn: "Aloud or quietly",
+      note: "تُجهر القراءة في خسوف القمر لأنه صلاة ليلية، وتُسرّ في كسوف الشمس لأنه صلاة نهارية.",
+      noteEn: "Recite aloud in a lunar eclipse because it is a night prayer, and quietly in a solar eclipse because it is a day prayer.",
+      repeat: "حسب الكسوف",
+      repeatEn: "depending on which eclipse",
+      source: "Dar al-Ifta al-Misriyya, fatwa 22058 (7 September 2025)",
+      items: [],
+    ),
+    SalahStep(
+      group: "kusuf",
+      title: "الوقت والجماعة",
+      titleEn: "The time and the congregation",
+      note: "الوقت من ظهور الكسوف أو الخسوف إلى حين زوالهما، وتُؤدى فرادى أو في جماعة، والجماعة أفضل.",
+      noteEn: "From the start of the eclipse until it clears; alone or in congregation, and the congregation is better.",
+      repeat: "مرة واحدة لكل كسوف",
+      repeatEn: "once for each eclipse",
+      source: "Al-Bukhari 1044; Dar al-Ifta al-Misriyya, fatwa 22058",
+      items: [],
+    ),
+    SalahStep(
+      group: "kusuf",
+      title: "ما يقال بعدها",
+      titleEn: "What is said afterwards",
+      note: "لا دعاء مخصوص ثابت للكسوف، والوارد أن النبي ﷺ أمر بالدعاء والتكبير والصلاة والصدقة.",
+      noteEn: "No fixed dua is prescribed for the eclipse; what is reported is that the Prophet commanded dua, takbir, prayer and charity.",
+      body:
+          "ويُستحب بعدها الاستغفار والصدقة وتذكير الناس أن الشمس والقمر آيتان من آيات الله لا ينخسفان لموت أحد ولا لحياته.",
+      bodyEn:
+          "After it, ask forgiveness, give charity, and remind people that the sun and the moon are two signs of Allah, not eclipsed for anyone's death or life.",
+      repeat: "بعد كل كسوف",
+      repeatEn: "after each eclipse",
+      items: [byId('ss25')],
+    ),
+  ];
+
+  // ========== RAMADAN DUAS ==========
+  // Only what is authentic; anything graded da'if was left out.
+  static final List<AzkarItem> ramadanDuas = [
+    AzkarItem(
+      id: "rd1",
+      arabic: "اللَّهُمَّ إِنَّكَ عَفُوٌّ كَرِيمٌ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي.",
+      transliteration: "Allaahumma 'innaka 'afuwwun kareemun tuhibbul-'afwa fa'fu 'annee.",
+      translation:
+          "O Allah, You are Pardoning and Generous; You love to pardon, so pardon me. (What the Prophet taught Aisha to say in Laylat al-Qadr)",
+      count: 1,
+      reference: "At-Tirmidhi 3513 (Sahih - Darussalam)",
+    ),
+    AzkarItem(
+      id: "rd2",
+      arabic: "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ.",
+      transliteration: "Dhahabaz-zama'u wabtallatil-'urooqu wa thabatal-'ajru in shaa' Allaah.",
+      translation:
+          "Thirst has gone, the veins are moist, and the reward is certain, if Allah wills. (Said after breaking the fast)",
+      count: 1,
+      reference: "Abu Dawud 2357 (Hasan - Al-Albani)",
+    ),
+    AzkarItem(
+      id: "rd3",
+      arabic:
+          "أَفْطَرَ عِنْدَكُمُ الصَّائِمُونَ، وَأَكَلَ طَعَامَكُمُ الْأَبْرَارُ، وَصَلَّتْ عَلَيْكُمُ الْمَلَائِكَةُ.",
+      transliteration: "Aftara 'indakumus-saa'imoon, wa 'akala ta'aamakumul-'abraar, wa sallat 'alaykumul-malaa'ikah.",
+      translation:
+          "May those who fast break their fast in your home, may the righteous eat your food, and may the angels send blessings on you. (Said for whoever feeds you iftar)",
+      count: 1,
+      reference: "Abu Dawud 3854 (Sahih - Al-Albani)",
+    ),
+    AzkarItem(
+      id: "rd4",
+      arabic:
+          "ثَلَاثَةٌ لَا تُرَدُّ دَعْوَتُهُمْ: الصَّائِمُ حَتَّى يُفْطِرَ، وَالْإِمَامُ الْعَادِلُ، وَدَعْوَةُ الْمَظْلُومِ.",
+      transliteration: "Thalaathatun laa turaddu da'watuhum: as-saa'imu hattaa yufrir, wal-imaamul-'aadil, wa da'watul-mazloom.",
+      translation:
+          "Three whose supplication is not turned back: the fasting person until he breaks his fast, the just ruler, and the supplication of the one who is wronged.",
+      count: 1,
+      reference: "At-Tirmidhi 3598 (Hasan - Darussalam)",
+    ),
+    AzkarItem(
+      id: "rd5",
+      arabic: "إِنِّي صَائِمٌ، إِنِّي صَائِمٌ.",
+      transliteration: "'Innee saa'im, 'innee saa'im.",
+      translation:
+          "I am fasting, I am fasting. (Said twice instead of answering back when someone abuses you while you fast)",
+      count: 1,
+      reference: "Al-Bukhari 1894; Muslim 1151",
     ),
   ];
 
@@ -1261,17 +2269,51 @@ class AzkarData {
 }
 
 class SalahStep {
+  /// "before", "during" or "after" the prayer, used to group the steps.
+  final String group;
   final String title;
   final String titleEn;
+
+  /// One line of guidance shown under the title.
   final String note;
   final String noteEn;
+
+  /// Longer explanation for a step that has no text of its own to display.
+  final String body;
+  final String bodyEn;
+
+  /// One short line where the four schools differ on a detail.
+  final String diff;
+  final String diffEn;
+
+  /// The evidence for the step itself, shown when it has no text of its own.
+  final String source;
+
+  /// How many times the step is repeated, shown under the title.
+  final String repeat;
+  final String repeatEn;
+
+  /// A one-line card at the head of a prayer: rak'ahs, time, alone or in group.
+  final String summary;
+  final String summaryEn;
+
   final List<AzkarItem> items;
 
   SalahStep({
+    this.group = 'during',
     required this.title,
     required this.titleEn,
     this.note = '',
     this.noteEn = '',
+    this.body = '',
+    this.bodyEn = '',
+    this.diff = '',
+    this.diffEn = '',
+    this.source = '',
+    this.repeat = '',
+    this.repeatEn = '',
+    this.summary = '',
+    this.summaryEn = '',
     required this.items,
   });
 }

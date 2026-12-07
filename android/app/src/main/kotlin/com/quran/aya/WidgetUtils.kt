@@ -153,6 +153,48 @@ object WidgetUtils {
         }
     }
 
+    /**
+     * Hour index that changes on the hour, in local time. Widgets that rotate
+     * their content derive what to show from this, so a late or skipped system
+     * update still lands on the right entry for the current hour.
+     */
+    fun hourSlot(): Long {
+        val now = System.currentTimeMillis()
+        val local = now + TimeZone.getDefault().getOffset(now)
+        return Math.floorDiv(local, 3_600_000L)
+    }
+
+    /**
+     * Entry for the current hour from a JSON array of objects stored in prefs.
+     * Returns null when the list has not been written yet, so callers fall back
+     * to the single value the app writes.
+     */
+    fun hourlyEntry(prefs: SharedPreferences, listKey: String): JSONObject? {
+        return try {
+            val raw = getSafeString(prefs, listKey, "")
+            if (raw.isEmpty()) return null
+            val arr = JSONArray(raw)
+            if (arr.length() == 0) return null
+            arr.getJSONObject(Math.floorMod(hourSlot(), arr.length().toLong()).toInt())
+        } catch (e: Throwable) {
+            null
+        }
+    }
+
+    /** Same as [hourlyEntry] for a JSON array of plain strings. */
+    fun hourlyString(prefs: SharedPreferences, listKey: String): String? {
+        return try {
+            val raw = getSafeString(prefs, listKey, "")
+            if (raw.isEmpty()) return null
+            val arr = JSONArray(raw)
+            if (arr.length() == 0) return null
+            val s = arr.optString(Math.floorMod(hourSlot(), arr.length().toLong()).toInt(), "")
+            if (s.isEmpty()) null else s
+        } catch (e: Throwable) {
+            null
+        }
+    }
+
     fun getNextUpcomingPrayer(context: Context, prefs: SharedPreferences): UpcomingPrayerInfo {
         val isArabic = getSafeBoolean(prefs, "widget_is_arabic", true)
         val use24h = getSafeBoolean(prefs, "widget_time_format_24h", false)

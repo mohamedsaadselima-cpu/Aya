@@ -224,6 +224,16 @@ class NotificationService {
   }
 
   static bool timezoneFallbackToUtc = false;
+
+  /// How many days ahead the adhan and pre-adhan alarms are scheduled, so the
+  /// adhan keeps firing even if the app is not opened for weeks.
+  static const int _adhanHorizonDays = 30;
+
+  /// The extra reminders (early, iqamah, Jumu'ah, end-of-window, Ramadan,
+  /// tracker) stay on the old 7-day window. This keeps the total number of
+  /// alarms under Android's 500 per app limit and keeps notification ids
+  /// clear of the daily reminder ids (3000..3011).
+  static const int _extraRemindersDays = 7;
   static final StreamController<String?> selectNotificationStream =
       StreamController<String?>.broadcast();
 
@@ -241,8 +251,22 @@ class NotificationService {
           'UTC';
       tz.setLocalLocation(tz.getLocation(timeZoneName));
     } catch (_) {
+      // Could not read the device time zone name. Show the warning on the
+      // dashboard, and pick the closest zone with the same current UTC offset
+      // instead of silently using UTC.
       timezoneFallbackToUtc = true;
-      tz.setLocalLocation(tz.getLocation('UTC'));
+      var fallbackName = 'UTC';
+      try {
+        final nowMs = DateTime.now().millisecondsSinceEpoch;
+        final offsetMs = DateTime.now().timeZoneOffset.inMilliseconds;
+        for (final entry in tz.timeZoneDatabase.locations.entries) {
+          if (entry.value.timeZone(nowMs).offset.inMilliseconds == offsetMs) {
+            fallbackName = entry.key;
+            break;
+          }
+        }
+      } catch (_) {}
+      tz.setLocalLocation(tz.getLocation(fallbackName));
     }
 
     // Pre-create all notification channels so they exist before any use
@@ -679,7 +703,7 @@ class NotificationService {
         defaultValue: 17.0,
       );
       final List<PrayerTimeData> weekPrayerData = [];
-      for (int i = 0; i <= 7; i++) {
+      for (int i = 0; i <= _adhanHorizonDays; i++) {
         final dayDate = DateTime(now.year, now.month, now.day + i);
         try {
           weekPrayerData.add(
@@ -709,7 +733,7 @@ class NotificationService {
         final String preAdhanAlertMode = getPrayerPreAdhanMode(name);
         final String prayerAdhanMode = getPrayerAdhanMode(name);
 
-        for (int dayOffset = 0; dayOffset < 7; dayOffset++) {
+        for (int dayOffset = 0; dayOffset < _adhanHorizonDays; dayOffset++) {
           final dayData = weekPrayerData[dayOffset];
           final rawTime = _timeForPrayer(dayData, name);
           final timeStr = (rawTime.isNotEmpty ? rawTime : entry.value)
@@ -820,6 +844,10 @@ class NotificationService {
               }
             }
           }
+
+          // Days beyond the first week only get the adhan and the pre-adhan
+          // alarm (scheduled above). Everything below stays on 7 days.
+          if (dayOffset >= _extraRemindersDays) continue;
 
           // === EARLY PRE-ADHAN REMINDER (Reminder 2 / Early Alert) ===
           final pLower = name.toLowerCase();
@@ -1374,6 +1402,41 @@ class NotificationService {
         }
         id++;
       }
+      // Safety net: if the app is not opened for ~4 weeks, tell the user
+      // before the 30-day adhan schedule runs out. Same id every time, so a
+      // reschedule replaces it instead of piling up.
+      try {
+        final renewAr = isNotificationArabic(storage);
+        final renewAt = tz.TZDateTime.from(
+          DateTime(now.year, now.month, now.day + _adhanHorizonDays - 3, 10, 0),
+          tz.local,
+        );
+        await _notificationsPlugin.zonedSchedule(
+          id: 3011,
+          title: renewAr ? 'افتح آية لتجديد مواعيد الأذان' : 'Open Aya to renew adhan times',
+          body: renewAr
+              ? 'مواعيد الأذان المجدولة هتخلص قريب. افتح التطبيق مرة واحدة عشان تتجدد.'
+              : 'Your scheduled adhan times run out soon. Open the app once to renew them.',
+          scheduledDate: renewAt,
+          notificationDetails: const NotificationDetails(
+            android: AndroidNotificationDetails(
+              'daily_reminders_channel_id',
+              'Daily Reminders',
+              channelDescription:
+                  'Notifications for daily Azkar and verse reminders',
+              importance: Importance.high,
+              priority: Priority.high,
+              icon: 'ic_notification',
+            ),
+            iOS: DarwinNotificationDetails(
+              presentAlert: true,
+              presentSound: true,
+            ),
+          ),
+          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+          payload: 'prayer_times',
+        );
+      } catch (_) {}
       try {
         await OfflinePrayerService.syncHomeWidgets(
           isArabic: TranslationService.isArabic,

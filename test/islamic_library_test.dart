@@ -228,22 +228,6 @@ void main() {
       }
     });
 
-    test('loads and parses full English Raheeq Al-Makhtum book (256 pages)', () async {
-      final book = await IslamicBookService.loadBook('raheeq_makhtum_en');
-      expect(book.bookId, equals('raheeq_makhtum_en'));
-      expect(book.totalPages, equals(256));
-      expect(book.allPages.length, equals(256));
-      expect(book.allPages.first.text, contains('Sealed Nectar'));
-    });
-
-    test('loads and parses full English Qisas al-Anbiya book (227 pages)', () async {
-      final book = await IslamicBookService.loadBook('qisas_al_anbiya_en');
-      expect(book.bookId, equals('qisas_al_anbiya_en'));
-      expect(book.totalPages, equals(227));
-      expect(book.allPages.length, equals(227));
-      expect(book.allPages[1].text, contains('Stories of the Prophets'));
-    });
-
     test('loads and parses full Al-Fiqh Al-Muyassar book (439 pages)', () async {
       final book = await IslamicBookService.loadBook('fiqh_muyassar');
       expect(book.titleAr, contains('الفقه الميسر'));

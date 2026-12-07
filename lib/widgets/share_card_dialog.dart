@@ -126,7 +126,7 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(filePath)],
-          text: isAr ? '$ref — آية' : '$ref — Aya',
+          text: isAr ? '$ref — الندى' : '$ref — Al Nada',
         ),
       );
     } catch (e) {
@@ -327,7 +327,7 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              'Aya • آية',
+                              'Al Nada • الندى',
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,

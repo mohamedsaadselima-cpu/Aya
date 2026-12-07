@@ -54,7 +54,23 @@ class _TasbihScreenState extends State<TasbihScreen>
   }
 
   List<Map<String, dynamic>> _presets = [];
+  final Map<String, GlobalKey> _chipKeys = <String, GlobalKey>{};
   Timer? _debouncer;
+
+  GlobalKey _chipKeyFor(String key) =>
+      _chipKeys.putIfAbsent(key, () => GlobalKey());
+
+  /// The dhikr chips scroll sideways, so the selected one can sit half off
+  /// screen with only its checkmark showing. Bring it fully into view once the
+  /// row has laid out.
+  void _revealSelectedChip() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final chipContext = _chipKeys[_currentDhikrKey]?.currentContext;
+      if (chipContext == null) return;
+      unawaited(Scrollable.ensureVisible(chipContext, alignment: 0.5));
+    });
+  }
 
   @override
   void initState() {
@@ -214,6 +230,7 @@ class _TasbihScreenState extends State<TasbihScreen>
         _applyItem(active);
         _loading = false;
       });
+      _revealSelectedChip();
       await _persistSelection();
     } catch (_) {
       if (!mounted) return;
@@ -611,6 +628,9 @@ class _TasbihScreenState extends State<TasbihScreen>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final progressPercent = (_count / _target).clamp(0.0, 1.0);
+    // The target is a goal, not a cap: the count keeps going past it, so the
+    // line under the number must stop reading like a limit once it is passed.
+    final targetReached = _target > 0 && _count >= _target;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -665,6 +685,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                                   _keyFor(preset) == _currentDhikrKey;
 
                               return Padding(
+                                key: _chipKeyFor(_keyFor(preset)),
                                 padding: const EdgeInsetsDirectional.only(
                                   end: 8.0,
                                 ),
@@ -814,31 +835,54 @@ class _TasbihScreenState extends State<TasbihScreen>
                                         ),
                                       ],
                                     ),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Text(
-                                          _count.toString(),
-                                          style: const TextStyle(
-                                            fontSize: 64,
-                                            fontWeight: FontWeight.w800,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 26,
+                                      ),
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          // Shrink the count to fit the ring
+                                          // instead of letting a long number
+                                          // wrap a digit onto its own line.
+                                          FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              _count.toString(),
+                                              maxLines: 1,
+                                              softWrap: false,
+                                              style: const TextStyle(
+                                                fontSize: 64,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          "Target: $_target",
-                                          style: TextStyle(
-                                            fontSize: 13,
-                                            color: theme
-                                                .textTheme
-                                                .bodyMedium
-                                                ?.color
-                                                ?.withValues(alpha: 0.4),
-                                            fontWeight: FontWeight.w600,
+                                          const SizedBox(height: 4),
+                                          FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              targetReached
+                                                  ? (TranslationService
+                                                          .isArabic
+                                                      ? 'تم بلوغ الهدف $_target'
+                                                      : 'Target $_target reached')
+                                                  : '${TranslationService.t('target_label')} $_target',
+                                              maxLines: 1,
+                                              softWrap: false,
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                color: theme
+                                                    .textTheme
+                                                    .bodyMedium
+                                                    ?.color
+                                                    ?.withValues(alpha: 0.4),
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ],

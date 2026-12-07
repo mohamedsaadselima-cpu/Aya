@@ -578,7 +578,7 @@ class _HadithScreenState extends State<HadithScreen> {
                       ? 'الراوي: ${_selectedBook.nameAr}'
                       : 'Source: ${_selectedBook.nameEn}';
                   SharePlus.instance.share(
-                    ShareParams(text: '$text\n\n— $ref • Aya App'),
+                    ShareParams(text: '$text\n\n— $ref • Al Nada App'),
                   );
                 },
               ),

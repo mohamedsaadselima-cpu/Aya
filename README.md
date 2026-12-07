@@ -54,8 +54,8 @@
 ### Stories of the Prophets & Prophetic Sirah (قصص الأنبياء والسيرة النبوية)
 - **All 25 Quranic Prophets & 22 Sirah Epochs** — Complete chronological catalog from Adam to the Final Messenger Muhammad ﷺ, categorized by Makkan and Madinan eras.
 - **Unabridged Classical Books (1,823 Pages 100% Offline)**:
-  - *Qisas al-Anbiya* (قصص الأنبياء) by Al-Hafiz Ibn Kathir — Arabic (888 pages) & English (227 pages).
-  - *Ar-Raheeq Al-Makhtum* (الرحيق المختوم) by Sheikh Safiur Rahman al-Mubarakpuri — Arabic (452 pages) & English (256 pages).
+  - *Qisas al-Anbiya* (قصص الأنبياء) by Al-Hafiz Ibn Kathir — Arabic (888 pages).
+  - *Ar-Raheeq Al-Makhtum* (الرحيق المختوم) by Sheikh Safiur Rahman al-Mubarakpuri — Arabic (452 pages).
 - **Direct Scoped Book Reader** — 1-tap entry directly opens the unabridged book bounded strictly to that specific prophet (e.g. Adam: 87 pages) or Sirah chapter, without having to navigate an 888-page volume.
 - **Strict Arabic vs English Toggle** — Seamless 2-way toggle with natural RTL page-turning for Arabic (Amiri typography) and LTR page-turning for English, with independent page mapping.
 - **Modern E-Reader UI** — Fixed chapter headlines pinned to the top, font scaling (+/-), jump-to-page dialog with Eastern Arabic numeral support, instant full-text search, persistent bookmarking, and automated footnote/bracket OCR cleaning.
@@ -144,13 +144,13 @@ lib/
 │   ├── splash_screen.dart            # Animated Islamic logo + auto language detect
 │   ├── welcome_screen.dart           # 3-page onboarding: intro, features, permissions
 │   └── settings/                     # 7 part files (glassmorphism cards)
-│       ├── settings_screen.dart      # Master state, donation, version display
+│       ├── settings_screen.dart      # Master state, version display
 │       ├── settings_appearance.dart  # Theme preset, nav style, Quran font
 │       ├── settings_calculations.dart # Prayer method, Asr school
 │       ├── settings_notifications.dart   # Adhan/pre-adhan, Ramadan, Islamic events
 │       ├── settings_audio.dart       # Continuous play, auto-bookmark, refresh reciters
 │       ├── settings_permissions.dart # Exact alarm, keep screen awake
-│       ├── settings_about.dart       # About Aya, developer credits, support & donations
+│       ├── settings_about.dart       # About Aya, developer credits
 │       └── settings_backup.dart      # Export/import via share sheet or file picker
 │
 ├── services/
@@ -286,7 +286,6 @@ Aya is built on the shoulders of giants. All data is either bundled, cached, or 
 | Source | Used for | Attribution |
 |--------|----------|-------------|
 | [Al-Maktaba Al-Shamela](https://shamela.ws) | Classical Islamic books (Arabic) | *Qisas al-Anbiya* (Book 932) by Al-Hafiz Ibn Kathir & *Ar-Raheeq Al-Makhtum* (Book 9820) by Safiur Rahman al-Mubarakpuri |
-| [Darussalam / Al-Firdous] | Classical Islamic books (English) | *Stories of the Prophets* (Al-Firdous / Darussalam) & *The Sealed Nectar* (Darussalam) |
 | [mp3quran.net API v3](https://mp3quran.net) | Reciter discovery, Qira'at listings, surah audio | Reciter metadata and audio streams |
 | [Quran.com CDN (QDC)](https://quran.com) | Per-ayah audio timestamps | 12 Hafs reciters — bundled as assets (5.7 MB) |
 | [AlQuran.cloud / cdn.islamic.network](https://alquran.cloud) | Hafs reciter audio streaming | CDN fallback for Hafs reciters |
@@ -300,7 +299,6 @@ Aya is built on the shoulders of giants. All data is either bundled, cached, or 
 | [Audioplayers](https://pub.dev/packages/audioplayers) | Quran audio playback | Streaming + offline MP3 |
 | [sqflite + sqflite_common_ffi](https://pub.dev/packages/sqflite) | SQLite with FTS5 on all platforms | Bundled SQLite binary |
 | [Share Plus](https://pub.dev/packages/share_plus) | Backup export sharing | Android share sheet |
-| [In-App Purchase](https://pub.dev/packages/in_app_purchase) | Google Play donations | Consumable IAP products |
 | [Amiri Font](https://fonts.google.com/specimen/Amiri) | Quranic Arabic text rendering | Google Fonts |
 | [Scheherazade New](https://fonts.google.com/specimen/Scheherazade+New) | Alternative Quran font | Google Fonts |
 

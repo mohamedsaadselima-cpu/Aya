@@ -142,7 +142,7 @@ class AyaTasbihWidgetProvider : AppWidgetProvider() {
                 views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
                 views.setTextViewText(R.id.widget_title, if (isArabic) "السبحة الإلكترونية" else "Tasbih Counter")
                 views.setTextColor(R.id.widget_title, titleColor)
-                views.setTextViewText(R.id.widget_subtitle, if (isArabic) "آية" else "Aya")
+                views.setTextViewText(R.id.widget_subtitle, if (isArabic) "الندى" else "Al Nada")
                 views.setTextColor(R.id.widget_subtitle, subtitleColor)
                 views.setInt(R.id.widget_divider, "setBackgroundColor", dividerColor)
 
@@ -168,7 +168,9 @@ class AyaTasbihWidgetProvider : AppWidgetProvider() {
                     action = ACTION_NEXT_DHIKR
                 }
                 val nextPending = PendingIntent.getBroadcast(context, 1, nextIntent, flags)
-                views.setOnClickPendingIntent(R.id.widget_tasbih_dhikr, nextPending)
+                // Only the small switch icon changes the dhikr. The dhikr text
+                // used to switch too, and it fills most of the widget, so
+                // ordinary counting taps kept jumping to another dhikr's count.
                 views.setOnClickPendingIntent(R.id.widget_tasbih_switch, nextPending)
 
                 appWidgetManager.updateAppWidget(appWidgetId, views)

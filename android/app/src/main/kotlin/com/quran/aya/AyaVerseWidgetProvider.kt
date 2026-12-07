@@ -23,10 +23,15 @@ class AyaVerseWidgetProvider : AppWidgetProvider() {
 
                 val isArabic = WidgetUtils.getSafeBoolean(prefs, "widget_is_arabic", true)
                 val isDark = WidgetUtils.getSafeBoolean(prefs, "widget_is_dark", true)
-                val appName = if (isArabic) "آية" else "Aya"
+                val appName = if (isArabic) "الندى" else "Al Nada"
 
-                val text = WidgetUtils.getSafeString(prefs, "widget_verse_text", "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ")
-                val ref = WidgetUtils.getSafeString(prefs, "widget_verse_ref", "سورة الرعد: ٢٨")
+                var text = WidgetUtils.getSafeString(prefs, "widget_verse_text", "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ")
+                var ref = WidgetUtils.getSafeString(prefs, "widget_verse_ref", "سورة الرعد: ٢٨")
+                // Rotate with the clock: a new ayah every hour.
+                WidgetUtils.hourlyEntry(prefs, "widget_verse_list")?.let { o ->
+                    text = o.optString("t", text)
+                    ref = o.optString("r", ref)
+                }
 
                 val bgRes = if (isDark) R.drawable.widget_background_dark else R.drawable.widget_background_light
                 val titleColor = if (isDark) Color.parseColor("#E5C158") else Color.parseColor("#0D9488")

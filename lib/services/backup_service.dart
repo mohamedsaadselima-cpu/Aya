@@ -370,7 +370,7 @@ class BackupService {
     final path = await exportToFile();
     final file = XFile(path, mimeType: 'application/json');
     await SharePlus.instance.share(
-      ShareParams(files: [file], text: 'Aya Backup'),
+      ShareParams(files: [file], text: 'Al Nada Backup'),
     );
   }
 

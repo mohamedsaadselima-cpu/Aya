@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../services/translation_service.dart';
 import '../version.dart';
 
@@ -15,7 +14,7 @@ class AboutScreen extends StatelessWidget {
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
-          isArabic ? "حول التطبيق" : "About Aya",
+          isArabic ? "حول التطبيق" : "About Al Nada",
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: theme.appBarTheme.backgroundColor,
@@ -37,7 +36,7 @@ class AboutScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              isArabic ? "تطبيق آية" : "Aya App",
+              isArabic ? "تطبيق الندى" : "Al Nada App",
               style: TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
@@ -150,26 +149,6 @@ class AboutScreen extends StatelessWidget {
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
-                    const Divider(),
-                    ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: theme.primaryColor.withValues(alpha: 0.1),
-                        child: const Icon(Icons.code, color: Color(0xFFE5C158), size: 20),
-                      ),
-                      title: const Text(
-                        "github.com/Cancelllls/Aya",
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      subtitle: Text(
-                        isArabic ? "المستودع مفتوح المصدر" : "Open-source repository",
-                      ),
-                      onTap: () async {
-                        final url = Uri.parse('https://github.com/Cancelllls/Aya');
-                        if (await canLaunchUrl(url)) {
-                          await launchUrl(url, mode: LaunchMode.externalApplication);
-                        }
-                      },
-                    ),
                   ],
                 ),
               ),
@@ -183,6 +162,19 @@ class AboutScreen extends StatelessWidget {
               style: TextStyle(
                 color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.5),
                 fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 6),
+            // MIT requires the copyright notice to travel with the app, so it
+            // stays even though the repository link is gone.
+            Text(
+              isArabic
+                  ? "مبني على مشروع Aya مفتوح المصدر، رخصة MIT © ٢٠٢٦ Cancellls"
+                  : "Built on the open-source Aya project, MIT License © 2026 Cancellls",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.45),
+                fontSize: 12,
               ),
             ),
             const SizedBox(height: 8),

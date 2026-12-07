@@ -90,7 +90,7 @@ class _AyaAppState extends State<AyaApp> {
         );
 
         return MaterialApp(
-          title: 'Aya - Islamic App',
+          title: 'Al Nada - Islamic App',
           debugShowCheckedModeBanner: false,
           theme: themeData,
           locale: Locale(TranslationService.currentLanguage),

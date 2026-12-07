@@ -55,7 +55,7 @@ $summary
 $sectionsText
 
 -------------------------
-تطبيق آية - رفيقك الإسلامي الشامل
+تطبيق الندى - رفيقك الإسلامي الشامل
 ''';
     SharePlus.instance.share(
       ShareParams(text: text),

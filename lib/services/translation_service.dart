@@ -10,7 +10,7 @@ class TranslationService {
 
   static final Map<String, Map<String, String>> _keys = {
     'en': {
-      'app_title': 'Aya',
+      'app_title': 'Al Nada',
       'home': 'Home',
       'quran': 'Quran',
       'prayer': 'Prayer',
@@ -91,7 +91,7 @@ class TranslationService {
       'qari_sub': 'Reciter voice for verse-by-verse audios',
       'system_management': 'System Management',
       'reset_settings': 'Reset Settings',
-      'reset_settings_sub': 'Restore Aya App to factory defaults',
+      'reset_settings_sub': 'Restore Al Nada App to factory defaults',
       'app_lang': 'App Language',
       'app_lang_sub': 'Choose between English and Arabic',
       'notification_language': 'Notification Language',
@@ -222,7 +222,7 @@ class TranslationService {
           'Smart tasbih counter and morning, evening, and sleep azkar to track your daily dhikr with ease.',
       'welcome_gps_title': 'GPS Location Setup',
       'welcome_gps_desc':
-          'Aya App uses your GPS location to calculate extremely accurate prayer times and auto-detect your current city.',
+          'Al Nada App uses your GPS location to calculate extremely accurate prayer times and auto-detect your current city.',
       'welcome_gps_status_checking': 'Checking location services...',
       'welcome_gps_status_disabled':
           'Location services are disabled in settings.',
@@ -261,7 +261,7 @@ class TranslationService {
       'islamic_fiqh': 'Islamic Fiqh',
     },
     'ar': {
-      'app_title': 'آية',
+      'app_title': 'الندى',
       'home': 'الرئيسية',
       'quran': 'القرآن',
       'prayer': 'الصلاة',

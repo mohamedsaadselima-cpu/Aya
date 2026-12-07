@@ -386,7 +386,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                           ),
                           const SizedBox(width: 10),
                           Text(
-                            'Aya • آية',
+                            'Al Nada • الندى',
                             style: TextStyle(
                               fontSize: 10,
                               color: (themeConfig['accentColor'] as Color).withValues(alpha: 0.7),

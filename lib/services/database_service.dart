@@ -12,7 +12,7 @@ class DatabaseService {
   static Future<DatabaseService>? _initFuture;
   static const int _version = 13;
   // Keep in sync with android/app/build.gradle.kts applicationId
-  static const String _packageName = 'com.quran.aya';
+  static const String _packageName = 'com.mohamedsaad.alnada';
 
   HadithDatabaseService? _hadith;
 

@@ -30,7 +30,7 @@ extension SettingsAboutSection on _SettingsScreenState {
                 ListTile(
                   leading: Icon(Icons.info_outline, color: primary),
                   title: Text(
-                    isAr ? "حول تطبيق آية" : "About Aya App",
+                    isAr ? "حول تطبيق الندى" : "About Al Nada App",
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   subtitle: Text(
@@ -44,25 +44,6 @@ extension SettingsAboutSection on _SettingsScreenState {
                       MaterialPageRoute(builder: (context) => const AboutScreen()),
                     );
                   },
-                ),
-                Divider(
-                  height: 1,
-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
-                ),
-                ListTile(
-                  leading: Icon(Icons.volunteer_activism_outlined, color: primary),
-                  title: Text(
-                    isAr ? "دعم تطبيق آية" : "Support Aya App",
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text(
-                    isAr
-                        ? "ساهم في دعم استضافة التطبيق وتطويره بدون إعلانات"
-                        : "Support server costs and development, ad-free continuous charity",
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: _showDonateDialog,
                 ),
               ],
             ),

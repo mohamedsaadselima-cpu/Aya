@@ -33,7 +33,10 @@ class AyaDhikrWidgetProvider : AppWidgetProvider() {
             "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",
         )
 
-        fun currentDhikr(): String {
+        fun currentDhikr(prefs: android.content.SharedPreferences): String {
+            // The list the app writes wins, so the widget rotates through the
+            // same adhkar as the rest of the app; the built-ins are the fallback.
+            WidgetUtils.hourlyString(prefs, "widget_dhikr_list")?.let { return it }
             val now = System.currentTimeMillis()
             val local = now + java.util.TimeZone.getDefault().getOffset(now)
             val slot = Math.floorDiv(local, SLOT_MS)
@@ -47,7 +50,8 @@ class AyaDhikrWidgetProvider : AppWidgetProvider() {
 
                 val isArabic = WidgetUtils.getSafeBoolean(prefs, "widget_is_arabic", true)
                 val isDark = WidgetUtils.getSafeBoolean(prefs, "widget_is_dark", true)
-                val text = WidgetUtils.getSafeString(prefs, "widget_dhikr_text", "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ")
+                // Rotate with the clock: a new dhikr every hour.
+                val text = currentDhikr(prefs)
 
                 val bgRes = if (isDark) R.drawable.widget_background_dark else R.drawable.widget_background_light
                 val titleColor = if (isDark) Color.parseColor("#E5C158") else Color.parseColor("#0D9488")
@@ -58,7 +62,7 @@ class AyaDhikrWidgetProvider : AppWidgetProvider() {
                 views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
                 views.setTextViewText(R.id.widget_title, if (isArabic) "ذكر اليوم" else "Dhikr of the Day")
                 views.setTextColor(R.id.widget_title, titleColor)
-                views.setTextViewText(R.id.widget_subtitle, if (isArabic) "آية" else "Aya")
+                views.setTextViewText(R.id.widget_subtitle, if (isArabic) "الندى" else "Al Nada")
                 views.setTextColor(R.id.widget_subtitle, subtitleColor)
                 views.setInt(R.id.widget_divider, "setBackgroundColor", dividerColor)
 

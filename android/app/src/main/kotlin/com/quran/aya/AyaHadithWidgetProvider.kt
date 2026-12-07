@@ -57,6 +57,12 @@ class AyaHadithWidgetProvider : AppWidgetProvider() {
                     ref = "$book ${o.optInt("n")} · $grade"
                 }
 
+                // Hourly rotation from the list the app writes; the bundled
+                // asset and the single pref above stay as fallbacks.
+                WidgetUtils.hourlyEntry(prefs, "widget_hadith_list")?.let { o ->
+                    text = o.optString("t", text)
+                    ref = o.optString("r", ref)
+                }
                 val bgRes = if (isDark) R.drawable.widget_background_dark else R.drawable.widget_background_light
                 val titleColor = if (isDark) Color.parseColor("#E5C158") else Color.parseColor("#0D9488")
                 val subtitleColor = if (isDark) Color.parseColor("#94A3B8") else Color.parseColor("#64748B")
@@ -67,7 +73,7 @@ class AyaHadithWidgetProvider : AppWidgetProvider() {
                 views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
                 views.setTextViewText(R.id.widget_title, if (isArabic) "حديث اليوم" else "Hadith of the Day")
                 views.setTextColor(R.id.widget_title, titleColor)
-                views.setTextViewText(R.id.widget_subtitle, if (isArabic) "آية" else "Aya")
+                views.setTextViewText(R.id.widget_subtitle, if (isArabic) "الندى" else "Al Nada")
                 views.setTextColor(R.id.widget_subtitle, subtitleColor)
                 views.setInt(R.id.widget_divider, "setBackgroundColor", dividerColor)
 

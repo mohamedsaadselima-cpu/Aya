@@ -43,7 +43,7 @@ class AyaCombinedWidgetProvider : AppWidgetProvider() {
                 val m3Theme = WidgetUtils.getM3Theme(context, prefs)
 
                 val isArabic = WidgetUtils.getSafeBoolean(prefs, "widget_is_arabic", true)
-                val appName = if (isArabic) "آية" else "Aya"
+                val appName = if (isArabic) "الندى" else "Al Nada"
 
                 val upcoming = WidgetUtils.getNextUpcomingPrayer(context, prefs)
                 val nowMs = System.currentTimeMillis()

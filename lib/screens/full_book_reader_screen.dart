@@ -53,12 +53,17 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
   @override
   void initState() {
     super.initState();
-    _isEnglish = widget.storage.getBool('book_reader_is_english', defaultValue: !TranslationService.isArabic);
+    // Only the Fiqh book still ships an English edition; the two Darussalam
+    // translations (Stories of the Prophets, The Sealed Nectar) were removed.
+    _isEnglish = _hasEnglishEdition &&
+        widget.storage.getBool('book_reader_is_english', defaultValue: !TranslationService.isArabic);
     _fontSize = widget.storage.getDouble('book_reader_font_size', defaultValue: 15.0);
     _isScopedMode = widget.startPage != null && widget.endPage != null;
     _pageController = PageController(initialPage: 0);
     _loadBook();
   }
+
+  bool get _hasEnglishEdition => widget.bookKey == 'fiqh_muyassar';
 
   Future<void> _loadBook() async {
     try {
@@ -121,6 +126,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
   }
 
   void _toggleLanguage() {
+    if (!_hasEnglishEdition) return;
     setState(() {
       _isEnglish = !_isEnglish;
       _isLoading = true;
@@ -376,6 +382,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
           ],
         ),
         actions: [
+          if (_hasEnglishEdition)
           IconButton(
             icon: Container(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),

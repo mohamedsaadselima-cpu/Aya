@@ -84,7 +84,7 @@ class AudioManager {
       return fallbackTitle.isNotEmpty ? fallbackTitle : surah.englishName;
     }
     if (fallbackTitle.isNotEmpty) return fallbackTitle;
-    return isArabic ? 'القرآن الكريم' : 'Aya Quran Recitation';
+    return isArabic ? 'القرآن الكريم' : 'Al Nada Quran Recitation';
   }
 
   /// Format the Artist Name (Reciter) shown by native OS media controls.

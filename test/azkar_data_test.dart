@@ -21,8 +21,8 @@ void main() {
       expect(AzkarData.postPrayer, hasLength(8));
     });
 
-    test('daily azkar contains 2 items', () {
-      expect(AzkarData.daily, hasLength(2));
+    test('daily azkar contains 21 items', () {
+      expect(AzkarData.daily, hasLength(21));
     });
 
     test('sleep/waking azkar contains 6 items', () {

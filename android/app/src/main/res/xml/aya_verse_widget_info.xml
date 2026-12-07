@@ -6,7 +6,7 @@
     android:minResizeHeight="70dp"
     android:targetCellWidth="3"
     android:targetCellHeight="2"
-    android:updatePeriodMillis="0"
+    android:updatePeriodMillis="3600000"
     android:initialLayout="@layout/aya_verse_widget"
     android:previewLayout="@layout/aya_verse_widget"
     android:description="@string/widget_verse_description"

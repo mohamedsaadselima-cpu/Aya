@@ -42,7 +42,7 @@ class _AzkarScreenState extends State<AzkarScreen>
       defaultValue: !TranslationService.isArabic,
     );
     _tabController = TabController(
-      length: 14,
+      length: 16,
       vsync: this,
       initialIndex: widget.initialTabIndex,
     );
@@ -365,7 +365,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                   Navigator.pop(ctx);
                   SharePlus.instance.share(
                     ShareParams(
-                      text: '${item.arabic}\n\n— ${isAr ? "أذكاري" : "My Azkar"} • Aya App',
+                      text: '${item.arabic}\n\n— ${isAr ? "أذكاري" : "My Azkar"} • Al Nada App',
                     ),
                   );
                 },
@@ -438,7 +438,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                   Navigator.pop(ctx);
                   SharePlus.instance.share(
                     ShareParams(
-                      text: '${item.arabic}\n\n${item.translation}\n\n— ${item.reference} • Aya App',
+                      text: '${item.arabic}\n\n${item.translation}\n\n— ${item.reference} • Al Nada App',
                     ),
                   );
                 },
@@ -881,6 +881,56 @@ class _AzkarScreenState extends State<AzkarScreen>
                     ],
                   ),
                 ),
+                Tab(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        TranslationService.isArabic
+                            ? "الدعاء للمتوفين"
+                            : "For the departed",
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        "${AzkarData.parentsDuas.length}",
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: _tabController.index == 14
+                              ? const Color(0xFFE5C158)
+                              : theme.textTheme.bodyMedium?.color?.withValues(
+                                  alpha: 0.4,
+                                ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Tab(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        TranslationService.isArabic
+                            ? "أدعية رمضان"
+                            : "Ramadan",
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        "${AzkarData.ramadanDuas.length}",
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: _tabController.index == 15
+                              ? const Color(0xFFE5C158)
+                              : theme.textTheme.bodyMedium?.color?.withValues(
+                                  alpha: 0.4,
+                                ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -905,6 +955,8 @@ class _AzkarScreenState extends State<AzkarScreen>
                 _buildAzkarList(AzkarData.rainIstisqa, theme),
                 _buildAzkarList(AzkarData.calamityDistress, theme),
                 _buildMyAzkarList(theme),
+                _buildAzkarList(AzkarData.parentsDuas, theme),
+                _buildAzkarList(AzkarData.ramadanDuas, theme),
               ],
             ),
           ),

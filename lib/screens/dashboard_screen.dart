@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../models/prayer_models.dart';
 import '../services/api_service.dart';
@@ -437,7 +438,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     await prefs.setBool("widget_is_dark", prefs.isDarkMode());
     await setStringIfChanged(
       "widget_app_name",
-      TranslationService.isArabic ? "آية" : "Aya",
+      TranslationService.isArabic ? "الندى" : "Al Nada",
     );
 
     final localizedNextName = TranslationService.t(
@@ -471,6 +472,23 @@ class _DashboardScreenState extends State<DashboardScreen>
       'widget_hadith_ref',
       _hadithPresets[hadithIdx]['ref']!,
     );
+
+    // Hourly rotation happens on the widget side: the native providers pick
+    // from these lists with the clock, so the content keeps rotating every hour
+    // even when the app has not been opened.
+    await setStringIfChanged(
+      'widget_verse_list',
+      jsonEncode([
+        for (final v in _versePresets) {'t': v['text'], 'r': v['ref']},
+      ]),
+    );
+    await setStringIfChanged(
+      'widget_hadith_list',
+      jsonEncode([
+        for (final h in _hadithPresets) {'t': h['text'], 'r': h['ref']},
+      ]),
+    );
+    await setStringIfChanged('widget_dhikr_list', jsonEncode(_dhikrPresets));
 
     // Hijri date (_prayerData.hijriDate already includes day, month name, and year)
     final hijriDateString = _prayerData!.hijriDate;
@@ -670,8 +688,8 @@ class _DashboardScreenState extends State<DashboardScreen>
                     Expanded(
                       child: Text(
                         TranslationService.isArabic
-                            ? "فشل تحديد المنطقة الزمنية تلقائياً. تم ضبطها افتراضياً على UTC. قد تكون مواقيت التنبيهات غير دقيقة."
-                            : "Auto timezone detection failed. Defaulted to UTC. Alarms might be offset.",
+                            ? "تعذّر تحديد المنطقة الزمنية للجهاز. تم استخدام منطقة تقديرية، وقد تتأخر أو تتقدم بعض التذكيرات اليومية. تأكد من ضبط الوقت والمنطقة الزمنية في إعدادات الهاتف."
+                            : "Could not detect the device time zone. An estimated zone is in use, so some daily reminders may be early or late. Check your phone's date and time settings.",
                         style: TextStyle(
                           color: isDark
                               ? Colors.orange[200]
