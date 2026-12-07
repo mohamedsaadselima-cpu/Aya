@@ -305,7 +305,6 @@ class _TasbihScreenState extends State<TasbihScreen>
       showDialog(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          backgroundColor: Theme.of(context).cardColor,
           title: Text(
             TranslationService.isArabic
                 ? "إعادة تعيين العداد؟"
@@ -328,13 +327,13 @@ class _TasbihScreenState extends State<TasbihScreen>
                 style: TextStyle(
                   color:
                       (Theme.of(context).textTheme.bodyMedium?.color ??
-                              Colors.white)
+                              Aya.textPrimary)
                           .withValues(alpha: 0.7),
                 ),
               ),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+              style: ElevatedButton.styleFrom(backgroundColor: Aya.danger),
               onPressed: () {
                 Navigator.pop(dialogContext);
                 _debouncer?.cancel();
@@ -404,7 +403,7 @@ class _TasbihScreenState extends State<TasbihScreen>
               ? 'تم الوصول للهدف $_target لـ $_currentDhikrName!'
               : 'Target of $_target reached for $_currentDhikrName!',
         ),
-        backgroundColor: Colors.green,
+        backgroundColor: Aya.gold,
         duration: const Duration(seconds: 2),
       ),
     );
@@ -441,7 +440,6 @@ class _TasbihScreenState extends State<TasbihScreen>
             return PopScope(
               canPop: !saving,
               child: AlertDialog(
-                backgroundColor: Theme.of(context).cardColor,
                 title: Text(
                   editing
                       ? (isArabic ? 'تعديل الذكر' : 'Edit Dhikr')
@@ -626,7 +624,6 @@ class _TasbihScreenState extends State<TasbihScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final progressPercent = (_count / _target).clamp(0.0, 1.0);
     // The target is a goal, not a cap: the count keeps going past it, so the
     // line under the number must stop reading like a limit once it is passed.
     final targetReached = _target > 0 && _count >= _target;
@@ -673,7 +670,6 @@ class _TasbihScreenState extends State<TasbihScreen>
                                       color: Aya.gold,
                                     ),
                                     label: Text(TranslationService.t('custom')),
-                                    backgroundColor: theme.cardColor,
                                     onPressed: () => _showCustomDhikrDialog(),
                                   ),
                                 );
@@ -864,7 +860,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                                   (Theme.of(
                                             context,
                                           ).textTheme.bodyMedium?.color ??
-                                          Colors.white)
+                                          Aya.textPrimary)
                                       .withValues(alpha: 0.24),
                             ),
                             foregroundColor: Aya.textSecondary,

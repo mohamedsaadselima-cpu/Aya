@@ -169,7 +169,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                 isHifz ? Icons.school : Icons.school_outlined,
                 color: isHifz
                     ? Aya.gold
-                    : (theme.appBarTheme.iconTheme?.color ?? Colors.white).withValues(alpha: 0.8),
+                    : (theme.appBarTheme.iconTheme?.color ?? Aya.textPrimary).withValues(alpha: 0.8),
               ),
               onPressed: () {
                 _hifzNotifier.value = !_hifzNotifier.value;
@@ -195,7 +195,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
           PopupMenuButton<String>(
             icon: Icon(
               Icons.chrome_reader_mode,
-              color: theme.appBarTheme.iconTheme?.color ?? Colors.white,
+              color: theme.appBarTheme.iconTheme?.color ?? Aya.textPrimary,
             ),
             tooltip: TranslationService.isArabic ? "تغيير نمط العرض" : "Change View Mode",
             color: theme.cardColor,
@@ -352,7 +352,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.85),
+                      color: Aya.ground.withValues(alpha: 0.85),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: Aya.gold,
@@ -360,7 +360,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.3),
+                          color: Aya.ground.withValues(alpha: 0.3),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),

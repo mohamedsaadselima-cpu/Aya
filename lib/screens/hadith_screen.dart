@@ -760,7 +760,7 @@ class _HadithScreenState extends State<HadithScreen> {
                             Text(
                               _error,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(color: Colors.redAccent),
+                              style: const TextStyle(color: Aya.danger),
                             ),
                             const SizedBox(height: 16),
                             ElevatedButton(
@@ -818,7 +818,7 @@ class _HadithScreenState extends State<HadithScreen> {
                                   : (Theme.of(
                                               context,
                                             ).textTheme.bodyLarge?.color ??
-                                            Colors.white)
+                                            Aya.textPrimary)
                                         .withValues(alpha: 0.1),
                               width: isHighlighted ? 2.0 : 1.0,
                             ),
@@ -857,7 +857,7 @@ class _HadithScreenState extends State<HadithScreen> {
                                                       vertical: 4,
                                                     ),
                                                 decoration: BoxDecoration(
-                                                  color: Colors.white.withValues(alpha: 
+                                                  color: Aya.textPrimary.withValues(alpha: 
                                                     0.15,
                                                   ),
                                                   borderRadius:
@@ -966,11 +966,11 @@ class _HadithScreenState extends State<HadithScreen> {
                                                         'موضوع',
                                                       );
                                                   final color = isSahih
-                                                      ? Colors.green
+                                                      ? Aya.gold
                                                       : (isHasan
-                                                          ? Colors.teal
+                                                          ? Aya.gold
                                                           : (isDaif
-                                                              ? Colors.redAccent
+                                                              ? Aya.danger
                                                               : Aya.gold));
 
                                                     return Container(
@@ -1115,7 +1115,7 @@ class _HadithScreenState extends State<HadithScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: Aya.ground.withValues(alpha: 0.25),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),

@@ -354,7 +354,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                 // ignore: deprecated_member_use
                 color: isDark
                     ? (Theme.of(context).textTheme.bodyLarge?.color ??
-                              Colors.white)
+                              Aya.textPrimary)
                           .withValues(alpha: 0.06)
                     : Theme.of(context).shadowColor.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(12),
@@ -414,7 +414,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                       ? Icons.pause
                       : Icons.play_arrow,
                   size: 16,
-                  color: Colors.black,
+                  color: Aya.ground,
                 ),
               ),
             ),

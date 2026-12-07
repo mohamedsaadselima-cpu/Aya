@@ -215,7 +215,6 @@ class BackupService {
     // 1. Validate everything first. A bad file is rejected with zero writes.
     final plan = _parseBackup(data);
     final storage = await StorageService.getInstance();
-    final db = await DatabaseService.getInstance();
     final prefs = StorageService.prefs;
 
     // 2. Snapshot every preference this restore can touch, so a failure can

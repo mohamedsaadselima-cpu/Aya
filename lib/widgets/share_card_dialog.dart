@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../services/translation_service.dart';
+import '../theme/aya_design.dart';
 
 enum ShareCardTheme { darkGold, emerald, royalNavy, parchment }
 
@@ -67,7 +68,7 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
       case ShareCardTheme.parchment:
         return const Color(0xFF2C221E);
       default:
-        return Colors.white;
+        return Aya.textPrimary;
     }
   }
 
@@ -76,7 +77,7 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
       case ShareCardTheme.parchment:
         return const Color(0xFF5C4033);
       default:
-        return Colors.white70;
+        return Aya.textSecondary;
     }
   }
 
@@ -85,7 +86,7 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
       case ShareCardTheme.parchment:
         return const Color(0xFF8B5E3C);
       default:
-        return const Color(0xFFE5C158);
+        return Aya.gold;
     }
   }
 
@@ -156,15 +157,15 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
       child: Container(
         constraints: const BoxConstraints(maxWidth: 480),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E293B),
+          color: Aya.panelTop,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: const Color(0xFFE5C158).withValues(alpha: 0.3),
+            color: Aya.gold.withValues(alpha: 0.3),
             width: 1.5,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.5),
+              color: Aya.ground.withValues(alpha: 0.5),
               blurRadius: 20,
               offset: const Offset(0, 10),
             ),
@@ -183,13 +184,13 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
                     Text(
                       isAr ? 'مشاركة كصورة' : 'Share as Image',
                       style: const TextStyle(
-                        color: Color(0xFFE5C158),
+                        color: Aya.gold,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, color: Colors.white70),
+                      icon: const Icon(Icons.close, color: Aya.textSecondary),
                       onPressed: () => Navigator.pop(context),
                     ),
                   ],
@@ -346,7 +347,7 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
                 Text(
                   isAr ? 'اختر النمط:' : 'Select Style:',
                   style: const TextStyle(
-                    color: Colors.white70,
+                    color: Aya.textSecondary,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -357,17 +358,17 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
                   children: [
                     _buildThemeChip(
                       ShareCardTheme.darkGold,
-                      const Color(0xFF141921),
+                      Aya.ground,
                       isAr ? 'ذهبي' : 'Dark Gold',
                     ),
                     _buildThemeChip(
                       ShareCardTheme.emerald,
-                      const Color(0xFF0F261C),
+                      Aya.panelTop,
                       isAr ? 'زمردي' : 'Emerald',
                     ),
                     _buildThemeChip(
                       ShareCardTheme.royalNavy,
-                      const Color(0xFF0D1B2A),
+                      Aya.ground,
                       isAr ? 'ملكي' : 'Navy',
                     ),
                     _buildThemeChip(
@@ -385,8 +386,8 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
                   height: 48,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFE5C158),
-                      foregroundColor: Colors.black,
+                      backgroundColor: Aya.gold,
+                      foregroundColor: Aya.ground,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -398,7 +399,7 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.black,
+                              color: Aya.ground,
                             ),
                           )
                         : const Icon(Icons.share),
@@ -431,7 +432,7 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
           color: bg,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? const Color(0xFFE5C158) : Colors.white24,
+            color: isSelected ? Aya.gold : Aya.hairline,
             width: isSelected ? 2.0 : 1.0,
           ),
         ),
@@ -441,8 +442,8 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
             fontSize: 11,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
             color: theme == ShareCardTheme.parchment
-                ? Colors.black
-                : Colors.white,
+                ? Aya.ground
+                : Aya.textPrimary,
           ),
         ),
       ),

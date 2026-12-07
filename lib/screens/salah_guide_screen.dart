@@ -128,12 +128,9 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
       margin: const EdgeInsets.only(bottom: 18),
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Aya.gold, Aya.goldMid],
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-        ),
+        color: Aya.cardFill,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Aya.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,7 +138,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
           Text(
             _isArabic ? "الصلاة خطوة بخطوة" : "The prayer, step by step",
             style: const TextStyle(
-              color: _inkOnGold,
+              color: Aya.gold,
               fontSize: 19,
               fontWeight: FontWeight.bold,
             ),
@@ -152,7 +149,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                 ? "$total خطوة: الفريضة من الوضوء إلى السلام، ثم صلاة الاستخارة والجنازة وقيام الليل والنوافل والكسوف، كل خطوة بما يُقال فيها ومصدره. اضغط على أي خطوة."
                 : "$total steps: the fard from wudu to the salam, then istikhara, the funeral prayer, qiyam al-layl, the nawafil and the eclipse prayer, each with what is said and its source. Tap any step.",
             style: const TextStyle(
-              color: _inkOnGold,
+              color: Aya.textSecondary,
               fontSize: 12.5,
               height: 1.5,
             ),
@@ -249,15 +246,12 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Aya.gold, Aya.goldMid],
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-        ),
+        color: Aya.cardFill,
         borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Aya.hairline),
         boxShadow: [
           BoxShadow(
-            color: _gold.withValues(alpha: 0.18),
+            color: Aya.gold.withValues(alpha: 0.06),
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
@@ -269,7 +263,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
           Text(
             _isArabic ? step.title : step.titleEn,
             style: const TextStyle(
-              color: _inkOnGold,
+              color: Aya.gold,
               fontSize: 17,
               fontWeight: FontWeight.bold,
             ),
@@ -278,7 +272,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
           Text(
             _isArabic ? step.summary : step.summaryEn,
             style: const TextStyle(
-              color: _inkOnGold,
+              color: Aya.textSecondary,
               fontSize: 12.5,
               height: 1.55,
             ),
@@ -337,13 +331,14 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                         height: 34,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: _gold,
+                          color: Aya.cardFill,
                           borderRadius: BorderRadius.circular(11),
+                          border: Border.all(color: Aya.gold, width: 1.4),
                         ),
                         child: Text(
                           "$number",
                           style: const TextStyle(
-                            color: _inkOnGold,
+                            color: Aya.gold,
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
                           ),

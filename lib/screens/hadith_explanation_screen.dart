@@ -264,7 +264,7 @@ class _HadithExplanationScreenState extends State<HadithExplanationScreen> {
                     ? 'لا تتوفر ترجمة إنجليزية موثوقة لهذا الشرح. يُعرض النص العربي.'
                     : 'No reliable English translation is available for this explanation. Showing Arabic text.',
               ),
-              backgroundColor: Colors.orange.withValues(alpha: 0.9),
+              backgroundColor: Aya.goldMid.withValues(alpha: 0.9),
               duration: const Duration(seconds: 4),
             ),
           );
@@ -393,7 +393,7 @@ class _HadithExplanationScreenState extends State<HadithExplanationScreen> {
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Aya.gold,
-                  foregroundColor: Colors.black,
+                  foregroundColor: Aya.ground,
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   elevation: 0,
@@ -526,18 +526,18 @@ class _HadithExplanationScreenState extends State<HadithExplanationScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.green.withValues(alpha: 0.1),
+                color: Aya.gold.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
+                border: Border.all(color: Aya.gold.withValues(alpha: 0.3)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.cloud_download, size: 16, color: Colors.green),
+                  const Icon(Icons.cloud_download, size: 16, color: Aya.gold),
                   const SizedBox(width: 6),
                   Text(
                     '$size • ${_downloadBookId == 'bukhari' ? 'Gzip' : 'JSON'} • jsDelivr CDN',
-                    style: const TextStyle(fontSize: 12, color: Colors.green),
+                    style: const TextStyle(fontSize: 12, color: Aya.textPrimary),
                   ),
                 ],
               ),
@@ -548,7 +548,7 @@ class _HadithExplanationScreenState extends State<HadithExplanationScreen> {
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Aya.gold,
-                  foregroundColor: Colors.black,
+                  foregroundColor: Aya.ground,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   elevation: 0,

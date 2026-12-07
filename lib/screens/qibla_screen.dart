@@ -315,10 +315,10 @@ class _QiblaScreenState extends State<QiblaScreen>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.amber.withValues(alpha: 0.14),
+                  color: Aya.danger.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: Colors.amber.withValues(alpha: 0.4),
+                    color: Aya.danger.withValues(alpha: 0.4),
                   ),
                 ),
                 child: Row(
@@ -327,7 +327,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                     const Icon(
                       Icons.explore_off_outlined,
                       size: 16,
-                      color: Colors.amber,
+                      color: Aya.danger,
                     ),
                     const SizedBox(width: 6),
                     Flexible(
@@ -335,7 +335,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                         TranslationService.isArabic
                             ? 'دقة البوصلة منخفضة — حرّك الهاتف على شكل ∞ للمعايرة'
                             : 'Low compass accuracy — move device in a figure-8 to calibrate',
-                        style: const TextStyle(fontSize: 11, color: Colors.amber),
+                        style: const TextStyle(fontSize: 11, color: Aya.danger),
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -368,7 +368,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                         color: isAligned
                             ? Aya.goldMid
                             : (Theme.of(context).textTheme.bodyMedium?.color ??
-                                      Colors.white)
+                                      Aya.textPrimary)
                                   .withValues(alpha: 0.7),
                       ),
                     ),
@@ -512,7 +512,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                         fontSize: 12,
                         color:
                             (Theme.of(context).textTheme.bodyMedium?.color ??
-                                    Colors.white)
+                                    Aya.textPrimary)
                                 .withValues(alpha: 0.38),
                       ),
                     ),
@@ -530,7 +530,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                           fontSize: 11,
                           color:
                               (Theme.of(context).textTheme.bodyMedium?.color ??
-                                      Colors.white)
+                                      Aya.textPrimary)
                                   .withValues(alpha: 0.24),
                         ),
                         textAlign: TextAlign.center,
@@ -546,7 +546,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                                 (Theme.of(
                                           context,
                                         ).textTheme.bodyMedium?.color ??
-                                        Colors.white)
+                                        Aya.textPrimary)
                                     .withValues(alpha: 0.24),
                           ),
                           textAlign: TextAlign.center,
@@ -621,7 +621,7 @@ class _QiblaScreenState extends State<QiblaScreen>
               fontSize: 10,
               color:
                   (Theme.of(context).textTheme.bodyMedium?.color ??
-                          Colors.white)
+                          Aya.textPrimary)
                       .withValues(alpha: 0.38),
               letterSpacing: 0.5,
             ),
@@ -696,17 +696,17 @@ class CompassDialPainter extends CustomPainter {
     drawLabel(
       "E",
       pi / 2,
-      (theme.textTheme.bodyMedium?.color ?? Colors.white).withValues(alpha: 0.7),
+      (theme.textTheme.bodyMedium?.color ?? Aya.textPrimary).withValues(alpha: 0.7),
     );
     drawLabel(
       "S",
       pi,
-      (theme.textTheme.bodyMedium?.color ?? Colors.white).withValues(alpha: 0.7),
+      (theme.textTheme.bodyMedium?.color ?? Aya.textPrimary).withValues(alpha: 0.7),
     );
     drawLabel(
       "W",
       3 * pi / 2,
-      (theme.textTheme.bodyMedium?.color ?? Colors.white).withValues(alpha: 0.7),
+      (theme.textTheme.bodyMedium?.color ?? Aya.textPrimary).withValues(alpha: 0.7),
     );
 
     // Draw dial ticks

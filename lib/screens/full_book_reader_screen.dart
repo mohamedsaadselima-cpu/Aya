@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import '../services/islamic_book_service.dart';
 import '../services/storage_service.dart';
 import '../services/translation_service.dart';
-import '../theme/app_colors.dart';
 import '../theme/aya_design.dart';
 
 class FullBookReaderScreen extends StatefulWidget {
@@ -351,7 +350,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.error_outline, size: 48, color: Colors.redAccent),
+                  const Icon(Icons.error_outline, size: 48, color: Aya.danger),
                   const SizedBox(height: 12),
                   Text(
                     _isEnglish ? 'Failed to open book: $_error' : 'تعذر فتح الكتاب: $_error',
@@ -427,16 +426,16 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
             icon: Container(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
               decoration: BoxDecoration(
-                color: AppColors.teal.withAlpha(30),
+                color: Aya.cardFill.withAlpha(30),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.teal.withAlpha(120)),
+                border: Border.all(color: Aya.cardFill.withAlpha(120)),
               ),
               child: Text(
                 _isEnglish ? 'EN' : 'عربي',
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.teal,
+                  color: Aya.panelTop,
                 ),
               ),
             ),
@@ -446,7 +445,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
           IconButton(
             icon: Icon(
               isBookmarked ? Icons.bookmark : Icons.bookmark_border,
-              color: isBookmarked ? AppColors.gold : null,
+              color: isBookmarked ? Aya.gold : null,
             ),
             tooltip: TranslationService.isArabic ? 'إشارة مرجعية' : 'Bookmark',
             onPressed: () {
@@ -470,7 +469,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
             IconButton(
               icon: Icon(
                 _isScopedMode ? Icons.filter_alt_outlined : Icons.menu_book,
-                color: _isScopedMode ? AppColors.gold : null,
+                color: _isScopedMode ? Aya.gold : null,
               ),
               tooltip: _isScopedMode
                   ? (_isEnglish ? 'View Full Book' : 'عرض الكتاب كاملاً')
@@ -580,7 +579,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.menu_book, size: 18, color: AppColors.teal),
+                  const Icon(Icons.menu_book, size: 18, color: Aya.gold),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -591,7 +590,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
-                        color: AppColors.teal,
+                        color: Aya.panelTop,
                       ),
                     ),
                   ),
@@ -722,7 +721,7 @@ class _TableOfContentsSheet extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Icon(Icons.list_alt, color: AppColors.teal),
+                const Icon(Icons.list_alt, color: Aya.gold),
                 const SizedBox(width: 8),
                 Text(
                   isEnglish ? 'Table of Contents' : 'فهرس الكتاب',
@@ -735,13 +734,13 @@ class _TableOfContentsSheet extends StatelessWidget {
                     icon: Icon(
                       isScoped ? Icons.menu_book : Icons.filter_alt_outlined,
                       size: 16,
-                      color: AppColors.gold,
+                      color: Aya.gold,
                     ),
                     label: Text(
                       isScoped
                           ? (isEnglish ? 'Full Book' : 'عرض الكتاب كاملاً')
                           : (isEnglish ? 'Scoped' : 'عرض القسم المخصص'),
-                      style: const TextStyle(fontSize: 12, color: AppColors.gold, fontWeight: FontWeight.bold),
+                      style: const TextStyle(fontSize: 12, color: Aya.gold, fontWeight: FontWeight.bold),
                     ),
                   )
                 else
@@ -773,7 +772,7 @@ class _TableOfContentsSheet extends StatelessWidget {
                     textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
                     style: TextStyle(
                       fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
-                      color: isCurrent ? AppColors.teal : null,
+                      color: isCurrent ? Aya.gold : null,
                       fontSize: 14,
                     ),
                   ),
@@ -781,7 +780,7 @@ class _TableOfContentsSheet extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: isCurrent
-                          ? AppColors.teal.withAlpha(40)
+                          ? Aya.cardFill.withAlpha(40)
                           : theme.colorScheme.surfaceContainerHighest.withAlpha(80),
                       borderRadius: BorderRadius.circular(6),
                     ),
@@ -789,7 +788,7 @@ class _TableOfContentsSheet extends StatelessWidget {
                       isEnglish ? 'P. ${ch.startPage}' : 'ص ${ch.startPage}',
                       style: TextStyle(
                         fontSize: 11,
-                        color: isCurrent ? AppColors.teal : null,
+                        color: isCurrent ? Aya.gold : null,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -943,7 +942,7 @@ class _BookSearchSheetState extends State<_BookSearchSheet> {
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
-                            color: AppColors.teal,
+                            color: Aya.panelTop,
                           ),
                         ),
                         subtitle: Padding(
@@ -962,7 +961,7 @@ class _BookSearchSheetState extends State<_BookSearchSheet> {
                         trailing: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: AppColors.gold.withAlpha(40),
+                            color: Aya.gold.withAlpha(40),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(

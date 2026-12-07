@@ -43,7 +43,7 @@ class WelcomeHeader extends StatelessWidget {
             style: TextStyle(
               color: isDark
                   ? Aya.gold
-                  : Colors.white.withValues(alpha: 0.9),
+                  : Aya.textPrimary.withValues(alpha: 0.9),
               fontSize: 14,
               fontWeight: FontWeight.bold,
               letterSpacing: 2,
@@ -53,7 +53,7 @@ class WelcomeHeader extends StatelessWidget {
           Text(
             TranslationService.t('blessed_day'),
             style: const TextStyle(
-              color: Colors.white,
+              color: Aya.textPrimary,
               fontSize: 26,
               fontWeight: FontWeight.bold,
             ),
@@ -62,7 +62,7 @@ class WelcomeHeader extends StatelessWidget {
           Text(
             _randomVerse.getDisplayString(TranslationService.isArabic),
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.7),
+              color: Aya.textPrimary.withValues(alpha: 0.7),
               fontSize: 14,
               fontStyle: FontStyle.italic,
             ),

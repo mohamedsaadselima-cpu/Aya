@@ -867,7 +867,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                     context,
                     MaterialPageRoute(
                       builder: (context) =>
-                          AzkarScreen(storage: widget.storage),
+                          Scaffold(backgroundColor: Aya.ground, body: AzkarScreen(storage: widget.storage)),
                     ),
                   );
                 },
@@ -1110,7 +1110,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => QuranScreen(storage: widget.storage),
+                builder: (context) => Scaffold(backgroundColor: Aya.ground, body: QuranScreen(storage: widget.storage)),
               ),
             );
           },

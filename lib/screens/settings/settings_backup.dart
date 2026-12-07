@@ -18,7 +18,7 @@ extension SettingsBackupSection on _SettingsScreenState {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
-            color: (Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white)
+            color: (Theme.of(context).textTheme.bodyLarge?.color ?? Aya.textPrimary)
                 .withValues(alpha: 0.1),
           ),
         ),
@@ -102,7 +102,7 @@ extension SettingsBackupSection on _SettingsScreenState {
                                 ? "✅ تم استيراد $count عنصر بنجاح"
                                 : "✅ $count items imported successfully",
                           ),
-                          backgroundColor: Colors.teal,
+                          backgroundColor: Aya.gold,
                         ),
                       );
                     }
@@ -181,7 +181,7 @@ extension SettingsBackupSection on _SettingsScreenState {
                                   ? "✅ تم مسح ذاكرة التخزين المؤقت."
                                   : "✅ Temporary cache cleared.",
                             ),
-                            backgroundColor: Colors.teal,
+                            backgroundColor: Aya.gold,
                           ),
                         );
                       }
@@ -205,19 +205,19 @@ extension SettingsBackupSection on _SettingsScreenState {
 
       // Separate Danger Card for Reset Settings
       Card(
-        color: Colors.red.shade900.withValues(alpha: 0.15),
+        color: Aya.danger.withValues(alpha: 0.15),
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
-            color: Colors.redAccent.withValues(alpha: 0.3),
+            color: Aya.danger.withValues(alpha: 0.3),
           ),
         ),
         child: ListTile(
-          leading: const Icon(Icons.restart_alt, color: Colors.redAccent),
+          leading: const Icon(Icons.restart_alt, color: Aya.danger),
           title: Text(
             TranslationService.t('reset_settings'),
-            style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold),
+            style: const TextStyle(color: Aya.danger, fontWeight: FontWeight.bold),
           ),
           subtitle: Text(
             isArabic ? "إعادة ضبط جميع الإعدادات إلى وضعها الافتراضي الاصلي" : "Reset all app preferences to original factory defaults",
@@ -239,11 +239,11 @@ extension SettingsBackupSection on _SettingsScreenState {
                     child: Text(TranslationService.t('cancel')),
                   ),
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                    style: ElevatedButton.styleFrom(backgroundColor: Aya.danger),
                     onPressed: () => Navigator.pop(ctx, true),
                     child: Text(
                       isArabic ? "إعادة ضبط" : "Reset",
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: Aya.textPrimary),
                     ),
                   ),
                 ],

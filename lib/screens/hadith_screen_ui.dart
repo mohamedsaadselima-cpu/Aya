@@ -32,7 +32,7 @@ extension HadithScreenUi on _HadithScreenState {
                 decoration: BoxDecoration(
                   color:
                       (Theme.of(context).textTheme.bodyLarge?.color ??
-                              Colors.white)
+                              Aya.textPrimary)
                           .withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
@@ -150,12 +150,12 @@ extension HadithScreenUi on _HadithScreenState {
                       hintStyle: TextStyle(
                         fontSize: 11,
                         color: (Theme.of(context).textTheme.bodyLarge?.color ??
-                                Colors.white)
+                                Aya.textPrimary)
                             .withValues(alpha: 0.6),
                       ),
                       filled: true,
                       fillColor: (Theme.of(context).textTheme.bodyLarge?.color ??
-                              Colors.white)
+                              Aya.textPrimary)
                           .withValues(alpha: 0.12),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -191,12 +191,12 @@ extension HadithScreenUi on _HadithScreenState {
                 hintStyle: TextStyle(
                   fontSize: 11,
                   color: (Theme.of(context).textTheme.bodyLarge?.color ??
-                          Colors.white)
+                          Aya.textPrimary)
                       .withValues(alpha: 0.6),
                 ),
                 filled: true,
                 fillColor: (Theme.of(context).textTheme.bodyLarge?.color ??
-                        Colors.white)
+                        Aya.textPrimary)
                     .withValues(alpha: 0.12),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -212,7 +212,7 @@ extension HadithScreenUi on _HadithScreenState {
                         icon: const Icon(
                           Icons.clear,
                           size: 16,
-                          color: Colors.white,
+                          color: Aya.textPrimary,
                         ),
                         onPressed: () {
                           _searchController.clear();

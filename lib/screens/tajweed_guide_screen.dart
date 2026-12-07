@@ -45,7 +45,7 @@ class TajweedGuideScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
+                  color: Aya.ground.withValues(alpha: 0.1),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -56,7 +56,7 @@ class TajweedGuideScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
+                    color: Aya.textPrimary.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
@@ -73,7 +73,7 @@ class TajweedGuideScreen extends StatelessWidget {
                       Text(
                         isArabic ? 'أحكام تلاوة القرآن الكريم' : 'Rules of Quranic Recitation',
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: Aya.textPrimary,
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
@@ -84,7 +84,7 @@ class TajweedGuideScreen extends StatelessWidget {
                             ? 'تعرّف على دلالات الألوان المستخدمة في المصحف الملون'
                             : 'Understand color codes used in Tajweed highlighted Quran',
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.85),
+                          color: Aya.textPrimary.withValues(alpha: 0.85),
                           fontSize: 12,
                         ),
                       ),
@@ -120,7 +120,7 @@ class TajweedGuideScreen extends StatelessWidget {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
+                    color: Aya.ground.withValues(alpha: 0.04),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),

@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import '../models/quran_models.dart';
 import '../services/translation_service.dart';
 import '../utils/text_helpers.dart';
+import '../theme/aya_design.dart';
 
 class ShareAyahDialog extends StatefulWidget {
   final Ayah? ayah;
@@ -71,15 +72,15 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
     {
       'nameAr': 'ذهبي وداكن',
       'nameEn': 'Dark Gold',
-      'bgColor': const Color(0xFF141921),
-      'borderColor': const Color(0xFFE5C158),
-      'textColor': Colors.white,
-      'accentColor': const Color(0xFFE5C158),
+      'bgColor': Aya.ground,
+      'borderColor': Aya.gold,
+      'textColor': Aya.textPrimary,
+      'accentColor': Aya.gold,
     },
     {
       'nameAr': 'زمرّدي مذهب',
       'nameEn': 'Emerald',
-      'bgColor': const Color(0xFF0F261C),
+      'bgColor': Aya.panelTop,
       'borderColor': const Color(0xFF81C784),
       'textColor': const Color(0xFFE8F5E9),
       'accentColor': const Color(0xFF81C784),
@@ -87,7 +88,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
     {
       'nameAr': 'نيلي ملكي',
       'nameEn': 'Royal Navy',
-      'bgColor': const Color(0xFF0D1B2A),
+      'bgColor': Aya.ground,
       'borderColor': const Color(0xFF64B5F6),
       'textColor': const Color(0xFFE3F2FD),
       'accentColor': const Color(0xFF64B5F6),
@@ -192,7 +193,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                   ChoiceChip(
                     label: Text(isAr ? 'العربية فقط' : 'Arabic Only'),
                     selected: _langMode == 'ar_only',
-                    selectedColor: const Color(0xFFE5C158),
+                    selectedColor: Aya.gold,
                     onSelected: (val) {
                       if (val) setState(() => _langMode = 'ar_only');
                     },
@@ -200,7 +201,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                   ChoiceChip(
                     label: Text(isAr ? 'الإنجليزية فقط' : 'English Only'),
                     selected: _langMode == 'en_only',
-                    selectedColor: const Color(0xFFE5C158),
+                    selectedColor: Aya.gold,
                     onSelected: (val) {
                       if (val) setState(() => _langMode = 'en_only');
                     },
@@ -208,7 +209,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                   ChoiceChip(
                     label: Text(isAr ? 'كلاهما' : 'Both'),
                     selected: _langMode == 'both',
-                    selectedColor: const Color(0xFFE5C158),
+                    selectedColor: Aya.gold,
                     onSelected: (val) {
                       if (val) setState(() => _langMode = 'both');
                     },
@@ -219,11 +220,11 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                           ? Icons.format_list_numbered
                           : Icons.format_list_numbered_outlined,
                       size: 16,
-                      color: _includeAyahNumbers ? Colors.black : Colors.grey,
+                      color: _includeAyahNumbers ? Aya.ground : Aya.textTertiary,
                     ),
                     label: Text(isAr ? 'أرقام الآيات' : 'Ayah Numbers'),
                     selected: _includeAyahNumbers,
-                    selectedColor: const Color(0xFFE5C158),
+                    selectedColor: Aya.gold,
                     onSelected: (val) => setState(() => _includeAyahNumbers = val),
                   ),
                 ],
@@ -233,7 +234,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
               // Black Frame Padding Slider
               Row(
                 children: [
-                  const Icon(Icons.crop_square, size: 18, color: Color(0xFFE5C158)),
+                  const Icon(Icons.crop_square, size: 18, color: Aya.gold),
                   const SizedBox(width: 8),
                   Text(
                     isAr ? 'إطار أسود:' : 'Black Frame:',
@@ -245,7 +246,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                       min: 0.0,
                       max: 36.0,
                       divisions: 36,
-                      activeColor: const Color(0xFFE5C158),
+                      activeColor: Aya.gold,
                       inactiveColor: theme.dividerColor,
                       onChanged: (val) => setState(() => _blackFramePadding = val),
                     ),
@@ -268,7 +269,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                 child: RepaintBoundary(
                   key: _globalKey,
                   child: Container(
-                    color: _blackFramePadding > 0 ? Colors.black : Colors.transparent,
+                    color: _blackFramePadding > 0 ? Aya.ground : Colors.transparent,
                     padding: EdgeInsets.all(_blackFramePadding),
                     child: Container(
                       width: 600,
@@ -282,7 +283,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.3),
+                            color: Aya.ground.withValues(alpha: 0.3),
                             blurRadius: 10,
                             spreadRadius: 2,
                           ),
@@ -349,7 +350,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                                       fontSize: 20,
                                       height: 2.0,
                                       fontWeight: FontWeight.bold,
-                                      color: const Color(0xFFE5C158),
+                                      color: Aya.gold,
                                     ),
                                   ),
                               ],
@@ -430,7 +431,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                           border: Border.all(
                             color: isSelected
                                 ? (t['accentColor'] as Color)
-                                : Colors.grey.withValues(alpha: 0.3),
+                                : Aya.textTertiary.withValues(alpha: 0.3),
                             width: isSelected ? 2 : 1,
                           ),
                         ),
@@ -456,7 +457,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                 height: 44,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFE5C158),
+                    backgroundColor: Aya.gold,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -468,14 +469,14 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                           height: 18,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.black,
+                            color: Aya.ground,
                           ),
                         )
-                      : const Icon(Icons.share, color: Colors.black),
+                      : const Icon(Icons.share, color: Aya.ground),
                   label: Text(
                     isAr ? 'مشاركة الصورة' : 'Share Image',
                     style: const TextStyle(
-                      color: Colors.black,
+                      color: Aya.ground,
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                     ),

@@ -109,7 +109,7 @@ extension SettingsNotificationsSection on _SettingsScreenState {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
-            color: (Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white)
+            color: (Theme.of(context).textTheme.bodyLarge?.color ?? Aya.textPrimary)
                 .withValues(alpha: 0.1),
           ),
         ),
@@ -275,7 +275,7 @@ extension SettingsNotificationsSection on _SettingsScreenState {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
-            color: (Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white)
+            color: (Theme.of(context).textTheme.bodyLarge?.color ?? Aya.textPrimary)
                 .withValues(alpha: 0.1),
           ),
         ),

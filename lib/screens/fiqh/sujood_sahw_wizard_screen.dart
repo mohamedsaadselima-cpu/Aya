@@ -102,7 +102,7 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
                 borderRadius: BorderRadius.circular(16.0),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
+                    color: Aya.ground.withValues(alpha: 0.1),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -113,7 +113,7 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.15),
+                      color: Aya.textPrimary.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -129,7 +129,7 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
                           ? 'حدد الموقف الذي وقع لك في الصلاة لنعطيك الحكم الشرعي الدقيق وموعد السجود'
                           : 'Select what happened during your prayer to get the exact ruling and timing of prostration.',
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: Aya.textPrimary,
                         fontSize: 14,
                         height: 1.4,
                       ),
@@ -422,14 +422,14 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
                   isBeforeSalam
                       ? Icons.arrow_back_rounded
                       : Icons.arrow_forward_rounded,
-                  color: Colors.white,
+                  color: Aya.textPrimary,
                   size: 20,
                 ),
                 const SizedBox(width: 8),
                 Text(
                   timingBadge,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: Aya.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.5,

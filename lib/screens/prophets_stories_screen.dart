@@ -4,7 +4,6 @@ import '../data/prophets_data.dart';
 import '../models/islamic_library_models.dart';
 import '../services/storage_service.dart';
 import '../services/translation_service.dart';
-import '../theme/app_colors.dart';
 import 'full_book_reader_screen.dart';
 import 'sirah_screen.dart';
 import '../theme/aya_design.dart';
@@ -174,7 +173,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withAlpha(isDark ? 50 : 25),
+                  color: Aya.ground.withAlpha(isDark ? 50 : 25),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -191,12 +190,12 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: Colors.white.withAlpha(40),
+                            color: Aya.textPrimary.withAlpha(40),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
                             Icons.auto_stories,
-                            color: AppColors.gold,
+                            color: Aya.gold,
                             size: 24,
                           ),
                         ),
@@ -206,7 +205,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                               ? 'سير وعبر من هدي النبوة'
                               : 'Prophetic Lives & Wisdom',
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: Aya.textPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
@@ -219,16 +218,16 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.gold.withAlpha(40),
+                        color: Aya.gold.withAlpha(40),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: AppColors.gold.withAlpha(120),
+                          color: Aya.gold.withAlpha(120),
                         ),
                       ),
                       child: Text(
                         '$readCount / $totalCount',
                         style: const TextStyle(
-                          color: AppColors.gold,
+                          color: Aya.gold,
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                         ),
@@ -242,9 +241,9 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                   child: LinearProgressIndicator(
                     value: progress,
                     minHeight: 6,
-                    backgroundColor: Colors.white.withAlpha(40),
+                    backgroundColor: Aya.cardFill.withAlpha(40),
                     valueColor: const AlwaysStoppedAnimation<Color>(
-                      AppColors.gold,
+                      Aya.gold,
                     ),
                   ),
                 ),
@@ -254,7 +253,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                       ? '٢٥ نبياً ورسولاً ورد ذكرهم في القرآن الكريم'
                       : '25 Prophets and Messengers mentioned in the Holy Quran',
                   style: TextStyle(
-                    color: Colors.white.withAlpha(200),
+                    color: Aya.textPrimary.withAlpha(200),
                     fontSize: 12,
                   ),
                 ),
@@ -337,7 +336,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                           borderRadius: BorderRadius.circular(16),
                           side: BorderSide(
                             color: isRead
-                                ? AppColors.teal.withAlpha(80)
+                                ? Aya.cardFill.withAlpha(80)
                                 : theme.dividerColor.withAlpha(40),
                           ),
                         ),
@@ -345,7 +344,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                         color: isDark
                             ? theme.colorScheme.surfaceContainerHighest
                                   .withAlpha(80)
-                            : Colors.white,
+                            : Aya.textPrimary,
                         child: InkWell(
                           onTap: () => _openReader(story),
                           borderRadius: BorderRadius.circular(16),
@@ -360,13 +359,13 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                   height: 44,
                                   decoration: BoxDecoration(
                                     color: isRead
-                                        ? AppColors.teal.withAlpha(40)
-                                        : AppColors.gold.withAlpha(30),
+                                        ? Aya.cardFill.withAlpha(40)
+                                        : Aya.gold.withAlpha(30),
                                     shape: BoxShape.circle,
                                     border: Border.all(
                                       color: isRead
-                                          ? AppColors.teal
-                                          : AppColors.gold,
+                                          ? Aya.gold
+                                          : Aya.gold,
                                       width: 1.5,
                                     ),
                                   ),
@@ -375,8 +374,8 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                       '${story.id}',
                                       style: TextStyle(
                                         color: isRead
-                                            ? AppColors.teal
-                                            : AppColors.gold,
+                                            ? Aya.gold
+                                            : Aya.gold,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 16,
                                       ),
@@ -409,7 +408,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                                   ? Icons.check_circle
                                                   : Icons.check_circle_outline,
                                               color: isRead
-                                                  ? AppColors.teal
+                                                  ? Aya.gold
                                                   : theme.dividerColor,
                                               size: 22,
                                             ),
@@ -454,7 +453,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                               vertical: 3,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: AppColors.teal.withAlpha(
+                                              color: Aya.cardFill.withAlpha(
                                                 25,
                                               ),
                                               borderRadius:
@@ -465,7 +464,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                                   ? '${story.quranMentions} مرات بالقرآن'
                                                   : '${story.quranMentions}x in Quran',
                                               style: const TextStyle(
-                                                color: AppColors.teal,
+                                                color: Aya.panelTop,
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w600,
                                               ),
@@ -509,16 +508,16 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                                 vertical: 3,
                                               ),
                                               decoration: BoxDecoration(
-                                                color: AppColors.gold.withAlpha(35),
+                                                color: Aya.gold.withAlpha(35),
                                                 borderRadius: BorderRadius.circular(8),
-                                                border: Border.all(color: AppColors.gold.withAlpha(120)),
+                                                border: Border.all(color: Aya.gold.withAlpha(120)),
                                               ),
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
                                                   Icon(
                                                     story.id == 25 ? Icons.auto_stories : Icons.menu_book,
-                                                    color: AppColors.gold,
+                                                    color: Aya.gold,
                                                     size: 12,
                                                   ),
                                                   const SizedBox(width: 4),
@@ -538,7 +537,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                                   ),
                                                   if (story.id == 25) ...[
                                                     const SizedBox(width: 4),
-                                                    const Icon(Icons.arrow_forward_ios, color: AppColors.gold, size: 9),
+                                                    const Icon(Icons.arrow_forward_ios, color: Aya.gold, size: 9),
                                                   ],
                                                 ],
                                               ),
@@ -569,14 +568,14 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
           color: isRead
-              ? AppColors.teal.withAlpha(80)
-              : AppColors.gold.withAlpha(80),
+              ? Aya.cardFill.withAlpha(80)
+              : Aya.gold.withAlpha(80),
         ),
       ),
       elevation: 0,
       color: isDark
           ? theme.colorScheme.surfaceContainerHighest.withAlpha(80)
-          : Colors.white,
+          : Aya.textPrimary,
       child: InkWell(
         onTap: _openIntroReader,
         borderRadius: BorderRadius.circular(16),
@@ -591,18 +590,18 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                 height: 44,
                 decoration: BoxDecoration(
                   color: isRead
-                      ? AppColors.teal.withAlpha(40)
-                      : AppColors.gold.withAlpha(30),
+                      ? Aya.cardFill.withAlpha(40)
+                      : Aya.gold.withAlpha(30),
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: isRead ? AppColors.teal : AppColors.gold,
+                    color: isRead ? Aya.gold : Aya.gold,
                     width: 1.5,
                   ),
                 ),
                 child: Center(
                   child: Icon(
                     Icons.auto_stories,
-                    color: isRead ? AppColors.teal : AppColors.gold,
+                    color: isRead ? Aya.gold : Aya.gold,
                     size: 22,
                   ),
                 ),
@@ -631,7 +630,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                             isRead
                                 ? Icons.check_circle
                                 : Icons.check_circle_outline,
-                            color: isRead ? AppColors.teal : theme.dividerColor,
+                            color: isRead ? Aya.gold : theme.dividerColor,
                             size: 22,
                           ),
                           onPressed: _toggleIntroRead,
@@ -673,7 +672,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.teal.withAlpha(25),
+                            color: Aya.cardFill.withAlpha(25),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -681,7 +680,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                 ? 'دراسة تمهيدية'
                                 : 'Introductory Study',
                             style: const TextStyle(
-                              color: AppColors.teal,
+                              color: Aya.panelTop,
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                             ),
@@ -693,10 +692,10 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.gold.withAlpha(35),
+                            color: Aya.gold.withAlpha(35),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: AppColors.gold.withAlpha(120),
+                              color: Aya.gold.withAlpha(120),
                             ),
                           ),
                           child: Row(
@@ -704,7 +703,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                             children: [
                               const Icon(
                                 Icons.menu_book,
-                                color: AppColors.gold,
+                                color: Aya.gold,
                                 size: 12,
                               ),
                               const SizedBox(width: 4),

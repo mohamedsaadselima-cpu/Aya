@@ -510,7 +510,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                     fontStyle: FontStyle.italic,
                     color:
                         (Theme.of(context).textTheme.bodyMedium?.color ??
-                                Colors.white)
+                                Aya.textPrimary)
                             .withValues(alpha: 0.3),
                   ),
                 ),

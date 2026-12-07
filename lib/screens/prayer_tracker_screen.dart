@@ -355,7 +355,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
         ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Colors.grey))
+          ? const Center(child: CircularProgressIndicator(color: Aya.textTertiary))
           : TabBarView(
               controller: _tabController,
               children: [
@@ -513,7 +513,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                           ? Border.all(
                               color:
                                   theme.textTheme.bodyLarge?.color ??
-                                  Colors.white,
+                                  Aya.textPrimary,
                               width: 2.0,
                             )
                           : null,
@@ -870,7 +870,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                                       (Theme.of(
                                                 context,
                                               ).textTheme.bodyLarge?.color ??
-                                              Colors.white)
+                                              Aya.textPrimary)
                                           .withValues(alpha: 0.9),
                                   fontWeight: FontWeight.bold,
                                 ),

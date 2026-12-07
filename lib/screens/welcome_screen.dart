@@ -7,6 +7,7 @@ import '../services/storage_service.dart';
 import '../services/notification_service.dart';
 import '../services/translation_service.dart';
 import '../widgets/islamic_logo_painter.dart';
+import '../theme/aya_design.dart';
 
 class WelcomeScreen extends StatefulWidget {
   final StorageService storage;
@@ -152,11 +153,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     showDialog(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        backgroundColor: cardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: Colors.orangeAccent),
+            const Icon(Icons.warning_amber_rounded, color: Aya.goldMid),
             const SizedBox(width: 8),
             Text(
               TranslationService.isArabic
@@ -184,7 +184,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
+              backgroundColor: Aya.danger,
               foregroundColor: Theme.of(context).textTheme.bodyLarge?.color,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
@@ -335,7 +335,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
   Widget _buildWelcomeSlide(ThemeData theme, bool isDark) {
     final primaryColor = theme.colorScheme.primary;
-    final subtextColor = theme.textTheme.bodyMedium?.color ?? (isDark ? Colors.white60 : Colors.black54);
+    final subtextColor = theme.textTheme.bodyMedium?.color ?? (isDark ? Aya.textSecondary : Colors.black54);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 40.0),
@@ -408,7 +408,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
   Widget _buildFeaturesSlide(ThemeData theme, bool isDark) {
     final primaryColor = theme.colorScheme.primary;
-    final subtextColor = theme.textTheme.bodyMedium?.color ?? (isDark ? Colors.white60 : Colors.black54);
+    final subtextColor = theme.textTheme.bodyMedium?.color ?? (isDark ? Aya.textSecondary : Colors.black54);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
@@ -583,7 +583,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
   Widget _buildPermissionsSlide(ThemeData theme, bool isDark) {
     final primaryColor = theme.colorScheme.primary;
-    final subtextColor = theme.textTheme.bodyMedium?.color ?? (isDark ? Colors.white60 : Colors.black54);
+    final subtextColor = theme.textTheme.bodyMedium?.color ?? (isDark ? Aya.textSecondary : Colors.black54);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24.0),
@@ -636,7 +636,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                   _wantAdhan
                       ? Icons.notifications_active_rounded
                       : Icons.notifications_off_rounded,
-                  color: _wantAdhan ? primaryColor : Colors.grey,
+                  color: _wantAdhan ? primaryColor : Aya.textTertiary,
                   size: 24,
                 ),
                 const SizedBox(width: 14),
@@ -761,7 +761,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   }) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final subtextColor = theme.textTheme.bodyMedium?.color ?? (isDark ? Colors.white54 : Colors.black54);
+    final subtextColor = theme.textTheme.bodyMedium?.color ?? (isDark ? Aya.textSecondary : Colors.black54);
 
     return Card(
       color: theme.cardColor,
@@ -780,12 +780,12 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: isGranted
-                    ? Colors.green.withValues(alpha: 0.12)
+                    ? Aya.gold.withValues(alpha: 0.12)
                     : theme.colorScheme.primary.withValues(alpha: 0.08),
               ),
               child: Icon(
                 icon,
-                color: isGranted ? Colors.green : theme.colorScheme.primary,
+                color: isGranted ? Aya.gold : theme.colorScheme.primary,
                 size: 20,
               ),
             ),
@@ -808,7 +808,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         ? priorLabel
                         : description,
                     style: TextStyle(
-                      color: requiresPrior ? Colors.orangeAccent : subtextColor,
+                      color: requiresPrior ? Aya.goldMid : subtextColor,
                       fontSize: 11,
                       height: 1.3,
                       fontStyle: requiresPrior
@@ -827,7 +827,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.check_circle, color: Colors.green, size: 20),
+                        const Icon(Icons.check_circle, color: Aya.gold, size: 20),
                         const SizedBox(width: 6),
                         Text(
                           TranslationService.isArabic ? "إدارة" : "Manage",

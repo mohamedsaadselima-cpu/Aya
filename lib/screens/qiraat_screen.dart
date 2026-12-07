@@ -310,7 +310,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
                   Expanded(
                     child: Text(
                       _errorMessage!,
-                      style: const TextStyle(color: Colors.redAccent, fontSize: 13),
+                      style: const TextStyle(color: Aya.danger, fontSize: 13),
                     ),
                   ),
                   TextButton.icon(
@@ -352,7 +352,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
                               child: Text(
                                 '${surah.number}',
                                 style: TextStyle(
-                                  color: isPlaying ? Colors.black : null,
+                                  color: isPlaying ? Aya.ground : null,
                                 ),
                               ),
                             ),

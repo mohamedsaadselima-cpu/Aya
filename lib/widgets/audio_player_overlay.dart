@@ -66,7 +66,7 @@ class AudioPlayerOverlay extends StatelessWidget {
                             ),
                             child: const Icon(
                               Icons.music_note,
-                              color: Colors.black,
+                              color: Aya.ground,
                               size: 18,
                             ),
                           ),

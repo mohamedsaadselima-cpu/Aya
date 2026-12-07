@@ -367,7 +367,6 @@ extension SurahReaderActions on _SurahReaderScreenState {
   }
 
   void _showAyahActionSheet(Ayah ayah) {
-    final theme = Theme.of(context);
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(

@@ -16,11 +16,11 @@ extension SettingsPermissionsSection on _SettingsScreenState {
       // Summary Status Card
       Card(
         elevation: 0,
-        color: allGranted ? Colors.teal.shade50.withValues(alpha: 0.2) : Colors.amber.shade50.withValues(alpha: 0.2),
+        color: allGranted ? Aya.cardFill.withValues(alpha: 0.2)   : Aya.danger.withValues(alpha: 0.2),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
-            color: allGranted ? Colors.teal.withValues(alpha: 0.3) : Colors.amber.withValues(alpha: 0.5),
+            color: allGranted ? Aya.cardFill.withValues(alpha: 0.3)   : Aya.danger.withValues(alpha: 0.5),
           ),
         ),
         child: Padding(
@@ -29,7 +29,7 @@ extension SettingsPermissionsSection on _SettingsScreenState {
             children: [
               Icon(
                 allGranted ? Icons.check_circle_outline : Icons.warning_amber_outlined,
-                color: allGranted ? Colors.teal : Colors.amber.shade800,
+                color: allGranted ? Aya.gold : Aya.goldMid,
                 size: 28,
               ),
               const SizedBox(width: 12),
@@ -48,7 +48,7 @@ extension SettingsPermissionsSection on _SettingsScreenState {
                       allGranted
                           ? (isAr ? 'تأكد من ضبط التشغيل التلقائي في أجهزة شاومي وهواوي وسامسونج' : 'Ensure autostart is allowed on OEM devices')
                           : (isAr ? 'انقر على الأذونات المتبقية لتفعيلها لضمان وصول الأذان' : 'Tap missing permissions to ensure reliable adhan'),
-                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                      style: const TextStyle(fontSize: 12, color: Aya.textTertiary),
                     ),
                   ],
                 ),
@@ -65,7 +65,7 @@ extension SettingsPermissionsSection on _SettingsScreenState {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
-            color: (Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white)
+            color: (Theme.of(context).textTheme.bodyLarge?.color ?? Aya.textPrimary)
                 .withValues(alpha: 0.1),
           ),
         ),
@@ -162,7 +162,7 @@ extension SettingsPermissionsSection on _SettingsScreenState {
     required VoidCallback onTap,
   }) {
     return ListTile(
-      leading: Icon(icon, color: isGranted ? Aya.goldMid : Colors.amber.shade800),
+      leading: Icon(icon, color: isGranted ? Aya.goldMid : Aya.goldMid),
       title: Text(title),
       subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
       trailing: PermissionStatusBadge(

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../services/database_service.dart';
 import '../services/storage_service.dart';
 import '../services/translation_service.dart';
 import 'welcome_screen.dart';
@@ -42,6 +43,11 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
+
+    // Warm the Quran database while the splash is on screen, so opening the
+    // surah list finds an open database instead of a spinner in front of a
+    // cold one. Nothing waits on it.
+    unawaited(DatabaseService.getInstance());
 
     _controller = AnimationController(vsync: this, duration: _introDuration);
 

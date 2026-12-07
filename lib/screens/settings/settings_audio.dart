@@ -17,7 +17,7 @@ extension SettingsAudioSection on _SettingsScreenState {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
-            color: (Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white)
+            color: (Theme.of(context).textTheme.bodyLarge?.color ?? Aya.textPrimary)
                 .withValues(alpha: 0.1),
           ),
         ),
@@ -180,7 +180,7 @@ extension SettingsAudioSection on _SettingsScreenState {
                                           ? 'تم تحديث قائمة القراء بنجاح'
                                           : 'Reciters list refreshed successfully',
                                     ),
-                                    backgroundColor: Colors.green,
+                                    backgroundColor: Aya.gold,
                                   ),
                                 );
                               }
@@ -193,7 +193,7 @@ extension SettingsAudioSection on _SettingsScreenState {
                                           ? 'فشل تحديث قائمة القراء'
                                           : 'Failed to refresh reciters list',
                                     ),
-                                    backgroundColor: Colors.redAccent,
+                                    backgroundColor: Aya.danger,
                                   ),
                                 );
                               }

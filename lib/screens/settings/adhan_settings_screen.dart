@@ -782,13 +782,13 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
           color: isHealthy
-              ? Colors.teal.withValues(alpha: 0.3)
-              : Colors.amber.withValues(alpha: 0.3),
+              ? Aya.cardFill.withValues(alpha: 0.3)
+                : Aya.danger.withValues(alpha: 0.3),
         ),
       ),
       color: isHealthy
-          ? Colors.teal.withValues(alpha: 0.08)
-          : Colors.amber.withValues(alpha: 0.08),
+          ? Aya.cardFill.withValues(alpha: 0.08)
+            : Aya.danger.withValues(alpha: 0.08),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Row(
@@ -797,7 +797,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
               isHealthy
                   ? Icons.check_circle_rounded
                   : Icons.warning_amber_rounded,
-              color: isHealthy ? Colors.teal : Colors.amber.shade800,
+              color: isHealthy ? Aya.gold : Aya.danger,
               size: 30,
             ),
             const SizedBox(width: 14),
@@ -818,11 +818,11 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                       fontSize: 15,
                       color: isHealthy
                           ? (theme.brightness == Brightness.dark
-                                ? Colors.teal.shade200
-                                : Colors.teal.shade900)
+                                ? Aya.cardFill
+                                : Aya.panelTop)
                           : (theme.brightness == Brightness.dark
-                                ? Colors.amber.shade200
-                                : Colors.amber.shade900),
+                                ? Aya.danger
+                                : Aya.danger),
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -834,11 +834,11 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                       fontSize: 12.5,
                       color: isHealthy
                           ? (theme.brightness == Brightness.dark
-                                ? Colors.teal.shade300
-                                : Colors.teal.shade800)
+                                ? Aya.gold
+                                : Aya.gold)
                           : (theme.brightness == Brightness.dark
-                                ? Colors.amber.shade300
-                                : Colors.amber.shade900),
+                                ? Aya.danger
+                                : Aya.danger),
                     ),
                   ),
                 ],
@@ -1008,7 +1008,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                 icon: const Icon(
                   Icons.warning_amber_rounded,
                   size: 18,
-                  color: Colors.orangeAccent,
+                  color: Aya.goldMid,
                 ),
                 label: Text(
                   isAr

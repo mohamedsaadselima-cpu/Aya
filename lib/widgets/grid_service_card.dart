@@ -25,7 +25,7 @@ class GridServiceCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: (Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white)
+          color: (Theme.of(context).textTheme.bodyLarge?.color ?? Aya.textPrimary)
               .withValues(alpha: 0.04),
           width: 1.0,
         ),

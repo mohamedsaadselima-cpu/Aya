@@ -186,7 +186,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Aya.gold,
-                    foregroundColor: Colors.black,
+                    foregroundColor: Aya.ground,
                   ),
                   icon: const Icon(Icons.my_location, size: 18),
                   label: Text(TranslationService.t('use_gps')),

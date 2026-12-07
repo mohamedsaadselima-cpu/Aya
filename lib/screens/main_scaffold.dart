@@ -257,7 +257,6 @@ class _MainScaffoldState extends State<MainScaffold>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = widget.storage.isDarkMode();
     final theme = Theme.of(context);
     final bottomNavbarStyle = widget.storage.getString(
       'bottom_navbar_style',

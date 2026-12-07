@@ -323,9 +323,8 @@ class _FiqhScreenState extends State<FiqhScreen> {
                             fontSize: 12,
                             fontWeight:
                                 isSelected ? FontWeight.bold : FontWeight.normal,
-                            color: isSelected ? Colors.black : null,
+                            color: isSelected ? Aya.ground : null,
                           ),
-                          backgroundColor: theme.cardColor,
                           selectedColor: Aya.gold,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -405,7 +404,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
         border: Border.all(color: theme.dividerColor.withValues(alpha: 0.5)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: Aya.ground.withValues(alpha: 0.03),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -496,7 +495,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: Aya.ground.withValues(alpha: 0.03),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -874,7 +873,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
+            color: Aya.ground.withValues(alpha: 0.15),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -933,7 +932,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                             ? 'كتاب الفقه الميسر'
                             : 'Al-Fiqh Al-Muyassar',
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: Aya.textPrimary,
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
@@ -944,7 +943,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                             ? 'في ضوء الكتاب والسنة • قراءة كاملة مع الفهرس'
                             : 'In light of Quran & Sunnah • Full reader & TOC',
                         style: const TextStyle(
-                          color: Colors.white70,
+                          color: Aya.textSecondary,
                           fontSize: 12,
                         ),
                       ),
@@ -955,7 +954,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.1),
+                    color: Aya.textPrimary.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -1008,10 +1007,10 @@ class _FiqhScreenState extends State<FiqhScreen> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
+                    color: Aya.textPrimary.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(icon, color: Colors.white, size: 22),
+                  child: Icon(icon, color: Aya.textPrimary, size: 22),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1021,7 +1020,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                       Text(
                         title,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: Aya.textPrimary,
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                         ),
@@ -1032,7 +1031,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                       Text(
                         subtitle,
                         style: const TextStyle(
-                          color: Colors.white70,
+                          color: Aya.textSecondary,
                           fontSize: 10,
                         ),
                         maxLines: 1,
@@ -1064,9 +1063,8 @@ class _FiqhScreenState extends State<FiqhScreen> {
         labelStyle: TextStyle(
           fontSize: 12,
           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-          color: isSelected ? Colors.black : null,
+          color: isSelected ? Aya.ground : null,
         ),
-        backgroundColor: theme.cardColor,
         selectedColor: Aya.gold,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
@@ -1096,7 +1094,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
         border: Border.all(color: theme.dividerColor.withValues(alpha: 0.5)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: Aya.ground.withValues(alpha: 0.03),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),

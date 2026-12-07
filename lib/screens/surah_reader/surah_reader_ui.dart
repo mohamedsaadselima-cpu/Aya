@@ -460,7 +460,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
             );
 
             if (isMaskedInHifz) {
-              final blurColor = (theme.textTheme.bodyLarge?.color ?? Colors.white)
+              final blurColor = (theme.textTheme.bodyLarge?.color ?? Aya.textPrimary)
                   .withValues(alpha: 0.85);
               final maskedSpans = rawSpans.map((span) {
                 if (span is TextSpan) {
@@ -547,7 +547,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                           boxShadow: [
                             BoxShadow(
                               // ignore: deprecated_member_use
-                              color: Colors.black.withValues(alpha: 
+                              color: Aya.ground.withValues(alpha: 
                                 isDark ? 0.3 : 0.04,
                               ),
                               blurRadius: 10,

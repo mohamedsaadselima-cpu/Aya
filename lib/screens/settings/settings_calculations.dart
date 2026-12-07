@@ -19,7 +19,7 @@ extension SettingsCalculationsSection on _SettingsScreenState {
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
             color:
-                (Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white)
+                (Theme.of(context).textTheme.bodyLarge?.color ?? Aya.textPrimary)
                     .withValues(alpha: 0.1),
           ),
         ),

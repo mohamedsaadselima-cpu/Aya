@@ -387,7 +387,7 @@ Calculated via Al Nada App
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
+            color: Aya.ground.withValues(alpha: 0.15),
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
@@ -402,7 +402,7 @@ Calculated via Al Nada App
               Text(
                 isArabic ? 'مقدار الزكاة الواجبة (2.5%):' : 'Obligatory Zakah (2.5%):',
                 style: const TextStyle(
-                  color: Colors.white70,
+                  color: Aya.textSecondary,
                   fontSize: 14,
                 ),
               ),
@@ -411,7 +411,7 @@ Calculated via Al Nada App
                 decoration: BoxDecoration(
                   color: _isNisabReached && _netWealth > 0
                       ? Aya.gold
-                      : Colors.white24,
+                      : Aya.hairline,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -424,8 +424,8 @@ Calculated via Al Nada App
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                     color: _isNisabReached && _netWealth > 0
-                        ? Colors.black
-                        : Colors.white,
+                        ? Aya.ground
+                        : Aya.textPrimary,
                   ),
                 ),
               ),
@@ -447,21 +447,21 @@ Calculated via Al Nada App
               isArabic
                   ? 'ملاحظة: أدخل سعر غرام الذهب (عيار 24) أو الفضة لتحديد النصاب بدقة.'
                   : 'Note: Enter the 24k gold or silver price per gram to calculate the Nisab threshold.',
-              style: const TextStyle(color: Colors.amberAccent, fontSize: 12),
+              style: const TextStyle(color: Aya.goldMid, fontSize: 12),
             ),
           ],
-          const Divider(color: Colors.white24, height: 24),
+          const Divider(color: Aya.hairline, height: 24),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 isArabic ? 'صافي المال الخاضع للزكاة:' : 'Net Zakah Wealth:',
-                style: const TextStyle(color: Colors.white70, fontSize: 13),
+                style: const TextStyle(color: Aya.textSecondary, fontSize: 13),
               ),
               Text(
                 _netWealth.toStringAsFixed(2),
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: Aya.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                 ),
@@ -477,12 +477,12 @@ Calculated via Al Nada App
                   _isUsingSilverNisab
                       ? (isArabic ? 'قيمة النصاب (595غ فضة):' : 'Nisab (595g Silver):')
                       : (isArabic ? 'قيمة النصاب (85غ ذهب 24):' : 'Nisab (85g 24k Gold):'),
-                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  style: const TextStyle(color: Aya.textSecondary, fontSize: 13),
                 ),
                 Text(
                   _nisabThreshold.toStringAsFixed(2),
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: Aya.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),

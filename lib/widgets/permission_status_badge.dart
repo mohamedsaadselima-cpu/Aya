@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/aya_design.dart';
 
 class PermissionStatusBadge extends StatelessWidget {
   final bool isGranted;
@@ -14,7 +15,7 @@ class PermissionStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isGranted ? Colors.teal : Colors.amber.shade800;
+    final color = isGranted ? Aya.gold : Aya.goldMid;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

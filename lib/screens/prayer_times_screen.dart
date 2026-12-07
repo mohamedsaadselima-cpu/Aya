@@ -611,7 +611,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 style: TextStyle(
                   color:
                       (Theme.of(context).textTheme.bodyMedium?.color ??
-                              Colors.white)
+                              Aya.textPrimary)
                           .withValues(alpha: 0.7),
                 ),
               ),
@@ -619,7 +619,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: Aya.gold,
-                foregroundColor: Colors.black,
+                foregroundColor: Aya.ground,
               ),
               onPressed: () async {
                 final city = cityController.text.trim();
@@ -726,7 +726,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               fontWeight: FontWeight.bold,
               fontSize: 13,
               color: isSelected
-                  ? Colors.black
+                  ? Aya.ground
                   : Aya.textSecondary,
             ),
           ),
@@ -1513,7 +1513,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         margin: const EdgeInsets.symmetric(horizontal: 2.0),
         padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 2.0),
         decoration: BoxDecoration(
-          color: (Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white)
+          color: (Theme.of(context).textTheme.bodyLarge?.color ?? Aya.textPrimary)
               .withValues(alpha: 0.04),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
@@ -1674,7 +1674,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                                   pillText,
                                   style: TextStyle(
                                     color: days == 0
-                                        ? Colors.black
+                                        ? Aya.ground
                                         : Aya.gold,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 11.5,
@@ -1893,7 +1893,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               decoration: BoxDecoration(
                 color:
                     (Theme.of(context).textTheme.bodyLarge?.color ??
-                            Colors.white)
+                            Aya.textPrimary)
                         .withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(8),
               ),

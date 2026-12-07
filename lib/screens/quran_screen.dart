@@ -188,7 +188,7 @@ class _QuranScreenState extends State<QuranScreen> {
                 borderSide: BorderSide(
                   color:
                       (Theme.of(context).textTheme.bodyLarge?.color ??
-                              Colors.white)
+                              Aya.textPrimary)
                           .withValues(alpha: 0.08),
                 ),
               ),
@@ -229,7 +229,7 @@ class _QuranScreenState extends State<QuranScreen> {
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: _activeSearchTab == 0
-                                ? Colors.black
+                                ? Aya.ground
                                 : theme.textTheme.bodyLarge?.color,
                           ),
                         ),
@@ -257,7 +257,7 @@ class _QuranScreenState extends State<QuranScreen> {
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: _activeSearchTab == 1
-                                ? Colors.black
+                                ? Aya.ground
                                 : theme.textTheme.bodyLarge?.color,
                           ),
                         ),
@@ -283,7 +283,7 @@ class _QuranScreenState extends State<QuranScreen> {
                       const Icon(
                         Icons.error_outline,
                         size: 48,
-                        color: Colors.red,
+                        color: Aya.danger,
                       ),
                       const SizedBox(height: 12),
                       Text(
@@ -299,7 +299,7 @@ class _QuranScreenState extends State<QuranScreen> {
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Aya.gold,
-                          foregroundColor: Colors.black,
+                          foregroundColor: Aya.ground,
                         ),
                         onPressed: _loadSurahs,
                         child: Text(
@@ -475,7 +475,7 @@ class _QuranScreenState extends State<QuranScreen> {
       return Center(
         child: Text(
           _ayahSearchError,
-          style: const TextStyle(color: Colors.red, fontSize: 16),
+          style: const TextStyle(color: Aya.danger, fontSize: 16),
         ),
       );
     }

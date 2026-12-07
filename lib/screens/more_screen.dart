@@ -64,7 +64,7 @@ class MoreScreen extends StatelessWidget {
                   title: TranslationService.t('quran'),
                   onTap: () => _push(
                     context,
-                    QuranScreen(storage: storage),
+                    Scaffold(backgroundColor: Aya.ground, body: QuranScreen(storage: storage)),
                   ),
                 ),
                 AyaRow(
@@ -82,7 +82,7 @@ class MoreScreen extends StatelessWidget {
                   title: ar ? 'الأذكار والأدعية' : 'Azkar and duas',
                   onTap: () => _push(
                     context,
-                    AzkarScreen(storage: storage),
+                    Scaffold(backgroundColor: Aya.ground, body: AzkarScreen(storage: storage)),
                   ),
                 ),
                 AyaRow(
@@ -115,14 +115,14 @@ class MoreScreen extends StatelessWidget {
                       navigator.push(
                         MaterialPageRoute(
                           builder: (context) =>
-                              QuranScreen(storage: storage),
+                              Scaffold(backgroundColor: Aya.ground, body: QuranScreen(storage: storage)),
                         ),
                       );
                     } else if (tab == 4) {
                       navigator.push(
                         MaterialPageRoute(
                           builder: (context) =>
-                              AzkarScreen(storage: storage),
+                              Scaffold(backgroundColor: Aya.ground, body: AzkarScreen(storage: storage)),
                         ),
                       );
                     }

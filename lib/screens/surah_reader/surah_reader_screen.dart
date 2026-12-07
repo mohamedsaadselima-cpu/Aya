@@ -409,7 +409,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                 isHifz ? Icons.school : Icons.school_outlined,
                 color: isHifz
                     ? Aya.gold
-                    : (Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white).withValues(alpha: 0.7),
+                    : (Theme.of(context).textTheme.bodyLarge?.color ?? Aya.textPrimary).withValues(alpha: 0.7),
               ),
               onPressed: _toggleHifzMode,
               tooltip: TranslationService.isArabic ? "وضع التسميع والحفظ" : "Hifz / Memorization Mode",
@@ -435,7 +435,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
               Icons.chrome_reader_mode,
               color:
                   (Theme.of(context).textTheme.bodyLarge?.color ??
-                  Colors.white),
+                  Aya.textPrimary),
             ),
             tooltip: TranslationService.isArabic
                 ? "تغيير نمط العرض"
@@ -1243,7 +1243,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                         color: Aya.gold,
                                         boxShadow: [
                                           BoxShadow(
-                                            color: Colors.black.withValues(alpha: 0.15),
+                                            color: Aya.ground.withValues(alpha: 0.15),
                                             blurRadius: 6,
                                             offset: const Offset(0, 2),
                                           ),
@@ -1252,7 +1252,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                       child: Row(
                                         children: [
                                           IconButton(
-                                            icon: const Icon(Icons.close, color: Colors.black),
+                                            icon: const Icon(Icons.close, color: Aya.ground),
                                             onPressed: _clearAyahSelection,
                                             tooltip: TranslationService.isArabic ? "إلغاء التحديد" : "Clear Selection",
                                           ),
@@ -1261,19 +1261,19 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                                 ? "${_selectedAyahs.length} آيات محددة"
                                                 : "${_selectedAyahs.length} Selected",
                                             style: const TextStyle(
-                                              color: Colors.black,
+                                              color: Aya.ground,
                                               fontWeight: FontWeight.bold,
                                               fontSize: 14,
                                             ),
                                           ),
                                           const Spacer(),
                                           IconButton(
-                                            icon: const Icon(Icons.copy, color: Colors.black),
+                                            icon: const Icon(Icons.copy, color: Aya.ground),
                                             onPressed: _copySelectedAyahsText,
                                             tooltip: TranslationService.isArabic ? "نسخ" : "Copy",
                                           ),
                                           IconButton(
-                                            icon: const Icon(Icons.share, color: Colors.black),
+                                            icon: const Icon(Icons.share, color: Aya.ground),
                                             onPressed: _shareSelectedAyahsText,
                                             tooltip: TranslationService.isArabic ? "مشاركة" : "Share",
                                           ),
@@ -1314,7 +1314,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                           ElevatedButton.icon(
                                             style: ElevatedButton.styleFrom(
                                               backgroundColor: Aya.gold,
-                                              foregroundColor: Colors.black,
+                                              foregroundColor: Aya.ground,
                                               padding:
                                                   const EdgeInsets.symmetric(
                                                     horizontal: 12,
@@ -1336,7 +1336,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                                     child:
                                                         CircularProgressIndicator(
                                                           strokeWidth: 2,
-                                                          color: Colors.black,
+                                                          color: Aya.ground,
                                                         ),
                                                   )
                                                 : (playState.isPlaying &&
@@ -1494,7 +1494,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                       horizontal: 16,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: Colors.orange.withValues(alpha: 0.9),
+                                      color: Aya.goldMid.withValues(alpha: 0.9),
                                       borderRadius: BorderRadius.circular(20),
                                       boxShadow: const [
                                         BoxShadow(
@@ -1510,7 +1510,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                       children: [
                                         const Icon(
                                           Icons.music_note,
-                                          color: Colors.white,
+                                          color: Aya.textPrimary,
                                           size: 18,
                                         ),
                                         const SizedBox(width: 8),
@@ -1519,7 +1519,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                               ? 'يتم الآن تشغيل سورة أخرى'
                                               : 'Playing a different Surah',
                                           style: const TextStyle(
-                                            color: Colors.white,
+                                            color: Aya.textPrimary,
                                             fontWeight: FontWeight.bold,
                                             fontSize: 13,
                                           ),

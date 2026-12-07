@@ -44,7 +44,6 @@ extension SurahReaderAudio on _SurahReaderScreenState {
         return StatefulBuilder(
           builder: (context, setModalState) {
             return AlertDialog(
-              backgroundColor: Theme.of(context).cardColor,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -128,7 +127,7 @@ extension SurahReaderAudio on _SurahReaderScreenState {
                   child: Text(
                     TranslationService.isArabic ? 'تشغيل' : 'Play',
                     style: const TextStyle(
-                      color: Colors.black,
+                      color: Aya.ground,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
