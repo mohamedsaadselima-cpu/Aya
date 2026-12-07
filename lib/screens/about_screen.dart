@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/translation_service.dart';
 import '../version.dart';
+import '../theme/aya_design.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -30,9 +31,9 @@ class AboutScreen extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: theme.primaryColor.withValues(alpha: 0.1),
+                color: theme.colorScheme.primary.withValues(alpha: 0.1),
               ),
-              child: const Icon(Icons.mosque, size: 80, color: Color(0xFFE5C158)),
+              child: const Icon(Icons.mosque, size: 80, color: Aya.gold),
             ),
             const SizedBox(height: 24),
             Text(
@@ -125,8 +126,8 @@ class AboutScreen extends StatelessWidget {
                   children: [
                     ListTile(
                       leading: CircleAvatar(
-                        backgroundColor: theme.primaryColor.withValues(alpha: 0.2),
-                        child: Icon(Icons.person, color: theme.primaryColor),
+                        backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.2),
+                        child: Icon(Icons.person, color: theme.colorScheme.primary),
                       ),
                       title: const Text(
                         "محمد سعد",
@@ -147,7 +148,7 @@ class AboutScreen extends StatelessWidget {
                   ? "جميع الحقوق محفوظة © ٢٠٢٦"
                   : "All rights reserved © 2026",
               style: TextStyle(
-                color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.5),
+                color: Aya.textTertiary,
                 fontSize: 13,
               ),
             ),
@@ -160,7 +161,7 @@ class AboutScreen extends StatelessWidget {
                   : "Built on the open-source Aya project, MIT License © 2026 Cancellls",
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.45),
+                color: Aya.textSecondary,
                 fontSize: 12,
               ),
             ),
@@ -170,7 +171,7 @@ class AboutScreen extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'Amiri',
                 fontSize: 18,
-                color: const Color(0xFFE5C158).withValues(alpha: 0.6),
+                color: Aya.gold.withValues(alpha: 0.6),
               ),
             ),
             const SizedBox(height: 16),
@@ -206,10 +207,10 @@ class AboutScreen extends StatelessWidget {
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: const Color(0xFFE5C158).withValues(alpha: 0.1),
+            color: Aya.gold.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(icon, color: const Color(0xFFE5C158), size: 20),
+          child: Icon(icon, color: Aya.gold, size: 20),
         ),
         title: Text(
           text,

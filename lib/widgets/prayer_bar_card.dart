@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/translation_service.dart';
 import '../utils/time_formatter.dart';
+import '../theme/aya_design.dart';
 
 class PrayerBarCard extends StatelessWidget {
   final ThemeData theme;
@@ -34,11 +35,11 @@ class PrayerBarCard extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: isCurrent
-            ? const Color(0xFFE5C158).withValues(alpha: 0.12)
+            ? Aya.gold.withValues(alpha: 0.12)
             : theme.cardColor,
         border: Border.all(
           color: isCurrent
-              ? const Color(0xFFE5C158).withValues(alpha: 0.5)
+              ? Aya.gold.withValues(alpha: 0.5)
               : theme.dividerColor,
         ),
         borderRadius: BorderRadius.circular(12),
@@ -49,8 +50,8 @@ class PrayerBarCard extends StatelessWidget {
           Icon(
             icon,
             color: isCurrent
-                ? const Color(0xFFE5C158)
-                : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.5),
+                ? Aya.gold
+                : Aya.textTertiary,
             size: 18,
           ),
           const SizedBox(height: 8),
@@ -60,8 +61,8 @@ class PrayerBarCard extends StatelessWidget {
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: isCurrent
-                  ? const Color(0xFFE5C158)
-                  : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
+                  ? Aya.gold
+                  : Aya.textSecondary,
             ),
           ),
           const SizedBox(height: 4),

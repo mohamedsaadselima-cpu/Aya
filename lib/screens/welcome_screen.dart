@@ -179,7 +179,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               TranslationService.isArabic
                   ? "الرجوع وتفعيلها"
                   : "Go Back & Enable",
-              style: TextStyle(color: Theme.of(context).primaryColor),
+              style: TextStyle(color: Theme.of(context).colorScheme.primary),
             ),
           ),
           ElevatedButton(
@@ -205,25 +205,31 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     );
   }
 
-  void _finishOnboarding() async {
-    await widget.storage.setBool('first_time_v2', false);
+  /// Preference writes are fire and forget. They are read back from prefs
+  /// later, so they must never stand between the button and the app.
+  void _saveSilently(Future<bool> write) {
+    unawaited(write.catchError((Object _) => false));
+  }
+
+  void _finishOnboarding() {
+    widget.onComplete();
+
+    _saveSilently(widget.storage.setBool('first_time_v2', false));
 
     if (!_wantAdhan) {
-      await widget.storage.setString('pre_adhan_alert_mode', 'off');
-      await widget.storage.setString('adhan_alert_mode', 'off');
-      await widget.storage.setBool('morning_azkar_reminder', false);
-      await widget.storage.setBool('evening_azkar_reminder', false);
-      await widget.storage.setBool('todays_verse_reminder', false);
+      _saveSilently(widget.storage.setString('pre_adhan_alert_mode', 'off'));
+      _saveSilently(widget.storage.setString('adhan_alert_mode', 'off'));
+      _saveSilently(widget.storage.setBool('morning_azkar_reminder', false));
+      _saveSilently(widget.storage.setBool('evening_azkar_reminder', false));
+      _saveSilently(widget.storage.setBool('todays_verse_reminder', false));
     }
-
-    widget.onComplete();
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final primaryColor = theme.primaryColor;
+    final primaryColor = theme.colorScheme.primary;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -250,6 +256,33 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 _buildBottomControls(theme, isDark),
               ],
             ),
+            if (_currentPage < 2)
+              Positioned.directional(
+                textDirection: Directionality.of(context),
+                start: 16,
+                top: 12,
+                child: TextButton(
+                  onPressed: () => _pageController.animateToPage(
+                    2,
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.ease,
+                  ),
+                  style: TextButton.styleFrom(
+                    foregroundColor: primaryColor,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                  ),
+                  child: Text(
+                    TranslationService.isArabic ? 'تخطي' : 'Skip',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
             Positioned.directional(
               textDirection: Directionality.of(context),
               end: 16,
@@ -264,11 +297,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                   ),
                 ),
                 child: TextButton.icon(
-                  onPressed: () async {
+                  onPressed: () {
                     final newLang = TranslationService.isArabic ? 'en' : 'ar';
-                    await widget.storage.setString('lang_code', newLang);
                     TranslationService.setLanguage(newLang);
                     widget.onThemeChanged();
+                    _saveSilently(widget.storage.setString('lang_code', newLang));
                   },
                   icon: Icon(
                     Icons.language,
@@ -301,7 +334,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   }
 
   Widget _buildWelcomeSlide(ThemeData theme, bool isDark) {
-    final primaryColor = theme.primaryColor;
+    final primaryColor = theme.colorScheme.primary;
     final subtextColor = theme.textTheme.bodyMedium?.color ?? (isDark ? Colors.white60 : Colors.black54);
 
     return Padding(
@@ -374,7 +407,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   }
 
   Widget _buildFeaturesSlide(ThemeData theme, bool isDark) {
-    final primaryColor = theme.primaryColor;
+    final primaryColor = theme.colorScheme.primary;
     final subtextColor = theme.textTheme.bodyMedium?.color ?? (isDark ? Colors.white60 : Colors.black54);
 
     return Padding(
@@ -499,7 +532,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     required String title,
     required String description,
   }) {
-    final primaryColor = theme.primaryColor;
+    final primaryColor = theme.colorScheme.primary;
     final textColor = theme.textTheme.bodyLarge?.color ?? Colors.black87;
     final subtextColor = theme.textTheme.bodyMedium?.color ?? Colors.black54;
 
@@ -549,7 +582,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   }
 
   Widget _buildPermissionsSlide(ThemeData theme, bool isDark) {
-    final primaryColor = theme.primaryColor;
+    final primaryColor = theme.colorScheme.primary;
     final subtextColor = theme.textTheme.bodyMedium?.color ?? (isDark ? Colors.white60 : Colors.black54);
 
     return Padding(
@@ -748,11 +781,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 shape: BoxShape.circle,
                 color: isGranted
                     ? Colors.green.withValues(alpha: 0.12)
-                    : theme.primaryColor.withValues(alpha: 0.08),
+                    : theme.colorScheme.primary.withValues(alpha: 0.08),
               ),
               child: Icon(
                 icon,
-                color: isGranted ? Colors.green : theme.primaryColor,
+                color: isGranted ? Colors.green : theme.colorScheme.primary,
                 size: 20,
               ),
             ),
@@ -799,7 +832,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         Text(
                           TranslationService.isArabic ? "إدارة" : "Manage",
                           style: TextStyle(
-                            color: theme.primaryColor,
+                            color: theme.colorScheme.primary,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
@@ -809,7 +842,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                   )
                 : TextButton(
                     style: TextButton.styleFrom(
-                      foregroundColor: theme.primaryColor,
+                      foregroundColor: theme.colorScheme.primary,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     onPressed: requiresPrior ? null : onRequest,
@@ -825,25 +858,39 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   }
 
   Widget _buildBottomControls(ThemeData theme, bool isDark) {
-    final primaryColor = theme.primaryColor;
+    final primaryColor = theme.colorScheme.primary;
 
     return Padding(
       padding: const EdgeInsets.all(24.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Indicator Dots
+          // Indicator dots. Each is a 44px tap target that jumps to its page,
+          // so the carousel is navigable without guessing at a swipe.
           Row(
             children: List.generate(3, (index) {
-              return Container(
-                margin: const EdgeInsetsDirectional.only(end: 6),
-                width: _currentPage == index ? 24 : 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: _currentPage == index
-                      ? primaryColor
-                      : primaryColor.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(4),
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _pageController.animateToPage(
+                  index,
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.ease,
+                ),
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Center(
+                    child: Container(
+                      width: _currentPage == index ? 24 : 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: _currentPage == index
+                            ? primaryColor
+                            : primaryColor.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ),
                 ),
               );
             }),

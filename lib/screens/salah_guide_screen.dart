@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/azkar_data.dart';
 import '../services/translation_service.dart';
+import '../theme/aya_design.dart';
 
 /// How the prayer is performed, step by step.
 ///
@@ -23,12 +24,12 @@ class SalahGuideScreen extends StatefulWidget {
 
 class _SalahGuideScreenState extends State<SalahGuideScreen> {
   /// The app's gold, used for fills and borders.
-  static const Color _gold = Color(0xFFE5C158);
+  static const Color _gold = Aya.gold;
 
   /// A deeper gold so gold text stays readable on the light themes.
-  static const Color _goldDeep = Color(0xFF8A6A1F);
+  static const Color _goldDeep = Aya.goldDim;
 
-  static const Color _inkOnGold = Color(0xFF1A1206);
+  static const Color _inkOnGold = Aya.ground;
 
   /// Indices of the steps the reader has opened. The first step starts open.
   final Set<int> _open = <int>{0};
@@ -128,7 +129,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFFE5C158), Color(0xFFC9A03C)],
+          colors: [Aya.gold, Aya.goldMid],
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
         ),
@@ -249,7 +250,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFFE5C158), Color(0xFFC9A03C)],
+          colors: [Aya.gold, Aya.goldMid],
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
         ),
@@ -291,7 +292,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
     final isOpen = _open.contains(index);
     final goldInk = _goldInk(theme);
     final muted =
-        theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.72) ??
+        Aya.textSecondary ??
         theme.textTheme.bodyMedium?.color;
 
     final title = _isArabic ? step.title : step.titleEn;
@@ -473,7 +474,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
 
   Widget _buildItem(AzkarItem item, ThemeData theme) {
     final muted =
-        theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.55) ??
+        Aya.textSecondary ??
         theme.textTheme.bodyMedium?.color;
 
     return Container(

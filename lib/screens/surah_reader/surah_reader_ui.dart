@@ -14,7 +14,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
           // ignore: deprecated_member_use
           Expanded(
             child: Divider(
-              color: const Color(0xFFE5C158).withValues(alpha: 0.3),
+              color: Aya.gold.withValues(alpha: 0.3),
               thickness: 1,
             ),
           ),
@@ -24,18 +24,18 @@ extension SurahReaderUi on _SurahReaderScreenState {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 // ignore: deprecated_member_use
-                color: const Color(0xFFE5C158).withValues(alpha: 0.12),
+                color: Aya.gold.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(20),
                 // ignore: deprecated_member_use
                 border: Border.all(
-                  color: const Color(0xFFE5C158).withValues(alpha: 0.4),
+                  color: Aya.gold.withValues(alpha: 0.4),
                   width: 1,
                 ),
               ),
               child: Text(
                 text,
                 style: const TextStyle(
-                  color: Color(0xFFE5C158),
+                  color: Aya.gold,
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
                 ),
@@ -45,7 +45,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
           // ignore: deprecated_member_use
           Expanded(
             child: Divider(
-              color: const Color(0xFFE5C158).withValues(alpha: 0.3),
+              color: Aya.gold.withValues(alpha: 0.3),
               thickness: 1,
             ),
           ),
@@ -63,7 +63,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
         borderRadius: BorderRadius.circular(12),
         // ignore: deprecated_member_use
         border: Border.all(
-          color: const Color(0xFFE5C158).withValues(alpha: 0.35),
+          color: Aya.gold.withValues(alpha: 0.35),
           width: 1.5,
         ),
       ),
@@ -77,7 +77,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
               child: Text(
                 _currentSurah.name,
                 style: const TextStyle(fontFamily: 'Amiri',
-                  color: const Color(0xFFE5C158),
+                  color: Aya.gold,
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
                 ),
@@ -98,7 +98,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
             style: TextStyle(
               fontSize: 11,
               // ignore: deprecated_member_use
-              color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
+              color: Aya.textSecondary,
             ),
           ),
         ],
@@ -124,21 +124,21 @@ extension SurahReaderUi on _SurahReaderScreenState {
         decoration: BoxDecoration(
           color: isPlaying
               // ignore: deprecated_member_use
-              ? const Color(0xFFE5C158).withValues(alpha: isDark ? 0.18 : 0.12)
+              ? Aya.gold.withValues(alpha: isDark ? 0.18 : 0.12)
               : theme.cardColor,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isHighlighted
-                ? const Color(0xFFE5C158)
+                ? Aya.gold
                 // ignore: deprecated_member_use
-                : const Color(0xFFE5C158).withValues(alpha: 0.12),
+                : Aya.gold.withValues(alpha: 0.12),
             width: isHighlighted ? 2.5 : 1.0,
           ),
           boxShadow: [
             BoxShadow(
               color: isHighlighted
                   // ignore: deprecated_member_use
-                  ? const Color(0xFFE5C158).withValues(alpha: 0.08)
+                  ? Aya.gold.withValues(alpha: 0.08)
                   // ignore: deprecated_member_use
                   : Theme.of(
                       context,
@@ -155,7 +155,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
               border: BorderDirectional(
                 start: BorderSide(
                   color: isHighlighted
-                      ? const Color(0xFFE5C158)
+                      ? Aya.gold
                       : Colors.transparent,
                   width: 4,
                 ),
@@ -176,14 +176,14 @@ extension SurahReaderUi on _SurahReaderScreenState {
                       decoration: BoxDecoration(
                         color: isBookmarked
                             // ignore: deprecated_member_use
-                            ? const Color(0xFFE5C158).withValues(alpha: 0.15)
+                            ? Aya.gold.withValues(alpha: 0.15)
                             : theme.dividerColor.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
                         "${_currentSurah.number}:${ayah.numberInSurah}",
                         style: TextStyle(
-                          color: const Color(0xFFE5C158),
+                          color: Aya.gold,
                           fontSize: 11,
                           fontWeight: isBookmarked
                               ? FontWeight.bold
@@ -197,7 +197,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                           icon: const Icon(
                             Icons.menu_book_outlined,
                             size: 20,
-                            color: Color(0xFFE5C158),
+                            color: Aya.gold,
                           ),
                           onPressed: () {
                             _showTafseerDialog(ayah);
@@ -210,7 +210,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                                 ? Icons.bookmark
                                 : Icons.bookmark_border,
                             size: 20,
-                            color: const Color(0xFFE5C158),
+                            color: Aya.gold,
                           ),
                           onPressed: () {
                             _bookmarkAyah(ayah.numberInSurah);
@@ -228,16 +228,16 @@ extension SurahReaderUi on _SurahReaderScreenState {
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
                                     color: isDark
-                                        ? const Color(0xFFE5C158)
-                                        : theme.primaryColor,
+                                        ? Aya.gold
+                                        : theme.colorScheme.primary,
                                   ),
                                 )
                               : Icon(
                                   Icons.play_circle_outline,
                                   size: 20,
                                   color: isDark
-                                      ? const Color(0xFFE5C158)
-                                      : theme.primaryColor,
+                                      ? Aya.gold
+                                      : theme.colorScheme.primary,
                                 ),
                           onPressed: () {
                             _playAudioWithDisclaimer(
@@ -379,7 +379,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                       "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
                       style: _getArabicTextStyle(
                         30,
-                        color: const Color(0xFFE5C158),
+                        color: Aya.gold,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -418,7 +418,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
               22 * _fontSizeMultiplier,
               height: 2.1,
               color: isHighlighted
-                  ? const Color(0xFFE5C158)
+                  ? Aya.gold
                   : theme.textTheme.bodyLarge?.color,
               fontWeight: FontWeight.bold,
             );
@@ -491,7 +491,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                 text: " ﴿${ayah.numberInSurah}﴾ ",
                 style: _getArabicTextStyle(
                   20,
-                  color: const Color(0xFFE5C158),
+                  color: Aya.gold,
                   fontWeight: FontWeight.bold,
                 ),
                 recognizer: ayahRec,
@@ -541,7 +541,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                           borderRadius: BorderRadius.circular(16),
                           // ignore: deprecated_member_use
                           border: Border.all(
-                            color: const Color(0xFFE5C158).withValues(alpha: 0.35),
+                            color: Aya.gold.withValues(alpha: 0.35),
                             width: 1.5,
                           ),
                           boxShadow: [
@@ -564,7 +564,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                           : BoxDecoration(
                               // ignore: deprecated_member_use
                               border: Border.all(
-                                color: const Color(0xFFE5C158).withValues(alpha: 0.15),
+                                color: Aya.gold.withValues(alpha: 0.15),
                                 width: 1,
                               ),
                               borderRadius: BorderRadius.circular(12),
@@ -607,7 +607,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
         color: theme.appBarTheme.backgroundColor,
         border: Border(
           bottom: BorderSide(
-            color: const Color(0xFFE5C158).withValues(alpha: 0.15),
+            color: Aya.gold.withValues(alpha: 0.15),
             width: 1.0,
           ),
         ),
@@ -617,7 +617,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
           IconButton(
             icon: const Icon(
               Icons.skip_previous_rounded,
-              color: Color(0xFFE5C158),
+              color: Aya.gold,
               size: 22,
             ),
             padding: EdgeInsets.zero,
@@ -629,7 +629,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
           IconButton(
             icon: Icon(
               playState.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-              color: const Color(0xFFE5C158),
+              color: Aya.gold,
               size: 26,
             ),
             padding: EdgeInsets.zero,
@@ -643,7 +643,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
           IconButton(
             icon: const Icon(
               Icons.skip_next_rounded,
-              color: Color(0xFFE5C158),
+              color: Aya.gold,
               size: 22,
             ),
             padding: EdgeInsets.zero,
@@ -656,7 +656,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: const Color(0xFFE5C158).withValues(alpha: 0.15),
+                color: Aya.gold.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
@@ -664,7 +664,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                     ? "آية ${playState.ayahNum}"
                     : "Ayah ${playState.ayahNum}",
                 style: const TextStyle(
-                  color: Color(0xFFE5C158),
+                  color: Aya.gold,
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
                 ),
@@ -721,8 +721,8 @@ extension SurahReaderUi on _SurahReaderScreenState {
                         value: posVal,
                         min: 0,
                         max: maxVal,
-                        activeColor: const Color(0xFFE5C158),
-                        inactiveColor: const Color(0xFFE5C158).withValues(alpha: 0.3),
+                        activeColor: Aya.gold,
+                        inactiveColor: Aya.gold.withValues(alpha: 0.3),
                         onChanged: (val) {
                           if (!isSplit) {
                             AudioManager.instance.positionNotifier.value =
@@ -767,7 +767,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
           IconButton(
             icon: const Icon(
               Icons.close_rounded,
-              color: Color(0xFFE5C158),
+              color: Aya.gold,
               size: 20,
             ),
             padding: EdgeInsets.zero,

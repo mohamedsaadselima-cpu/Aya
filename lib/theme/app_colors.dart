@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
 
+import 'aya_design.dart';
+
+/// Kept for the three screens that still import it. The values now come from
+/// the design tokens, so those screens inherit the palette instead of carrying
+/// their own copy of it.
 class AppColors {
-  static const Color gold = Color(0xFFE5C158);
-  static const Color green = Color(0xFF10B981);
-  static const Color teal = Color(0xFF0F766E);
+  AppColors._();
+
+  static const Color gold = Aya.gold;
+  static const Color green = Aya.goldMid;
+  static const Color teal = Aya.goldDim;
 }

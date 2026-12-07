@@ -7,6 +7,7 @@ import '../services/storage_service.dart';
 import '../services/translation_service.dart';
 import '../widgets/share_card_dialog.dart';
 import 'salah_guide_screen.dart';
+import '../theme/aya_design.dart';
 
 class AzkarScreen extends StatefulWidget {
   final StorageService storage;
@@ -359,7 +360,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 ),
               ),
               ListTile(
-                leading: const Icon(Icons.edit_outlined, color: Color(0xFFE5C158)),
+                leading: const Icon(Icons.edit_outlined, color: Aya.gold),
                 title: Text(isAr ? "تعديل الذكر" : "Edit Dhikr"),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -375,7 +376,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.image_outlined, color: Color(0xFFE5C158)),
+                leading: const Icon(Icons.image_outlined, color: Aya.gold),
                 title: Text(isAr ? "مشاركة كصورة" : "Share as Image"),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -392,7 +393,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.share_outlined, color: Color(0xFFE5C158)),
+                leading: const Icon(Icons.share_outlined, color: Aya.gold),
                 title: Text(isAr ? "مشاركة كنص" : "Share Text"),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -404,7 +405,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.copy_outlined, color: Color(0xFFE5C158)),
+                leading: const Icon(Icons.copy_outlined, color: Aya.gold),
                 title: Text(isAr ? "نسخ" : "Copy Text"),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -448,7 +449,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 ),
               ),
               ListTile(
-                leading: const Icon(Icons.image_outlined, color: Color(0xFFE5C158)),
+                leading: const Icon(Icons.image_outlined, color: Aya.gold),
                 title: Text(isAr ? "مشاركة كصورة" : "Share as Image"),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -467,7 +468,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.share_outlined, color: Color(0xFFE5C158)),
+                leading: const Icon(Icons.share_outlined, color: Aya.gold),
                 title: Text(isAr ? "مشاركة كنص" : "Share Text"),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -479,7 +480,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.copy_outlined, color: Color(0xFFE5C158)),
+                leading: const Icon(Icons.copy_outlined, color: Aya.gold),
                 title: Text(isAr ? "نسخ" : "Copy Text"),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -578,7 +579,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 const Icon(
                   Icons.add_circle,
                   size: 14,
-                  color: Color(0xFFE5C158),
+                  color: Aya.gold,
                 ),
                 const SizedBox(width: 3),
                 Text(label),
@@ -593,8 +594,8 @@ class _AzkarScreenState extends State<AzkarScreen>
               fontSize: 10,
               fontWeight: FontWeight.w600,
               color: _tabController.index == index
-                  ? const Color(0xFFE5C158)
-                  : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
+                  ? Aya.gold
+                  : Aya.textTertiary,
             ),
           ),
         ],
@@ -634,7 +635,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                     ),
                   ),
                   selected: _showTranslation,
-                  selectedColor: const Color(0xFFE5C158),
+                  selectedColor: Aya.gold,
                   checkmarkColor: Colors.black,
                   backgroundColor: theme.cardColor,
                   onSelected: (val) {
@@ -661,7 +662,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                     ),
                   ),
                   selected: _showTransliteration,
-                  selectedColor: const Color(0xFFE5C158),
+                  selectedColor: Aya.gold,
                   checkmarkColor: Colors.black,
                   backgroundColor: theme.cardColor,
                   onSelected: (val) {
@@ -680,10 +681,9 @@ class _AzkarScreenState extends State<AzkarScreen>
             margin: const EdgeInsets.only(top: 4),
             child: TabBar(
               controller: _tabController,
-              indicatorColor: const Color(0xFFE5C158),
-              labelColor: const Color(0xFFE5C158),
-              unselectedLabelColor: theme.textTheme.bodyMedium?.color
-                  ?.withValues(alpha: 0.5),
+              indicatorColor: Aya.gold,
+              labelColor: Aya.gold,
+              unselectedLabelColor: Aya.textTertiary,
               isScrollable: true,
               physics: const BouncingScrollPhysics(),
               tabs: [
@@ -818,7 +818,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFE5C158),
+                backgroundColor: Aya.gold,
                 foregroundColor: Colors.black,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
@@ -863,8 +863,8 @@ class _AzkarScreenState extends State<AzkarScreen>
     if (parts.isEmpty) return const SizedBox.shrink();
 
     final accent = theme.brightness == Brightness.dark
-        ? const Color(0xFF7ED9BE)
-        : const Color(0xFF0F7B5F);
+        ? Aya.goldMid
+        : Aya.goldDim;
 
     return Container(
       margin: const EdgeInsets.only(top: 10),
@@ -901,8 +901,8 @@ class _AzkarScreenState extends State<AzkarScreen>
     );
   }
 
-  /// A counter with no target: tap to add one, and a reset control above it.
-  /// The number is scaled down so 100000 still fits.
+  /// A counter with no target: tap anywhere on the card to add one, and a
+  /// reset control above it. The number is scaled down so 100000 still fits.
   Widget _freeCounter(AzkarItem item, int current) {
     final isAr = TranslationService.isArabic;
     return Column(
@@ -916,23 +916,17 @@ class _AzkarScreenState extends State<AzkarScreen>
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(6),
-              border: Border.all(
-                color: const Color(0xFFE5C158).withValues(alpha: 0.45),
-              ),
+              border: Border.all(color: Aya.gold.withValues(alpha: 0.45)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.restart_alt,
-                  size: 12,
-                  color: Color(0xFFE5C158),
-                ),
+                const Icon(Icons.restart_alt, size: 12, color: Aya.gold),
                 const SizedBox(width: 4),
                 Text(
                   isAr ? 'تصفير' : 'Reset',
                   style: const TextStyle(
-                    color: Color(0xFFE5C158),
+                    color: Aya.gold,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -942,35 +936,41 @@ class _AzkarScreenState extends State<AzkarScreen>
           ),
         ),
         const SizedBox(height: 6),
-        GestureDetector(
-          onTap: () => _incrementFreeCount(item.id),
-          behavior: HitTestBehavior.opaque,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE5C158),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.add, size: 14, color: Colors.black),
-                const SizedBox(width: 6),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 84),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      '$current',
-                      style: const TextStyle(
-                        color: Colors.black,
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
+        Semantics(
+          button: true,
+          label: isAr ? 'أضف ذكرًا' : 'Add a dhikr',
+          child: GestureDetector(
+            onTap: () => _incrementFreeCount(item.id),
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 44, minWidth: 64),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+              decoration: BoxDecoration(
+                color: Aya.gold,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.add, size: 14, color: Colors.black),
+                  const SizedBox(width: 6),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 84),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '$current',
+                        style: const TextStyle(
+                          color: Colors.black,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -992,12 +992,12 @@ class _AzkarScreenState extends State<AzkarScreen>
                 icon: const Icon(
                   Icons.restore,
                   size: 16,
-                  color: Color(0xFFE5C158),
+                  color: Aya.gold,
                 ),
                 label: Text(
                   TranslationService.t('reset_counts'),
                   style: const TextStyle(
-                    color: Color(0xFFE5C158),
+                    color: Aya.gold,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
@@ -1020,6 +1020,12 @@ class _AzkarScreenState extends State<AzkarScreen>
 
               return GestureDetector(
                 onLongPress: () => _showAzkarOptionsSheet(item),
+                // A free counter counts from anywhere on the card. The
+                // reset chip keeps its own detector and wins the arena,
+                // so a reset never double-counts.
+                onTap: item.freeCount
+                    ? () => _incrementFreeCount(item.id)
+                    : null,
                 child: Card(
                   color: isDone
                       ? Color.alphaBlend(
@@ -1028,17 +1034,6 @@ class _AzkarScreenState extends State<AzkarScreen>
                         )
                       : theme.cardColor,
                   margin: const EdgeInsets.only(bottom: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(
-                      color: isDone
-                          ? _doneInk(theme).withValues(alpha: 0.6)
-                          : (Theme.of(context).textTheme.bodyLarge?.color ??
-                                    Colors.white)
-                                .withValues(alpha: 0.04),
-                      width: isDone ? 1.5 : 1.0,
-                    ),
-                  ),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
@@ -1054,8 +1049,8 @@ class _AzkarScreenState extends State<AzkarScreen>
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFE5C158).withValues(alpha: 0.08),
-                                borderRadius: BorderRadius.circular(4),
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(color: Aya.hairline),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -1067,9 +1062,9 @@ class _AzkarScreenState extends State<AzkarScreen>
                                               : 'No fixed number')
                                         : "${TranslationService.t('read')} ${item.count} ${TranslationService.t('times')}",
                                     style: const TextStyle(
-                                      color: Color(0xFFE5C158),
+                                      color: Aya.textSecondary,
                                       fontSize: 10,
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                   if (isDone) ...[
@@ -1092,8 +1087,8 @@ class _AzkarScreenState extends State<AzkarScreen>
                               ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: isDone
-                                    ? const Color(0xFF10B981)
-                                    : const Color(0xFFE5C158),
+                                    ? Aya.goldMid
+                                    : Aya.gold,
                                 foregroundColor: isDone
                                     ? Theme.of(context).textTheme.bodyLarge?.color
                                     : Colors.black,
@@ -1161,8 +1156,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                             style: TextStyle(
                               fontSize: 13,
                               fontStyle: FontStyle.italic,
-                              color: theme.textTheme.bodyMedium?.color
-                                  ?.withValues(alpha: 0.6),
+                              color: Aya.textSecondary,
                               height: 1.4,
                             ),
                           ),
@@ -1174,8 +1168,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                             item.translation,
                             style: TextStyle(
                               fontSize: 13,
-                              color: theme.textTheme.bodyMedium?.color
-                                  ?.withValues(alpha: 0.8),
+                              color: Aya.textSecondary,
                               height: 1.4,
                             ),
                           ),
@@ -1226,17 +1219,6 @@ class _AzkarScreenState extends State<AzkarScreen>
                 )
               : theme.cardColor,
           elevation: 2,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(
-              color: isRead
-                  ? _doneInk(theme).withValues(alpha: 0.6)
-                  : (Theme.of(context).textTheme.bodyLarge?.color ??
-                            Colors.white)
-                        .withValues(alpha: 0.04),
-              width: isRead ? 1.4 : 1.0,
-            ),
-          ),
           child: InkWell(
             onTap: () => _toggleNameRead(item.number),
             borderRadius: BorderRadius.circular(16),
@@ -1254,13 +1236,13 @@ class _AzkarScreenState extends State<AzkarScreen>
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE5C158).withValues(alpha: 0.08),
+                          color: Aya.gold.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
                           "#${item.number}",
                           style: const TextStyle(
-                            color: Color(0xFFE5C158),
+                            color: Aya.gold,
                             fontSize: 9,
                             fontWeight: FontWeight.bold,
                           ),
@@ -1282,7 +1264,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                       fontFamily: 'Amiri',
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFFE5C158),
+                      color: Aya.gold,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -1346,10 +1328,10 @@ class _AzkarScreenState extends State<AzkarScreen>
               else const SizedBox.shrink(),
               TextButton.icon(
                 onPressed: _addMyAzkar,
-                icon: const Icon(Icons.add_circle, size: 16, color: Color(0xFFE5C158)),
+                icon: const Icon(Icons.add_circle, size: 16, color: Aya.gold),
                 label: Text(
                   TranslationService.isArabic ? "أضف ذكر" : "Add Dhikr",
-                  style: const TextStyle(color: Color(0xFFE5C158), fontSize: 12, fontWeight: FontWeight.bold),
+                  style: const TextStyle(color: Aya.gold, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -1361,16 +1343,16 @@ class _AzkarScreenState extends State<AzkarScreen>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.bookmark_add_outlined, size: 64, color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.2)),
+                  Icon(Icons.bookmark_add_outlined, size: 64, color: Aya.textSecondary),
                   const SizedBox(height: 16),
                   Text(
                     TranslationService.isArabic ? "لا يوجد أذكار مخصصة" : "No custom adhkar yet",
-                    style: TextStyle(fontSize: 16, color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4)),
+                    style: TextStyle(fontSize: 16, color: Aya.textTertiary),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     TranslationService.isArabic ? "اضغط على '+' لإضافة ذكرك الخاص" : "Tap '+' to add your own dhikr",
-                    style: TextStyle(fontSize: 13, color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.3)),
+                    style: TextStyle(fontSize: 13, color: Aya.textSecondary),
                   ),
                 ],
               ),
@@ -1392,15 +1374,6 @@ class _AzkarScreenState extends State<AzkarScreen>
                   child: Card(
                     color: theme.cardColor,
                     margin: const EdgeInsets.only(bottom: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: BorderSide(
-                        color: isDone
-                            ? const Color(0xFF10B981).withValues(alpha: 0.5)
-                            : (Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white).withValues(alpha: 0.04),
-                        width: isDone ? 1.5 : 1.0,
-                      ),
-                    ),
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(
@@ -1416,13 +1389,13 @@ class _AzkarScreenState extends State<AzkarScreen>
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFE5C158).withValues(alpha: 0.08),
+                                  color: Aya.gold.withValues(alpha: 0.08),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
                                   "${TranslationService.t('read')} ${item.count} ${TranslationService.t('times')}",
                                   style: const TextStyle(
-                                    color: Color(0xFFE5C158),
+                                    color: Aya.gold,
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -1432,8 +1405,8 @@ class _AzkarScreenState extends State<AzkarScreen>
                               ElevatedButton.icon(
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: isDone
-                                      ? const Color(0xFF10B981)
-                                      : const Color(0xFFE5C158),
+                                      ? Aya.goldMid
+                                      : Aya.gold,
                                   foregroundColor: isDone
                                       ? Theme.of(context).textTheme.bodyLarge?.color
                                       : Colors.black,
@@ -1498,7 +1471,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                               style: TextStyle(
                                 fontSize: 13,
                                 fontStyle: FontStyle.italic,
-                                color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
+                                color: Aya.textSecondary,
                                 height: 1.4,
                               ),
                             ),
@@ -1511,7 +1484,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                               item.translation,
                               style: TextStyle(
                                 fontSize: 13,
-                                color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.8),
+                                color: Aya.textSecondary,
                                 height: 1.4,
                               ),
                             ),
@@ -1523,7 +1496,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                             "${TranslationService.isArabic ? 'المصدر' : 'Source'}: ${item.reference.isNotEmpty ? item.reference : (TranslationService.isArabic ? 'أذكار مخصصة' : 'Custom Dhikr')}",
                             style: TextStyle(
                               fontSize: 10,
-                              color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
+                              color: Aya.textTertiary,
                             ),
                           ),
                         ],

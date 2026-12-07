@@ -6,6 +6,7 @@ import '../services/storage_service.dart';
 import '../services/translation_service.dart';
 import '../services/quran_download_service.dart';
 import '../models/offline_surahs.dart';
+import '../theme/aya_design.dart';
 
 class QuranDownloadScreen extends StatefulWidget {
   final StorageService storage;
@@ -126,7 +127,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
               ? "حذف جميع التحميلات؟"
               : "Delete all downloads?",
           style: const TextStyle(
-            color: Color(0xFFE5C158),
+            color: Aya.gold,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -218,7 +219,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
         elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.translate, color: Color(0xFFE5C158)),
+            icon: const Icon(Icons.translate, color: Aya.gold),
             tooltip: TranslationService.isArabic
                 ? "ترجمات القرآن"
                 : "Translations",
@@ -228,7 +229,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
       ),
       body: _isLoadingList
           ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFFE5C158)),
+              child: CircularProgressIndicator(color: Aya.gold),
             )
           : ListView.builder(
               physics: const BouncingScrollPhysics(),
@@ -243,7 +244,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                       color: theme.cardColor,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: const Color(0xFFE5C158).withValues(alpha: 0.2),
+                        color: Aya.gold.withValues(alpha: 0.2),
                         width: 1.5,
                       ),
                       boxShadow: [
@@ -271,7 +272,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 13,
-                                    color: Color(0xFFE5C158),
+                                    color: Aya.gold,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -281,8 +282,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                                       : "Downloaded $downloadedCount of 114 Surah recitations",
                                   style: TextStyle(
                                     fontSize: 11,
-                                    color: theme.textTheme.bodyMedium?.color
-                                        ?.withValues(alpha: 0.6),
+                                    color: Aya.textSecondary,
                                   ),
                                 ),
                                 Text(
@@ -291,8 +291,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                                       : "Space used: ${_totalSpaceMB.toStringAsFixed(1)} MB",
                                   style: TextStyle(
                                     fontSize: 11,
-                                    color: theme.textTheme.bodyMedium?.color
-                                        ?.withValues(alpha: 0.5),
+                                    color: Aya.textTertiary,
                                   ),
                                 ),
                               ],
@@ -304,9 +303,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(
-                                    0xFFE5C158,
-                                  ).withValues(alpha: 0.12),
+                                  color: Aya.gold.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: const Text(
@@ -314,7 +311,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFFE5C158),
+                                    color: Aya.gold,
                                   ),
                                 ),
                               ),
@@ -328,7 +325,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                             backgroundColor: Theme.of(
                               context,
                             ).dividerColor.withValues(alpha: 0.12),
-                            color: const Color(0xFFE5C158),
+                            color: Aya.gold,
                             minHeight: 6,
                           ),
                         ),
@@ -362,14 +359,14 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                                 icon: const Icon(
                                   Icons.library_music_outlined,
                                   size: 14,
-                                  color: Color(0xFFE5C158),
+                                  color: Aya.gold,
                                 ),
                                 label: Text(
                                   TranslationService.isArabic
                                       ? "اختر وحمّل تلاوة"
                                       : "Choose & Download",
                                   style: const TextStyle(
-                                    color: Color(0xFFE5C158),
+                                    color: Aya.gold,
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -440,7 +437,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                           child: OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(
                               side: BorderSide(
-                                color: const Color(0xFFE5C158)
+                                color: Aya.gold
                                     .withValues(alpha: 0.4),
                               ),
                               padding:
@@ -452,7 +449,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                             icon: const Icon(
                               Icons.translate,
                               size: 16,
-                              color: Color(0xFFE5C158),
+                              color: Aya.gold,
                             ),
                             label: Text(
                               TranslationService.isArabic
@@ -461,7 +458,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                               style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFFE5C158),
+                                color: Aya.gold,
                               ),
                             ),
                             onPressed: _openTranslationPicker,
@@ -480,22 +477,15 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                             : 'Unknown Reciter');
 
                   return Card(
-                    color: const Color(0xFFE5C158).withValues(alpha: 0.15),
+                    color: Aya.gold.withValues(alpha: 0.15),
                     margin: const EdgeInsets.only(bottom: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: BorderSide(
-                        color: const Color(0xFFE5C158).withValues(alpha: 0.5),
-                        width: 1,
-                      ),
-                    ),
                     child: Padding(
                       padding: const EdgeInsets.all(16.0),
                       child: Row(
                         children: [
                           const Icon(
                             Icons.mic,
-                            color: Color(0xFFE5C158),
+                            color: Aya.gold,
                             size: 28,
                           ),
                           const SizedBox(width: 16),
@@ -509,8 +499,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                                       : 'Current Reciter',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: theme.textTheme.bodyMedium?.color
-                                        ?.withValues(alpha: 0.7),
+                                    color: Aya.textSecondary,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -519,7 +508,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                                   style: const TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFFE5C158),
+                                    color: Aya.gold,
                                   ),
                                 ),
                               ],
@@ -528,7 +517,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                           IconButton(
                             icon: const Icon(
                               Icons.download,
-                              color: Color(0xFFE5C158),
+                              color: Aya.gold,
                             ),
                             onPressed: () {
                               QuranDownloadService.instance.downloadAll(
@@ -661,7 +650,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
             child: CircularProgressIndicator(
               value: state.progress,
               strokeWidth: 2.5,
-              color: const Color(0xFFE5C158),
+              color: Aya.gold,
               backgroundColor: Theme.of(context).dividerColor.withValues(alpha: 0.12),
             ),
           ),
@@ -702,7 +691,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
       );
     } else {
       return IconButton(
-        icon: const Icon(Icons.cloud_download, color: Color(0xFFE5C158)),
+        icon: const Icon(Icons.cloud_download, color: Aya.gold),
         onPressed: () =>
             QuranDownloadService.instance.downloadSurah(surahNum, _reciter),
       );
@@ -799,7 +788,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
             style: const TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,
-              color: Color(0xFFE5C158),
+              color: Aya.gold,
             ),
           ),
           const SizedBox(height: 4),
@@ -809,7 +798,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
                 : "Fast CDN translation packs for 100% offline reading",
             style: TextStyle(
               fontSize: 11,
-              color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.5),
+              color: Aya.textTertiary,
             ),
             textAlign: TextAlign.center,
           ),
@@ -817,7 +806,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
           if (_loading)
             const Padding(
               padding: EdgeInsets.all(24),
-              child: CircularProgressIndicator(color: Color(0xFFE5C158)),
+              child: CircularProgressIndicator(color: Aya.gold),
             )
           else
             Flexible(
@@ -834,12 +823,12 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
                     margin: const EdgeInsets.only(bottom: 8),
                     decoration: BoxDecoration(
                       color: isActive
-                          ? const Color(0xFFE5C158).withValues(alpha: 0.08)
+                          ? Aya.gold.withValues(alpha: 0.08)
                           : theme.cardColor,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: isActive
-                            ? const Color(0xFFE5C158)
+                            ? Aya.gold
                             : theme.dividerColor.withValues(alpha: 0.1),
                         width: isActive ? 1.5 : 1.0,
                       ),
@@ -851,7 +840,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
                             ? Icons.verified_outlined
                             : (isFull ? Icons.check_circle : Icons.translate),
                         color: isActive
-                            ? const Color(0xFFE5C158)
+                            ? Aya.gold
                             : (isFull ? Colors.green : theme.disabledColor),
                         size: 20,
                       ),
@@ -867,8 +856,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
                         '${edition.language.toUpperCase()} • ${isAr ? edition.translatorAr : edition.translator}',
                         style: TextStyle(
                           fontSize: 10,
-                          color: theme.textTheme.bodyMedium?.color
-                              ?.withValues(alpha: 0.6),
+                          color: Aya.textSecondary,
                         ),
                       ),
                       trailing: Row(
@@ -903,7 +891,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
                                   child: CircularProgressIndicator(
                                     value: progress > 0 ? progress : null,
                                     strokeWidth: 2,
-                                    color: const Color(0xFFE5C158),
+                                    color: Aya.gold,
                                   ),
                                 ),
                                 const SizedBox(width: 6),
@@ -973,7 +961,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
                           else
                             ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFFE5C158),
+                                backgroundColor: Aya.gold,
                                 foregroundColor: Colors.black,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
@@ -1243,7 +1231,7 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
             style: const TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,
-              color: Color(0xFFE5C158),
+              color: Aya.gold,
             ),
           ),
           const SizedBox(height: 4),
@@ -1253,7 +1241,7 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
                 : "Download Quran recitations to listen offline",
             style: TextStyle(
               fontSize: 11,
-              color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.5),
+              color: Aya.textTertiary,
             ),
             textAlign: TextAlign.center,
           ),
@@ -1266,7 +1254,7 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
               style: TextStyle(fontSize: 13, color: theme.textTheme.bodyLarge?.color),
               decoration: InputDecoration(
                 hintText: isAr ? "ابحث عن مقرئ..." : "Search reciters...",
-                prefixIcon: const Icon(Icons.search, size: 18, color: Color(0xFFE5C158)),
+                prefixIcon: const Icon(Icons.search, size: 18, color: Aya.gold),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
                         icon: const Icon(Icons.clear, size: 16),
@@ -1277,7 +1265,7 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
                 contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: theme.dividerColor.withValues(alpha: 0.2))),
                 enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: theme.dividerColor.withValues(alpha: 0.2))),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE5C158))),
+                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Aya.gold)),
               ),
               onChanged: (v) => setState(() => _searchQuery = v.trim().toLowerCase()),
             ),
@@ -1286,14 +1274,14 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
           if (_loading)
             const Padding(
               padding: EdgeInsets.all(24),
-              child: CircularProgressIndicator(color: Color(0xFFE5C158)),
+              child: CircularProgressIndicator(color: Aya.gold),
             )
           else if (_searchQuery.isNotEmpty && _filteredReciters().isEmpty)
             Expanded(
               child: Center(
                 child: Text(
                   isAr ? "لا توجد نتائج" : "No results",
-                  style: TextStyle(color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4)),
+                  style: TextStyle(color: Aya.textTertiary),
                 ),
               ),
             )
@@ -1335,7 +1323,7 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
-                              color: Color(0xFFE5C158),
+                              color: Aya.gold,
                             ),
                           ),
                         ),
@@ -1343,12 +1331,12 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
                         margin: const EdgeInsets.only(bottom: 10),
                     decoration: BoxDecoration(
                       color: isActive
-                          ? const Color(0xFFE5C158).withValues(alpha: 0.08)
+                          ? Aya.gold.withValues(alpha: 0.08)
                           : theme.cardColor,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: isActive
-                            ? const Color(0xFFE5C158).withValues(alpha: 0.5)
+                            ? Aya.gold.withValues(alpha: 0.5)
                             : theme.dividerColor.withValues(alpha: 0.15),
                         width: isActive ? 1.5 : 1,
                       ),
@@ -1364,13 +1352,13 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
                             radius: 18,
                             backgroundColor: isFull
                                 ? Colors.green.withValues(alpha: 0.15)
-                                : const Color(0xFFE5C158).withValues(alpha: 0.1),
+                                : Aya.gold.withValues(alpha: 0.1),
                             child: Icon(
                               isFull ? Icons.check_circle : Icons.person,
                               size: 18,
                               color: isFull
                                   ? Colors.green
-                                  : const Color(0xFFE5C158),
+                                  : Aya.gold,
                             ),
                           ),
                           title: Text(
@@ -1388,8 +1376,7 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
                                 rQuraa,
                                 style: TextStyle(
                                   fontSize: 11,
-                                  color: theme.textTheme.bodyMedium?.color
-                                      ?.withValues(alpha: 0.7),
+                                  color: Aya.textSecondary,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -1410,8 +1397,7 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
                                       ? Colors.green
                                       : count > 0
                                       ? Colors.orange
-                                      : theme.textTheme.bodyMedium?.color
-                                            ?.withValues(alpha: 0.45),
+                                      : Aya.textSecondary,
                                 ),
                               ),
                             ],
@@ -1450,10 +1436,8 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
                               child: LinearProgressIndicator(
                                 value: progress,
                                 minHeight: 4,
-                                backgroundColor: const Color(
-                                  0xFFE5C158,
-                                ).withValues(alpha: 0.15),
-                                color: const Color(0xFFE5C158),
+                                backgroundColor: Aya.gold.withValues(alpha: 0.15),
+                                color: Aya.gold,
                               ),
                             ),
                           ),

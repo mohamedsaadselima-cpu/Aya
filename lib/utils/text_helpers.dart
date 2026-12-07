@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/translation_service.dart';
+import '../theme/aya_design.dart';
 export 'arabic_normalizer.dart';
 
 /// Format a "HH:mm (TZ)" prayer-time string to 12h or 24h display.
@@ -41,7 +42,7 @@ List<InlineSpan> parseMarkedSpans(
   String text, {
   required TextStyle baseStyle,
   TextStyle? highlightStyle,
-  Color highlightColor = const Color(0xFFE5C158),
+  Color highlightColor = Aya.gold,
 }) {
   if (!text.contains('<mark>')) {
     return [TextSpan(text: text, style: baseStyle)];

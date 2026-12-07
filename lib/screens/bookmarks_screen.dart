@@ -4,6 +4,7 @@ import '../services/storage_service.dart';
 import '../services/translation_service.dart';
 import '../services/api_service.dart';
 import 'surah_reader/surah_pager_screen.dart';
+import '../theme/aya_design.dart';
 
 class BookmarksScreen extends StatefulWidget {
   final StorageService storage;
@@ -136,15 +137,11 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
         return Card(
           margin: const EdgeInsets.only(bottom: 12),
           color: theme.cardColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: theme.primaryColor.withValues(alpha: 0.2)),
-          ),
           child: ListTile(
             onTap: () => _navigateToQuranBookmark(sNum, aNum),
             leading: CircleAvatar(
-              backgroundColor: theme.primaryColor.withValues(alpha: 0.2),
-              child: Icon(Icons.menu_book, color: theme.primaryColor, size: 20),
+              backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.2),
+              child: Icon(Icons.menu_book, color: theme.colorScheme.primary, size: 20),
             ),
             title: Text(
               sName,
@@ -190,10 +187,6 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
         return Card(
           margin: const EdgeInsets.only(bottom: 12),
           color: theme.cardColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: theme.primaryColor.withValues(alpha: 0.2)),
-          ),
           child: InkWell(
             borderRadius: BorderRadius.circular(12),
             onTap: () => _navigateToHadithBookmark(b),
@@ -212,7 +205,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                               : '$book · Hadith $number',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: theme.primaryColor,
+                            color: theme.colorScheme.primary,
                             fontSize: 13,
                           ),
                         ),
@@ -245,7 +238,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                       Icon(
                         Icons.open_in_new,
                         size: 12,
-                        color: theme.primaryColor.withValues(alpha: 0.6),
+                        color: theme.colorScheme.primary.withValues(alpha: 0.6),
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -254,7 +247,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                             : 'Tap to go to hadith',
                         style: TextStyle(
                           fontSize: 11,
-                          color: theme.primaryColor.withValues(alpha: 0.6),
+                          color: theme.colorScheme.primary.withValues(alpha: 0.6),
                         ),
                       ),
                     ],
@@ -282,10 +275,9 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
           backgroundColor: theme.appBarTheme.backgroundColor,
           elevation: 0,
           bottom: TabBar(
-            indicatorColor: const Color(0xFFE5C158),
-            labelColor: const Color(0xFFE5C158),
-            unselectedLabelColor: theme.textTheme.bodyMedium?.color
-                ?.withValues(alpha: 0.5),
+            indicatorColor: Aya.gold,
+            labelColor: Aya.gold,
+            unselectedLabelColor: Aya.textTertiary,
             tabs: [
               Tab(
                 text: TranslationService.isArabic ? "القرآن الكريم" : "Quran",

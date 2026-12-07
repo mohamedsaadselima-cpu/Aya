@@ -25,6 +25,7 @@ import 'ramadan_reminders_screen.dart';
 import '../../widgets/settings_section_header.dart';
 import '../../widgets/settings_value_chip.dart';
 import '../../widgets/permission_status_badge.dart';
+import '../../theme/aya_design.dart';
 
 part 'settings_appearance.dart';
 part 'settings_calculations.dart';
@@ -481,7 +482,7 @@ class _SettingsScreenState extends State<SettingsScreen>
           Center(
             child: Column(
               children: [
-                const Icon(Icons.mosque, color: Color(0xFFE5C158), size: 48),
+                const Icon(Icons.mosque, color: Aya.gold, size: 48),
                 const SizedBox(height: 12),
                 Text(
                   TranslationService.t('app_title').toUpperCase(),

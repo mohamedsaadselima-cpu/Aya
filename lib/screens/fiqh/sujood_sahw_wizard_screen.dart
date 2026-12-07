@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../services/translation_service.dart';
+import '../../theme/aya_design.dart';
 
 enum SahwCause { addition, omission, pillarOmission, doubt }
 enum DoubtCertainty { hasPrevailingBelief, completelyUncertain }
@@ -58,10 +59,10 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
               icon: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE5C158).withValues(alpha: 0.15),
+                  color: Aya.gold.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: const Color(0xFFE5C158).withValues(alpha: 0.6),
+                    color: Aya.gold.withValues(alpha: 0.6),
                   ),
                 ),
                 child: Text(
@@ -69,7 +70,7 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFFE5C158),
+                    color: Aya.gold,
                   ),
                 ),
               ),
@@ -94,7 +95,7 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
               padding: const EdgeInsets.all(16.0),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF0F766E), Color(0xFF115E59)],
+                  colors: [Aya.goldMid, Aya.goldMid],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -117,7 +118,7 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
                     ),
                     child: const Icon(
                       Icons.help_outline_rounded,
-                      color: Color(0xFFE5C158),
+                      color: Aya.gold,
                       size: 28,
                     ),
                   ),
@@ -356,7 +357,7 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
                     subtitle,
                     style: TextStyle(
                       fontSize: 12,
-                      color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
+                      color: Aya.textSecondary,
                     ),
                   ),
                 ],
@@ -389,12 +390,12 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFFE5C158),
+          color: Aya.gold,
           width: 2,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFE5C158).withValues(alpha: 0.15),
+            color: Aya.gold.withValues(alpha: 0.15),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -409,8 +410,8 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: isBeforeSalam
-                    ? [const Color(0xFFD97706), const Color(0xFFB45309)]
-                    : [const Color(0xFF0F766E), const Color(0xFF115E59)],
+                    ? [Aya.goldDim, Aya.goldDim]
+                    : [Aya.goldMid, Aya.goldMid],
               ),
               borderRadius: BorderRadius.circular(12),
             ),
@@ -469,7 +470,7 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
               children: [
                 const Icon(
                   Icons.auto_stories,
-                  color: Color(0xFFE5C158),
+                  color: Aya.gold,
                   size: 22,
                 ),
                 const SizedBox(width: 10),
@@ -492,7 +493,7 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
+              color: Aya.textSecondary,
             ),
           ),
           const SizedBox(height: 4),
@@ -501,7 +502,7 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
             style: const TextStyle(
               fontSize: 12,
               fontStyle: FontStyle.italic,
-              color: Color(0xFFE5C158),
+              color: Aya.gold,
               height: 1.4,
             ),
           ),

@@ -7,6 +7,7 @@ import '../services/offline_prayer_service.dart';
 import '../models/prayer_models.dart';
 import '../services/translation_service.dart';
 import '../services/prayer_tracker_stats_service.dart';
+import '../theme/aya_design.dart';
 
 class PrayerTrackerScreen extends StatefulWidget {
   const PrayerTrackerScreen({super.key});
@@ -340,9 +341,9 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
         backgroundColor: Colors.transparent,
         bottom: TabBar(
           controller: _tabController,
-          indicatorColor: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
+          indicatorColor: Aya.textTertiary,
           indicatorWeight: 2,
-          labelColor: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
+          labelColor: Aya.textTertiary,
           unselectedLabelColor: theme.textTheme.bodyMedium?.color?.withValues(alpha: 
             0.5,
           ),
@@ -450,8 +451,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: theme.textTheme.bodyMedium?.color
-                                ?.withValues(alpha: 0.4),
+                            color: Aya.textTertiary,
                           ),
                         ),
                       ),
@@ -491,7 +491,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
               final isSelected = _formatDate(_selectedDate) == dateStr;
               final isToday = _formatDate(DateTime.now()) == dateStr;
 
-              Color completeColor = theme.primaryColor;
+              Color completeColor = theme.colorScheme.primary;
               Color incompleteColor = theme.dividerColor.withValues(alpha: 0.1);
 
               return GestureDetector(
@@ -527,7 +527,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                               ? FontWeight.bold
                               : FontWeight.normal,
                           color: isToday && !isSelected
-                              ? theme.primaryColor
+                              ? theme.colorScheme.primary
                               : theme.textTheme.bodyLarge?.color,
                         ),
                       ),
@@ -582,7 +582,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                   letterSpacing: 1.2,
                   color: isToday
                       ? theme.textTheme.bodyLarge?.color
-                      : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
+                      : Aya.textSecondary,
                 ),
               ),
               if (isToday) ...[
@@ -593,7 +593,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
+                    color: Aya.textTertiary,
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -616,7 +616,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     side: BorderSide(
-                      color: theme.primaryColor.withValues(alpha: 0.5),
+                      color: theme.colorScheme.primary.withValues(alpha: 0.5),
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -631,7 +631,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
-                      color: theme.primaryColor,
+                      color: theme.colorScheme.primary,
                     ),
                   ),
                 ),
@@ -704,8 +704,8 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
               isCompleted ? Icons.check : Icons.circle_outlined,
               size: 20,
               color: isCompleted
-                  ? theme.primaryColor
-                  : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.2),
+                  ? theme.colorScheme.primary
+                  : Aya.textSecondary,
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -715,11 +715,10 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                   fontSize: 16,
                   fontWeight: isCompleted ? FontWeight.bold : FontWeight.normal,
                   color: isCompleted
-                      ? theme.primaryColor
-                      : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
+                      ? theme.colorScheme.primary
+                      : Aya.textTertiary,
                   decoration: null,
-                  decorationColor: theme.textTheme.bodyMedium?.color
-                      ?.withValues(alpha: 0.4),
+                  decorationColor: Aya.textTertiary,
                 ),
               ),
             ),
@@ -729,7 +728,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.3),
+                  color: Aya.textSecondary,
                 ),
               ),
           ],
@@ -852,7 +851,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                         child: CustomPaint(
                           painter: PrayerPiePainter(
                             prayers: prayersDone,
-                            completeColor: theme.primaryColor,
+                            completeColor: theme.colorScheme.primary,
                             incompleteColor: theme.dividerColor.withValues(alpha: 
                               0.1,
                             ),
@@ -904,15 +903,15 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           margin: const EdgeInsets.only(bottom: 24),
           decoration: BoxDecoration(
-            color: const Color(0xFFE5C158).withValues(alpha: 0.12),
+            color: Aya.gold.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: const Color(0xFFE5C158).withValues(alpha: 0.35),
+              color: Aya.gold.withValues(alpha: 0.35),
             ),
           ),
           child: Row(
             children: [
-              const Icon(Icons.local_fire_department, color: Color(0xFFE5C158), size: 28),
+              const Icon(Icons.local_fire_department, color: Aya.gold, size: 28),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -923,7 +922,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
+                        color: Aya.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -934,7 +933,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFFE5C158),
+                        color: Aya.gold,
                       ),
                     ),
                   ],
@@ -948,17 +947,17 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
             padding: const EdgeInsets.all(16),
             margin: const EdgeInsets.only(bottom: 24),
             decoration: BoxDecoration(
-              color: theme.primaryColor.withValues(alpha: 0.08),
+              color: theme.colorScheme.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: theme.primaryColor.withValues(alpha: 0.2),
+                color: theme.colorScheme.primary.withValues(alpha: 0.2),
               ),
             ),
             child: Row(
               children: [
                 Icon(
                   Icons.info_outline_rounded,
-                  color: theme.primaryColor,
+                  color: theme.colorScheme.primary,
                   size: 20,
                 ),
                 const SizedBox(width: 12),
@@ -970,7 +969,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.4,
-                      color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.8),
+                      color: Aya.textSecondary,
                     ),
                   ),
                 ),
@@ -1015,8 +1014,8 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
     final prayedPct = total > 0 ? (prayed / total).clamp(0.0, 1.0) : 0.0;
 
     final isDark = theme.brightness == Brightness.dark;
-    final successColor = isDark ? const Color(0xFF4ADE80) : const Color(0xFF16A34A);
-    final errorColor = isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626);
+    final successColor = isDark ? Aya.goldMid : Aya.goldMid;
+    final errorColor = isDark ? Aya.danger : Aya.danger;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1031,7 +1030,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 1.5,
-                color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
+                color: Aya.textSecondary,
               ),
             ),
             Text(
@@ -1049,9 +1048,9 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
           borderRadius: BorderRadius.circular(2),
           child: LinearProgressIndicator(
             value: prayedPct,
-            backgroundColor: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.1),
+            backgroundColor: Aya.textSecondary,
             valueColor: AlwaysStoppedAnimation<Color>(
-              theme.primaryColor,
+              theme.colorScheme.primary,
             ),
             minHeight: 4,
           ),
@@ -1104,7 +1103,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
         Text(
           label.toUpperCase(),
           style: TextStyle(
-            color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.5),
+            color: Aya.textTertiary,
             fontSize: 10,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.0,

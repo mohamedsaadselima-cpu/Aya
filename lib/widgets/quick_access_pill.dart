@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/translation_service.dart';
+import '../theme/aya_design.dart';
 
 class QuickAccessPill extends StatelessWidget {
   final ThemeData theme;
@@ -37,10 +38,10 @@ class QuickAccessPill extends StatelessWidget {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE5C158).withValues(alpha: 0.12),
+                  color: Aya.gold.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(icon, color: const Color(0xFFE5C158), size: 20),
+                child: Icon(icon, color: Aya.gold, size: 20),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -74,7 +75,7 @@ class QuickAccessPill extends StatelessWidget {
                     ? Icons.chevron_left
                     : Icons.chevron_right,
                 size: 16,
-                color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
+                color: Aya.textTertiary,
               ),
             ],
           ),

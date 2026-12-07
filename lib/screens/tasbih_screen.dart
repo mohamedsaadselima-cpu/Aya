@@ -311,7 +311,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                 ? "إعادة تعيين العداد؟"
                 : "Reset Counter?",
             style: const TextStyle(
-              color: Color(0xFFE5C158),
+              color: Aya.gold,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -670,7 +670,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                                     avatar: const Icon(
                                       Icons.add,
                                       size: 16,
-                                      color: Color(0xFFE5C158),
+                                      color: Aya.gold,
                                     ),
                                     label: Text(TranslationService.t('custom')),
                                     backgroundColor: theme.cardColor,
@@ -693,15 +693,13 @@ class _TasbihScreenState extends State<TasbihScreen>
                                       ? null
                                       : () => _deleteCustomDhikr(preset),
                                   child: ChoiceChip(
-                                  selectedColor: const Color(
-                                    0xFFE5C158,
-                                  ).withValues(alpha: 0.2),
+                                  selectedColor: Aya.gold.withValues(alpha: 0.2),
                                   disabledColor: theme.cardColor,
                                   label: Text(
                                     preset['name'],
                                     style: TextStyle(
                                       color: isSelected
-                                          ? const Color(0xFFE5C158)
+                                          ? Aya.gold
                                           : theme.textTheme.bodyMedium?.color,
                                       fontWeight: isSelected
                                           ? FontWeight.bold
@@ -767,7 +765,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                                 style: const TextStyle(
                                   fontFamily: 'Amiri',
                                   fontSize: 26,
-                                  color: Color(0xFFE5C158),
+                                  color: Aya.gold,
                                   fontWeight: FontWeight.bold,
                                 ),
                                 textAlign: TextAlign.center,
@@ -777,8 +775,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                                 _translationText,
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: theme.textTheme.bodyMedium?.color
-                                      ?.withValues(alpha: 0.6),
+                                  color: Aya.textSecondary,
                                 ),
                                 textAlign: TextAlign.center,
                                 softWrap: true,
@@ -870,8 +867,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                                           Colors.white)
                                       .withValues(alpha: 0.24),
                             ),
-                            foregroundColor: theme.textTheme.bodyMedium?.color
-                                ?.withValues(alpha: 0.7),
+                            foregroundColor: Aya.textSecondary,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 24,
                               vertical: 12,

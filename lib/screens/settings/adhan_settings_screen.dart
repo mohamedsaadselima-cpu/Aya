@@ -9,6 +9,7 @@ import '../../services/offline_prayer_service.dart';
 import '../../services/api_service.dart';
 import '../../models/prayer_models.dart';
 import '../../core/adhan_native_controller.dart';
+import '../../theme/aya_design.dart';
 
 class AdhanSettingsScreen extends StatefulWidget {
   const AdhanSettingsScreen({super.key});
@@ -1145,7 +1146,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
               : '${_getModeLabel(currentMode, isAr)} • Pre: ${currentOffset}m${earlyEnabled ? ' • Early: ${earlyMins}m' : ''}${iqamahEnabled ? ' • Iqamah: ${iqamahMins}m' : ''}',
           style: TextStyle(
             fontSize: 12.5,
-            color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
+            color: Aya.textSecondary,
           ),
         ),
         children: [
@@ -1470,8 +1471,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                               : 'Additional wake-up alert before adhan',
                           style: TextStyle(
                             fontSize: 11.5,
-                            color: theme.textTheme.bodyMedium?.color
-                                ?.withValues(alpha: 0.6),
+                            color: Aya.textSecondary,
                           ),
                         ),
                         value: earlyEnabled,
@@ -1574,8 +1574,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                               : 'Alert after adhan for iqamah and prayer performance',
                           style: TextStyle(
                             fontSize: 11.5,
-                            color: theme.textTheme.bodyMedium?.color
-                                ?.withValues(alpha: 0.6),
+                            color: Aya.textSecondary,
                           ),
                         ),
                         value: iqamahEnabled,

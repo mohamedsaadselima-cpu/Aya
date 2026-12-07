@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../models/fiqh_model.dart';
 import '../../services/storage_service.dart';
 import '../../services/translation_service.dart';
+import '../../theme/aya_design.dart';
 
 class FiqhTopicDetailScreen extends StatefulWidget {
   final FiqhTopic topic;
@@ -81,10 +82,10 @@ $sectionsText
               icon: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE5C158).withValues(alpha: 0.15),
+                  color: Aya.gold.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: const Color(0xFFE5C158).withValues(alpha: 0.6),
+                    color: Aya.gold.withValues(alpha: 0.6),
                   ),
                 ),
                 child: Text(
@@ -92,7 +93,7 @@ $sectionsText
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFFE5C158),
+                    color: Aya.gold,
                   ),
                 ),
               ),
@@ -118,7 +119,7 @@ $sectionsText
                   color: theme.cardColor,
                   borderRadius: BorderRadius.circular(16.0),
                   border: Border.all(
-                    color: const Color(0xFFE5C158).withValues(alpha: 0.6),
+                    color: Aya.gold.withValues(alpha: 0.6),
                     width: 1.5,
                   ),
                   boxShadow: [
@@ -138,7 +139,7 @@ $sectionsText
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE5C158).withValues(alpha: 0.2),
+                            color: Aya.gold.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Row(
@@ -147,7 +148,7 @@ $sectionsText
                               const Icon(
                                 Icons.access_time_rounded,
                                 size: 14,
-                                color: Color(0xFFE5C158),
+                                color: Aya.gold,
                               ),
                               const SizedBox(width: 4),
                               Text(
@@ -157,7 +158,7 @@ $sectionsText
                                 style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFFE5C158),
+                                  color: Aya.gold,
                                 ),
                               ),
                             ],
@@ -191,7 +192,7 @@ $sectionsText
                   style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFFE5C158),
+                    color: Aya.gold,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -251,7 +252,7 @@ $sectionsText
               style: TextStyle(
                 fontSize: 14,
                 height: 1.5,
-                color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.9),
+                color: Aya.textPrimary,
               ),
             ),
           ],
@@ -268,7 +269,7 @@ $sectionsText
                       width: 6,
                       height: 6,
                       decoration: const BoxDecoration(
-                        color: Color(0xFFE5C158),
+                        color: Aya.gold,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -298,11 +299,11 @@ $sectionsText
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: isQuran
-            ? const Color(0xFF0F766E).withValues(alpha: 0.1)
-            : const Color(0xFFE5C158).withValues(alpha: 0.08),
+            ? Aya.goldMid.withValues(alpha: 0.1)
+            : Aya.gold.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isQuran ? const Color(0xFF0F766E) : const Color(0xFFE5C158),
+          color: isQuran ? Aya.goldMid : Aya.gold,
           width: 1,
         ),
       ),
@@ -314,7 +315,7 @@ $sectionsText
               Icon(
                 isQuran ? Icons.menu_book_rounded : Icons.format_quote_rounded,
                 size: 18,
-                color: isQuran ? const Color(0xFF0F766E) : const Color(0xFFE5C158),
+                color: isQuran ? Aya.goldMid : Aya.gold,
               ),
               const SizedBox(width: 6),
               Text(
@@ -324,7 +325,7 @@ $sectionsText
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: isQuran ? const Color(0xFF0F766E) : const Color(0xFFE5C158),
+                  color: isQuran ? Aya.goldMid : Aya.gold,
                 ),
               ),
               const Spacer(),
@@ -377,7 +378,7 @@ $sectionsText
               style: TextStyle(
                 fontSize: 13,
                 height: 1.5,
-                color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.85),
+                color: Aya.textSecondary,
               ),
             ),
           ],

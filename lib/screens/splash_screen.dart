@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../services/storage_service.dart';
@@ -5,6 +6,7 @@ import '../services/translation_service.dart';
 import 'welcome_screen.dart';
 import 'main_scaffold.dart';
 import '../widgets/islamic_logo_painter.dart';
+import '../theme/aya_design.dart';
 
 class SplashScreen extends StatefulWidget {
   final StorageService storage;
@@ -67,6 +69,17 @@ class _SplashScreenState extends State<SplashScreen>
     });
     _controller.forward();
 
+    // Nothing may hold the splash: the intro hands over on its own even if a
+    // preference write or any other future stalls.
+    Future<void>.delayed(
+      _introDuration + const Duration(milliseconds: 700),
+      () {
+        if (!mounted) return;
+        _ready = true;
+        _leaveSplash();
+      },
+    );
+
     _prepare();
   }
 
@@ -82,7 +95,14 @@ class _SplashScreenState extends State<SplashScreen>
         // Auto-detect language
         final locale = Platform.localeName.toLowerCase();
         final detectedLang = locale.startsWith('ar') ? 'ar' : 'en';
-        await widget.storage.setString('lang_code', detectedLang);
+        // Fire and forget: the language is applied in memory on the next line
+        // and the write is read back from prefs later, so it must never gate
+        // the handoff.
+        unawaited(
+          widget.storage
+              .setString('lang_code', detectedLang)
+              .catchError((Object _) => false),
+        );
         TranslationService.setLanguage(detectedLang);
         widget.onThemeChanged(); // Update main directionality instantly
       }
@@ -168,7 +188,7 @@ class _SplashScreenState extends State<SplashScreen>
                             size: const Size(242, 456),
                             painter: IslamicLogoPainter(
                               animationValue: _controller.value,
-                              color: const Color(0xFFE5C158),
+                              color: Aya.gold,
                             ),
                           );
                         },

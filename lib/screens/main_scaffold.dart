@@ -363,7 +363,6 @@ class _MainScaffoldState extends State<MainScaffold>
                         : kBottomNavigationBarHeight +
                               MediaQuery.of(context).padding.bottom +
                               8.0,
-                    isDark: isDark,
                     theme: theme,
                   ),
               ],

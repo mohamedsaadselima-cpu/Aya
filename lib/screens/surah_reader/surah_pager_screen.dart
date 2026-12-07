@@ -8,6 +8,7 @@ import '../../services/audio_manager.dart';
 import '../../models/offline_surahs.dart';
 import '../tajweed_guide_screen.dart';
 import 'surah_reader_screen.dart';
+import '../../theme/aya_design.dart';
 
 class SurahPagerScreen extends StatefulWidget {
   final Surah initialSurah;
@@ -167,7 +168,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
               icon: Icon(
                 isHifz ? Icons.school : Icons.school_outlined,
                 color: isHifz
-                    ? const Color(0xFFE5C158)
+                    ? Aya.gold
                     : (theme.appBarTheme.iconTheme?.color ?? Colors.white).withValues(alpha: 0.8),
               ),
               onPressed: () {
@@ -179,7 +180,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
           IconButton(
             icon: const Icon(
               Icons.auto_stories,
-              color: Color(0xFFE5C158),
+              color: Aya.gold,
             ),
             onPressed: () {
               Navigator.push(
@@ -206,34 +207,34 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
               PopupMenuItem(
                 value: 'continuous',
                 child: Row(children: [
-                  Icon(Icons.menu_book, color: _readingMode == 'continuous' ? const Color(0xFFE5C158) : Theme.of(context).disabledColor),
+                  Icon(Icons.menu_book, color: _readingMode == 'continuous' ? Aya.gold : Theme.of(context).disabledColor),
                   const SizedBox(width: 8),
-                  Text(TranslationService.isArabic ? "المصحف المتصل" : "Continuous", style: TextStyle(color: _readingMode == 'continuous' ? const Color(0xFFE5C158) : null, fontWeight: _readingMode == 'continuous' ? FontWeight.bold : null)),
+                  Text(TranslationService.isArabic ? "المصحف المتصل" : "Continuous", style: TextStyle(color: _readingMode == 'continuous' ? Aya.gold : null, fontWeight: _readingMode == 'continuous' ? FontWeight.bold : null)),
                 ]),
               ),
 
               PopupMenuItem(
                 value: 'arabic_only',
                 child: Row(children: [
-                  Icon(Icons.text_format, color: _readingMode == 'arabic_only' ? const Color(0xFFE5C158) : Theme.of(context).disabledColor),
+                  Icon(Icons.text_format, color: _readingMode == 'arabic_only' ? Aya.gold : Theme.of(context).disabledColor),
                   const SizedBox(width: 8),
-                  Text(TranslationService.isArabic ? "العربية فقط" : "Arabic Only", style: TextStyle(color: _readingMode == 'arabic_only' ? const Color(0xFFE5C158) : null, fontWeight: _readingMode == 'arabic_only' ? FontWeight.bold : null)),
+                  Text(TranslationService.isArabic ? "العربية فقط" : "Arabic Only", style: TextStyle(color: _readingMode == 'arabic_only' ? Aya.gold : null, fontWeight: _readingMode == 'arabic_only' ? FontWeight.bold : null)),
                 ]),
               ),
               PopupMenuItem(
                 value: 'translation',
                 child: Row(children: [
-                  Icon(Icons.translate, color: _readingMode == 'translation' ? const Color(0xFFE5C158) : Theme.of(context).disabledColor),
+                  Icon(Icons.translate, color: _readingMode == 'translation' ? Aya.gold : Theme.of(context).disabledColor),
                   const SizedBox(width: 8),
-                  Text(TranslationService.isArabic ? "الترجمة" : "Translation", style: TextStyle(color: _readingMode == 'translation' ? const Color(0xFFE5C158) : null, fontWeight: _readingMode == 'translation' ? FontWeight.bold : null)),
+                  Text(TranslationService.isArabic ? "الترجمة" : "Translation", style: TextStyle(color: _readingMode == 'translation' ? Aya.gold : null, fontWeight: _readingMode == 'translation' ? FontWeight.bold : null)),
                 ]),
               ),
               PopupMenuItem(
                 value: 'tafseer',
                 child: Row(children: [
-                  Icon(Icons.info_outline, color: _readingMode == 'tafseer' ? const Color(0xFFE5C158) : Theme.of(context).disabledColor),
+                  Icon(Icons.info_outline, color: _readingMode == 'tafseer' ? Aya.gold : Theme.of(context).disabledColor),
                   const SizedBox(width: 8),
-                  Text(TranslationService.isArabic ? "التفسير" : "Tafsir", style: TextStyle(color: _readingMode == 'tafseer' ? const Color(0xFFE5C158) : null, fontWeight: _readingMode == 'tafseer' ? FontWeight.bold : null)),
+                  Text(TranslationService.isArabic ? "التفسير" : "Tafsir", style: TextStyle(color: _readingMode == 'tafseer' ? Aya.gold : null, fontWeight: _readingMode == 'tafseer' ? FontWeight.bold : null)),
                 ]),
               ),
             ],
@@ -354,7 +355,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                       color: Colors.black.withValues(alpha: 0.85),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: const Color(0xFFE5C158),
+                        color: Aya.gold,
                         width: 1.2,
                       ),
                       boxShadow: [
@@ -368,7 +369,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                     child: Text(
                       "${(_fontSizeMultiplier * 100).toInt()}%",
                       style: const TextStyle(
-                        color: Color(0xFFE5C158),
+                        color: Aya.gold,
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
                       ),
@@ -429,21 +430,21 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                       return Container(
                         decoration: BoxDecoration(
                           color: isTajweed
-                              ? const Color(0xFFE5C158).withValues(alpha: 0.12)
+                              ? Aya.gold.withValues(alpha: 0.12)
                               : theme.dividerColor.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: isTajweed
-                                ? const Color(0xFFE5C158).withValues(alpha: 0.4)
+                                ? Aya.gold.withValues(alpha: 0.4)
                                 : theme.dividerColor,
                           ),
                         ),
                         child: SwitchListTile(
                           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                          activeColor: const Color(0xFFE5C158),
+                          activeColor: Aya.gold,
                           secondary: Icon(
                             Icons.palette_outlined,
-                            color: isTajweed ? const Color(0xFFE5C158) : theme.disabledColor,
+                            color: isTajweed ? Aya.gold : theme.disabledColor,
                           ),
                           title: Text(
                             TranslationService.isArabic ? 'تلوين أحكام التجويد' : 'Color Tajweed Highlights',
@@ -453,7 +454,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                             TranslationService.isArabic
                                 ? 'تلوين أحرف التجويد (غنة، قلقلة، مد...)'
                                 : 'Highlight Ghunnah, Qalqalah, Madd…',
-                            style: TextStyle(fontSize: 11, color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.6)),
+                            style: TextStyle(fontSize: 11, color: Aya.textSecondary),
                           ),
                           value: isTajweed,
                           onChanged: (val) {
@@ -466,8 +467,8 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                   ),
                   const SizedBox(height: 20),
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text(TranslationService.isArabic ? 'الرواية' : "Qira'ah", style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.8))),
-                    SizedBox(width: 170, child: DropdownButton<String>(isExpanded: true, value: _quranScriptType, dropdownColor: theme.cardColor, underline: const SizedBox(), icon: const Icon(Icons.arrow_drop_down, color: Color(0xFFE5C158)),
+                    Text(TranslationService.isArabic ? 'الرواية' : "Qira'ah", style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Aya.textSecondary)),
+                    SizedBox(width: 170, child: DropdownButton<String>(isExpanded: true, value: _quranScriptType, dropdownColor: theme.cardColor, underline: const SizedBox(), icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
                       items: ['hafs','warsh','qaloon','shuba','duri','susi','bazzi','qunbul'].map((v) {
                         final labels = {'hafs': ['حفص عن عاصم', "Hafs A'n Assem"], 'warsh': ['ورش عن نافع', "Warsh A'n Nafi'"], 'qaloon': ['قالون عن نافع', "Qalun A'n Nafi'"], 'shuba': ['شعبة عن عاصم', "Shuba A'n Assem"], 'duri': ['الدوري عن أبي عمرو', "Al-Duri A'n Abi Amr"], 'susi': ['السوسي عن أبي عمرو', "As-Susi A'n Abi Amr"], 'bazzi': ['البزي عن ابن كثير', "Al-Bazzi A'n Ibn Katheer"], 'qunbul': ['قنبل عن ابن كثير', "Qunbul A'n Ibn Katheer"]};
                         return DropdownMenuItem(value: v, child: Text(labels[v]![TranslationService.isArabic ? 0 : 1], overflow: TextOverflow.ellipsis));
@@ -503,13 +504,13 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                   ]),
                   const SizedBox(height: 16),
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text(TranslationService.isArabic ? 'القارئ' : 'Reciter', style: TextStyle(fontWeight: FontWeight.bold, color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.8))),
+                    Text(TranslationService.isArabic ? 'القارئ' : 'Reciter', style: TextStyle(fontWeight: FontWeight.bold, color: Aya.textSecondary)),
                     loadingReciters
-                        ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFE5C158)))
+                        ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Aya.gold))
                         : _quranScriptType == 'hafs'
                         ? SizedBox(width: 170, child: DropdownButton<String>(isExpanded: true,
                             value: availableReciters.any((r) => r.id == storedReciter) ? storedReciter : 'ar.alafasy',
-                            dropdownColor: theme.cardColor, underline: const SizedBox(), icon: const Icon(Icons.arrow_drop_down, color: Color(0xFFE5C158)),
+                            dropdownColor: theme.cardColor, underline: const SizedBox(), icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
                             items: (List.from(availableReciters)..sort((a, b) => TranslationService.isArabic ? a.nameAr.compareTo(b.nameAr) : a.nameEn.compareTo(b.nameEn)))
                                 .map<DropdownMenuItem<String>>((r) => DropdownMenuItem(value: r.id, child: Text(TranslationService.isArabic ? r.nameAr : r.nameEn, overflow: TextOverflow.ellipsis))).toList(),
                             onChanged: (v) { if (v != null) { storedReciter = v; _saveReciter(v); setModalState(() {}); } },
@@ -520,7 +521,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                               final sc = storedReciter.substring(16);
                               return dynamicReciters.any((r) => (r['moshaf'] as List).isNotEmpty && (r['moshaf'][0]['server'] as String) == sc) ? sc : null;
                             })(),
-                            dropdownColor: theme.cardColor, underline: const SizedBox(), icon: const Icon(Icons.arrow_drop_down, color: Color(0xFFE5C158)),
+                            dropdownColor: theme.cardColor, underline: const SizedBox(), icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
                             items: (dynamicReciters.where((r) => (r['moshaf'] as List).isNotEmpty).toList()
                               ..sort((a, b) => (a['name'] as String).compareTo(b['name'] as String)))
                               .map((r) => DropdownMenuItem<String>(value: (r['moshaf'][0]['server'] as String), child: Text(r['name'] as String, overflow: TextOverflow.ellipsis))).toList(),
@@ -533,7 +534,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                       TranslationService.isArabic ? 'ترجمة القرآن' : 'Translation',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.8),
+                        color: Aya.textSecondary,
                       ),
                     ),
                     SizedBox(
@@ -545,7 +546,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                             : 'en.sahih',
                         dropdownColor: theme.cardColor,
                         underline: const SizedBox(),
-                        icon: const Icon(Icons.arrow_drop_down, color: Color(0xFFE5C158)),
+                        icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
                         items: availableTranslations.map((t) {
                           return DropdownMenuItem(
                             value: t.identifier,
@@ -574,7 +575,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                       TranslationService.isArabic ? 'التفسير الافتراضي' : 'Default Tafsir',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.8),
+                        color: Aya.textSecondary,
                       ),
                     ),
                     SizedBox(
@@ -586,7 +587,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                             : 'ar.muyassar',
                         dropdownColor: theme.cardColor,
                         underline: const SizedBox(),
-                        icon: const Icon(Icons.arrow_drop_down, color: Color(0xFFE5C158)),
+                        icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
                         items: availableTafsirs.map((t) {
                           return DropdownMenuItem(
                             value: t.identifier,
@@ -611,7 +612,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                       TranslationService.t('quran_font'),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.8),
+                        color: Aya.textSecondary,
                       ),
                     ),
                     SizedBox(
@@ -623,7 +624,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                             : 'font-amiri',
                         dropdownColor: theme.cardColor,
                         underline: const SizedBox(),
-                        icon: const Icon(Icons.arrow_drop_down, color: Color(0xFFE5C158)),
+                        icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
                         items: [
                           DropdownMenuItem(
                             value: 'font-scheherazade',
@@ -648,11 +649,11 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                   ]),
                   const SizedBox(height: 20),
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text(TranslationService.t('arabic_font_size'), style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.8))),
+                    Text(TranslationService.t('arabic_font_size'), style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Aya.textSecondary)),
                     Row(children: [
-                      IconButton(icon: const Icon(Icons.remove_circle_outline, color: Color(0xFFE5C158)), onPressed: () { _changeFontSize(-0.1); setModalState(() {}); }),
+                      IconButton(icon: const Icon(Icons.remove_circle_outline, color: Aya.gold), onPressed: () { _changeFontSize(-0.1); setModalState(() {}); }),
                       Text("${(_fontSizeMultiplier * 100).toInt()}%", style: const TextStyle(fontWeight: FontWeight.bold)),
-                      IconButton(icon: const Icon(Icons.add_circle_outline, color: Color(0xFFE5C158)), onPressed: () { _changeFontSize(0.1); setModalState(() {}); }),
+                      IconButton(icon: const Icon(Icons.add_circle_outline, color: Aya.gold), onPressed: () { _changeFontSize(0.1); setModalState(() {}); }),
                     ]),
                   ]),
                 ],

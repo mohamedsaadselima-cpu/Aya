@@ -55,14 +55,14 @@ extension SurahReaderActions on _SurahReaderScreenState {
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: theme.primaryColor,
+                              color: theme.colorScheme.primary,
                             ),
                           ),
                           Text(
                             isAr ? 'التفاسير المتاحة' : 'Available Tafsirs',
                             style: TextStyle(
                               fontSize: 12,
-                              color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
+                              color: Aya.textSecondary,
                             ),
                           ),
                         ],
@@ -82,7 +82,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                       ChoiceChip(
                         label: Text(isAr ? 'العربية' : 'Arabic'),
                         selected: selectedLang == 'ar',
-                        selectedColor: const Color(0xFFE5C158),
+                        selectedColor: Aya.gold,
                         onSelected: (val) {
                           if (val) sheetSetState(() => selectedLang = 'ar');
                         },
@@ -91,7 +91,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                       ChoiceChip(
                         label: const Text('English'),
                         selected: selectedLang == 'en',
-                        selectedColor: const Color(0xFFE5C158),
+                        selectedColor: Aya.gold,
                         onSelected: (val) {
                           if (val) sheetSetState(() => selectedLang = 'en');
                         },
@@ -150,7 +150,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                             color: theme.cardColor,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: const Color(0xFFE5C158).withValues(alpha: 0.3),
+                              color: Aya.gold.withValues(alpha: 0.3),
                               width: 1,
                             ),
                           ),
@@ -165,16 +165,16 @@ extension SurahReaderActions on _SurahReaderScreenState {
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFE5C158).withValues(alpha: 0.15),
+                                        color: Aya.gold.withValues(alpha: 0.15),
                                         borderRadius: BorderRadius.circular(12),
                                         border: Border.all(
-                                          color: const Color(0xFFE5C158).withValues(alpha: 0.5),
+                                          color: Aya.gold.withValues(alpha: 0.5),
                                         ),
                                       ),
                                       child: Text(
                                         edition.language.toUpperCase(),
                                         style: const TextStyle(
-                                          color: Color(0xFFE5C158),
+                                          color: Aya.gold,
                                           fontSize: 10,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -189,7 +189,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                                         style: TextStyle(
                                           fontSize: 15,
                                           fontWeight: FontWeight.bold,
-                                          color: theme.primaryColor,
+                                          color: theme.colorScheme.primary,
                                         ),
                                       ),
                                     ),
@@ -202,7 +202,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                                       : (isAr ? edition.mufassir : edition.mufassirEn),
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
+                                    color: Aya.textSecondary,
                                   ),
                                 ),
                                 const Divider(height: 16),
@@ -215,7 +215,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                                         height: 20,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2,
-                                          color: Color(0xFFE5C158),
+                                          color: Aya.gold,
                                         ),
                                       ),
                                     ),
@@ -247,10 +247,10 @@ extension SurahReaderActions on _SurahReaderScreenState {
                                             loadedTafsirs.remove(edition.identifier);
                                           });
                                         },
-                                        icon: const Icon(Icons.refresh, size: 16, color: Color(0xFFE5C158)),
+                                        icon: const Icon(Icons.refresh, size: 16, color: Aya.gold),
                                         label: Text(
                                           isAr ? 'إعادة المحاولة' : 'Retry',
-                                          style: const TextStyle(color: Color(0xFFE5C158)),
+                                          style: const TextStyle(color: Aya.gold),
                                         ),
                                       ),
                                     ),
@@ -394,7 +394,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
               ListTile(
                 leading: const Icon(
                   Icons.play_circle_outline,
-                  color: Color(0xFFE5C158),
+                  color: Aya.gold,
                 ),
                 title: Text(TranslationService.t('play_recitation')),
                 onTap: () {
@@ -404,7 +404,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.menu_book, color: Color(0xFFE5C158)),
+                leading: const Icon(Icons.menu_book, color: Aya.gold),
                 title: Text(TranslationService.isArabic ? "التفسير" : "Tafsir"),
                 onTap: () {
                   Navigator.pop(context);
@@ -416,7 +416,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                   _isBookmarked && _bookmarkedAyahNumber == ayah.numberInSurah
                       ? Icons.bookmark
                       : Icons.bookmark_outline,
-                  color: const Color(0xFFE5C158),
+                  color: Aya.gold,
                 ),
                 title: Text(
                   _isBookmarked && _bookmarkedAyahNumber == ayah.numberInSurah
@@ -431,7 +431,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.share, color: Color(0xFFE5C158)),
+                leading: const Icon(Icons.share, color: Aya.gold),
                 title: Text(
                   TranslationService.isArabic ? "مشاركة كنص" : "Share Text",
                 ),
@@ -447,7 +447,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.image_outlined, color: Color(0xFFE5C158)),
+                leading: const Icon(Icons.image_outlined, color: Aya.gold),
                 title: Text(
                   TranslationService.isArabic ? "مشاركة كصورة" : "Share as Image",
                 ),
@@ -457,7 +457,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.copy, color: Color(0xFFE5C158)),
+                leading: const Icon(Icons.copy, color: Aya.gold),
                 title: Text(TranslationService.t('copy_verse')),
                 onTap: () {
                   Navigator.pop(context);
@@ -569,7 +569,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                leading: const Icon(Icons.image_outlined, color: Color(0xFFE5C158)),
+                leading: const Icon(Icons.image_outlined, color: Aya.gold),
                 title: Text(isAr ? "مشاركة كصورة" : "Share as Image"),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -577,7 +577,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.article_outlined, color: Color(0xFFE5C158)),
+                leading: const Icon(Icons.article_outlined, color: Aya.gold),
                 title: Text(isAr ? "مشاركة كنص" : "Share as Text"),
                 onTap: () {
                   Navigator.pop(ctx);

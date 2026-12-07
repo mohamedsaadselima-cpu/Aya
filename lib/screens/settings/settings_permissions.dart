@@ -10,7 +10,7 @@ extension SettingsPermissionsSection on _SettingsScreenState {
       SettingsSectionHeader(
         icon: Icons.health_and_safety_outlined,
         title: isAr ? 'الأذونات واعتمادية التنبيهات' : 'Permissions & Reliability',
-        iconColor: allGranted ? const Color(0xFF15803D) : const Color(0xFFB91C1C),
+        iconColor: allGranted ? Aya.goldMid : Aya.danger,
       ),
 
       // Summary Status Card
@@ -128,7 +128,7 @@ extension SettingsPermissionsSection on _SettingsScreenState {
                 ),
                 _buildDivider(),
                 ListTile(
-                  leading: const Icon(Icons.launch_outlined, color: Color(0xFF15803D)),
+                  leading: const Icon(Icons.launch_outlined, color: Aya.goldMid),
                   title: Text(
                     isAr ? "إعدادات التشغيل التلقائي (OEM)" : "OEM Autostart Settings",
                   ),
@@ -165,7 +165,7 @@ extension SettingsPermissionsSection on _SettingsScreenState {
     required VoidCallback onTap,
   }) {
     return ListTile(
-      leading: Icon(icon, color: isGranted ? const Color(0xFF15803D) : Colors.amber.shade800),
+      leading: Icon(icon, color: isGranted ? Aya.goldMid : Colors.amber.shade800),
       title: Text(title),
       subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
       trailing: PermissionStatusBadge(

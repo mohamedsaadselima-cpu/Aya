@@ -7,6 +7,7 @@ import '../services/translation_service.dart';
 import '../theme/app_colors.dart';
 import 'full_book_reader_screen.dart';
 import 'sirah_screen.dart';
+import '../theme/aya_design.dart';
 
 class ProphetsStoriesScreen extends StatefulWidget {
   final StorageService storage;
@@ -163,10 +164,10 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
               gradient: LinearGradient(
                 colors: isDark
                     ? [
-                        const Color(0xFF0F766E).withAlpha(100),
-                        const Color(0xFF1E293B),
+                        Aya.goldMid.withAlpha(100),
+                        Aya.panelTop,
                       ]
-                    : [const Color(0xFF0F766E), const Color(0xFF115E59)],
+                    : [Aya.goldMid, Aya.goldMid],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -280,7 +281,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                 filled: true,
                 fillColor: isDark
                     ? theme.colorScheme.surfaceContainerHighest.withAlpha(100)
-                    : const Color(0xFFF1F5F9),
+                    : Aya.textPrimary,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 12,
@@ -530,7 +531,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                                             ? 'ابن كثير (${story.bookEndPage! - story.bookStartPage! + 1} ص)'
                                                             : 'Ibn Kathir (${story.bookEndPage! - story.bookStartPage! + 1}p)'),
                                                     style: const TextStyle(
-                                                      color: Color(0xFFB45309),
+                                                      color: Aya.goldDim,
                                                       fontSize: 11,
                                                       fontWeight: FontWeight.bold,
                                                     ),
@@ -712,7 +713,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                     ? 'ابن كثير (١٧ ص)'
                                     : 'Ibn Kathir (2p)',
                                 style: const TextStyle(
-                                  color: Color(0xFFB45309),
+                                  color: Aya.goldDim,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                 ),

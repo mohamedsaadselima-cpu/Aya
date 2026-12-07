@@ -7,8 +7,8 @@ extension HadithScreenUi on _HadithScreenState {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: Theme.of(context).brightness == Brightness.dark
-              ? [const Color(0xFF042F1A), const Color(0xFF02170D)]
-              : [const Color(0xFF0D9488), const Color(0xFF115E59)],
+              ? [Aya.panelBottom, Aya.ground]
+              : [Aya.goldMid, Aya.goldMid],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -38,7 +38,7 @@ extension HadithScreenUi on _HadithScreenState {
                 ),
                 child: const Icon(
                   Icons.import_contacts,
-                  color: Color(0xFFE5C158),
+                  color: Aya.gold,
                   size: 20,
                 ),
               ),
@@ -61,7 +61,7 @@ extension HadithScreenUi on _HadithScreenState {
                                 : b.nameEn,
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFFE5C158),
+                              color: Aya.gold,
                               fontSize: 15,
                             ),
                           ),
@@ -70,7 +70,7 @@ extension HadithScreenUi on _HadithScreenState {
                     },
                     icon: const Icon(
                       Icons.keyboard_arrow_down,
-                      color: Color(0xFFE5C158),
+                      color: Aya.gold,
                     ),
                     items: _filteredBooks.map((b) {
                       return DropdownMenuItem<HadithBook>(
@@ -81,7 +81,7 @@ extension HadithScreenUi on _HadithScreenState {
                               : b.nameEn,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: theme.primaryColor,
+                            color: theme.colorScheme.primary,
                             fontSize: 15,
                           ),
                         ),
@@ -113,7 +113,7 @@ extension HadithScreenUi on _HadithScreenState {
                   _loadSelectedBookData();
                 },
                 style: TextButton.styleFrom(
-                  backgroundColor: theme.primaryColor.withValues(alpha: 0.12),
+                  backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -125,7 +125,7 @@ extension HadithScreenUi on _HadithScreenState {
                 child: Text(
                   _displayLang == 'ara' ? 'EN' : 'عربي',
                   style: const TextStyle(
-                    color: Color(0xFFE5C158),
+                    color: Aya.gold,
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
                   ),
@@ -172,7 +172,7 @@ extension HadithScreenUi on _HadithScreenState {
               ),
               const SizedBox(width: 8),
               IconButton(
-                icon: const Icon(Icons.arrow_forward, color: Color(0xFFE5C158)),
+                icon: const Icon(Icons.arrow_forward, color: Aya.gold),
                 onPressed: _jumpToHadith,
                 tooltip: TranslationService.isArabic ? "انتقال" : "Go",
               ),
@@ -205,7 +205,7 @@ extension HadithScreenUi on _HadithScreenState {
                 prefixIcon: const Icon(
                   Icons.search,
                   size: 18,
-                  color: Color(0xFFE5C158),
+                  color: Aya.gold,
                 ),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(

@@ -10,6 +10,7 @@ import '../full_book_reader_screen.dart';
 import 'fiqh_topic_detail_screen.dart';
 import 'sujood_sahw_wizard_screen.dart';
 import 'zakat_calculator_screen.dart';
+import '../../theme/aya_design.dart';
 
 class FiqhScreen extends StatefulWidget {
   final StorageService? storage;
@@ -193,10 +194,10 @@ class _FiqhScreenState extends State<FiqhScreen> {
                 icon: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE5C158).withValues(alpha: 0.15),
+                    color: Aya.gold.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: const Color(0xFFE5C158).withValues(alpha: 0.6),
+                      color: Aya.gold.withValues(alpha: 0.6),
                     ),
                   ),
                   child: Text(
@@ -204,7 +205,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFFE5C158),
+                      color: Aya.gold,
                     ),
                   ),
                 ),
@@ -213,10 +214,10 @@ class _FiqhScreenState extends State<FiqhScreen> {
               ),
             ],
           bottom: TabBar(
-            indicatorColor: const Color(0xFFE5C158),
-            labelColor: const Color(0xFFE5C158),
+            indicatorColor: Aya.gold,
+            labelColor: Aya.gold,
             unselectedLabelColor:
-                theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
+                Aya.textSecondary,
             indicatorWeight: 3,
             tabs: [
               Tab(
@@ -273,7 +274,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                         : 'Search book chapters...',
                     hintStyle: TextStyle(
                       fontSize: 13,
-                      color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
+                      color: Aya.textSecondary,
                     ),
                     prefixIcon: const Icon(Icons.search, size: 20),
                     suffixIcon: _chapterSearchQuery.isNotEmpty
@@ -325,12 +326,12 @@ class _FiqhScreenState extends State<FiqhScreen> {
                             color: isSelected ? Colors.black : null,
                           ),
                           backgroundColor: theme.cardColor,
-                          selectedColor: const Color(0xFFE5C158),
+                          selectedColor: Aya.gold,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                             side: BorderSide(
                               color: isSelected
-                                  ? const Color(0xFFE5C158)
+                                  ? Aya.gold
                                   : theme.dividerColor.withValues(alpha: 0.5),
                             ),
                           ),
@@ -418,12 +419,12 @@ class _FiqhScreenState extends State<FiqhScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE5C158).withValues(alpha: 0.15),
+                  color: Aya.gold.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.auto_stories_rounded,
-                  color: Color(0xFFE5C158),
+                  color: Aya.gold,
                   size: 20,
                 ),
               ),
@@ -448,8 +449,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                           : 'Completed $read of $total chapters',
                       style: TextStyle(
                         fontSize: 12,
-                        color: theme.textTheme.bodyMedium?.color
-                            ?.withValues(alpha: 0.7),
+                        color: Aya.textSecondary,
                       ),
                     ),
                   ],
@@ -460,7 +460,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
-                  color: Color(0xFFE5C158),
+                  color: Aya.gold,
                 ),
               ),
             ],
@@ -472,7 +472,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
               value: progress,
               minHeight: 6,
               backgroundColor: theme.dividerColor.withValues(alpha: 0.3),
-              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFE5C158)),
+              valueColor: const AlwaysStoppedAnimation<Color>(Aya.gold),
             ),
           ),
         ],
@@ -491,7 +491,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isRead
-              ? const Color(0xFF0F766E).withValues(alpha: 0.5)
+              ? Aya.goldMid.withValues(alpha: 0.5)
               : theme.dividerColor.withValues(alpha: 0.5),
         ),
         boxShadow: [
@@ -518,10 +518,10 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     height: 28,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE5C158).withValues(alpha: 0.15),
+                      color: Aya.gold.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: const Color(0xFFE5C158).withValues(alpha: 0.4),
+                        color: Aya.gold.withValues(alpha: 0.4),
                       ),
                     ),
                     child: Text(
@@ -529,7 +529,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFFE5C158),
+                        color: Aya.gold,
                       ),
                     ),
                   ),
@@ -545,8 +545,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                       isArabic ? chapter.categoryAr : chapter.categoryEn,
                       style: TextStyle(
                         fontSize: 11,
-                        color: theme.textTheme.bodyMedium?.color
-                            ?.withValues(alpha: 0.8),
+                        color: Aya.textSecondary,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -555,7 +554,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                   IconButton(
                     icon: Icon(
                       isRead ? Icons.check_circle : Icons.radio_button_unchecked,
-                      color: isRead ? const Color(0xFF0F766E) : theme.disabledColor,
+                      color: isRead ? Aya.goldMid : theme.disabledColor,
                       size: 22,
                     ),
                     tooltip: isArabic
@@ -580,7 +579,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                 isArabic ? chapter.titleEn : chapter.titleAr,
                 style: TextStyle(
                   fontSize: 13,
-                  color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.75),
+                  color: Aya.textSecondary,
                 ),
               ),
               const SizedBox(height: 6),
@@ -590,7 +589,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                 isArabic ? chapter.summaryAr : chapter.summaryEn,
                 style: TextStyle(
                   fontSize: 13,
-                  color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.75),
+                  color: Aya.textSecondary,
                   height: 1.4,
                 ),
                 maxLines: 2,
@@ -604,7 +603,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                   const Icon(
                     Icons.auto_stories_outlined,
                     size: 14,
-                    color: Color(0xFFE5C158),
+                    color: Aya.gold,
                   ),
                   const SizedBox(width: 4),
                   Text(
@@ -641,14 +640,14 @@ class _FiqhScreenState extends State<FiqhScreen> {
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFFE5C158),
+                          color: Aya.gold,
                         ),
                       ),
                       const SizedBox(width: 4),
                       Icon(
                         isArabic ? Icons.chevron_left : Icons.chevron_right,
                         size: 16,
-                        color: const Color(0xFFE5C158),
+                        color: Aya.gold,
                       ),
                     ],
                   ),
@@ -693,7 +692,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                         title: isArabic ? 'مساعد سجود السهو' : 'Sujood as-Sahw',
                         subtitle: isArabic ? 'دليل الشك والنسيان' : 'Decision Wizard',
                         icon: Icons.flaky_rounded,
-                        gradient: const [Color(0xFF0F766E), Color(0xFF134E4A)],
+                        gradient: const [Aya.goldMid, Aya.panelBottom],
                         onTap: () {
                           Navigator.push(
                             context,
@@ -713,7 +712,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                         title: isArabic ? 'حاسبة الزكاة' : 'Zakah Calculator',
                         subtitle: isArabic ? 'نصاب الذهب والأموال' : 'Gold & Cash Nisab',
                         icon: Icons.calculate_outlined,
-                        gradient: const [Color(0xFFB45309), Color(0xFF78350F)],
+                        gradient: const [Aya.goldDim, Aya.goldDim],
                         onTap: () {
                           Navigator.push(
                             context,
@@ -744,7 +743,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                         : 'Search fiqh topics, rulings, and FAQs...',
                     hintStyle: TextStyle(
                       fontSize: 13,
-                      color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
+                      color: Aya.textSecondary,
                     ),
                     prefixIcon: const Icon(Icons.search, size: 20),
                     suffixIcon: _searchQuery.isNotEmpty
@@ -834,7 +833,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                           : 'Try searching for: wudu, sahw, travel, fasting, zakah',
                       style: TextStyle(
                         fontSize: 13,
-                        color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
+                        color: Aya.textSecondary,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -864,13 +863,13 @@ class _FiqhScreenState extends State<FiqhScreen> {
     return Container(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF1E293B), Color(0xFF0F172A)],
+          colors: [Aya.panelTop, Aya.panelTop],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFFE5C158).withValues(alpha: 0.5),
+          color: Aya.gold.withValues(alpha: 0.5),
           width: 1.5,
         ),
         boxShadow: [
@@ -893,15 +892,15 @@ class _FiqhScreenState extends State<FiqhScreen> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE5C158).withValues(alpha: 0.15),
+                    color: Aya.gold.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: const Color(0xFFE5C158).withValues(alpha: 0.3),
+                      color: Aya.gold.withValues(alpha: 0.3),
                     ),
                   ),
                   child: const Icon(
                     Icons.auto_stories,
-                    color: Color(0xFFE5C158),
+                    color: Aya.gold,
                     size: 32,
                   ),
                 ),
@@ -914,7 +913,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE5C158).withValues(alpha: 0.2),
+                          color: Aya.gold.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -922,7 +921,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                               ? 'الكتاب المعتمد • ٤٣٩ صفحة • ١٥ كتاباً'
                               : 'Canonical Book • 439 Pages • 15 Chapters',
                           style: const TextStyle(
-                            color: Color(0xFFE5C158),
+                            color: Aya.gold,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
@@ -961,7 +960,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                   ),
                   child: Icon(
                     isArabic ? Icons.chevron_left : Icons.chevron_right,
-                    color: const Color(0xFFE5C158),
+                    color: Aya.gold,
                     size: 20,
                   ),
                 ),
@@ -1068,12 +1067,12 @@ class _FiqhScreenState extends State<FiqhScreen> {
           color: isSelected ? Colors.black : null,
         ),
         backgroundColor: theme.cardColor,
-        selectedColor: const Color(0xFFE5C158),
+        selectedColor: Aya.gold,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
           side: BorderSide(
             color: isSelected
-                ? const Color(0xFFE5C158)
+                ? Aya.gold
                 : theme.dividerColor.withValues(alpha: 0.5),
           ),
         ),
@@ -1127,7 +1126,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE5C158).withValues(alpha: 0.15),
+                      color: Aya.gold.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
@@ -1135,7 +1134,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFFE5C158),
+                        color: Aya.gold,
                       ),
                     ),
                   ),
@@ -1170,7 +1169,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                 topic.getSummary(isArabic),
                 style: TextStyle(
                   fontSize: 13,
-                  color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.75),
+                  color: Aya.textSecondary,
                   height: 1.4,
                 ),
                 maxLines: 2,
@@ -1192,7 +1191,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                   Icon(
                     isArabic ? Icons.chevron_left : Icons.chevron_right,
                     size: 16,
-                    color: const Color(0xFFE5C158),
+                    color: Aya.gold,
                   ),
                 ],
               ),

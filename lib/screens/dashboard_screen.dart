@@ -660,7 +660,7 @@ class _DashboardScreenState extends State<DashboardScreen>
   Widget _pill(ThemeData theme, String label, String time, IconData icon) {
     return Column(
       children: [
-        Icon(icon, size: 14, color: const Color(0xFFE5C158)),
+        Icon(icon, size: 14, color: Aya.gold),
         const SizedBox(height: 4),
         Text(
           label,
@@ -698,7 +698,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               width: 4,
               height: 16,
               decoration: BoxDecoration(
-                color: const Color(0xFFE5C158),
+                color: Aya.gold,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -708,7 +708,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFFE5C158),
+                color: Aya.gold,
               ),
             ),
           ],

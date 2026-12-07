@@ -7,6 +7,7 @@ import '../services/api_service.dart';
 import '../services/audio_manager.dart';
 import '../services/reciters_cache_service.dart';
 import '../services/translation_service.dart';
+import '../theme/aya_design.dart';
 
 class QiraatScreen extends StatefulWidget {
   const QiraatScreen({super.key});
@@ -233,7 +234,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
           if (_isLoadingRiwayat)
             const Padding(
               padding: EdgeInsets.all(20),
-              child: CircularProgressIndicator(color: Color(0xFFE5C158)),
+              child: CircularProgressIndicator(color: Aya.gold),
             )
           else if (_riwayat.isNotEmpty)
             Padding(
@@ -268,7 +269,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
           if (_isLoadingReciters)
             const Padding(
               padding: EdgeInsets.all(20),
-              child: CircularProgressIndicator(color: Color(0xFFE5C158)),
+              child: CircularProgressIndicator(color: Aya.gold),
             )
           else if (_reciters.isNotEmpty)
             Padding(
@@ -316,10 +317,10 @@ class _QiraatScreenState extends State<QiraatScreen> {
                     onPressed: _selectedRiwayah != null
                         ? () => _fetchReciters(_selectedRiwayah!['id'])
                         : _fetchRiwayat,
-                    icon: const Icon(Icons.refresh, color: Color(0xFFE5C158), size: 18),
+                    icon: const Icon(Icons.refresh, color: Aya.gold, size: 18),
                     label: Text(
                       TranslationService.isArabic ? 'إعادة' : 'Retry',
-                      style: const TextStyle(color: Color(0xFFE5C158)),
+                      style: const TextStyle(color: Aya.gold),
                     ),
                   ),
                 ],
@@ -346,7 +347,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
                           return ListTile(
                             leading: CircleAvatar(
                               backgroundColor: isPlaying
-                                  ? const Color(0xFFE5C158)
+                                  ? Aya.gold
                                   : theme.cardColor,
                               child: Text(
                                 '${surah.number}',
@@ -365,7 +366,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
                                 isPlaying
                                     ? Icons.stop_circle
                                     : Icons.play_circle_fill,
-                                color: const Color(0xFFE5C158),
+                                color: Aya.gold,
                               ),
                               onPressed: () {
                                 if (isPlaying) {
@@ -413,7 +414,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
                           .toDouble()
                           .clamp(0.0, maxSec);
                       return Slider(
-                        activeColor: const Color(0xFFE5C158),
+                        activeColor: Aya.gold,
                         value: valSec,
                         max: maxSec,
                         onChanged: (val) {

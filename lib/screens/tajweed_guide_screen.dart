@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/tajweed_service.dart';
 import '../services/translation_service.dart';
 import '../services/storage_service.dart';
+import '../theme/aya_design.dart';
 
 class TajweedGuideScreen extends StatelessWidget {
   final StorageService storage;
@@ -36,8 +37,8 @@ class TajweedGuideScreen extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: isDark
-                    ? [const Color(0xFF042F1A), const Color(0xFF02170D)]
-                    : [const Color(0xFF0D9488), const Color(0xFF115E59)],
+                    ? [Aya.panelBottom, Aya.ground]
+                    : [Aya.goldMid, Aya.goldMid],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -60,7 +61,7 @@ class TajweedGuideScreen extends StatelessWidget {
                   ),
                   child: const Icon(
                     Icons.auto_stories,
-                    color: Color(0xFFE5C158),
+                    color: Aya.gold,
                     size: 28,
                   ),
                 ),
@@ -179,7 +180,7 @@ class TajweedGuideScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 13,
                         height: 1.5,
-                        color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.85),
+                        color: Aya.textSecondary,
                       ),
                     ),
                     if (info.exampleAr.isNotEmpty) ...[
@@ -270,7 +271,7 @@ class TajweedGuideScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               height: 1.5,
-              color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.85),
+              color: Aya.textSecondary,
             ),
           ),
         ],

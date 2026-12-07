@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
 import '../services/storage_service.dart';
 import '../services/translation_service.dart';
+import '../theme/aya_design.dart';
 
 class QiblaScreen extends StatefulWidget {
   final StorageService storage;
@@ -292,13 +293,13 @@ class _QiblaScreenState extends State<QiblaScreen>
                         height: 14,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Color(0xFFE5C158),
+                          color: Aya.gold,
                         ),
                       )
                     : const Icon(
                         Icons.my_location,
                         size: 16,
-                        color: Color(0xFFE5C158),
+                        color: Aya.gold,
                       ),
                 label: Text(
                   TranslationService.isArabic
@@ -365,7 +366,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: isAligned
-                            ? const Color(0xFF10B981)
+                            ? Aya.goldMid
                             : (Theme.of(context).textTheme.bodyMedium?.color ??
                                       Colors.white)
                                   .withValues(alpha: 0.7),
@@ -396,18 +397,16 @@ class _QiblaScreenState extends State<QiblaScreen>
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: isAligned
-                                      ? const Color(0xFF10B981)
-                                      : const Color(
-                                          0xFFE5C158,
-                                        ).withValues(alpha: 0.5),
+                                      ? Aya.goldMid
+                                      : Aya.gold.withValues(alpha: 0.5),
                                   width: isAligned ? 4 : 2,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
                                     color:
                                         (isAligned
-                                                ? const Color(0xFF10B981)
-                                                : const Color(0xFFE5C158))
+                                                ? Aya.goldMid
+                                                : Aya.gold)
                                             .withValues(alpha: isAligned ? 0.3 : 0.1),
                                     blurRadius: isAligned ? 40 : 20,
                                   ),
@@ -438,8 +437,8 @@ class _QiblaScreenState extends State<QiblaScreen>
                                       child: Icon(
                                         Icons.keyboard_arrow_right,
                                         color: isAligned
-                                            ? const Color(0xFF10B981)
-                                            : const Color(0xFFE5C158),
+                                            ? Aya.goldMid
+                                            : Aya.gold,
                                         size: isAligned ? 36 : 32,
                                       ),
                                     ),
@@ -455,8 +454,8 @@ class _QiblaScreenState extends State<QiblaScreen>
                                         child: Icon(
                                           Icons.mosque,
                                           color: isAligned
-                                              ? const Color(0xFF10B981)
-                                              : const Color(0xFFE5C158),
+                                              ? Aya.goldMid
+                                              : Aya.gold,
                                           size: isAligned ? 28 : 24,
                                         ),
                                       ),
@@ -473,15 +472,15 @@ class _QiblaScreenState extends State<QiblaScreen>
                             height: 16,
                             decoration: BoxDecoration(
                               color: isAligned
-                                  ? const Color(0xFF10B981)
-                                  : const Color(0xFFE5C158),
+                                  ? Aya.goldMid
+                                  : Aya.gold,
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
                                   color:
                                       (isAligned
-                                              ? const Color(0xFF10B981)
-                                              : const Color(0xFFE5C158))
+                                              ? Aya.goldMid
+                                              : Aya.gold)
                                           .withValues(alpha: 0.6),
                                   blurRadius: 8,
                                 ),
@@ -522,7 +521,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                         value: (heading % 360.0).clamp(0.0, 360.0),
                         min: 0,
                         max: 360,
-                        activeColor: const Color(0xFFE5C158),
+                        activeColor: Aya.gold,
                         onChanged: _updateManualHeading,
                       ),
                       Text(
@@ -560,9 +559,9 @@ class _QiblaScreenState extends State<QiblaScreen>
             const SizedBox(height: 16),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFE5C158).withValues(alpha: 0.08),
-                foregroundColor: const Color(0xFFE5C158),
-                side: const BorderSide(color: Color(0xFFE5C158), width: 1),
+                backgroundColor: Aya.gold.withValues(alpha: 0.08),
+                foregroundColor: Aya.gold,
+                side: const BorderSide(color: Aya.gold, width: 1),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 12,
@@ -633,7 +632,7 @@ class _QiblaScreenState extends State<QiblaScreen>
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: Color(0xFFE5C158),
+              color: Aya.gold,
             ),
             textAlign: TextAlign.center,
           ),
@@ -655,14 +654,14 @@ class CompassDialPainter extends CustomPainter {
 
     // Draw outer golden ring
     final outerRingPaint = Paint()
-      ..color = const Color(0xFFE5C158).withValues(alpha: 0.3)
+      ..color = Aya.gold.withValues(alpha: 0.3)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
     canvas.drawCircle(center, radius - 8, outerRingPaint);
 
     // Draw inner golden ring
     final innerRingPaint = Paint()
-      ..color = const Color(0xFFE5C158).withValues(alpha: 0.15)
+      ..color = Aya.gold.withValues(alpha: 0.15)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0;
     canvas.drawCircle(center, radius - 24, innerRingPaint);
@@ -692,7 +691,7 @@ class CompassDialPainter extends CustomPainter {
     drawLabel(
       "N",
       0,
-      isAligned ? const Color(0xFF10B981) : const Color(0xFFE5C158),
+      isAligned ? Aya.goldMid : Aya.gold,
     );
     drawLabel(
       "E",
@@ -712,11 +711,11 @@ class CompassDialPainter extends CustomPainter {
 
     // Draw dial ticks
     final tickPaint = Paint()
-      ..color = const Color(0xFFE5C158).withValues(alpha: 0.2)
+      ..color = Aya.gold.withValues(alpha: 0.2)
       ..strokeWidth = 1.5;
 
     final majorTickPaint = Paint()
-      ..color = const Color(0xFFE5C158).withValues(alpha: 0.5)
+      ..color = Aya.gold.withValues(alpha: 0.5)
       ..strokeWidth = 2.5;
 
     for (int i = 0; i < 360; i += 10) {

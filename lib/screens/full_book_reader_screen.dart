@@ -4,6 +4,7 @@ import '../services/islamic_book_service.dart';
 import '../services/storage_service.dart';
 import '../services/translation_service.dart';
 import '../theme/app_colors.dart';
+import '../theme/aya_design.dart';
 
 class FullBookReaderScreen extends StatefulWidget {
   final String bookKey; // 'raheeq_makhtum' or 'qisas_al_anbiya'
@@ -841,7 +842,7 @@ class _BookSearchSheetState extends State<_BookSearchSheet> {
                 filled: true,
                 fillColor: isDark
                     ? theme.colorScheme.surfaceContainerHighest.withAlpha(100)
-                    : const Color(0xFFF1F5F9),
+                    : Aya.textPrimary,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -929,7 +930,7 @@ class _BookSearchSheetState extends State<_BookSearchSheet> {
                             widget.isEnglish ? 'P. ${item.pageNum}' : 'ص ${item.pageNum}',
                             style: const TextStyle(
                               fontSize: 11,
-                              color: Color(0xFFB45309),
+                              color: Aya.goldDim,
                               fontWeight: FontWeight.bold,
                             ),
                           ),

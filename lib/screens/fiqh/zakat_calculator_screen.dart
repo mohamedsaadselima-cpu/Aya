@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../services/translation_service.dart';
+import '../../theme/aya_design.dart';
 
 class ZakatCalculatorScreen extends StatefulWidget {
   final bool? isEnglish;
@@ -155,10 +156,10 @@ Calculated via Al Nada App
               icon: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE5C158).withValues(alpha: 0.15),
+                  color: Aya.gold.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: const Color(0xFFE5C158).withValues(alpha: 0.6),
+                    color: Aya.gold.withValues(alpha: 0.6),
                   ),
                 ),
                 child: Text(
@@ -166,7 +167,7 @@ Calculated via Al Nada App
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFFE5C158),
+                    color: Aya.gold,
                   ),
                 ),
               ),
@@ -345,7 +346,7 @@ Calculated via Al Nada App
                 children: [
                   const Icon(
                     Icons.info_outline,
-                    color: Color(0xFFE5C158),
+                    color: Aya.gold,
                     size: 20,
                   ),
                   const SizedBox(width: 10),
@@ -357,7 +358,7 @@ Calculated via Al Nada App
                       style: TextStyle(
                         fontSize: 12,
                         height: 1.4,
-                        color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.8),
+                        color: Aya.textSecondary,
                       ),
                     ),
                   ),
@@ -378,8 +379,8 @@ Calculated via Al Nada App
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: _isNisabReached && _zakatAmount > 0
-              ? [const Color(0xFF0F766E), const Color(0xFF134E4A)]
-              : [const Color(0xFF1E293B), const Color(0xFF0F172A)],
+              ? [Aya.goldMid, Aya.panelBottom]
+              : [Aya.panelTop, Aya.panelTop],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -409,7 +410,7 @@ Calculated via Al Nada App
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: _isNisabReached && _netWealth > 0
-                      ? const Color(0xFFE5C158)
+                      ? Aya.gold
                       : Colors.white24,
                   borderRadius: BorderRadius.circular(20),
                 ),
@@ -434,7 +435,7 @@ Calculated via Al Nada App
           Text(
             _zakatAmount.toStringAsFixed(2),
             style: const TextStyle(
-              color: Color(0xFFE5C158),
+              color: Aya.gold,
               fontSize: 34,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.5,
@@ -512,7 +513,7 @@ Calculated via Al Nada App
         children: [
           Row(
             children: [
-              Icon(icon, color: const Color(0xFFE5C158), size: 20),
+              Icon(icon, color: Aya.gold, size: 20),
               const SizedBox(width: 8),
               Text(
                 title,
@@ -544,7 +545,7 @@ Calculated via Al Nada App
         labelText: label,
         labelStyle: TextStyle(
           fontSize: 13,
-          color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.8),
+          color: Aya.textSecondary,
         ),
         filled: true,
         fillColor: theme.colorScheme.surface,

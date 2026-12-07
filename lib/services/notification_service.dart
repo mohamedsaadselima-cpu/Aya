@@ -16,6 +16,7 @@ import 'quran_verses.dart';
 import 'adhan_audio_service.dart';
 import 'database_service.dart';
 import '../core/adhan_native_controller.dart';
+import '../theme/aya_design.dart';
 
 @pragma('vm:entry-point')
 void notificationTapBackground(
@@ -855,7 +856,7 @@ class NotificationService {
                       ? Int64List.fromList([0, 500, 200, 500, 200, 200])
                       : null,
                   icon: 'ic_notification',
-                  color: const Color(0xFF0F7B5F),
+                  color: Aya.goldDim,
                   visibility: NotificationVisibility.public,
                   audioAttributesUsage: AudioAttributesUsage.alarm,
                   largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
@@ -945,7 +946,7 @@ class NotificationService {
                       ? Int64List.fromList([0, 500, 200, 500, 200, 200])
                       : null,
                   icon: 'ic_notification',
-                  color: const Color(0xFF0F7B5F),
+                  color: Aya.goldDim,
                   visibility: NotificationVisibility.public,
                   audioAttributesUsage: AudioAttributesUsage.alarm,
                   largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
@@ -1033,7 +1034,7 @@ class NotificationService {
                       ? Int64List.fromList([0, 500, 200, 500, 200, 200])
                       : null,
                   icon: 'ic_notification',
-                  color: const Color(0xFF0F7B5F),
+                  color: Aya.goldDim,
                   visibility: NotificationVisibility.public,
                   audioAttributesUsage: AudioAttributesUsage.alarm,
                   largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
@@ -1270,7 +1271,7 @@ class NotificationService {
                           200,
                         ]),
                         icon: 'ic_notification',
-                        color: const Color(0xFF0F7B5F),
+                        color: Aya.goldDim,
                         audioAttributesUsage: AudioAttributesUsage.alarm,
                         largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
                       ),
@@ -1320,7 +1321,7 @@ class NotificationService {
                           200,
                         ]),
                         icon: 'ic_notification',
-                        color: const Color(0xFF0F7B5F),
+                        color: Aya.goldDim,
                         audioAttributesUsage: AudioAttributesUsage.alarm,
                         largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
                       ),
@@ -1354,7 +1355,7 @@ class NotificationService {
                         importance: Importance.high,
                         priority: Priority.high,
                         icon: 'ic_notification',
-                        color: Color(0xFF0F7B5F),
+                        color: Aya.goldDim,
                         largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
                       ),
                     ),
@@ -1563,7 +1564,7 @@ class NotificationService {
           priority: Priority.high,
           playSound: true,
           icon: 'ic_notification',
-          color: Color(0xFF0F7B5F),
+          color: Aya.goldDim,
           styleInformation: BigTextStyleInformation(''),
           largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
         );
@@ -1687,7 +1688,7 @@ class NotificationService {
               priority: Priority.high,
               playSound: true,
               icon: 'ic_notification',
-              color: const Color(0xFF0F7B5F),
+              color: Aya.goldDim,
               styleInformation: BigTextStyleInformation(
                 verseBody,
                 contentTitle: isArabic ? 'آية اليوم 📖' : "Today's Verse 📖",
@@ -1807,7 +1808,7 @@ class NotificationService {
                 importance: Importance.high,
                 priority: Priority.high,
                 icon: 'ic_notification',
-                color: Color(0xFF0F7B5F),
+                color: Aya.goldDim,
                 largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
               ),
             ),

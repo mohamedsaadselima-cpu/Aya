@@ -2,16 +2,15 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../services/audio_manager.dart';
 import '../models/offline_surahs.dart';
+import '../theme/aya_design.dart';
 
 class AudioPlayerOverlay extends StatelessWidget {
   final double bottomPosition;
-  final bool isDark;
   final ThemeData theme;
 
   const AudioPlayerOverlay({
     super.key,
     required this.bottomPosition,
-    required this.isDark,
     required this.theme,
   });
 
@@ -33,11 +32,15 @@ class AudioPlayerOverlay extends StatelessWidget {
               filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
               child: Container(
                 decoration: BoxDecoration(
-                  color: theme.cardColor.withValues(alpha: 0.90),
+                  // A dark panel from the theme. cardColor is white at 3.5%
+                  // and raising its alpha turns it into a white slab.
+                  color: theme.colorScheme.surfaceContainerHigh.withValues(
+                    alpha: 0.96,
+                  ),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: const Color(0xFFE5C158).withValues(alpha: 0.4),
-                    width: 1.5,
+                    color: Aya.gold.withValues(alpha: 0.35),
+                    width: 1,
                   ),
                 ),
                 child: Padding(
@@ -55,7 +58,7 @@ class AudioPlayerOverlay extends StatelessWidget {
                             height: 36,
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [Color(0xFFE5C158), Color(0xFFB45309)],
+                                colors: [Aya.gold, Aya.goldDim],
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                               ),
@@ -75,9 +78,10 @@ class AudioPlayerOverlay extends StatelessWidget {
                               children: [
                                 Text(
                                   audioState.title,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
                                     fontSize: 13,
+                                    color: theme.colorScheme.onSurface,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -86,8 +90,7 @@ class AudioPlayerOverlay extends StatelessWidget {
                                   audioState.subtitle,
                                   style: TextStyle(
                                     fontSize: 11,
-                                    color: theme.textTheme.bodyMedium?.color
-                                        ?.withValues(alpha: 0.6),
+                                    color: Aya.textSecondary,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -98,7 +101,9 @@ class AudioPlayerOverlay extends StatelessWidget {
                           IconButton(
                             icon: Icon(
                               Icons.skip_previous_rounded,
-                              color: isDark ? Colors.white70 : Colors.black87,
+                              color: theme.colorScheme.onSurface.withValues(
+                                alpha: 0.75,
+                              ),
                               size: 24,
                             ),
                             padding: EdgeInsets.zero,
@@ -113,9 +118,7 @@ class AudioPlayerOverlay extends StatelessWidget {
                               audioState.isPlaying
                                   ? Icons.pause
                                   : Icons.play_arrow,
-                              color: isDark
-                                  ? const Color(0xFFE5C158)
-                                  : theme.primaryColor,
+                              color: theme.colorScheme.primary,
                               size: 26,
                             ),
                             padding: EdgeInsets.zero,
@@ -127,7 +130,9 @@ class AudioPlayerOverlay extends StatelessWidget {
                           IconButton(
                             icon: Icon(
                               Icons.skip_next_rounded,
-                              color: isDark ? Colors.white70 : Colors.black87,
+                              color: theme.colorScheme.onSurface.withValues(
+                                alpha: 0.75,
+                              ),
                               size: 24,
                             ),
                             padding: EdgeInsets.zero,
@@ -146,16 +151,16 @@ class AudioPlayerOverlay extends StatelessWidget {
                                 width: 32,
                                 height: 32,
                                 decoration: BoxDecoration(
-                                  color: isDark
-                                      ? Colors.white.withValues(alpha: 0.12)
-                                      : Colors.black.withValues(alpha: 0.06),
+                                  color: theme.colorScheme.onSurface
+                                      .withValues(alpha: 0.10),
                                   shape: BoxShape.circle,
                                 ),
                                 alignment: Alignment.center,
                                 child: Icon(
                                   Icons.close_rounded,
                                   size: 18,
-                                  color: isDark ? Colors.white70 : Colors.black87,
+                                  color: theme.colorScheme.onSurface
+                                      .withValues(alpha: 0.75),
                                 ),
                               ),
                             ),
@@ -230,11 +235,7 @@ class AudioPlayerOverlay extends StatelessWidget {
                                         format(position),
                                         style: TextStyle(
                                           fontSize: 10,
-                                          color: theme
-                                              .textTheme
-                                              .bodyMedium
-                                              ?.color
-                                              ?.withValues(alpha: 0.5),
+                                          color: Aya.textSecondary,
                                         ),
                                       ),
                                     Expanded(
@@ -256,12 +257,8 @@ class AudioPlayerOverlay extends StatelessWidget {
                                             value: posVal,
                                             min: 0,
                                             max: maxVal,
-                                            activeColor: const Color(
-                                              0xFFE5C158,
-                                            ),
-                                            inactiveColor: const Color(
-                                              0xFFE5C158,
-                                            ).withValues(alpha: 0.3),
+                                            activeColor: Aya.gold,
+                                            inactiveColor: Aya.gold.withValues(alpha: 0.3),
                                             onChanged: (val) {
                                               if (!isSplit) {
                                                 AudioManager
@@ -318,11 +315,7 @@ class AudioPlayerOverlay extends StatelessWidget {
                                         format(duration),
                                         style: TextStyle(
                                           fontSize: 10,
-                                          color: theme
-                                              .textTheme
-                                              .bodyMedium
-                                              ?.color
-                                              ?.withValues(alpha: 0.5),
+                                          color: Aya.textSecondary,
                                         ),
                                       ),
                                   ],

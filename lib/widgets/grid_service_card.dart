@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/aya_design.dart';
 
 class GridServiceCard extends StatelessWidget {
   final ThemeData theme;
@@ -41,10 +42,10 @@ class GridServiceCard extends StatelessWidget {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE5C158).withValues(alpha: 0.1),
+                  color: Aya.gold.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: const Color(0xFFE5C158), size: 18),
+                child: Icon(icon, color: Aya.gold, size: 18),
               ),
               const SizedBox(height: 8),
               // Flexible so a long title or a large system font shrinks to the

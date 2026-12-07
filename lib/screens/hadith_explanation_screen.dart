@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../services/translation_service.dart';
 import '../services/database_service.dart';
 import '../services/sharh_cache_service.dart';
+import '../theme/aya_design.dart';
 
 class HadithExplanationScreen extends StatefulWidget {
   final String query;
@@ -341,7 +342,7 @@ class _HadithExplanationScreenState extends State<HadithExplanationScreen> {
     // Loading
     if (_isLoading) {
       return const Center(
-        child: CircularProgressIndicator(color: Color(0xFFE5C158)),
+        child: CircularProgressIndicator(color: Aya.gold),
       );
     }
 
@@ -378,20 +379,20 @@ class _HadithExplanationScreenState extends State<HadithExplanationScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(Icons.search_off_rounded, size: 64,
-                  color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.3)),
+                  color: Aya.textSecondary),
               const SizedBox(height: 16),
               Text(
                 isArabic
                     ? "لم نجد شرحاً لهذا الحديث في قاعدة البيانات."
                     : "No explanation found in our database.",
                 style: TextStyle(fontSize: 16,
-                    color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7)),
+                    color: Aya.textSecondary),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFE5C158),
+                  backgroundColor: Aya.gold,
                   foregroundColor: Colors.black,
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -425,7 +426,7 @@ class _HadithExplanationScreenState extends State<HadithExplanationScreen> {
           margin: const EdgeInsets.only(bottom: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: theme.primaryColor.withValues(alpha: 0.2)),
+            side: BorderSide(color: theme.colorScheme.primary.withValues(alpha: 0.2)),
           ),
           color: theme.cardColor,
           child: Padding(
@@ -493,9 +494,9 @@ class _HadithExplanationScreenState extends State<HadithExplanationScreen> {
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFFE5C158).withValues(alpha: 0.1),
+                color: Aya.gold.withValues(alpha: 0.1),
               ),
-              child: Icon(icon, size: 64, color: const Color(0xFFE5C158)),
+              child: Icon(icon, size: 64, color: Aya.gold),
             ),
             const SizedBox(height: 24),
             Text(
@@ -546,7 +547,7 @@ class _HadithExplanationScreenState extends State<HadithExplanationScreen> {
               width: double.infinity,
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFE5C158),
+                  backgroundColor: Aya.gold,
                   foregroundColor: Colors.black,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -569,7 +570,7 @@ class _HadithExplanationScreenState extends State<HadithExplanationScreen> {
                     : 'Search online instead',
                 style: TextStyle(
                   fontSize: 13,
-                  color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
+                  color: Aya.textSecondary,
                 ),
               ),
             ),
@@ -590,7 +591,7 @@ class _HadithExplanationScreenState extends State<HadithExplanationScreen> {
               width: 60,
               height: 60,
               child: CircularProgressIndicator(
-                color: Color(0xFFE5C158),
+                color: Aya.gold,
                 strokeWidth: 3,
               ),
             ),
@@ -641,7 +642,7 @@ class _HadithExplanationScreenState extends State<HadithExplanationScreen> {
       return Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: theme.primaryColor.withValues(alpha: 0.05),
+          color: theme.colorScheme.primary.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Text(grading, style: TextStyle(
@@ -656,9 +657,9 @@ class _HadithExplanationScreenState extends State<HadithExplanationScreen> {
       textDirection: txtDir,
       child: Container(
         decoration: BoxDecoration(
-          color: theme.primaryColor.withValues(alpha: 0.03),
+          color: theme.colorScheme.primary.withValues(alpha: 0.03),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: theme.primaryColor.withValues(alpha: 0.1)),
+          border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.1)),
         ),
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -674,13 +675,13 @@ class _HadithExplanationScreenState extends State<HadithExplanationScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: isGrade
-                          ? const Color(0xFFE5C158).withValues(alpha: 0.2)
-                          : theme.primaryColor.withValues(alpha: 0.1),
+                          ? Aya.gold.withValues(alpha: 0.2)
+                          : theme.colorScheme.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(e.key, style: TextStyle(fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: isGrade ? const Color(0xFFE5C158) : theme.primaryColor)),
+                        color: isGrade ? Aya.gold : theme.colorScheme.primary)),
                   ),
                   const SizedBox(width: 10),
                   Expanded(

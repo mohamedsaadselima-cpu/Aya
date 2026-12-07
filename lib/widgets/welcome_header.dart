@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/translation_service.dart';
 import '../services/quran_verses.dart';
+import '../theme/aya_design.dart';
 
 class WelcomeHeader extends StatelessWidget {
   final bool isDark;
@@ -20,8 +21,8 @@ class WelcomeHeader extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: isDark
-              ? [const Color(0xFF042F1A), const Color(0xFF02170D)]
-              : [const Color(0xFF0D9488), const Color(0xFF115E59)],
+              ? [Aya.panelBottom, Aya.ground]
+              : [Aya.goldMid, Aya.goldMid],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -41,7 +42,7 @@ class WelcomeHeader extends StatelessWidget {
             TranslationService.t('welcome'),
             style: TextStyle(
               color: isDark
-                  ? const Color(0xFFE5C158)
+                  ? Aya.gold
                   : Colors.white.withValues(alpha: 0.9),
               fontSize: 14,
               fontWeight: FontWeight.bold,

@@ -4,6 +4,7 @@ import '../../services/translation_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/api_service.dart';
 import '../../models/prayer_models.dart';
+import '../../theme/aya_design.dart';
 
 class PrayerTimeAdjustScreen extends StatefulWidget {
   final StorageService storage;
@@ -235,8 +236,7 @@ class _PrayerTimeAdjustScreenState extends State<PrayerTimeAdjustScreen> {
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
                               color: currentVal == 0
-                                  ? theme.textTheme.bodyMedium?.color
-                                        ?.withValues(alpha: 0.5)
+                                  ? Aya.textTertiary
                                   : primaryColor,
                             ),
                           ),

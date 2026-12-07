@@ -10,6 +10,7 @@ import '../services/translation_service.dart';
 import '../services/notification_service.dart';
 import '../utils/text_helpers.dart';
 import 'package:hijri/hijri_calendar.dart';
+import '../theme/aya_design.dart';
 
 part 'prayer_times_screen_ui.dart';
 
@@ -287,7 +288,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         title: Text(
           isArabic ? "ضبط تذكير بالحدث" : "Set Event Reminder",
           style: const TextStyle(
-            color: Color(0xFFE5C158),
+            color: Aya.gold,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -357,7 +358,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(label, style: const TextStyle(fontSize: 14)),
-      trailing: const Icon(Icons.alarm_add, color: Color(0xFFE5C158), size: 20),
+      trailing: const Icon(Icons.alarm_add, color: Aya.gold, size: 20),
       onTap: () async {
         Navigator.pop(dialogCtx);
 
@@ -410,7 +411,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     ? "تم ضبط التذكير بنجاح!"
                     : "Reminder configured successfully!",
               ),
-              backgroundColor: const Color(0xFF10B981),
+              backgroundColor: Aya.goldMid,
             ),
           );
         }
@@ -574,7 +575,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           title: Text(
             TranslationService.t('set_manual_loc'),
             style: const TextStyle(
-              color: Color(0xFFE5C158),
+              color: Aya.gold,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -617,7 +618,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFE5C158),
+                backgroundColor: Aya.gold,
                 foregroundColor: Colors.black,
               ),
               onPressed: () async {
@@ -716,7 +717,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         child: Container(
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFFE5C158) : Colors.transparent,
+            color: isSelected ? Aya.gold : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
@@ -726,7 +727,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               fontSize: 13,
               color: isSelected
                   ? Colors.black
-                  : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.8),
+                  : Aya.textSecondary,
             ),
           ),
         ),
@@ -1053,12 +1054,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
     return Card(
       color: theme.cardColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: Theme.of(context).dividerColor.withValues(alpha: 0.12),
-        ),
-      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 16.0),
         child: Column(
@@ -1070,7 +1065,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 IconButton(
                   icon: const Icon(
                     Icons.chevron_left,
-                    color: Color(0xFFE5C158),
+                    color: Aya.gold,
                     size: 26,
                   ),
                   onPressed: _isCalendarLoading ? null : _prevCalendarMonth,
@@ -1092,7 +1087,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 12.5,
-                          color: Color(0xFFE5C158),
+                          color: Aya.gold,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -1102,7 +1097,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 IconButton(
                   icon: const Icon(
                     Icons.chevron_right,
-                    color: Color(0xFFE5C158),
+                    color: Aya.gold,
                     size: 26,
                   ),
                   onPressed: _isCalendarLoading ? null : _nextCalendarMonth,
@@ -1115,7 +1110,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               const SizedBox(
                 height: 260,
                 child: Center(
-                  child: CircularProgressIndicator(color: Color(0xFFE5C158)),
+                  child: CircularProgressIndicator(color: Aya.gold),
                 ),
               )
             else ...[
@@ -1227,20 +1222,18 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     child: Container(
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? const Color(0xFFE5C158).withValues(alpha: 0.22)
+                            ? Aya.gold.withValues(alpha: 0.22)
                             : isToday
-                            ? const Color(0xFFE5C158).withValues(alpha: 0.10)
+                            ? Aya.gold.withValues(alpha: 0.10)
                             : (hasEvent
-                                  ? const Color(
-                                      0xFFE5C158,
-                                    ).withValues(alpha: 0.04)
+                                  ? Aya.gold.withValues(alpha: 0.04)
                                   : theme.cardColor.withValues(alpha: 0.5)),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: isSelected
-                              ? const Color(0xFFE5C158)
+                              ? Aya.gold
                               : isToday
-                              ? const Color(0xFFE5C158).withValues(alpha: 0.7)
+                              ? Aya.gold.withValues(alpha: 0.7)
                               : Theme.of(
                                   context,
                                 ).dividerColor.withValues(alpha: 0.10),
@@ -1258,7 +1251,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                                   ? FontWeight.w900
                                   : FontWeight.w700,
                               color: isSelected || isToday
-                                  ? const Color(0xFFE5C158)
+                                  ? Aya.gold
                                   : theme.textTheme.bodyLarge?.color,
                             ),
                           ),
@@ -1271,7 +1264,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w900,
                                   fontSize: 9.0,
-                                  color: Color(0xFFE5C158),
+                                  color: Aya.gold,
                                 ),
                               ),
                             )
@@ -1282,9 +1275,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w500,
                                 color: isSelected || isToday
-                                    ? const Color(0xFFE5C158)
-                                    : theme.textTheme.bodyMedium?.color
-                                          ?.withValues(alpha: 0.55),
+                                    ? Aya.gold
+                                    : Aya.textSecondary,
                               ),
                             ),
                           if (hasEvent)
@@ -1293,7 +1285,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                               width: 4,
                               height: 4,
                               decoration: const BoxDecoration(
-                                color: Color(0xFFE5C158),
+                                color: Aya.gold,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -1359,12 +1351,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
     return Card(
       color: theme.cardColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: Theme.of(context).dividerColor.withValues(alpha: 0.12),
-        ),
-      ),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -1373,7 +1359,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             // Date Header
             Row(
               children: [
-                const Icon(Icons.event, color: Color(0xFFE5C158), size: 20),
+                const Icon(Icons.event, color: Aya.gold, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -1391,17 +1377,17 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE5C158).withValues(alpha: 0.15),
+                      color: Aya.gold.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: const Color(0xFFE5C158).withValues(alpha: 0.5),
+                        color: Aya.gold.withValues(alpha: 0.5),
                         width: 1,
                       ),
                     ),
                     child: Text(
                       isArabic ? "اليوم" : "Today",
                       style: const TextStyle(
-                        color: Color(0xFFE5C158),
+                        color: Aya.gold,
                         fontWeight: FontWeight.bold,
                         fontSize: 11,
                       ),
@@ -1418,10 +1404,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE5C158).withValues(alpha: 0.10),
+                  color: Aya.gold.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: const Color(0xFFE5C158).withValues(alpha: 0.35),
+                    color: Aya.gold.withValues(alpha: 0.35),
                   ),
                 ),
                 child: Row(
@@ -1432,7 +1418,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                       child: Text(
                         eventTitle,
                         style: const TextStyle(
-                          color: Color(0xFFE5C158),
+                          color: Aya.gold,
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                         ),
@@ -1441,7 +1427,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     IconButton(
                       icon: const Icon(
                         Icons.notifications_active_outlined,
-                        color: Color(0xFFE5C158),
+                        color: Aya.gold,
                         size: 20,
                       ),
                       onPressed: () => _showReminderDialog(dayEvents.first),
@@ -1536,7 +1522,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         ),
         child: Column(
           children: [
-            Icon(icon, color: const Color(0xFFE5C158), size: 16),
+            Icon(icon, color: Aya.gold, size: 16),
             const SizedBox(height: 4),
             FittedBox(
               fit: BoxFit.scaleDown,
@@ -1586,7 +1572,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 fontWeight: FontWeight.w800,
                 fontSize: 13.5,
                 letterSpacing: 0.8,
-                color: Color(0xFFE5C158),
+                color: Aya.gold,
               ),
             ),
           ],
@@ -1618,14 +1604,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     return Card(
                       color: theme.cardColor,
                       margin: EdgeInsets.only(bottom: isLast ? 0 : 10),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        side: BorderSide(
-                          color: Theme.of(
-                            context,
-                          ).dividerColor.withValues(alpha: 0.10),
-                        ),
-                      ),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(14),
                         onTap: () => _showReminderDialog(ev),
@@ -1641,9 +1619,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                                 width: 44,
                                 height: 44,
                                 decoration: BoxDecoration(
-                                  color: const Color(
-                                    0xFFE5C158,
-                                  ).withValues(alpha: 0.12),
+                                  color: Aya.gold.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Center(
@@ -1672,8 +1648,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                                       ev['subtitle'] as String,
                                       style: TextStyle(
                                         fontSize: 11.5,
-                                        color: theme.textTheme.bodyMedium?.color
-                                            ?.withValues(alpha: 0.60),
+                                        color: Aya.textSecondary,
                                       ),
                                     ),
                                   ],
@@ -1688,12 +1663,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                                   vertical: 5,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(
-                                    0xFFE5C158,
-                                  ).withValues(alpha: days == 0 ? 0.9 : 0.18),
+                                  color: Aya.gold.withValues(alpha: days == 0 ? 0.9 : 0.18),
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
-                                    color: const Color(0xFFE5C158),
+                                    color: Aya.gold,
                                     width: 1.0,
                                   ),
                                 ),
@@ -1702,7 +1675,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                                   style: TextStyle(
                                     color: days == 0
                                         ? Colors.black
-                                        : const Color(0xFFE5C158),
+                                        : Aya.gold,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 11.5,
                                   ),
@@ -1714,7 +1687,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                               IconButton(
                                 icon: const Icon(
                                   Icons.notifications_active_outlined,
-                                  color: Color(0xFFE5C158),
+                                  color: Aya.gold,
                                   size: 20,
                                 ),
                                 onPressed: () => _showReminderDialog(ev),
@@ -1751,18 +1724,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
     return Card(
       color: theme.cardColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: Theme.of(context).dividerColor.withValues(alpha: 0.12),
-        ),
-      ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: DataTable(
           columnSpacing: 16,
           headingRowColor: WidgetStateProperty.all(
-            const Color(0xFFE5C158).withValues(alpha: 0.1),
+            Aya.gold.withValues(alpha: 0.1),
           ),
           columns: [
             DataColumn(
@@ -1855,14 +1822,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     ? Icons.calendar_month
                     : Icons.table_chart_outlined,
                 size: 18,
-                color: const Color(0xFFE5C158),
+                color: Aya.gold,
               ),
               label: Text(
                 _showRawPrayerTable
                     ? TranslationService.t('view_calendar')
                     : TranslationService.t('view_table'),
                 style: const TextStyle(
-                  color: Color(0xFFE5C158),
+                  color: Aya.gold,
                   fontWeight: FontWeight.bold,
                   fontSize: 12.5,
                 ),
@@ -1912,18 +1879,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
     return Card(
       color: isNext
-          ? const Color(0xFFE5C158).withValues(alpha: 0.08)
+          ? Aya.gold.withValues(alpha: 0.08)
           : theme.cardColor,
       margin: EdgeInsets.only(bottom: name == 'Isha' ? 0 : 10),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: isNext
-              ? const Color(0xFFE5C158).withValues(alpha: 0.6)
-              : Colors.transparent,
-          width: isNext ? 1.8 : 0.0,
-        ),
-      ),
       elevation: isNext ? 4 : 0,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
@@ -1939,7 +1897,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                         .withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(icon, color: const Color(0xFFE5C158), size: 18),
+              child: Icon(icon, color: Aya.gold, size: 18),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -1969,7 +1927,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                           ? Icons.notifications_active
                           : Icons.notifications_off,
                       color: alertOn
-                          ? const Color(0xFFE5C158)
+                          ? Aya.gold
                           : theme.disabledColor,
                       size: 20,
                     ),

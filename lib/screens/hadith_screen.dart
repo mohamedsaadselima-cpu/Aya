@@ -15,6 +15,7 @@ import 'hadith_explanation_screen.dart';
 import '../widgets/share_card_dialog.dart';
 
 import '../models/hadith_models.dart';
+import '../theme/aya_design.dart';
 
 part 'hadith_screen_ui.dart';
 
@@ -492,12 +493,12 @@ class _HadithScreenState extends State<HadithScreen> {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Theme.of(context).primaryColor,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
               const SizedBox(height: 16),
               ListTile(
-                leading: const Icon(Icons.fact_check, color: Color(0xFFE5C158)),
+                leading: const Icon(Icons.fact_check, color: Aya.gold),
                 title: Text(
                   TranslationService.isArabic
                       ? "تخريج الحديث وتفاصيل الإسناد"
@@ -528,7 +529,7 @@ class _HadithScreenState extends State<HadithScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.menu_book, color: Color(0xFFE5C158)),
+                leading: const Icon(Icons.menu_book, color: Aya.gold),
                 title: Text(
                   TranslationService.isArabic
                       ? "قراءة الشرح"
@@ -560,7 +561,7 @@ class _HadithScreenState extends State<HadithScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.share, color: Color(0xFFE5C158)),
+                leading: const Icon(Icons.share, color: Aya.gold),
                 title: Text(
                   TranslationService.isArabic ? "مشاركة" : "Share",
                 ),
@@ -585,7 +586,7 @@ class _HadithScreenState extends State<HadithScreen> {
               ListTile(
                 leading: const Icon(
                   Icons.image_outlined,
-                  color: Color(0xFFE5C158),
+                  color: Aya.gold,
                 ),
                 title: Text(
                   TranslationService.isArabic
@@ -658,7 +659,7 @@ class _HadithScreenState extends State<HadithScreen> {
                   return ListTile(
                     leading: Icon(
                       isSaved ? Icons.bookmark : Icons.bookmark_border,
-                      color: const Color(0xFFE5C158),
+                      color: Aya.gold,
                     ),
                     title: Text(
                       isSaved
@@ -747,7 +748,7 @@ class _HadithScreenState extends State<HadithScreen> {
               child: _isLoading
                   ? const Center(
                       child: CircularProgressIndicator(
-                        color: Color(0xFFE5C158),
+                        color: Aya.gold,
                       ),
                     )
                   : _error.isNotEmpty
@@ -766,7 +767,7 @@ class _HadithScreenState extends State<HadithScreen> {
                             ElevatedButton(
                               onPressed: _loadSelectedBookData,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFFE5C158),
+                                backgroundColor: Aya.gold,
                               ),
                               child: Text(
                                 TranslationService.isArabic
@@ -809,12 +810,12 @@ class _HadithScreenState extends State<HadithScreen> {
                           margin: const EdgeInsets.only(bottom: 12),
                           decoration: BoxDecoration(
                             color: isHighlighted
-                                ? const Color(0xFFE5C158).withValues(alpha: 0.15)
+                                ? Aya.gold.withValues(alpha: 0.15)
                                 : theme.cardColor.withValues(alpha: 0.7),
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
                               color: isHighlighted
-                                  ? const Color(0xFFE5C158)
+                                  ? Aya.gold
                                   : (Theme.of(
                                               context,
                                             ).textTheme.bodyLarge?.color ??
@@ -872,7 +873,7 @@ class _HadithScreenState extends State<HadithScreen> {
                                                     "${TranslationService.isArabic ? 'حديث' : 'Hadith'} ${h['number']}",
                                                     style: TextStyle(
                                                       fontWeight: FontWeight.bold,
-                                                      color: theme.primaryColor,
+                                                      color: theme.colorScheme.primary,
                                                       fontSize: 12,
                                                     ),
                                                   ),
@@ -887,9 +888,7 @@ class _HadithScreenState extends State<HadithScreen> {
                                                           vertical: 4,
                                                         ),
                                                     decoration: BoxDecoration(
-                                                      color: const Color(
-                                                        0xFFE5C158,
-                                                      ).withValues(alpha: 0.15),
+                                                      color: Aya.gold.withValues(alpha: 0.15),
                                                       borderRadius:
                                                           BorderRadius.circular(6),
                                                     ),
@@ -898,9 +897,7 @@ class _HadithScreenState extends State<HadithScreen> {
                                                       style: TextStyle(
                                                         fontWeight:
                                                             FontWeight.w600,
-                                                        color: const Color(
-                                                          0xFFE5C158,
-                                                        ),
+                                                        color: Aya.gold,
                                                         fontSize: 10,
                                                       ),
                                                     ),
@@ -980,9 +977,7 @@ class _HadithScreenState extends State<HadithScreen> {
                                                             ? Colors.teal
                                                             : (isDaif
                                                                 ? Colors.redAccent
-                                                                : const Color(
-                                                                    0xFFE5C158,
-                                                                  )));
+                                                                : Aya.gold));
 
                                                       return Container(
                                                         padding:
@@ -1036,7 +1031,7 @@ class _HadithScreenState extends State<HadithScreen> {
                                                     fontWeight: FontWeight.w500,
                                                     color: theme.textTheme.bodyLarge?.color,
                                                   ),
-                                                  highlightColor: const Color(0xFFE5C158),
+                                                  highlightColor: Aya.gold,
                                                   textDirection: TextDirection.rtl,
                                                 )
                                               : Text(
@@ -1067,7 +1062,7 @@ class _HadithScreenState extends State<HadithScreen> {
                                                         .bodyMedium
                                                         ?.color,
                                                   ),
-                                                  highlightColor: const Color(0xFFE5C158),
+                                                  highlightColor: Aya.gold,
                                                   textDirection: TextDirection.ltr,
                                                 )
                                               : Text(
@@ -1122,7 +1117,7 @@ class _HadithScreenState extends State<HadithScreen> {
         color: theme.cardColor.withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFFE5C158).withValues(alpha: 0.45),
+          color: Aya.gold.withValues(alpha: 0.45),
           width: 1.2,
         ),
         boxShadow: [
@@ -1145,7 +1140,7 @@ class _HadithScreenState extends State<HadithScreen> {
                   isAr ? Icons.chevron_right : Icons.chevron_left,
                   size: 18,
                   color: _currentPage > 1
-                      ? const Color(0xFFE5C158)
+                      ? Aya.gold
                       : theme.disabledColor.withValues(alpha: 0.35),
                 ),
                 padding: EdgeInsets.zero,
@@ -1182,7 +1177,7 @@ class _HadithScreenState extends State<HadithScreen> {
                   isAr ? Icons.chevron_left : Icons.chevron_right,
                   size: 18,
                   color: _currentPage < totalPages
-                      ? const Color(0xFFE5C158)
+                      ? Aya.gold
                       : theme.disabledColor.withValues(alpha: 0.35),
                 ),
                 padding: EdgeInsets.zero,
@@ -1229,7 +1224,7 @@ class _HadithScreenState extends State<HadithScreen> {
               child: Text(isAr ? 'إلغاء' : 'Cancel'),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE5C158)),
+              style: ElevatedButton.styleFrom(backgroundColor: Aya.gold),
               onPressed: () {
                 final target = int.tryParse(controller.text.trim());
                 if (target != null && target >= 1 && target <= totalPages) {

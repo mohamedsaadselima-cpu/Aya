@@ -212,12 +212,15 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
       child: Container(
         height: 58,
         decoration: BoxDecoration(
-          color: Theme.of(context).cardColor.withValues(alpha: 0.95),
+          // A dark panel from the theme, not the translucent card wash: the
+          // wash is white at 3.5% and turning its alpha up paints white.
+          color: Theme.of(
+            context,
+          ).colorScheme.surfaceContainerHigh.withValues(alpha: 0.96),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            // ignore: deprecated_member_use
-            color: const Color(0xFFE5C158).withValues(alpha: 0.4),
-            width: 1.5,
+            color: Aya.gold.withValues(alpha: 0.35),
+            width: 1,
           ),
           boxShadow: [
             BoxShadow(
@@ -259,7 +262,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                           _isAutoScrolling
                               ? Icons.stop_circle_outlined
                               : Icons.swap_vertical_circle_outlined,
-                          color: const Color(0xFFE5C158),
+                          color: Aya.gold,
                           size: 18,
                         ),
                       ),
@@ -270,8 +273,9 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                               ? timeText
                               : TranslationService.t('auto_scroll'),
                           style: const TextStyle(
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                             fontSize: 11,
+                            color: Aya.textPrimary,
                           ),
                           overflow: TextOverflow.ellipsis,
                           maxLines: 1,
@@ -286,14 +290,14 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                           ),
                           decoration: BoxDecoration(
                             // ignore: deprecated_member_use
-                            color: const Color(0xFFE5C158).withValues(alpha: 0.15),
+                            color: Aya.gold.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
                             TranslationService.isArabic ? 'موقوف' : 'Paused',
                             style: const TextStyle(
                               fontSize: 8,
-                              color: Color(0xFFE5C158),
+                              color: Aya.gold,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -314,10 +318,10 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE5C158).withValues(alpha: 0.15),
+                    color: Aya.gold.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: const Color(0xFFE5C158).withValues(alpha: 0.5),
+                      color: Aya.gold.withValues(alpha: 0.5),
                       width: 1,
                     ),
                   ),
@@ -326,7 +330,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                       const Icon(
                         Icons.sync,
                         size: 14,
-                        color: Color(0xFFE5C158),
+                        color: Aya.gold,
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -334,7 +338,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                         style: const TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFFE5C158),
+                          color: Aya.gold,
                         ),
                       ),
                     ],
@@ -366,7 +370,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                       child: Icon(
                         Icons.remove,
                         size: 14,
-                        color: Color(0xFFE5C158),
+                        color: Aya.gold,
                       ),
                     ),
                   ),
@@ -376,7 +380,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFFE5C158),
+                      color: Aya.gold,
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -388,7 +392,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                       child: Icon(
                         Icons.add,
                         size: 14,
-                        color: Color(0xFFE5C158),
+                        color: Aya.gold,
                       ),
                     ),
                   ),
@@ -403,7 +407,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                 padding: const EdgeInsets.all(7),
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Color(0xFFE5C158),
+                  color: Aya.gold,
                 ),
                 child: Icon(
                   _isAutoScrolling && !_isAutoScrollPaused

@@ -23,7 +23,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
         Expanded(
           child: RefreshIndicator(
             onRefresh: _loadPrayerTimes,
-            color: const Color(0xFFE5C158),
+            color: Aya.gold,
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(
                 parent: BouncingScrollPhysics(),
@@ -46,7 +46,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
                             child: Padding(
                               padding: EdgeInsets.all(24.0),
                               child: CircularProgressIndicator(
-                                color: Color(0xFFE5C158),
+                                color: Aya.gold,
                               ),
                             ),
                           )
@@ -110,7 +110,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
                             child: Padding(
                               padding: EdgeInsets.all(24.0),
                               child: CircularProgressIndicator(
-                                color: Color(0xFFE5C158),
+                                color: Aya.gold,
                               ),
                             ),
                           )
@@ -121,7 +121,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
                             child: Padding(
                               padding: EdgeInsets.all(24.0),
                               child: CircularProgressIndicator(
-                                color: Color(0xFFE5C158),
+                                color: Aya.gold,
                               ),
                             ),
                           )
@@ -151,7 +151,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
         children: [
           Row(
             children: [
-              const Icon(Icons.location_on, color: Color(0xFFE5C158)),
+              const Icon(Icons.location_on, color: Aya.gold),
               const SizedBox(width: 8),
               Text(
                 "Location Settings",
@@ -176,7 +176,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
             "${TranslationService.isArabic ? 'الطريقة: الإحداثيات' : 'Method: Lat/Lng'} (${loc['latitude']?.toStringAsFixed(4) ?? '--'}, ${loc['longitude']?.toStringAsFixed(4) ?? '--'})",
             style: TextStyle(
               fontSize: 12,
-              color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.5),
+              color: Aya.textTertiary,
             ),
           ),
           const SizedBox(height: 16),
@@ -185,7 +185,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
               Expanded(
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFE5C158),
+                    backgroundColor: Aya.gold,
                     foregroundColor: Colors.black,
                   ),
                   icon: const Icon(Icons.my_location, size: 18),
@@ -197,8 +197,8 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
               Expanded(
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFFE5C158)),
-                    foregroundColor: const Color(0xFFE5C158),
+                    side: const BorderSide(color: Aya.gold),
+                    foregroundColor: Aya.gold,
                   ),
                   icon: const Icon(Icons.keyboard, size: 18),
                   label: Text(TranslationService.t('set_manually')),

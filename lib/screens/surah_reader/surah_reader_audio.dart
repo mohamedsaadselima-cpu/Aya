@@ -51,7 +51,7 @@ extension SurahReaderAudio on _SurahReaderScreenState {
               title: Text(
                 TranslationService.isArabic ? 'تنبيه' : 'Notice',
                 style: const TextStyle(
-                  color: Color(0xFFE5C158),
+                  color: Aya.gold,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -74,7 +74,7 @@ extension SurahReaderAudio on _SurahReaderScreenState {
                             dontShowAgain = val ?? false;
                           });
                         },
-                        activeColor: const Color(0xFFE5C158),
+                        activeColor: Aya.gold,
                       ),
                       Expanded(
                         child: Text(
@@ -123,7 +123,7 @@ extension SurahReaderAudio on _SurahReaderScreenState {
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFE5C158),
+                    backgroundColor: Aya.gold,
                   ),
                   child: Text(
                     TranslationService.isArabic ? 'تشغيل' : 'Play',
