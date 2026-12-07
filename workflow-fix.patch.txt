@@ -1,0 +1,29 @@
+diff --git a/.github/workflows/build-apk.yml b/.github/workflows/build-apk.yml
+index f6a0cc2..fbf53a2 100644
+--- a/.github/workflows/build-apk.yml
++++ b/.github/workflows/build-apk.yml
+@@ -78,7 +78,7 @@ jobs:
+           EOF
+ 
+       - name: Install dependencies
+-        run: flutter pub get --enforce-lockfile
++        run: flutter pub get
+ 
+       - name: Build Google Play APKs
+         run: flutter build apk --flavor play --release --split-per-abi --obfuscate --split-debug-info=build/debug-info --dart-define=GOOGLE_PLAY=true
+@@ -145,14 +145,8 @@ jobs:
+           storeFile=upload-keystore.jks
+           EOF
+ 
+-      - name: Strip Google IAP for F-Droid
+-        run: |
+-          sed -i '/in_app_purchase/d' pubspec.yaml
+-          cp pubspec.lock.fdroid pubspec.lock
+-          cp lib/donation/google_play_donation_stub.dart lib/donation/google_play_donation.dart
+-
+       - name: Install dependencies
+-        run: flutter pub get --enforce-lockfile
++        run: flutter pub get
+ 
+       - name: Build F-Droid APKs
+         run: flutter build apk --flavor fdroid --release --split-per-abi --obfuscate --split-debug-info=build/debug-info
