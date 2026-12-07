@@ -476,7 +476,6 @@ class _HadithScreenState extends State<HadithScreen> {
   void _showHadithOptions(Map<String, dynamic> h) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Theme.of(context).cardColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -811,7 +810,7 @@ class _HadithScreenState extends State<HadithScreen> {
                           decoration: BoxDecoration(
                             color: isHighlighted
                                 ? Aya.gold.withValues(alpha: 0.15)
-                                : theme.cardColor.withValues(alpha: 0.7),
+                                : Aya.cardFill,
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
                               color: isHighlighted
@@ -833,253 +832,247 @@ class _HadithScreenState extends State<HadithScreen> {
                             ),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(16),
-                              child: BackdropFilter(
-                                filter: ImageFilter.blur(
-                                  sigmaX: 12,
-                                  sigmaY: 12,
-                                ),
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(16),
-                                  onTap: () => _handleHadithTap(h),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(16.0),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(16),
+                                onTap: () => _handleHadithTap(h),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16.0),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 8,
+                                                      vertical: 4,
+                                                    ),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white.withValues(alpha: 
+                                                    0.15,
+                                                  ),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                ),
+                                                child: Text(
+                                                  "${TranslationService.isArabic ? 'حديث' : 'Hadith'} ${h['number']}",
+                                                  style: TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    color: theme.colorScheme.primary,
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                              ),
+                                              if (_crossSearchResults != null &&
+                                                  h['_bookName'] != null) ...[
+                                                const SizedBox(width: 6),
                                                 Container(
                                                   padding:
                                                       const EdgeInsets.symmetric(
-                                                        horizontal: 8,
+                                                        horizontal: 6,
                                                         vertical: 4,
                                                       ),
                                                   decoration: BoxDecoration(
-                                                    color: Colors.white.withValues(alpha: 
-                                                      0.15,
-                                                    ),
+                                                    color: Aya.gold.withValues(alpha: 0.15),
                                                     borderRadius:
-                                                        BorderRadius.circular(8),
+                                                        BorderRadius.circular(6),
                                                   ),
                                                   child: Text(
-                                                    "${TranslationService.isArabic ? 'حديث' : 'Hadith'} ${h['number']}",
+                                                    h['_bookName'],
                                                     style: TextStyle(
-                                                      fontWeight: FontWeight.bold,
-                                                      color: theme.colorScheme.primary,
-                                                      fontSize: 12,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color: Aya.gold,
+                                                      fontSize: 10,
                                                     ),
                                                   ),
                                                 ),
-                                                if (_crossSearchResults != null &&
-                                                    h['_bookName'] != null) ...[
-                                                  const SizedBox(width: 6),
-                                                  Container(
-                                                    padding:
-                                                        const EdgeInsets.symmetric(
-                                                          horizontal: 6,
-                                                          vertical: 4,
-                                                        ),
-                                                    decoration: BoxDecoration(
-                                                      color: Aya.gold.withValues(alpha: 0.15),
-                                                      borderRadius:
-                                                          BorderRadius.circular(6),
-                                                    ),
-                                                    child: Text(
-                                                      h['_bookName'],
-                                                      style: TextStyle(
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                        color: Aya.gold,
-                                                        fontSize: 10,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
                                               ],
-                                            ),
-                                            const SizedBox(width: 8),
-                                            Expanded(
-                                              child: Wrap(
-                                                alignment: WrapAlignment.end,
-                                                spacing: 4,
-                                                runSpacing: 4,
-                                                children: () {
-                                                  final grades =
-                                                      List<dynamic>.from(
-                                                        h['grades'] ?? [],
+                                            ],
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Wrap(
+                                              alignment: WrapAlignment.end,
+                                              spacing: 4,
+                                              runSpacing: 4,
+                                              children: () {
+                                                final grades =
+                                                    List<dynamic>.from(
+                                                      h['grades'] ?? [],
+                                                    );
+                                                final effectiveBookId =
+                                                    h['_bookId'] ??
+                                                        _selectedBook.id;
+                                                if (grades.isEmpty) {
+                                                  final isSahihCol = effectiveBookId == 'bukhari' ||
+                                                      effectiveBookId == 'muslim';
+                                                  grades.add({
+                                                    'grade': TranslationService.isArabic
+                                                        ? (isSahihCol ? 'صحيح' : 'غير مخرّج')
+                                                        : (isSahihCol ? 'Sahih' : 'Ungraded'),
+                                                  });
+                                                }
+                                                return grades.map<Widget>((
+                                                  g,
+                                                ) {
+                                                  final gradeStr =
+                                                      g['grade']
+                                                          ?.toString() ??
+                                                      '';
+                                                  final isSahih =
+                                                      gradeStr
+                                                          .toLowerCase()
+                                                          .contains(
+                                                            'sahih',
+                                                          ) ||
+                                                      gradeStr.contains(
+                                                        'صحيح',
                                                       );
-                                                  final effectiveBookId =
-                                                      h['_bookId'] ??
-                                                          _selectedBook.id;
-                                                  if (grades.isEmpty) {
-                                                    final isSahihCol = effectiveBookId == 'bukhari' ||
-                                                        effectiveBookId == 'muslim';
-                                                    grades.add({
-                                                      'grade': TranslationService.isArabic
-                                                          ? (isSahihCol ? 'صحيح' : 'غير مخرّج')
-                                                          : (isSahihCol ? 'Sahih' : 'Ungraded'),
-                                                    });
-                                                  }
-                                                  return grades.map<Widget>((
-                                                    g,
-                                                  ) {
-                                                    final gradeStr =
-                                                        g['grade']
-                                                            ?.toString() ??
-                                                        '';
-                                                    final isSahih =
-                                                        gradeStr
-                                                            .toLowerCase()
-                                                            .contains(
-                                                              'sahih',
-                                                            ) ||
-                                                        gradeStr.contains(
-                                                          'صحيح',
-                                                        );
-                                                    final isHasan =
-                                                        gradeStr
-                                                            .toLowerCase()
-                                                            .contains(
-                                                              'hasan',
-                                                            ) ||
-                                                        gradeStr.contains(
-                                                          'حسن',
-                                                        ) ||
-                                                        gradeStr.contains(
-                                                          'مقبول',
-                                                        );
-                                                    final isDaif =
-                                                        gradeStr
-                                                            .toLowerCase()
-                                                            .contains(
-                                                              'daif',
-                                                            ) ||
-                                                        gradeStr.contains(
-                                                          'ضعيف',
-                                                        ) ||
-                                                        gradeStr.contains(
-                                                          'منكر',
-                                                        ) ||
-                                                        gradeStr.contains(
-                                                          'موضوع',
-                                                        );
-                                                    final color = isSahih
-                                                        ? Colors.green
-                                                        : (isHasan
-                                                            ? Colors.teal
-                                                            : (isDaif
-                                                                ? Colors.redAccent
-                                                                : Aya.gold));
+                                                  final isHasan =
+                                                      gradeStr
+                                                          .toLowerCase()
+                                                          .contains(
+                                                            'hasan',
+                                                          ) ||
+                                                      gradeStr.contains(
+                                                        'حسن',
+                                                      ) ||
+                                                      gradeStr.contains(
+                                                        'مقبول',
+                                                      );
+                                                  final isDaif =
+                                                      gradeStr
+                                                          .toLowerCase()
+                                                          .contains(
+                                                            'daif',
+                                                          ) ||
+                                                      gradeStr.contains(
+                                                        'ضعيف',
+                                                      ) ||
+                                                      gradeStr.contains(
+                                                        'منكر',
+                                                      ) ||
+                                                      gradeStr.contains(
+                                                        'موضوع',
+                                                      );
+                                                  final color = isSahih
+                                                      ? Colors.green
+                                                      : (isHasan
+                                                          ? Colors.teal
+                                                          : (isDaif
+                                                              ? Colors.redAccent
+                                                              : Aya.gold));
 
-                                                      return Container(
-                                                        padding:
-                                                            const EdgeInsets.symmetric(
-                                                              horizontal: 6,
-                                                              vertical: 2,
-                                                            ),
-                                                        decoration: BoxDecoration(
-                                                          color: color
-                                                              .withValues(alpha: 0.1),
-                                                          border: Border.all(
-                                                            color: color
-                                                                .withValues(alpha: 
-                                                                  0.5,
-                                                                ),
+                                                    return Container(
+                                                      padding:
+                                                          const EdgeInsets.symmetric(
+                                                            horizontal: 6,
+                                                            vertical: 2,
                                                           ),
-                                                          borderRadius:
-                                                              BorderRadius.circular(
-                                                                4,
+                                                      decoration: BoxDecoration(
+                                                        color: color
+                                                            .withValues(alpha: 0.1),
+                                                        border: Border.all(
+                                                          color: color
+                                                              .withValues(alpha: 
+                                                                0.5,
                                                               ),
                                                         ),
-                                                        child: Text(
-                                                          gradeStr,
-                                                          style: TextStyle(
-                                                            fontSize: 10,
-                                                            fontWeight:
-                                                                FontWeight.bold,
-                                                            color: color,
-                                                          ),
-                                                          textAlign:
-                                                              TextAlign.center,
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              4,
+                                                            ),
+                                                      ),
+                                                      child: Text(
+                                                        gradeStr,
+                                                        style: TextStyle(
+                                                          fontSize: 10,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          color: color,
                                                         ),
-                                                      );
-                                                    }).toList();
-                                                  }(),
-                                                ),
+                                                        textAlign:
+                                                            TextAlign.center,
+                                                      ),
+                                                    );
+                                                  }).toList();
+                                                }(),
                                               ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 12),
-                                        if (h['arabic'].toString().isNotEmpty &&
-                                            _displayLang == 'ara')
-                                          _searchController.text.trim().isNotEmpty
-                                              ? _buildHighlightedText(
-                                                  text: h['arabic'].toString(),
-                                                  query: _searchController.text,
-                                                  style: TextStyle(
-                                                    fontFamily: 'Amiri',
-                                                    fontSize: 18,
-                                                    height: 1.8,
-                                                    fontWeight: FontWeight.w500,
-                                                    color: theme.textTheme.bodyLarge?.color,
-                                                  ),
-                                                  highlightColor: Aya.gold,
-                                                  textDirection: TextDirection.rtl,
-                                                )
-                                              : Text(
-                                                  h['arabic'].toString(),
-                                                  style: TextStyle(
-                                                    fontFamily: 'Amiri',
-                                                    fontSize: 18,
-                                                    height: 1.8,
-                                                    fontWeight: FontWeight.w500,
-                                                    color: theme.textTheme.bodyLarge?.color,
-                                                  ),
-                                                  textAlign: TextAlign.start,
-                                                  textDirection: TextDirection.rtl,
+                                            ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 12),
+                                      if (h['arabic'].toString().isNotEmpty &&
+                                          _displayLang == 'ara')
+                                        _searchController.text.trim().isNotEmpty
+                                            ? _buildHighlightedText(
+                                                text: h['arabic'].toString(),
+                                                query: _searchController.text,
+                                                style: TextStyle(
+                                                  fontFamily: 'Amiri',
+                                                  fontSize: 18,
+                                                  height: 1.8,
+                                                  fontWeight: FontWeight.w500,
+                                                  color: theme.textTheme.bodyLarge?.color,
                                                 ),
-                                        if (h['english']
-                                                .toString()
-                                                .isNotEmpty &&
-                                            _displayLang == 'eng')
-                                          _searchController.text.trim().isNotEmpty
-                                              ? _buildHighlightedText(
-                                                  text: _cleanEnglish(h['english'].toString()),
-                                                  query: _searchController.text,
-                                                  style: TextStyle(
-                                                    fontSize: 14,
-                                                    height: 1.5,
-                                                    color: theme
-                                                        .textTheme
-                                                        .bodyMedium
-                                                        ?.color,
-                                                  ),
-                                                  highlightColor: Aya.gold,
-                                                  textDirection: TextDirection.ltr,
-                                                )
-                                              : Text(
-                                                  _cleanEnglish(h['english'].toString()),
-                                                  style: TextStyle(
-                                                    fontSize: 14,
-                                                    height: 1.5,
-                                                    color: theme
-                                                        .textTheme
-                                                        .bodyMedium
-                                                        ?.color,
-                                                  ),
-                                                  textAlign: TextAlign.start,
-                                                  textDirection: TextDirection.ltr,
+                                                highlightColor: Aya.gold,
+                                                textDirection: TextDirection.rtl,
+                                              )
+                                            : Text(
+                                                h['arabic'].toString(),
+                                                style: TextStyle(
+                                                  fontFamily: 'Amiri',
+                                                  fontSize: 18,
+                                                  height: 1.8,
+                                                  fontWeight: FontWeight.w500,
+                                                  color: theme.textTheme.bodyLarge?.color,
                                                 ),
-                                      ],
-                                    ),
+                                                textAlign: TextAlign.start,
+                                                textDirection: TextDirection.rtl,
+                                              ),
+                                      if (h['english']
+                                              .toString()
+                                              .isNotEmpty &&
+                                          _displayLang == 'eng')
+                                        _searchController.text.trim().isNotEmpty
+                                            ? _buildHighlightedText(
+                                                text: _cleanEnglish(h['english'].toString()),
+                                                query: _searchController.text,
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  height: 1.5,
+                                                  color: theme
+                                                      .textTheme
+                                                      .bodyMedium
+                                                      ?.color,
+                                                ),
+                                                highlightColor: Aya.gold,
+                                                textDirection: TextDirection.ltr,
+                                              )
+                                            : Text(
+                                                _cleanEnglish(h['english'].toString()),
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  height: 1.5,
+                                                  color: theme
+                                                      .textTheme
+                                                      .bodyMedium
+                                                      ?.color,
+                                                ),
+                                                textAlign: TextAlign.start,
+                                                textDirection: TextDirection.ltr,
+                                              ),
+                                    ],
                                   ),
                                 ),
                               ),
@@ -1114,7 +1107,7 @@ class _HadithScreenState extends State<HadithScreen> {
       height: 38,
       padding: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
-        color: theme.cardColor.withValues(alpha: 0.94),
+        color: Aya.panelBottom,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: Aya.gold.withValues(alpha: 0.45),
@@ -1130,72 +1123,69 @@ class _HadithScreenState extends State<HadithScreen> {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                icon: Icon(
-                  isAr ? Icons.chevron_right : Icons.chevron_left,
-                  size: 18,
-                  color: _currentPage > 1
-                      ? Aya.gold
-                      : theme.disabledColor.withValues(alpha: 0.35),
-                ),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                splashRadius: 16,
-                tooltip: isAr ? 'الصفحة السابقة' : 'Previous Page',
-                onPressed: _currentPage > 1
-                    ? () {
-                        setState(() => _currentPage--);
-                        _scrollController.jumpTo(0.0);
-                        if (_activeSearchQuery.isEmpty) {
-                          _loadCurrentPageHadiths();
-                        }
-                      }
-                    : null,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              icon: Icon(
+                isAr ? Icons.chevron_right : Icons.chevron_left,
+                size: 18,
+                color: _currentPage > 1
+                    ? Aya.gold
+                    : theme.disabledColor.withValues(alpha: 0.35),
               ),
-              InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => _showHadithPageJumpDialog(totalPages),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-                  child: Text(
-                    "${isAr ? toArabicDigits(_currentPage) : _currentPage} / ${isAr ? toArabicDigits(totalPages) : totalPages}",
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: theme.textTheme.bodyLarge?.color,
-                    ),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              splashRadius: 16,
+              tooltip: isAr ? 'الصفحة السابقة' : 'Previous Page',
+              onPressed: _currentPage > 1
+                  ? () {
+                      setState(() => _currentPage--);
+                      _scrollController.jumpTo(0.0);
+                      if (_activeSearchQuery.isEmpty) {
+                        _loadCurrentPageHadiths();
+                      }
+                    }
+                  : null,
+            ),
+            InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => _showHadithPageJumpDialog(totalPages),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                child: Text(
+                  "${isAr ? toArabicDigits(_currentPage) : _currentPage} / ${isAr ? toArabicDigits(totalPages) : totalPages}",
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: theme.textTheme.bodyLarge?.color,
                   ),
                 ),
               ),
-              IconButton(
-                icon: Icon(
-                  isAr ? Icons.chevron_left : Icons.chevron_right,
-                  size: 18,
-                  color: _currentPage < totalPages
-                      ? Aya.gold
-                      : theme.disabledColor.withValues(alpha: 0.35),
-                ),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                splashRadius: 16,
-                tooltip: isAr ? 'الصفحة التالية' : 'Next Page',
-                onPressed: _currentPage < totalPages
-                    ? () {
-                        setState(() => _currentPage++);
-                        _scrollController.jumpTo(0.0);
-                        if (_activeSearchQuery.isEmpty) {
-                          _loadCurrentPageHadiths();
-                        }
-                      }
-                    : null,
+            ),
+            IconButton(
+              icon: Icon(
+                isAr ? Icons.chevron_left : Icons.chevron_right,
+                size: 18,
+                color: _currentPage < totalPages
+                    ? Aya.gold
+                    : theme.disabledColor.withValues(alpha: 0.35),
               ),
-            ],
-          ),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              splashRadius: 16,
+              tooltip: isAr ? 'الصفحة التالية' : 'Next Page',
+              onPressed: _currentPage < totalPages
+                  ? () {
+                      setState(() => _currentPage++);
+                      _scrollController.jumpTo(0.0);
+                      if (_activeSearchQuery.isEmpty) {
+                        _loadCurrentPageHadiths();
+                      }
+                    }
+                  : null,
+            ),
+          ],
         ),
       ),
     );

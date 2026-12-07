@@ -562,7 +562,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
             onPressed: () {
               showModalBottomSheet(
                 context: context,
-                backgroundColor: theme.cardColor,
                 isScrollControlled: true,
                 useSafeArea: true,
                 shape: const RoundedRectangleBorder(

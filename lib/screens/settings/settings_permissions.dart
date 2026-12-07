@@ -60,7 +60,7 @@ extension SettingsPermissionsSection on _SettingsScreenState {
       const SizedBox(height: 8),
 
       Card(
-        color: theme.cardColor.withValues(alpha: 0.7),
+        color: Aya.cardFill,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
@@ -71,79 +71,76 @@ extension SettingsPermissionsSection on _SettingsScreenState {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-            child: Column(
-              children: [
-                _buildPermissionStatusTile(
-                  icon: Icons.alarm_on_outlined,
-                  title: TranslationService.t('exact_alarms'),
-                  subtitle: TranslationService.t('exact_alarms_sub'),
-                  isGranted: _exactAlarmPermitted,
-                  onTap: _requestExactAlarm,
-                ),
+          child: Column(
+            children: [
+              _buildPermissionStatusTile(
+                icon: Icons.alarm_on_outlined,
+                title: TranslationService.t('exact_alarms'),
+                subtitle: TranslationService.t('exact_alarms_sub'),
+                isGranted: _exactAlarmPermitted,
+                onTap: _requestExactAlarm,
+              ),
+              _buildDivider(),
+              _buildPermissionStatusTile(
+                icon: Icons.notifications_active_outlined,
+                title: isAr ? "الإشعارات" : "Notifications",
+                subtitle: isAr
+                    ? "إشعارات الأذان والتهجُّد والأذكار اليومية"
+                    : "Adhan & daily dhikr notifications",
+                isGranted: _notificationPermitted,
+                onTap: _requestNotificationPermission,
+              ),
+              _buildDivider(),
+              _buildPermissionStatusTile(
+                icon: Icons.location_on_outlined,
+                title: isAr ? "خدمات الموقع" : "Location Services",
+                subtitle: isAr
+                    ? "حساب مواقيت الصلاة واتجاه القبلة تلقائياً"
+                    : "Auto-calculate prayer times and Qibla direction",
+                isGranted: _locationPermitted,
+                onTap: _requestLocationPermission,
+              ),
+              if (_fullScreenIntentPermitted != null) ...[
                 _buildDivider(),
                 _buildPermissionStatusTile(
-                  icon: Icons.notifications_active_outlined,
-                  title: isAr ? "الإشعارات" : "Notifications",
+                  icon: Icons.open_in_full_rounded,
+                  title: isAr
+                      ? "شاشة الأذان الكاملة"
+                      : "Full-Screen Adhan Alert",
                   subtitle: isAr
-                      ? "إشعارات الأذان والتهجُّد والأذكار اليومية"
-                      : "Adhan & daily dhikr notifications",
-                  isGranted: _notificationPermitted,
-                  onTap: _requestNotificationPermission,
-                ),
-                _buildDivider(),
-                _buildPermissionStatusTile(
-                  icon: Icons.location_on_outlined,
-                  title: isAr ? "خدمات الموقع" : "Location Services",
-                  subtitle: isAr
-                      ? "حساب مواقيت الصلاة واتجاه القبلة تلقائياً"
-                      : "Auto-calculate prayer times and Qibla direction",
-                  isGranted: _locationPermitted,
-                  onTap: _requestLocationPermission,
-                ),
-                if (_fullScreenIntentPermitted != null) ...[
-                  _buildDivider(),
-                  _buildPermissionStatusTile(
-                    icon: Icons.open_in_full_rounded,
-                    title: isAr
-                        ? "شاشة الأذان الكاملة"
-                        : "Full-Screen Adhan Alert",
-                    subtitle: isAr
-                        ? "إظهار شاشة الأذان فوق شاشة القفل. بدونها يظهر الأذان كتنبيه عادي فقط"
-                        : "Show the adhan screen over the lock screen. Without it adhan still plays as a normal alert",
-                    isGranted: _fullScreenIntentPermitted!,
-                    onTap: _requestFullScreenIntentPermission,
-                  ),
-                ],
-                _buildDivider(),
-                _buildPermissionStatusTile(
-                  icon: Icons.do_not_disturb_outlined,
-                  title: isAr ? "وصول وضع عدم الإزعاج" : "Do Not Disturb Access",
-                  subtitle: isAr
-                      ? "كتم صوت الهاتف تلقائياً أثناء وقت الصلاة"
-                      : "Auto-silence ringer during prayer times",
-                  isGranted: _dndPolicyPermitted,
-                  onTap: _requestDndPermission,
-                ),
-                _buildDivider(),
-                ListTile(
-                  leading: const Icon(Icons.launch_outlined, color: Aya.goldMid),
-                  title: Text(
-                    isAr ? "إعدادات التشغيل التلقائي (OEM)" : "OEM Autostart Settings",
-                  ),
-                  subtitle: Text(
-                    isAr
-                        ? "حماية الأذان من الإغلاق في هواتف (Xiaomi, Samsung, Huawei, Oppo...)"
-                        : "Protect adhan from being killed on OEM battery savers",
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    AdhanNativeController.instance.requestOemAutostart();
-                  },
+                      ? "إظهار شاشة الأذان فوق شاشة القفل. بدونها يظهر الأذان كتنبيه عادي فقط"
+                      : "Show the adhan screen over the lock screen. Without it adhan still plays as a normal alert",
+                  isGranted: _fullScreenIntentPermitted!,
+                  onTap: _requestFullScreenIntentPermission,
                 ),
               ],
-            ),
+              _buildDivider(),
+              _buildPermissionStatusTile(
+                icon: Icons.do_not_disturb_outlined,
+                title: isAr ? "وصول وضع عدم الإزعاج" : "Do Not Disturb Access",
+                subtitle: isAr
+                    ? "كتم صوت الهاتف تلقائياً أثناء وقت الصلاة"
+                    : "Auto-silence ringer during prayer times",
+                isGranted: _dndPolicyPermitted,
+                onTap: _requestDndPermission,
+              ),
+              _buildDivider(),
+              ListTile(
+                leading: const Icon(Icons.launch_outlined, color: Aya.goldMid),
+                title: Text(
+                  isAr ? "إعدادات التشغيل التلقائي (OEM)" : "OEM Autostart Settings",
+                ),
+                subtitle: Text(
+                  isAr
+                      ? "حماية الأذان من الإغلاق في هواتف (Xiaomi, Samsung, Huawei, Oppo...)"
+                      : "Protect adhan from being killed on OEM battery savers",
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () {
+                  AdhanNativeController.instance.requestOemAutostart();
+                },
+              ),
+            ],
           ),
         ),
       ),

@@ -104,7 +104,7 @@ extension SettingsNotificationsSection on _SettingsScreenState {
         title: isAr ? 'الأذان والتنبيهات' : 'Adhan & Alerts',
       ),
       Card(
-        color: theme.cardColor.withValues(alpha: 0.7),
+        color: Aya.cardFill,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
@@ -270,7 +270,7 @@ extension SettingsNotificationsSection on _SettingsScreenState {
         title: isAr ? 'التذكيرات اليومية والإسلامية' : 'Daily & Islamic Reminders',
       ),
       Card(
-        color: theme.cardColor.withValues(alpha: 0.7),
+        color: Aya.cardFill,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),

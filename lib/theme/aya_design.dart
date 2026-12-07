@@ -332,11 +332,14 @@ class AyaIconTile extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: Aya.gold.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(Aya.radiusIconTile),
-        border: Border.all(color: Aya.gold.withValues(alpha: 0.18), width: 1),
+        border: Border.all(color: Aya.gold.withValues(alpha: 0.22), width: 1),
       ),
-      child: Icon(icon, size: size * 0.46, color: Aya.gold),
+      child: Icon(
+        icon,
+        size: size * 0.46,
+        color: Aya.gold.withValues(alpha: 0.72),
+      ),
     );
   }
 }

@@ -1227,7 +1227,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                             ? Aya.gold.withValues(alpha: 0.10)
                             : (hasEvent
                                   ? Aya.gold.withValues(alpha: 0.04)
-                                  : theme.cardColor.withValues(alpha: 0.5)),
+                                  : Aya.cardFill),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color: isSelected

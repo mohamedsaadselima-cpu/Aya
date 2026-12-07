@@ -195,8 +195,9 @@ ThemeData buildAyaTheme() {
       backgroundColor: Aya.panelTop,
       surfaceTintColor: Colors.transparent,
       modalBackgroundColor: Aya.panelTop,
-      shape: RoundedRectangleBorder(
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        side: BorderSide(color: Aya.hairline, width: 1),
       ),
       showDragHandle: true,
       dragHandleColor: Aya.hairline,

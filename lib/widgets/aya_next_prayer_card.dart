@@ -251,13 +251,10 @@ class AyaNextPrayerCard extends StatelessWidget {
                           child: ValueListenableBuilder<Duration>(
                             valueListenable: countdown,
                             builder: (context, value, _) {
-                              return ShaderMask(
-                                shaderCallback: (rect) =>
-                                    Aya.numberGradient.createShader(rect),
-                                blendMode: BlendMode.srcIn,
-                                child: Text(
-                                  _format(value),
-                                  style: Aya.countdown,
+                              return Text(
+                                _format(value),
+                                style: Aya.countdown.copyWith(
+                                  color: Aya.textPrimary,
                                 ),
                               );
                             },

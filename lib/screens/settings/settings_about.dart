@@ -12,7 +12,7 @@ extension SettingsAboutSection on _SettingsScreenState {
         title: isAr ? "عن التطبيق والدعم" : "About & Support",
       ),
       Card(
-        color: theme.cardColor.withValues(alpha: 0.7),
+        color: Aya.cardFill,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
@@ -23,30 +23,27 @@ extension SettingsAboutSection on _SettingsScreenState {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-            child: Column(
-              children: [
-                ListTile(
-                  leading: Icon(Icons.info_outline, color: primary),
-                  title: Text(
-                    isAr ? "حول تطبيق الندى" : "About Al Nada App",
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text(
-                    isAr ? "معلومات الإصدار وتفاصيل الحقوق والتطوير" : "App version, licenses, and development credits",
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const AboutScreen()),
-                    );
-                  },
+          child: Column(
+            children: [
+              ListTile(
+                leading: Icon(Icons.info_outline, color: primary),
+                title: Text(
+                  isAr ? "حول تطبيق الندى" : "About Al Nada App",
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
-              ],
-            ),
+                subtitle: Text(
+                  isAr ? "معلومات الإصدار وتفاصيل الحقوق والتطوير" : "App version, licenses, and development credits",
+                  style: const TextStyle(fontSize: 12),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const AboutScreen()),
+                  );
+                },
+              ),
+            ],
           ),
         ),
       ),

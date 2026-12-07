@@ -33,7 +33,7 @@ extension SettingsAppearanceSection on _SettingsScreenState {
         title: isAr ? 'التخصيص والمظهر' : 'Personalization',
       ),
       Card(
-        color: theme.cardColor.withValues(alpha: 0.7),
+        color: Aya.cardFill,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
@@ -44,138 +44,135 @@ extension SettingsAppearanceSection on _SettingsScreenState {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-            child: Column(
-              children: [
-                // App Language
-                ListTile(
-                  leading: Icon(Icons.language, color: primary),
-                  title: Text(isAr ? 'لغة التطبيق' : 'App Language'),
-                  trailing: SettingsValueChip<String>(
-                    value: TranslationService.currentLanguage,
-                    label: isAr ? 'اختر لغة التطبيق' : 'Select App Language',
-                    items: const [
-                      DropdownMenuItem(value: 'ar', child: Text('العربية')),
-                      DropdownMenuItem(value: 'en', child: Text('English')),
-                    ],
-                    onChanged: (val) {
-                      if (val != null) {
-                        _changeLanguage(val);
-                      }
-                    },
-                  ),
+          child: Column(
+            children: [
+              // App Language
+              ListTile(
+                leading: Icon(Icons.language, color: primary),
+                title: Text(isAr ? 'لغة التطبيق' : 'App Language'),
+                trailing: SettingsValueChip<String>(
+                  value: TranslationService.currentLanguage,
+                  label: isAr ? 'اختر لغة التطبيق' : 'Select App Language',
+                  items: const [
+                    DropdownMenuItem(value: 'ar', child: Text('العربية')),
+                    DropdownMenuItem(value: 'en', child: Text('English')),
+                  ],
+                  onChanged: (val) {
+                    if (val != null) {
+                      _changeLanguage(val);
+                    }
+                  },
                 ),
-                Divider(
-                  height: 1,
-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
-                ),
+              ),
+              Divider(
+                height: 1,
+                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
+              ),
 
-                // Quran Font
-                ListTile(
-                  leading: Icon(Icons.font_download_outlined, color: primary),
-                  title: Text(TranslationService.t('quran_font')),
-                  subtitle: Text(TranslationService.t('quran_font_sub')),
-                  trailing: SettingsValueChip<String>(
-                    value: _quranFont,
-                    label: isAr ? 'خط المصحف' : 'Quran Font',
-                    items: [
-                      DropdownMenuItem(
-                        value: 'font-scheherazade',
-                        child: Text(isAr ? "خط شهرزاد" : "Scheherazade Font"),
-                      ),
-                      DropdownMenuItem(
-                        value: 'font-amiri',
-                        child: Text(isAr ? "الخط الأميري" : "Amiri Font"),
-                      ),
-                    ],
-                    onChanged: (val) {
-                      if (val != null) {
-                        _changeFont(val);
-                      }
-                    },
-                  ),
+              // Quran Font
+              ListTile(
+                leading: Icon(Icons.font_download_outlined, color: primary),
+                title: Text(TranslationService.t('quran_font')),
+                subtitle: Text(TranslationService.t('quran_font_sub')),
+                trailing: SettingsValueChip<String>(
+                  value: _quranFont,
+                  label: isAr ? 'خط المصحف' : 'Quran Font',
+                  items: [
+                    DropdownMenuItem(
+                      value: 'font-scheherazade',
+                      child: Text(isAr ? "خط شهرزاد" : "Scheherazade Font"),
+                    ),
+                    DropdownMenuItem(
+                      value: 'font-amiri',
+                      child: Text(isAr ? "الخط الأميري" : "Amiri Font"),
+                    ),
+                  ],
+                  onChanged: (val) {
+                    if (val != null) {
+                      _changeFont(val);
+                    }
+                  },
                 ),
-                Divider(
-                  height: 1,
-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
-                ),
+              ),
+              Divider(
+                height: 1,
+                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
+              ),
 
-                // First Day of Week
-                ListTile(
-                  leading: Icon(Icons.today_outlined, color: primary),
-                  title: Text(isAr ? 'أول يوم في الأسبوع' : 'First Day of the Week'),
-                  trailing: SettingsValueChip<int>(
-                    value: _firstDayOfWeek,
-                    label: isAr ? 'أول يوم في الأسبوع' : 'First Day of Week',
-                    items: [
-                      DropdownMenuItem(value: 6, child: Text(isAr ? 'السبت' : 'Saturday')),
-                      DropdownMenuItem(value: 7, child: Text(isAr ? 'الأحد' : 'Sunday')),
-                      DropdownMenuItem(value: 1, child: Text(isAr ? 'الإثنين' : 'Monday')),
-                    ],
-                    onChanged: (val) {
-                      if (val != null) {
-                        _changeFirstDayOfWeek(val);
-                      }
-                    },
-                  ),
+              // First Day of Week
+              ListTile(
+                leading: Icon(Icons.today_outlined, color: primary),
+                title: Text(isAr ? 'أول يوم في الأسبوع' : 'First Day of the Week'),
+                trailing: SettingsValueChip<int>(
+                  value: _firstDayOfWeek,
+                  label: isAr ? 'أول يوم في الأسبوع' : 'First Day of Week',
+                  items: [
+                    DropdownMenuItem(value: 6, child: Text(isAr ? 'السبت' : 'Saturday')),
+                    DropdownMenuItem(value: 7, child: Text(isAr ? 'الأحد' : 'Sunday')),
+                    DropdownMenuItem(value: 1, child: Text(isAr ? 'الإثنين' : 'Monday')),
+                  ],
+                  onChanged: (val) {
+                    if (val != null) {
+                      _changeFirstDayOfWeek(val);
+                    }
+                  },
                 ),
-                Divider(
-                  height: 1,
-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
-                ),
+              ),
+              Divider(
+                height: 1,
+                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
+              ),
 
-                // 24h Clock Format
-                SwitchListTile(
-                  secondary: Icon(Icons.schedule, color: primary),
-                  title: Text(
-                    isAr ? "تنسيق الوقت ٢٤ ساعة" : "24-Hour Time Format",
-                  ),
-                  subtitle: Text(
-                    isAr
-                        ? "عرض أوقات الصلاة بتنسيق ٢٤ ساعة بدلاً من ١٢ ساعة"
-                        : "Display prayer times in 24h format instead of 12h",
-                  ),
-                  activeColor: primary,
-                  value: _use24hFormat,
-                  onChanged: _toggleUse24hFormat,
+              // 24h Clock Format
+              SwitchListTile(
+                secondary: Icon(Icons.schedule, color: primary),
+                title: Text(
+                  isAr ? "تنسيق الوقت ٢٤ ساعة" : "24-Hour Time Format",
                 ),
-                Divider(
-                  height: 1,
-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
+                subtitle: Text(
+                  isAr
+                      ? "عرض أوقات الصلاة بتنسيق ٢٤ ساعة بدلاً من ١٢ ساعة"
+                      : "Display prayer times in 24h format instead of 12h",
                 ),
+                activeColor: primary,
+                value: _use24hFormat,
+                onChanged: _toggleUse24hFormat,
+              ),
+              Divider(
+                height: 1,
+                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
+              ),
 
-                // Swipe Navigation
-                SwitchListTile(
-                  secondary: Icon(Icons.swipe_outlined, color: primary),
-                  title: Text(
-                    isAr ? "سحب الشاشة للانتقال بين السور" : "Swipe to Navigate Surahs",
-                  ),
-                  subtitle: Text(
-                    isAr
-                        ? "اسحب لليمين أو اليسار للانتقال إلى السورة التالية أو السابقة"
-                        : "Swipe left or right to read the previous or next Surah",
-                  ),
-                  activeColor: primary,
-                  value: _swipeSurahNavigation,
-                  onChanged: _toggleSwipeSurahNavigation,
+              // Swipe Navigation
+              SwitchListTile(
+                secondary: Icon(Icons.swipe_outlined, color: primary),
+                title: Text(
+                  isAr ? "سحب الشاشة للانتقال بين السور" : "Swipe to Navigate Surahs",
                 ),
-                Divider(
-                  height: 1,
-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
+                subtitle: Text(
+                  isAr
+                      ? "اسحب لليمين أو اليسار للانتقال إلى السورة التالية أو السابقة"
+                      : "Swipe left or right to read the previous or next Surah",
                 ),
+                activeColor: primary,
+                value: _swipeSurahNavigation,
+                onChanged: _toggleSwipeSurahNavigation,
+              ),
+              Divider(
+                height: 1,
+                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
+              ),
 
-                // Keep Screen Awake
-                SwitchListTile(
-                  secondary: Icon(Icons.screen_lock_portrait_outlined, color: theme.colorScheme.primary),
-                  title: Text(TranslationService.t('wake_lock')),
-                  subtitle: Text(TranslationService.t('wake_lock_sub')),
-                  activeColor: theme.colorScheme.primary,
-                  value: _keepScreenAwake,
-                  onChanged: _toggleKeepScreenAwake,
-                ),
-              ],
-            ),
+              // Keep Screen Awake
+              SwitchListTile(
+                secondary: Icon(Icons.screen_lock_portrait_outlined, color: theme.colorScheme.primary),
+                title: Text(TranslationService.t('wake_lock')),
+                subtitle: Text(TranslationService.t('wake_lock_sub')),
+                activeColor: theme.colorScheme.primary,
+                value: _keepScreenAwake,
+                onChanged: _toggleKeepScreenAwake,
+              ),
+            ],
           ),
         ),
       ),

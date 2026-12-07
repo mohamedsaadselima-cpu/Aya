@@ -1140,7 +1140,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           ),
           const SizedBox(height: 12),
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: Text(
               '${verse.surahNameAr} · ${AyaNum.of(verse.ayahNumber)}',
               style: Aya.caption,

@@ -48,7 +48,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
 
   late PageController _pageController;
   int _currentPageIndex = 0;
-  double _fontSize = 15.0;
+  double _fontSize = 18.0;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   @override
@@ -58,13 +58,43 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
     // translations (Stories of the Prophets, The Sealed Nectar) were removed.
     _isEnglish = _hasEnglishEdition &&
         widget.storage.getBool('book_reader_is_english', defaultValue: !TranslationService.isArabic);
-    _fontSize = widget.storage.getDouble('book_reader_font_size', defaultValue: 15.0);
+    _fontSize = widget.storage.getDouble(
+      'book_reader_font_size',
+      defaultValue: 18.0,
+    );
+    // One-time migration: readers who never touched A+/A- still carry the old
+    // 15pt default in storage, so they would never see the readable default.
+    if (!widget.storage.getBool(
+      'book_reader_font_v2',
+      defaultValue: false,
+    )) {
+      if (_fontSize == 15.0) {
+        _fontSize = 18.0;
+        widget.storage.setDouble('book_reader_font_size', _fontSize);
+      }
+      widget.storage.setBool('book_reader_font_v2', true);
+    }
     _isScopedMode = widget.startPage != null && widget.endPage != null;
     _pageController = PageController(initialPage: 0);
     _loadBook();
   }
 
   bool get _hasEnglishEdition => widget.bookKey == 'fiqh_muyassar';
+
+  /// «قصص الأنبياء (ابن كثير)» → («قصص الأنبياء», «ابن كثير»).
+  ///
+  /// The app bar has one line for the title and one for the subtitle, so the
+  /// parenthetical author moves down rather than being cut off with an ellipsis.
+  (String, String) get _splitTitle {
+    final raw = _isEnglish
+        ? (_book?.titleEn ?? widget.defaultTitleEn)
+        : (_book?.titleAr ?? widget.defaultTitleAr);
+    final open = raw.indexOf('(');
+    if (open < 0) return (raw, '');
+    final title = raw.substring(0, open).trim();
+    final source = raw.substring(open + 1).replaceAll(')', '').trim();
+    return (title.isEmpty ? raw : title, source);
+  }
 
   Future<void> _loadBook() async {
     try {
@@ -366,20 +396,29 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                _isEnglish ? _book!.titleEn : _book!.titleAr,
+                _splitTitle.$1,
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-            Text(
-              _isScopedMode
-                  ? (TranslationService.isArabic ? 'قسم مخصص من الكتاب' : 'Dedicated Section')
-                  : (TranslationService.isArabic ? 'الكتاب كاملاً' : 'Full Book'),
-              style: TextStyle(
-                fontSize: 11,
-                color: theme.colorScheme.onSurface.withAlpha(160),
+              Text(
+                [
+                  if (_splitTitle.$2.isNotEmpty) _splitTitle.$2,
+                  _isScopedMode
+                      ? (TranslationService.isArabic
+                            ? 'قسم مخصص من الكتاب'
+                            : 'Dedicated Section')
+                      : (TranslationService.isArabic
+                            ? 'الكتاب كاملاً'
+                            : 'Full Book'),
+                ].join(' · '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: theme.colorScheme.onSurface.withAlpha(160),
+                ),
               ),
-            ),
           ],
         ),
         actions: [
@@ -501,7 +540,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
               children: [
                 IconButton(
                   icon: const Icon(Icons.text_decrease),
-                  onPressed: _fontSize > 10
+                  onPressed: _fontSize > 14
                       ? () {
                           setState(() => _fontSize -= 2);
                           widget.storage.setDouble('book_reader_font_size', _fontSize);
@@ -570,14 +609,14 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                 final page = _book!.allPages[index];
                 final cleanText = IslamicBookService.cleanText(page.text);
                 return SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                  padding: const EdgeInsets.fromLTRB(26, 16, 26, 24),
                   child: SelectableText(
                     cleanText,
                     textDirection: _isEnglish ? TextDirection.ltr : TextDirection.rtl,
                     style: TextStyle(
                       fontFamily: _isEnglish ? 'Inter' : 'Amiri',
                       fontSize: _fontSize,
-                      height: _isEnglish ? 1.65 : 1.85,
+                      height: _isEnglish ? 1.65 : 2.0,
                       letterSpacing: _isEnglish ? 0.3 : 0.2,
                       color: theme.colorScheme.onSurface,
                     ),
