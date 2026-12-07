@@ -52,8 +52,6 @@ class _SettingsScreenState extends State<SettingsScreen>
     with WidgetsBindingObserver {
   static const _platform = MethodChannel('com.quran.aya/system');
 
-  String _themePreset = 'dark';
-  String _bottomNavbarStyle = 'solid';
   String _quranFont = 'font-amiri';
 
   // Add calculation settings
@@ -94,14 +92,6 @@ class _SettingsScreenState extends State<SettingsScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _themePreset = widget.storage.getString(
-      'theme_preset',
-      defaultValue: 'dark',
-    );
-    _bottomNavbarStyle = widget.storage.getString(
-      'bottom_navbar_style',
-      defaultValue: 'floating',
-    );
     _quranFont = widget.storage.getString(
       'quran_font',
       defaultValue: 'font-amiri',
@@ -307,33 +297,6 @@ class _SettingsScreenState extends State<SettingsScreen>
         _athanStopGesture = val;
       });
       await widget.storage.setString('athan_stop_gesture', val);
-    }
-  }
-
-  Future<void> _changeThemePreset(String? val) async {
-    if (val != null) {
-      setState(() {
-        _themePreset = val;
-      });
-      await widget.storage.setString('theme_preset', val);
-      await widget.storage.setBool(
-        'widget_is_dark',
-        widget.storage.isDarkMode(),
-      );
-      widget.onThemeChanged();
-      try {
-        await _platform.invokeMethod('updateWidget');
-      } catch (_) {}
-    }
-  }
-
-  Future<void> _changeBottomNavbarStyle(String? val) async {
-    if (val != null) {
-      setState(() {
-        _bottomNavbarStyle = val;
-      });
-      await widget.storage.setString('bottom_navbar_style', val);
-      widget.onThemeChanged();
     }
   }
 

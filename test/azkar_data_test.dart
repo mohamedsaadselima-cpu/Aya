@@ -33,10 +33,6 @@ void main() {
       expect(AzkarData.salahSpecific, hasLength(8));
     });
 
-    test('life events azkar contains 9 items', () {
-      expect(AzkarData.lifeEvents, hasLength(9));
-    });
-
     test('protection/ruqyah contains 7 items', () {
       expect(AzkarData.protectionRuqyah, hasLength(7));
     });

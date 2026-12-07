@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
@@ -11,18 +10,12 @@ import '../services/audio_manager.dart';
 import '../models/prayer_models.dart';
 import '../widgets/audio_player_overlay.dart';
 import 'dashboard_screen.dart';
-import 'quran_screen.dart';
-import 'hadith_screen.dart';
 import 'prayer_times_screen.dart';
 import 'azkar_screen.dart';
 import 'tasbih_screen.dart';
 import 'more_screen.dart';
-import '../theme/aya_design.dart';
 import '../widgets/aya_bottom_nav.dart';
-import 'settings/settings_screen.dart';
 import 'surah_reader/surah_pager_screen.dart';
-import 'quran_download_screen.dart';
-import 'bookmarks_screen.dart';
 
 class MainScaffold extends StatefulWidget {
   final StorageService storage;

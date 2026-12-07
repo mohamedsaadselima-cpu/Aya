@@ -11,20 +11,12 @@ import 'dart:math' as math;
 import '../services/api_service.dart';
 import '../services/storage_service.dart';
 import '../services/translation_service.dart';
-import '../widgets/welcome_header.dart';
 import '../widgets/grid_service_card.dart';
-import '../widgets/prayer_bar_card.dart';
-import '../widgets/quick_access_pill.dart';
 import '../utils/text_helpers.dart';
 import '../services/notification_service.dart';
 import 'qibla_screen.dart';
-import 'tasbih_screen.dart';
 import '../services/quran_verses.dart';
 import '../services/offline_prayer_service.dart';
-import 'prayer_tracker_screen.dart';
-import 'prophets_stories_screen.dart';
-import 'sirah_screen.dart';
-import 'fiqh/fiqh_screen.dart';
 import 'salah_guide_screen.dart';
 
 class DashboardScreen extends StatefulWidget {

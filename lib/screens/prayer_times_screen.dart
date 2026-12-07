@@ -379,7 +379,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         final eventDay = keyParts.length > 1
             ? (int.tryParse(keyParts[1]) ?? 0)
             : 0;
-        final eventIndex = sunnahHijriEvents.indexWhere(
+        final eventIndex = PrayerTimesScreen.sunnahHijriEvents.indexWhere(
           (e) => e['m'] == eventMonth && e['d'] == eventDay,
         );
         final id = NotificationService.hijriEventReminderId(

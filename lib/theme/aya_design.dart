@@ -1,4 +1,3 @@
-import 'dart:ui' show FontFeature, FontVariation;
 
 import 'package:flutter/material.dart';
 
@@ -387,6 +386,10 @@ class AyaRow extends StatelessWidget {
   final Color? titleColor;
   final bool dim;
 
+  /// True inside an [AyaGroup], which already draws the card: the row keeps
+  /// its padding and drops its own fill and hairline.
+  final bool flat;
+
   const AyaRow({
     super.key,
     required this.icon,
@@ -397,6 +400,7 @@ class AyaRow extends StatelessWidget {
     this.showChevron = true,
     this.titleColor,
     this.dim = false,
+    this.flat = false,
   });
 
   @override
@@ -404,11 +408,13 @@ class AyaRow extends StatelessWidget {
     final row = Container(
       constraints: const BoxConstraints(minHeight: 58),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: Aya.cardFill,
-        borderRadius: BorderRadius.circular(Aya.radiusRow),
-        border: Border.all(color: Aya.hairline, width: 1),
-      ),
+      decoration: flat
+          ? null
+          : BoxDecoration(
+              color: Aya.cardFill,
+              borderRadius: BorderRadius.circular(Aya.radiusRow),
+              border: Border.all(color: Aya.hairline, width: 1),
+            ),
       child: Row(
         children: [
           Opacity(opacity: dim ? 0.45 : 1, child: AyaIconTile(icon: icon)),

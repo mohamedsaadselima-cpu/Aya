@@ -1,5 +1,5 @@
-import 'dart:ui' show FontFeature, FontVariation;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/aya_design.dart';
