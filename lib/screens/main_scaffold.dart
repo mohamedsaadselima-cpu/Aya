@@ -39,6 +39,12 @@ class _MainScaffoldState extends State<MainScaffold>
   int _currentTab = 0;
   int _azkarInitialTab = 0;
   int _prayerInitialTab = 0;
+
+  /// Tabs are built the first time they are shown and stay mounted after that,
+  /// so the screens the user has not opened yet do not run their initState and
+  /// first build in the same frames as the home screen.
+  final Set<int> _builtTabs = <int>{0};
+
   int? _hadithInitialNumber;
   String? _hadithInitialBookId;
   DateTime? _lastPressedAt;
@@ -58,17 +64,17 @@ class _MainScaffoldState extends State<MainScaffold>
           if (payload == null) return;
           if (payload == 'prayer_times') {
             setState(() {
-              _currentTab = 2;
+              _currentTab = 3;
             });
           } else if (payload == 'azkar_morning') {
             setState(() {
               _azkarInitialTab = 0;
-              _currentTab = 3;
+              _currentTab = 4;
             });
           } else if (payload == 'azkar_evening') {
             setState(() {
               _azkarInitialTab = 1;
-              _currentTab = 3;
+              _currentTab = 4;
             });
           } else if (payload.startsWith('quran_verse')) {
             setState(() {
@@ -119,19 +125,12 @@ class _MainScaffoldState extends State<MainScaffold>
         final country = address['country'] ?? 'GPS';
 
         await widget.storage.setLocation(city, country, lat, lon, 'gps');
+        // The dashboard owns prayer times and alarms. This rebuild hands it the
+        // new location, its didUpdateWidget sees the stored location changed
+        // and fetches and re-schedules once. Doing the same fetch and
+        // re-schedule here as well made every launch with a moved fix do both
+        // jobs twice.
         if (mounted) setState(() {});
-        final method = widget.storage.getInt('calc_method', defaultValue: 0);
-        final school = widget.storage.getInt('asr_method', defaultValue: 0);
-        final prayerData = await ApiService.fetchPrayerTimes(
-          latitude: lat,
-          longitude: lon,
-          method: method,
-          school: school,
-        );
-        await NotificationService().schedulePrayerAlarms(
-          prayerData,
-          widget.storage,
-        );
       }
     } catch (_) {}
   }
@@ -302,6 +301,15 @@ class _MainScaffoldState extends State<MainScaffold>
       AzkarScreen(storage: widget.storage, initialTabIndex: _azkarInitialTab),
     ];
 
+    // Whichever tab is about to be shown is built now and stays mounted. This
+    // covers every path that changes the tab: the nav bar, onTabChange, the
+    // notification stream, the back handler and the bookmarks result.
+    _builtTabs.add(_currentTab);
+    final List<Widget> tabBodies = <Widget>[
+      for (int i = 0; i < screens.length; i++)
+        _builtTabs.contains(i) ? screens[i] : const SizedBox.shrink(),
+    ];
+
     final List<String> tabTitles = [
       TranslationService.t('app_title'),
       TranslationService.t('quran'),
@@ -417,7 +425,7 @@ class _MainScaffoldState extends State<MainScaffold>
           builder: (context, audioState, child) {
             return Stack(
               children: [
-                IndexedStack(index: _currentTab, children: screens),
+                IndexedStack(index: _currentTab, children: tabBodies),
                 if (_currentTab == 1)
                   AudioPlayerOverlay(
                     bottomPosition: bottomNavbarStyle == 'floating'

@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/storage_service.dart';
 import '../services/translation_service.dart';
@@ -23,44 +22,63 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
+  /// The splash is a brand beat, not a waiting room. There is no separate
+  /// display timer: the screen leaves the moment the app is ready and this
+  /// short intro has settled, whichever of the two is later. Set this to
+  /// Duration.zero for an instant handoff.
+  static const Duration _introDuration = Duration(milliseconds: 450);
+
   late AnimationController _controller;
   late Animation<double> _logoScaleAnimation;
   late Animation<double> _textFadeAnimation;
+
+  bool _introDone = false;
+  bool _ready = false;
+  bool _isFirstTime = false;
+  bool _navigated = false;
 
   @override
   void initState() {
     super.initState();
 
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2500),
-    );
+    _controller = AnimationController(vsync: this, duration: _introDuration);
 
-    _logoScaleAnimation = Tween<double>(begin: 0.5, end: 1.0).animate(
+    // The mark and the name come in on the same beat. Staging them made the
+    // splash read as slow, so both start at zero and land together.
+    _logoScaleAnimation = Tween<double>(begin: 0.88, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.0, 0.6, curve: Curves.elasticOut),
+        curve: const Interval(0.0, 0.6, curve: Curves.easeOutCubic),
       ),
     );
 
     _textFadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.5, 0.9, curve: Curves.easeIn),
+        curve: const Interval(0.0, 0.5, curve: Curves.easeOut),
       ),
     );
 
+    _controller.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        _introDone = true;
+        _leaveSplash();
+      }
+    });
     _controller.forward();
 
-    // Navigate to next screen after animation completes
-    Future.delayed(const Duration(milliseconds: 2800), () async {
-      if (!mounted) return;
+    _prepare();
+  }
 
-      final isFirstTime = widget.storage.getBool(
+  /// Everything the first real screen needs. It runs alongside the intro
+  /// instead of after it.
+  Future<void> _prepare() async {
+    try {
+      _isFirstTime = widget.storage.getBool(
         'first_time_v2',
         defaultValue: true,
       );
-      if (isFirstTime && widget.storage.getString('lang_code').isEmpty) {
+      if (_isFirstTime && widget.storage.getString('lang_code').isEmpty) {
         // Auto-detect language
         final locale = Platform.localeName.toLowerCase();
         final detectedLang = locale.startsWith('ar') ? 'ar' : 'en';
@@ -68,52 +86,47 @@ class _SplashScreenState extends State<SplashScreen>
         TranslationService.setLanguage(detectedLang);
         widget.onThemeChanged(); // Update main directionality instantly
       }
+    } finally {
+      _ready = true;
+      _leaveSplash();
+    }
+  }
 
-      void navigateToDestination() {
-        if (!mounted) return;
-        Navigator.pushReplacement(
-          context,
-          PageRouteBuilder(
-            pageBuilder: (context, animation, secondaryAnimation) => isFirstTime
-                ? WelcomeScreen(
-                    storage: widget.storage,
-                    onThemeChanged: widget.onThemeChanged,
-                    onComplete: () {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => MainScaffold(
-                            storage: widget.storage,
-                            onThemeChanged: widget.onThemeChanged,
-                          ),
-                        ),
-                      );
-                    },
-                  )
-                : MainScaffold(
-                    storage: widget.storage,
-                    onThemeChanged: widget.onThemeChanged,
-                  ),
-            transitionsBuilder:
-                (context, animation, secondaryAnimation, child) {
-                  return FadeTransition(
-                    opacity: animation,
-                    child: ScaleTransition(
-                      scale: Tween<double>(
-                        begin: 1.02,
-                        end: 1.0,
-                      ).animate(animation),
-                      child: child,
+  void _leaveSplash() {
+    if (!mounted || _navigated || !_ready || !_introDone) return;
+    _navigated = true;
+
+    // Hand over in a single frame. No fade, no scale, no crossfade: nothing of
+    // the home screen may be painted while the splash is still on screen.
+    Navigator.pushReplacement(
+      context,
+      PageRouteBuilder(
+        pageBuilder: (context, animation, secondaryAnimation) => _isFirstTime
+            ? WelcomeScreen(
+                storage: widget.storage,
+                onThemeChanged: widget.onThemeChanged,
+                onComplete: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => MainScaffold(
+                        storage: widget.storage,
+                        onThemeChanged: widget.onThemeChanged,
+                      ),
                     ),
                   );
                 },
-            transitionDuration: const Duration(milliseconds: 500),
-          ),
-        );
-      }
-
-      navigateToDestination();
-    });
+              )
+            : MainScaffold(
+                storage: widget.storage,
+                onThemeChanged: widget.onThemeChanged,
+              ),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+            child,
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+      ),
+    );
   }
 
   @override
@@ -134,65 +147,67 @@ class _SplashScreenState extends State<SplashScreen>
           ),
         ),
         child: Center(
-          child: AnimatedBuilder(
-            animation: _controller,
-            builder: (context, child) {
-              return Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // Arch + crescent mark, with the app name inside the arch
-                  ScaleTransition(
-                    scale: _logoScaleAnimation,
-                    child: SizedBox(
-                      width: 242,
-                      height: 456,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          CustomPaint(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Arch + crescent mark, with the app name inside the arch
+              ScaleTransition(
+                scale: _logoScaleAnimation,
+                child: SizedBox(
+                  width: 242,
+                  height: 456,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // Only the mark follows the animation value; the rest of
+                      // the splash is built once instead of every frame.
+                      AnimatedBuilder(
+                        animation: _controller,
+                        builder: (context, child) {
+                          return CustomPaint(
                             size: const Size(242, 456),
                             painter: IslamicLogoPainter(
                               animationValue: _controller.value,
                               color: const Color(0xFFE5C158),
                             ),
-                          ),
-                          FadeTransition(
-                            opacity: _textFadeAnimation,
-                            child: Align(
-                              alignment: const Alignment(0, 0.20),
-                              child: Text(
-                                TranslationService.t('app_title'),
-                                style: const TextStyle(
-                                  fontFamily: 'Amiri',
-                                  fontSize: 52,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.1,
-                                  color: Color(0xFFFBF6E9),
-                                ),
-                              ),
+                          );
+                        },
+                      ),
+                      FadeTransition(
+                        opacity: _textFadeAnimation,
+                        child: Align(
+                          alignment: const Alignment(0, 0.20),
+                          child: Text(
+                            TranslationService.t('app_title'),
+                            style: const TextStyle(
+                              fontFamily: 'Amiri',
+                              fontSize: 52,
+                              fontWeight: FontWeight.w700,
+                              height: 1.1,
+                              color: Color(0xFFFBF6E9),
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 26),
-                  FadeTransition(
-                    opacity: _textFadeAnimation,
-                    child: Text(
-                      TranslationService.t('welcome_spiritual_companion'),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 1.2,
-                        color: Color(0xFFBFE3D5),
-                      ),
-                    ),
+                ),
+              ),
+              const SizedBox(height: 26),
+              FadeTransition(
+                opacity: _textFadeAnimation,
+                child: Text(
+                  TranslationService.t('welcome_spiritual_companion'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 1.2,
+                    color: Color(0xFFBFE3D5),
                   ),
-                ],
-              );
-            },
+                ),
+              ),
+            ],
           ),
         ),
       ),

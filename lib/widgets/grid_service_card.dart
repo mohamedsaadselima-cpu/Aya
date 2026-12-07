@@ -19,6 +19,8 @@ class GridServiceCard extends StatelessWidget {
     return Card(
       color: theme.cardColor,
       elevation: 2,
+      // Clip to the card shape so nothing can paint over the tile next to it.
+      clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
@@ -45,14 +47,18 @@ class GridServiceCard extends StatelessWidget {
                 child: Icon(icon, color: const Color(0xFFE5C158), size: 18),
               ),
               const SizedBox(height: 8),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
+              // Flexible so a long title or a large system font shrinks to the
+              // cell instead of overflowing it.
+              Flexible(
+                child: Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],

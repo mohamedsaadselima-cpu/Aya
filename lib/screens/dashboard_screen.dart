@@ -49,6 +49,10 @@ class _DashboardScreenState extends State<DashboardScreen>
   DateTime? _nextPrayerTime;
   String? _tomorrowFajr;
   Timer? _timer;
+
+  /// What the home-screen widget was last synced with, so a minute that shows
+  /// nothing new does no writes and no native widget sync.
+  String? _lastWidgetSyncKey;
   Map<String, dynamic>? _lastLoadedLocation;
   int? _lastLoadedCalcMethod;
   int? _lastLoadedAsrMethod;
@@ -405,9 +409,37 @@ class _DashboardScreenState extends State<DashboardScreen>
     if (_prayerData == null) return;
     final prefs = widget.storage;
 
+    // Everything the widget shows, in one key. The countdown on the widget is a
+    // native Chronometer fed by the prayer epochs, so a new minute is not a
+    // reason to run this pass: it runs when the next prayer, the prayer times,
+    // the day, the language or the theme actually change.
+    final syncKey = [
+      _nextPrayerTime?.millisecondsSinceEpoch ?? 0,
+      _nextPrayerName,
+      TranslationService.isArabic ? 'ar' : 'en',
+      prefs.isDarkMode() ? 'dark' : 'light',
+      prefs.getBool('use_24h_format', defaultValue: false) ? '24h' : '12h',
+      DateTime.now().difference(DateTime(DateTime.now().year, 1, 1)).inDays,
+      _prayerData!.fajr,
+      _prayerData!.dhuhr,
+      _prayerData!.asr,
+      _prayerData!.maghrib,
+      _prayerData!.isha,
+      _prayerData!.hijriDate,
+      _getCurrentPrayerName(),
+    ].join('|');
+    if (syncKey == _lastWidgetSyncKey) return;
+    _lastWidgetSyncKey = syncKey;
+
     Future<void> setStringIfChanged(String key, String val) async {
       if (prefs.getString(key) != val) {
         await prefs.setString(key, val);
+      }
+    }
+
+    Future<void> setBoolIfChanged(String key, bool val) async {
+      if (prefs.getBool(key) != val) {
+        await prefs.setBool(key, val);
       }
     }
 
@@ -435,8 +467,8 @@ class _DashboardScreenState extends State<DashboardScreen>
 
     final currentActive = _getCurrentPrayerName();
     await setStringIfChanged('widget_active_prayer', currentActive);
-    await prefs.setBool("widget_is_arabic", TranslationService.isArabic);
-    await prefs.setBool("widget_is_dark", prefs.isDarkMode());
+    await setBoolIfChanged("widget_is_arabic", TranslationService.isArabic);
+    await setBoolIfChanged("widget_is_dark", prefs.isDarkMode());
     await setStringIfChanged(
       "widget_app_name",
       TranslationService.isArabic ? "الندى" : "Al Nada",
@@ -609,21 +641,20 @@ class _DashboardScreenState extends State<DashboardScreen>
     );
 
     final nextDisplay = _formatWidgetNextDisplay(_nextPrayerCountdown.value);
-    final lastDisplay = prefs.getString('widget_widget_next_display');
 
     if (_nextPrayerTime != null) {
-      await prefs.setInt(
-        'widget_next_prayer_epoch',
-        _nextPrayerTime!.millisecondsSinceEpoch,
-      );
+      final nextEpochMs = _nextPrayerTime!.millisecondsSinceEpoch;
+      if (prefs.getInt('widget_next_prayer_epoch') != nextEpochMs) {
+        await prefs.setInt('widget_next_prayer_epoch', nextEpochMs);
+      }
     }
 
-    if (nextDisplay != lastDisplay) {
-      await prefs.setString('widget_widget_next_display', nextDisplay);
-      await OfflinePrayerService.syncHomeWidgets(
-        isArabic: TranslationService.isArabic,
-      );
-    }
+    // Reached only when something the widget shows changed, so one write and
+    // one native sync is the right price here.
+    await prefs.setString('widget_widget_next_display', nextDisplay);
+    await OfflinePrayerService.syncHomeWidgets(
+      isArabic: TranslationService.isArabic,
+    );
   }
 
   String _pad(int v) => v.toString().padLeft(2, '0');
@@ -691,7 +722,9 @@ class _DashboardScreenState extends State<DashboardScreen>
           crossAxisCount: 3,
           crossAxisSpacing: 10,
           mainAxisSpacing: 10,
-          childAspectRatio: 0.95,
+          // Taller cells: at 0.95 the tile was shorter than its own content on
+          // narrow screens, so the card drew over the row below it.
+          childAspectRatio: 0.85,
           children: [
             _prayerGuideTile(
               theme,
@@ -702,17 +735,17 @@ class _DashboardScreenState extends State<DashboardScreen>
             ),
             _prayerGuideTile(
               theme,
-              Icons.help_outline,
-              'الاستخارة',
-              'Istikhara',
-              'istikhara',
-            ),
-            _prayerGuideTile(
-              theme,
               Icons.volunteer_activism,
               'الجنازة',
               'Funeral',
               'janazah',
+            ),
+            _prayerGuideTile(
+              theme,
+              Icons.help_outline,
+              'الاستخارة',
+              'Istikhara',
+              'istikhara',
             ),
             _prayerGuideTile(
               theme,
@@ -767,16 +800,24 @@ class _DashboardScreenState extends State<DashboardScreen>
     final location = widget.storage.getLocation();
     final isDark = widget.storage.isDarkMode();
     final theme = Theme.of(context);
+    // Parsing the six prayer times and sorting them is real work, and the
+    // prayer bar asks for it six times. Do it once per build.
+    final currentPrayer = _getCurrentPrayerName();
 
     return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
+      physics: const ClampingScrollPhysics(),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header Welcome Box
-            WelcomeHeader(isDark: isDark, randomVerse: _randomVerse),
+            RepaintBoundary(
+              child: WelcomeHeader(
+                isDark: isDark,
+                randomVerse: _randomVerse,
+              ),
+            ),
             const SizedBox(height: 24),
 
             if (NotificationService.timezoneFallbackToUtc) ...[
@@ -1010,15 +1051,13 @@ class _DashboardScreenState extends State<DashboardScreen>
                   },
                 ),
                 const SizedBox(height: 12),
-                _buildPrayerGuides(theme),
-                const SizedBox(height: 10),
-                GridView.count(
+                RepaintBoundary(child: GridView.count(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   crossAxisCount: 3,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  childAspectRatio: 0.95,
+                  childAspectRatio: 0.85,
                   children: [
                     GridServiceCard(
                       theme: theme,
@@ -1124,7 +1163,9 @@ class _DashboardScreenState extends State<DashboardScreen>
                       },
                     ),
                   ],
-                ),
+                )),
+                const SizedBox(height: 10),
+                RepaintBoundary(child: _buildPrayerGuides(theme)),
               ],
             ),
             const SizedBox(height: 24),
@@ -1176,48 +1217,48 @@ class _DashboardScreenState extends State<DashboardScreen>
                     height: 120,
                     child: ListView(
                       scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(),
+                      physics: const ClampingScrollPhysics(),
                       children: [
                         PrayerBarCard(
                           theme,
                           TranslationService.t('fajr'),
                           _prayerData?.fajr ?? "--:--",
-                          _getCurrentPrayerName() == 'Fajr',
+                          currentPrayer == 'Fajr',
                           Icons.cloud_queue,
                         ),
                         PrayerBarCard(
                           theme,
                           TranslationService.t('sunrise'),
                           _prayerData?.sunrise ?? "--:--",
-                          _getCurrentPrayerName() == 'Sunrise',
+                          currentPrayer == 'Sunrise',
                           Icons.wb_sunny_outlined,
                         ),
                         PrayerBarCard(
                           theme,
                           TranslationService.t('dhuhr'),
                           _prayerData?.dhuhr ?? "--:--",
-                          _getCurrentPrayerName() == 'Dhuhr',
+                          currentPrayer == 'Dhuhr',
                           Icons.wb_sunny,
                         ),
                         PrayerBarCard(
                           theme,
                           TranslationService.t('asr'),
                           _prayerData?.asr ?? "--:--",
-                          _getCurrentPrayerName() == 'Asr',
+                          currentPrayer == 'Asr',
                           Icons.wb_twilight,
                         ),
                         PrayerBarCard(
                           theme,
                           TranslationService.t('maghrib'),
                           _prayerData?.maghrib ?? "--:--",
-                          _getCurrentPrayerName() == 'Maghrib',
+                          currentPrayer == 'Maghrib',
                           Icons.wb_cloudy_outlined,
                         ),
                         PrayerBarCard(
                           theme,
                           TranslationService.t('isha'),
                           _prayerData?.isha ?? "--:--",
-                          _getCurrentPrayerName() == 'Isha',
+                          currentPrayer == 'Isha',
                           Icons.nights_stay,
                         ),
                       ],

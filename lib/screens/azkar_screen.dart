@@ -536,6 +536,51 @@ class _AzkarScreenState extends State<AzkarScreen>
     return "$completed/${items.length}";
   }
 
+  /// One category tab: the label, and under it the progress or the count.
+  /// The index is passed in so the tab order lives in one list, not in sixteen
+  /// separate `_tabController.index == n` checks.
+  Widget _azkarTab({
+    required int index,
+    required String label,
+    required String badge,
+    bool withAddIcon = false,
+  }) {
+    final theme = Theme.of(context);
+    return Tab(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (withAddIcon)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.add_circle,
+                  size: 14,
+                  color: Color(0xFFE5C158),
+                ),
+                const SizedBox(width: 3),
+                Text(label),
+              ],
+            )
+          else
+            Text(label),
+          const SizedBox(height: 2),
+          Text(
+            badge,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: _tabController.index == index
+                  ? const Color(0xFFE5C158)
+                  : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -621,361 +666,86 @@ class _AzkarScreenState extends State<AzkarScreen>
               isScrollable: true,
               physics: const BouncingScrollPhysics(),
               tabs: [
-                Tab(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(TranslationService.t('morning')),
-                      const SizedBox(height: 2),
-                      Text(
-                        _getTabProgress(AzkarData.morning),
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: _tabController.index == 0
-                              ? const Color(0xFFE5C158)
-                              : theme.textTheme.bodyMedium?.color?.withValues(alpha: 
-                                  0.4,
-                                ),
-                        ),
-                      ),
-                    ],
-                  ),
+                _azkarTab(
+                  index: 0,
+                  label: TranslationService.t('morning'),
+                  badge: _getTabProgress(AzkarData.morning),
                 ),
-                Tab(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(TranslationService.t('evening')),
-                      const SizedBox(height: 2),
-                      Text(
-                        _getTabProgress(AzkarData.evening),
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: _tabController.index == 1
-                              ? const Color(0xFFE5C158)
-                              : theme.textTheme.bodyMedium?.color?.withValues(alpha: 
-                                  0.4,
-                                ),
-                        ),
-                      ),
-                    ],
-                  ),
+                _azkarTab(
+                  index: 1,
+                  label: TranslationService.t('evening'),
+                  badge: _getTabProgress(AzkarData.evening),
                 ),
-                Tab(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(TranslationService.t('post_prayer')),
-                      const SizedBox(height: 2),
-                      Text(
-                        _getTabProgress(AzkarData.postPrayer),
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: _tabController.index == 2
-                              ? const Color(0xFFE5C158)
-                              : theme.textTheme.bodyMedium?.color?.withValues(alpha: 
-                                  0.4,
-                                ),
-                        ),
-                      ),
-                    ],
-                  ),
+                _azkarTab(
+                  index: 2,
+                  label: TranslationService.t('post_prayer'),
+                  badge: _getTabProgress(AzkarData.postPrayer),
                 ),
-                Tab(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(TranslationService.t('daily_duas')),
-                      const SizedBox(height: 2),
-                      Text(
-                        _getTabProgress(AzkarData.daily),
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: _tabController.index == 3
-                              ? const Color(0xFFE5C158)
-                              : theme.textTheme.bodyMedium?.color?.withValues(alpha: 
-                                  0.4,
-                                ),
-                        ),
-                      ),
-                    ],
-                  ),
+                _azkarTab(
+                  index: 3,
+                  label: TranslationService.isArabic ? "الصلاة" : "Salah",
+                  badge: _getTabProgress(AzkarData.salahSpecific),
                 ),
-                Tab(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        TranslationService.isArabic
-                            ? "أسماء الله"
-                            : "Allah's Names",
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        "99",
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: _tabController.index == 4
-                              ? const Color(0xFFE5C158)
-                              : theme.textTheme.bodyMedium?.color?.withValues(alpha: 
-                                  0.4,
-                                ),
-                        ),
-                      ),
-                    ],
-                  ),
+                _azkarTab(
+                  index: 4,
+                  label: TranslationService.t('daily_duas'),
+                  badge: _getTabProgress(AzkarData.daily),
                 ),
-                Tab(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        TranslationService.isArabic ? "النوم" : "Sleep",
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _getTabProgress(AzkarData.sleepWaking),
-                        style: TextStyle(
-                          fontSize: 10, fontWeight: FontWeight.w600,
-                          color: _tabController.index == 5
-                              ? const Color(0xFFE5C158)
-                              : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
-                        ),
-                      ),
-                    ],
-                  ),
+                _azkarTab(
+                  index: 5,
+                  label: TranslationService.isArabic ? "النوم والاستيقاظ" : "Sleep & Waking",
+                  badge: _getTabProgress(AzkarData.sleepWaking),
                 ),
-                Tab(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        TranslationService.isArabic ? "الصلاة" : "Salah",
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _getTabProgress(AzkarData.salahSpecific),
-                        style: TextStyle(
-                          fontSize: 10, fontWeight: FontWeight.w600,
-                          color: _tabController.index == 6
-                              ? const Color(0xFFE5C158)
-                              : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
-                        ),
-                      ),
-                    ],
-                  ),
+                _azkarTab(
+                  index: 6,
+                  label: TranslationService.isArabic ? "أسماء الله" : "Allah's Names",
+                  badge: '99',
                 ),
-                Tab(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        TranslationService.isArabic ? "أحداث" : "Life",
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _getTabProgress(AzkarData.lifeEvents),
-                        style: TextStyle(
-                          fontSize: 10, fontWeight: FontWeight.w600,
-                          color: _tabController.index == 7
-                              ? const Color(0xFFE5C158)
-                              : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
-                        ),
-                      ),
-                    ],
-                  ),
+                _azkarTab(
+                  index: 7,
+                  label: TranslationService.isArabic ? "التوبة والاستغفار" : "Forgiveness",
+                  badge: _getTabProgress(AzkarData.forgivenessTawbah),
                 ),
-                Tab(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        TranslationService.isArabic ? "رقية" : "Protection",
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _getTabProgress(AzkarData.protectionRuqyah),
-                        style: TextStyle(
-                          fontSize: 10, fontWeight: FontWeight.w600,
-                          color: _tabController.index == 8
-                              ? const Color(0xFFE5C158)
-                              : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
-                        ),
-                      ),
-                    ],
-                  ),
+                _azkarTab(
+                  index: 8,
+                  label: TranslationService.isArabic ? "الهم والكرب" : "Distress",
+                  badge: _getTabProgress(AzkarData.calamityDistress),
                 ),
-                Tab(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        TranslationService.isArabic ? "توبة" : "Forgiveness",
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _getTabProgress(AzkarData.forgivenessTawbah),
-                        style: TextStyle(
-                          fontSize: 10, fontWeight: FontWeight.w600,
-                          color: _tabController.index == 9
-                              ? const Color(0xFFE5C158)
-                              : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
-                        ),
-                      ),
-                    ],
-                  ),
+                _azkarTab(
+                  index: 9,
+                  label: TranslationService.isArabic ? "الرقية والحفظ" : "Protection",
+                  badge: _getTabProgress(AzkarData.protectionRuqyah),
                 ),
-                Tab(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        TranslationService.isArabic
-                            ? "المرض والعيادة"
-                            : "Illness & Visiting",
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _getTabProgress(AzkarData.illnessVisiting),
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: _tabController.index == 10
-                              ? const Color(0xFFE5C158)
-                              : theme.textTheme.bodyMedium?.color
-                                  ?.withValues(alpha: 0.4),
-                        ),
-                      ),
-                    ],
-                  ),
+                _azkarTab(
+                  index: 10,
+                  label: TranslationService.isArabic ? "المرض والعيادة" : "Illness & Visiting",
+                  badge: _getTabProgress(AzkarData.illnessVisiting),
                 ),
-                Tab(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        TranslationService.isArabic ? "المطر" : "Rain",
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _getTabProgress(AzkarData.rainIstisqa),
-                        style: TextStyle(
-                          fontSize: 10, fontWeight: FontWeight.w600,
-                          color: _tabController.index == 11
-                              ? const Color(0xFFE5C158)
-                              : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
-                        ),
-                      ),
-                    ],
-                  ),
+                _azkarTab(
+                  index: 11,
+                  label: TranslationService.isArabic ? "المطر والاستسقاء" : "Rain",
+                  badge: _getTabProgress(AzkarData.rainIstisqa),
                 ),
-                Tab(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        TranslationService.isArabic ? "الكرب" : "Distress",
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _getTabProgress(AzkarData.calamityDistress),
-                        style: TextStyle(
-                          fontSize: 10, fontWeight: FontWeight.w600,
-                          color: _tabController.index == 12
-                              ? const Color(0xFFE5C158)
-                              : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
-                        ),
-                      ),
-                    ],
-                  ),
+                _azkarTab(
+                  index: 12,
+                  label: TranslationService.isArabic ? "الدعاء للمتوفين" : "For the departed",
+                  badge: '${AzkarData.parentsDuas.length}',
                 ),
-                Tab(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        TranslationService.isArabic
-                            ? "الدعاء للمتوفين"
-                            : "For the departed",
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        "${AzkarData.parentsDuas.length}",
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: _tabController.index == 13
-                              ? const Color(0xFFE5C158)
-                              : theme.textTheme.bodyMedium?.color?.withValues(
-                                  alpha: 0.4,
-                                ),
-                        ),
-                      ),
-                    ],
-                  ),
+                _azkarTab(
+                  index: 13,
+                  label: TranslationService.isArabic ? "المقابر" : "The graves",
+                  badge: '${AzkarData.maqabir.length}',
                 ),
-                Tab(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        TranslationService.isArabic
-                            ? "أدعية رمضان"
-                            : "Ramadan",
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        "${AzkarData.ramadanDuas.length}",
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: _tabController.index == 14
-                              ? const Color(0xFFE5C158)
-                              : theme.textTheme.bodyMedium?.color?.withValues(
-                                  alpha: 0.4,
-                                ),
-                        ),
-                      ),
-                    ],
-                  ),
+                _azkarTab(
+                  index: 14,
+                  label: TranslationService.isArabic ? "أدعية رمضان" : "Ramadan",
+                  badge: '${AzkarData.ramadanDuas.length}',
                 ),
-                Tab(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.add_circle,
-                            size: 14,
-                            color: Color(0xFFE5C158),
-                          ),
-                          const SizedBox(width: 3),
-                          Text(
-                            TranslationService.isArabic
-                                ? "أذكاري"
-                                : "My Azkar",
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        "${_myAzkar.length}",
-                        style: TextStyle(
-                          fontSize: 10, fontWeight: FontWeight.w600,
-                          color: _tabController.index == 15
-                              ? const Color(0xFFE5C158)
-                              : theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
-                        ),
-                      ),
-                    ],
-                  ),
+                _azkarTab(
+                  index: 15,
+                  label: TranslationService.isArabic ? "أذكاري" : "My Azkar",
+                  badge: '${_myAzkar.length}',
+                  withAddIcon: true,
                 ),
               ],
             ),
@@ -990,17 +760,17 @@ class _AzkarScreenState extends State<AzkarScreen>
                 _buildAzkarList(AzkarData.morning, theme),
                 _buildAzkarList(AzkarData.evening, theme),
                 _buildAzkarList(AzkarData.postPrayer, theme),
-                _buildAzkarList(AzkarData.daily, theme),
-                _buildNamesOfAllahGrid(theme),
-                _buildAzkarList(AzkarData.sleepWaking, theme),
                 _buildSalahTab(theme),
-                _buildAzkarList(AzkarData.lifeEvents, theme),
-                _buildAzkarList(AzkarData.protectionRuqyah, theme),
+                _buildAzkarList(AzkarData.daily, theme),
+                _buildAzkarList(AzkarData.sleepWaking, theme),
+                _buildNamesOfAllahGrid(theme),
                 _buildAzkarList(AzkarData.forgivenessTawbah, theme),
+                _buildAzkarList(AzkarData.calamityDistress, theme),
+                _buildAzkarList(AzkarData.protectionRuqyah, theme),
                 _buildAzkarList(AzkarData.illnessVisiting, theme),
                 _buildAzkarList(AzkarData.rainIstisqa, theme),
-                _buildAzkarList(AzkarData.calamityDistress, theme),
                 _buildAzkarList(AzkarData.parentsDuas, theme),
+                _buildAzkarList(AzkarData.maqabir, theme),
                 _buildAzkarList(AzkarData.ramadanDuas, theme),
                 _buildMyAzkarList(theme),
               ],
