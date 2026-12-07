@@ -1,0 +1,69 @@
+name: Nasr Paint Release Build
+
+# تطبيق النصر لدهان وحماية السيارات — بيبني APK للتحميل المباشر.
+# من تبويب Actions: اختار "Nasr Paint Release Build" ثم Run workflow.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: nasr_app
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.4'
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Rename APK
+        run: |
+          mkdir -p release_apks
+          cp build/app/outputs/flutter-apk/app-release.apk \
+             release_apks/nasr-paint-v1.0.${{ github.run_number }}.apk
+          ls -la release_apks
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: nasr-paint-apk
+          path: nasr_app/release_apks/*.apk
+
+      - name: Publish release with the APK
+        uses: softprops/action-gh-release@v2.1.0
+        with:
+          tag_name: nasr-v1.0.${{ github.run_number }}
+          name: النصر - نسخة 1.0.${{ github.run_number }}
+          body: |
+            تطبيق حجز مواعيد النصر لدهان وحماية السيارات (نسخة تجريبية محلية).
+
+            - كل البيانات على الموبايل، مفيش سيرفر ولا حسابات.
+            - الدخول للوحة المحل: ضغطة طويلة على شعار النصر في أول الشاشة.
+            - الأسعار في الشاشة تقديرية (بعد المعاينة).
+          files: nasr_app/release_apks/*.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
