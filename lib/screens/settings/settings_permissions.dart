@@ -102,6 +102,20 @@ extension SettingsPermissionsSection on _SettingsScreenState {
                   isGranted: _locationPermitted,
                   onTap: _requestLocationPermission,
                 ),
+                if (_fullScreenIntentPermitted != null) ...[
+                  _buildDivider(),
+                  _buildPermissionStatusTile(
+                    icon: Icons.open_in_full_rounded,
+                    title: isAr
+                        ? "شاشة الأذان الكاملة"
+                        : "Full-Screen Adhan Alert",
+                    subtitle: isAr
+                        ? "إظهار شاشة الأذان فوق شاشة القفل. بدونها يظهر الأذان كتنبيه عادي فقط"
+                        : "Show the adhan screen over the lock screen. Without it adhan still plays as a normal alert",
+                    isGranted: _fullScreenIntentPermitted!,
+                    onTap: _requestFullScreenIntentPermission,
+                  ),
+                ],
                 _buildDivider(),
                 _buildPermissionStatusTile(
                   icon: Icons.do_not_disturb_outlined,

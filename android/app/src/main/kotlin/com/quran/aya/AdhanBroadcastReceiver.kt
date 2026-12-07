@@ -165,9 +165,10 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
 
         notifManager.notify(alarmId, notif)
 
-        try {
-            context.startActivity(fullScreenIntent)
-        } catch (_: Exception) {}
+        // The full-screen intent above is the supported way to raise the adhan
+        // screen. startActivity from a background receiver has been blocked
+        // since Android 10; when the system refuses the full-screen intent the
+        // notification still shows as a heads-up alert and the adhan plays.
 
         // ── Vibration ─────────────────────
         if (isVibrationWanted) {

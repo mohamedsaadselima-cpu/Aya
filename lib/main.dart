@@ -10,7 +10,7 @@ import 'services/notification_service.dart';
 import 'services/api_service.dart';
 import 'services/audio_manager.dart';
 import 'package:dynamic_color/dynamic_color.dart';
-import 'theme/app_themes.dart';
+import 'theme/aya_theme.dart';
 import 'screens/splash_screen.dart';
 
 void main() async {
@@ -74,13 +74,10 @@ class _AyaAppState extends State<AyaApp> {
   Widget build(BuildContext context) {
     return DynamicColorBuilder(
       builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
-        // Dark theme is forced app-wide: the stored preset is ignored so the
-        // app always renders in the dark palette, whatever the device theme.
-        final themeData = buildThemeData(
-          'dark',
-          lightDynamic: lightDynamic,
-          darkDynamic: darkDynamic,
-        ).copyWith(
+        // One palette app-wide: the green ground, cream text and gold accent
+        // from the design tokens, whatever the device theme or the stored
+        // preset says.
+        final themeData = buildAyaTheme().copyWith(
           pageTransitionsTheme: const PageTransitionsTheme(
             builders: {
               TargetPlatform.android: CupertinoPageTransitionsBuilder(),

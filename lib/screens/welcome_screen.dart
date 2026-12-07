@@ -34,7 +34,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
   bool _wantAdhan = true;
   bool _locationGranted = false;
-  bool _bgLocationGranted = false;
   bool _exactAlarmGranted = false;
   bool _notifGranted = false;
   bool _dndGranted = false;
@@ -82,7 +81,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     final locOk =
         gpsPerm == LocationPermission.always ||
         gpsPerm == LocationPermission.whileInUse;
-    final bgLocOk = gpsPerm == LocationPermission.always;
     final notifOk = await NotificationService().checkPermissions();
     final dndOk = await _platform.invokeMethod<bool>('checkNotificationPolicyAccess') ?? false;
     final exactAlarmOk = await _platform.invokeMethod<bool>(
@@ -92,7 +90,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     if (mounted) {
       setState(() {
         _locationGranted = locOk;
-        _bgLocationGranted = bgLocOk;
         _notifGranted = notifOk;
         _dndGranted = dndOk;
         _exactAlarmGranted = exactAlarmOk;
@@ -109,12 +106,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         await Geolocator.requestPermission();
         await _checkAllPermissions();
       }
-    } catch (_) {}
-  }
-
-  Future<void> _requestBgLocation() async {
-    try {
-      await Geolocator.openAppSettings();
     } catch (_) {}
   }
 
@@ -147,11 +138,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       return;
     }
 
-    final bgRequired = _androidSdkVersion >= 29;
     final alarmRequired = _androidSdkVersion >= 31;
     final allGood =
         _locationGranted &&
-        (!bgRequired || _bgLocationGranted) &&
         _notifGranted &&
         (!alarmRequired || _exactAlarmGranted);
     if (allGood) {
@@ -681,24 +670,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                       onRequest: _requestLocation,
                     ),
                     const SizedBox(height: 10),
-                    if (_androidSdkVersion >= 29) ...[
-                      _buildPermissionItem(
-                        icon: Icons.my_location_rounded,
-                        title: TranslationService.isArabic
-                            ? "الموقع في الخلفية (دائم)"
-                            : "Background Location (Always)",
-                        description: TranslationService.isArabic
-                            ? "لتحديث المواقيت تلقائياً عند السفر والتنقل"
-                            : "To update times automatically when traveling",
-                        isGranted: _bgLocationGranted,
-                        requiresPrior: !_locationGranted,
-                        priorLabel: TranslationService.isArabic
-                            ? "يتطلب تفعيل الموقع أولاً"
-                            : "Requires basic location permission first",
-                        onRequest: _requestBgLocation,
-                      ),
-                      const SizedBox(height: 10),
-                    ],
                     _buildPermissionItem(
                       icon: Icons.notifications_rounded,
                       title: TranslationService.isArabic

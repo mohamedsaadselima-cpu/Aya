@@ -15,6 +15,10 @@ import 'quran_screen.dart';
 import 'hadith_screen.dart';
 import 'prayer_times_screen.dart';
 import 'azkar_screen.dart';
+import 'tasbih_screen.dart';
+import 'more_screen.dart';
+import '../theme/aya_design.dart';
+import '../widgets/aya_bottom_nav.dart';
 import 'settings/settings_screen.dart';
 import 'surah_reader/surah_pager_screen.dart';
 import 'quran_download_screen.dart';
@@ -64,22 +68,13 @@ class _MainScaffoldState extends State<MainScaffold>
           if (payload == null) return;
           if (payload == 'prayer_times') {
             setState(() {
-              _currentTab = 3;
-            });
-          } else if (payload == 'azkar_morning') {
-            setState(() {
-              _azkarInitialTab = 0;
-              _currentTab = 4;
-            });
-          } else if (payload == 'azkar_evening') {
-            setState(() {
-              _azkarInitialTab = 1;
-              _currentTab = 4;
-            });
-          } else if (payload.startsWith('quran_verse')) {
-            setState(() {
               _currentTab = 1;
             });
+          } else if (payload == 'azkar_morning') {
+            _openAzkar(0);
+          } else if (payload == 'azkar_evening') {
+            _openAzkar(1);
+          } else if (payload.startsWith('quran_verse')) {
 
             final parts = payload.split(':');
             if (parts.length >= 3) {
@@ -194,6 +189,19 @@ class _MainScaffoldState extends State<MainScaffold>
     // DashboardScreen fetches it directly
   }
 
+  void _openAzkar(int tab) {
+    if (!mounted) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AzkarScreen(
+          storage: widget.storage,
+          initialTabIndex: tab,
+        ),
+      ),
+    );
+  }
+
   void _navigateToSpecificVerse(int surahNum, int ayahNum) async {
     try {
       final surahs = await ApiService.fetchSurahList();
@@ -221,10 +229,6 @@ class _MainScaffoldState extends State<MainScaffold>
     final lastBookmark = bookmarks.first;
     final surahNum = lastBookmark['surahNumber'] as int;
     final ayahNum = lastBookmark['ayahNumber'] as int;
-
-    setState(() {
-      _currentTab = 1;
-    });
 
     try {
       final surahs = await ApiService.fetchSurahList();
@@ -271,34 +275,30 @@ class _MainScaffoldState extends State<MainScaffold>
       DashboardScreen(
         storage: widget.storage,
         onTabChange: (index, {subTab}) {
-          int targetTab = index;
-          if (index == 2) {
-            targetTab = 3;
-          } else if (index == 3) {
-            targetTab = 4;
-          }
           setState(() {
-            _currentTab = targetTab;
-            if (targetTab == 4 && subTab != null) {
-              _azkarInitialTab = subTab;
-            } else if (targetTab == 3 && subTab != null) {
+            _currentTab = index;
+            if (index == 1 && subTab != null) {
               _prayerInitialTab = subTab;
             }
           });
         },
         onContinueReading: _navigateToBookmark,
       ),
-      QuranScreen(storage: widget.storage),
-      HadithScreen(
-        storage: widget.storage,
-        initialHadithNumber: _hadithInitialNumber,
-        initialBookId: _hadithInitialBookId,
-      ),
       PrayerTimesScreen(
         storage: widget.storage,
         initialSubTab: _prayerInitialTab,
       ),
-      AzkarScreen(storage: widget.storage, initialTabIndex: _azkarInitialTab),
+      TasbihScreen(storage: widget.storage),
+      MoreScreen(
+        storage: widget.storage,
+        onThemeChanged: widget.onThemeChanged,
+        onOpenPrayerTab: (subTab) {
+          setState(() {
+            _prayerInitialTab = subTab;
+            _currentTab = 1;
+          });
+        },
+      ),
     ];
 
     // Whichever tab is about to be shown is built now and stays mounted. This
@@ -312,10 +312,9 @@ class _MainScaffoldState extends State<MainScaffold>
 
     final List<String> tabTitles = [
       TranslationService.t('app_title'),
-      TranslationService.t('quran'),
-      TranslationService.isArabic ? "الحديث الشريف" : "Holy Hadith",
       TranslationService.t('prayer'),
-      TranslationService.t('azkar'),
+      TranslationService.isArabic ? "المسبحة" : "Tasbih",
+      TranslationService.isArabic ? "المزيد" : "More",
     ];
 
     return PopScope(
@@ -347,79 +346,17 @@ class _MainScaffoldState extends State<MainScaffold>
         await SystemNavigator.pop();
       },
       child: Scaffold(
-        extendBody: bottomNavbarStyle == 'floating',
-        appBar: AppBar(
-          title: Text(
-            tabTitles[_currentTab],
-            style: const TextStyle(
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1.5,
-              fontSize: 18,
-            ),
-          ),
-          backgroundColor: theme.appBarTheme.backgroundColor,
-          elevation: 0,
-          actions: [
-            if (_currentTab == 1)
-              IconButton(
-                icon: const Icon(Icons.download_for_offline),
-                tooltip: TranslationService.isArabic
-                    ? 'إدارة التحميلات'
-                    : 'Downloads',
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          QuranDownloadScreen(storage: widget.storage),
-                    ),
-                  );
-                },
-              ),
-            IconButton(
-              icon: const Icon(Icons.bookmarks),
-              tooltip: TranslationService.isArabic
-                  ? 'العلامات المرجعية'
-                  : 'Bookmarks',
-              onPressed: () async {
-                final result = await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) =>
-                        BookmarksScreen(storage: widget.storage),
-                  ),
-                );
-
-                if (result != null && result is Map) {
-                  if (result['tab'] != null) {
-                    setState(() {
-                      _currentTab = result['tab'];
-                      if (result['tab'] == 2) {
-                        _hadithInitialNumber = result['hadithNumber'];
-                        _hadithInitialBookId = result['bookId'];
-                      }
-                    });
-                  }
-                }
-              },
-            ),
-            IconButton(
-              icon: const Icon(Icons.settings),
-              onPressed: () async {
-                await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => SettingsScreen(
-                      storage: widget.storage,
-                      onThemeChanged: widget.onThemeChanged,
-                    ),
-                  ),
-                );
-                if (mounted) setState(() {});
-              },
-            ),
-          ],
-        ),
+        extendBody: false,
+        // The home, the tasbih and the more tab draw their own headers; the
+        // prayer tab keeps a plain one because it has none of its own.
+        appBar: _currentTab == 1
+            ? AppBar(
+                title: Text(tabTitles[1]),
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                centerTitle: true,
+              )
+            : null,
         body: ValueListenableBuilder<AudioPlayState>(
           valueListenable: AudioManager.instance.playState,
           builder: (context, audioState, child) {
@@ -440,100 +377,36 @@ class _MainScaffoldState extends State<MainScaffold>
             );
           },
         ),
-        bottomNavigationBar: () {
-          final bottomBarWidget = BottomNavigationBar(
-            currentIndex: _currentTab,
-            onTap: (index) {
-              setState(() {
-                _currentTab = index;
-              });
-            },
-            type: BottomNavigationBarType.fixed,
-            selectedFontSize: 11,
-            unselectedFontSize: 11,
-            backgroundColor: bottomNavbarStyle == 'floating'
-                ? Colors.transparent
-                : theme.bottomNavigationBarTheme.backgroundColor,
-            elevation: bottomNavbarStyle == 'floating' ? 0 : null,
-            items: [
-              BottomNavigationBarItem(
-                icon: const Icon(Icons.dashboard_outlined),
-                activeIcon: const Icon(Icons.dashboard),
-                label: TranslationService.t('home'),
-              ),
-              BottomNavigationBarItem(
-                icon: const Icon(Icons.menu_book_outlined),
-                activeIcon: const Icon(Icons.menu_book),
-                label: TranslationService.t('quran'),
-              ),
-              BottomNavigationBarItem(
-                icon: const Icon(Icons.import_contacts_outlined),
-                activeIcon: const Icon(Icons.import_contacts),
-                label: TranslationService.isArabic ? "الحديث" : "Hadith",
-              ),
-              BottomNavigationBarItem(
-                icon: const Icon(Icons.access_time),
-                activeIcon: const Icon(Icons.access_time_filled),
-                label: TranslationService.t('prayer'),
-              ),
-              BottomNavigationBarItem(
-                icon: const Icon(Icons.volunteer_activism_outlined),
-                activeIcon: const Icon(Icons.volunteer_activism),
-                label: TranslationService.t('azkar'),
-              ),
-            ],
-          );
-          if (bottomNavbarStyle == 'floating') {
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                16.0,
-                0.0,
-                16.0,
-                16.0 + MediaQuery.of(context).padding.bottom,
-              ),
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(28.0),
-                  boxShadow: [
-                    BoxShadow(
-                      color: theme.shadowColor.withValues(alpha: 0.2),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(28.0),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: theme.cardColor.withValues(alpha: 0.85),
-                        borderRadius: BorderRadius.circular(28.0),
-                        border: Border.all(
-                          color: const Color(0xFFE5C158).withValues(alpha: 0.4),
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Theme(
-                        data: theme.copyWith(canvasColor: Colors.transparent),
-                        child: MediaQuery.removePadding(
-                          context: context,
-                          removeBottom: true,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(28.0),
-                            child: bottomBarWidget,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }
-          return bottomBarWidget;
-        }(),
+        bottomNavigationBar: AyaBottomNav(
+          currentIndex: _currentTab,
+          onTap: (index) {
+            setState(() {
+              _currentTab = index;
+            });
+          },
+          items: [
+            AyaNavItem(
+              icon: Icons.dashboard_outlined,
+              activeIcon: Icons.dashboard,
+              label: TranslationService.isArabic ? 'الرئيسية' : 'Home',
+            ),
+            AyaNavItem(
+              icon: Icons.access_time,
+              activeIcon: Icons.access_time_filled,
+              label: TranslationService.isArabic ? 'الصلاة' : 'Prayer',
+            ),
+            AyaNavItem(
+              icon: Icons.blur_on,
+              activeIcon: Icons.blur_on,
+              label: TranslationService.isArabic ? 'المسبحة' : 'Tasbih',
+            ),
+            AyaNavItem(
+              icon: Icons.grid_view,
+              activeIcon: Icons.grid_view,
+              label: TranslationService.isArabic ? 'المزيد' : 'More',
+            ),
+          ],
+        ),
       ),
     );
   }

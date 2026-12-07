@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../theme/aya_design.dart';
+
+/// The small gold label above a settings group.
+///
+/// The mockup uses a quiet eyebrow here rather than an icon tile, so the icon
+/// the callers still pass is kept only for signature compatibility.
 class SettingsSectionHeader extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -14,39 +20,14 @@ class SettingsSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final primary = iconColor ?? theme.colorScheme.primary;
-    final textColor = theme.colorScheme.onSurface;
-
     return Padding(
-      padding: const EdgeInsets.only(top: 20.0, bottom: 8.0, left: 4.0, right: 4.0),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: primary.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              icon,
-              size: 18,
-              color: primary,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              title,
-              style: TextStyle(
-                color: textColor,
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.3,
-              ),
-            ),
-          ),
-        ],
+      padding: const EdgeInsets.only(top: 20, bottom: 8, left: 6, right: 6),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          title,
+          style: Aya.eyebrow.copyWith(color: iconColor ?? Aya.goldMid),
+        ),
       ),
     );
   }

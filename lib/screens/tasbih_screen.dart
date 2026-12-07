@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import '../services/storage_service.dart';
 import '../services/translation_service.dart';
 import '../utils/tasbih_input.dart';
+import '../theme/aya_design.dart';
+import '../widgets/aya_tasbih_orbit.dart';
 
 class TasbihScreen extends StatefulWidget {
   final StorageService storage;
@@ -284,9 +286,6 @@ class _TasbihScreenState extends State<TasbihScreen>
 
   void _increment() {
     if (_switching || _loading) return;
-    _bounceController
-        .forward(from: 0.0)
-        .then((_) => _bounceController.reverse());
     setState(() {
       _count++;
     });
@@ -789,103 +788,71 @@ class _TasbihScreenState extends State<TasbihScreen>
                         ),
                         SizedBox(height: isCompact ? 16 : 40),
 
-                        // Big Click Area
+                        // The static gold orbit. The ring and the beads are
+                        // painted once; a tap only changes the number inside.
                         GestureDetector(
                           onTap: _increment,
-                          child: ScaleTransition(
-                            scale: _scaleAnimation,
-                            child: Center(
-                              child: Stack(
+                          child: Center(
+                            child: AyaTasbihOrbit(
+                              size: 300,
+                              center: Container(
+                                width: 210,
+                                height: 210,
                                 alignment: Alignment.center,
-                                children: [
-                                  // Progress Circle Ring
-                                  SizedBox(
-                                    width: 250,
-                                    height: 250,
-                                    child: CircularProgressIndicator(
-                                      value: progressPercent,
-                                      strokeWidth: 8,
-                                      backgroundColor:
-                                          (Theme.of(context)
-                                                      .textTheme
-                                                      .bodyLarge
-                                                      ?.color ??
-                                                  Colors.white)
-                                              .withValues(alpha: 0.04),
-                                      valueColor:
-                                          const AlwaysStoppedAnimation<Color>(
-                                            Color(0xFFE5C158),
-                                          ),
-                                    ),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: RadialGradient(
+                                    colors: [
+                                      Aya.gold.withValues(alpha: 0.10),
+                                      Aya.gold.withValues(alpha: 0.02),
+                                    ],
                                   ),
-                                  // Inner Click Button
-                                  Container(
-                                    width: 220,
-                                    height: 220,
-                                    decoration: BoxDecoration(
-                                      color: theme.cardColor,
-                                      shape: BoxShape.circle,
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Theme.of(
-                                            context,
-                                          ).shadowColor.withValues(alpha: 0.2),
-                                          blurRadius: 15,
-                                          offset: const Offset(0, 5),
+                                  border: Border.all(
+                                    color: Aya.gold.withValues(alpha: 0.18),
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 26,
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      RepaintBoundary(
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: ShaderMask(
+                                            shaderCallback: (rect) => Aya
+                                                .numberGradient
+                                                .createShader(rect),
+                                            blendMode: BlendMode.srcIn,
+                                            child: Text(
+                                              AyaNum.of(_count),
+                                              maxLines: 1,
+                                              softWrap: false,
+                                              style: Aya.tasbihCount,
+                                            ),
+                                          ),
                                         ),
-                                      ],
-                                    ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 26,
                                       ),
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          // Shrink the count to fit the ring
-                                          // instead of letting a long number
-                                          // wrap a digit onto its own line.
-                                          FittedBox(
-                                            fit: BoxFit.scaleDown,
-                                            child: Text(
-                                              _count.toString(),
-                                              maxLines: 1,
-                                              softWrap: false,
-                                              style: const TextStyle(
-                                                fontSize: 64,
-                                                fontWeight: FontWeight.w800,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          FittedBox(
-                                            fit: BoxFit.scaleDown,
-                                            child: Text(
-                                              targetReached
-                                                  ? (TranslationService
-                                                          .isArabic
-                                                      ? 'تم بلوغ الهدف $_target'
-                                                      : 'Target $_target reached')
-                                                  : '${TranslationService.t('target_label')} $_target',
-                                              maxLines: 1,
-                                              softWrap: false,
-                                              style: TextStyle(
-                                                fontSize: 13,
-                                                color: theme
-                                                    .textTheme
-                                                    .bodyMedium
-                                                    ?.color
-                                                    ?.withValues(alpha: 0.4),
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
+                                      const SizedBox(height: 6),
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          targetReached
+                                              ? (TranslationService.isArabic
+                                                    ? 'تم بلوغ الهدف ${AyaNum.of(_target)}'
+                                                    : 'Target ${AyaNum.of(_target)} reached')
+                                              : '${TranslationService.t('target_label')} ${AyaNum.of(_target)}',
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          style: Aya.caption,
+                                        ),
                                       ),
-                                    ),
+                                    ],
                                   ),
-                                ],
+                                ),
                               ),
                             ),
                           ),

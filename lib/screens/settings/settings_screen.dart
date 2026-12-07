@@ -71,6 +71,9 @@ class _SettingsScreenState extends State<SettingsScreen>
   bool _notificationPermitted = true;
   bool _locationPermitted = true;
   bool _dndPolicyPermitted = true;
+
+  /// Null on platforms without a full-screen-intent setting (before Android 14).
+  bool? _fullScreenIntentPermitted;
   bool _keepScreenAwake = false;
 
   bool _morningAzkarReminder = true;
@@ -215,12 +218,15 @@ class _SettingsScreenState extends State<SettingsScreen>
       final dnd =
           await _platform.invokeMethod<bool>('checkNotificationPolicyAccess') ??
           true;
+      final fullScreen =
+          await _platform.invokeMethod<bool>('checkFullScreenIntentPermission');
       if (mounted) {
         setState(() {
           _exactAlarmPermitted = alarm;
           _notificationPermitted = notif;
           _locationPermitted = loc;
           _dndPolicyPermitted = dnd;
+          _fullScreenIntentPermitted = fullScreen;
         });
       }
     } catch (_) {}
@@ -251,6 +257,13 @@ class _SettingsScreenState extends State<SettingsScreen>
         await Geolocator.openAppSettings();
       }
       Future.delayed(const Duration(seconds: 1), _checkPermissions);
+    } catch (_) {}
+  }
+
+  Future<void> _requestFullScreenIntentPermission() async {
+    try {
+      await _platform.invokeMethod('requestFullScreenIntentPermission');
+      Future.delayed(const Duration(seconds: 2), _checkPermissions);
     } catch (_) {}
   }
 

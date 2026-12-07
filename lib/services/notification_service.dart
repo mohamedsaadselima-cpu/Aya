@@ -226,6 +226,12 @@ class NotificationService {
 
   static bool timezoneFallbackToUtc = false;
 
+  /// True while adhan alarms are scheduled with inexact timing because the
+  /// "Alarms & reminders" permission is missing. The dashboard watches this to
+  /// show a quiet status line instead of degrading silently.
+  static final ValueNotifier<bool> adhanSchedulingInexact =
+      ValueNotifier<bool>(false);
+
   /// How many days ahead the adhan and pre-adhan alarms are scheduled, so the
   /// adhan keeps firing even if the app is not opened for weeks.
   static const int _adhanHorizonDays = 30;
@@ -235,6 +241,28 @@ class NotificationService {
   /// alarms under Android's 500 per app limit and keeps notification ids
   /// clear of the daily reminder ids (3000..3011).
   static const int _extraRemindersDays = 7;
+
+  /// Reserved id range for user-created Islamic-event reminders. The prayer
+  /// reschedule sweep never cancels ids inside it, so a reminder the user set
+  /// by hand survives every dashboard load.
+  static const int hijriEventReminderIdBase = 9100;
+  static const int hijriEventReminderIdMax = 9199;
+
+  /// The offsets offered by the Islamic-event reminder dialog, in dialog order.
+  static const List<int> hijriReminderOffsets = <int>[0, -1, -3, -5, 1];
+
+  /// Deterministic notification id for a user-created Islamic-event reminder.
+  /// [eventIndex] is the event's position in the app's fixed Hijri event list.
+  /// String.hashCode is deliberately not used: it is not stable across Dart
+  /// versions, so a scheduled reminder would strand under a different id.
+  static int hijriEventReminderId(int eventIndex, int offsetDays) {
+    final offsetIndex = hijriReminderOffsets.indexOf(offsetDays);
+    final index = eventIndex < 0 ? 0 : eventIndex;
+    return hijriEventReminderIdBase +
+        (index * hijriReminderOffsets.length) +
+        (offsetIndex < 0 ? 0 : offsetIndex);
+  }
+
   static final StreamController<String?> selectNotificationStream =
       StreamController<String?>.broadcast();
 
@@ -478,8 +506,8 @@ class NotificationService {
             ? 'مطلوب إذن المنبهات الدقيقة'
             : 'Exact Alarm Permission Required',
         body: TranslationService.isArabic
-            ? 'بدون هذا الإذن، لن يتم تشغيل الأذان في موعده. امنحه من الإعدادات.'
-            : 'Without this permission, Adhan will not play. Grant it in Settings.',
+            ? 'بدون هذا الإذن، قد يتأخر الأذان بعض الدقائق عن موعده. امنحه من الإعدادات.'
+            : 'Without this permission, Adhan may be a few minutes late. Grant it in Settings.',
         scheduledDate: tz.TZDateTime.now(
           tz.local,
         ).add(const Duration(seconds: 2)),
@@ -520,27 +548,38 @@ class NotificationService {
     _isScheduling = true;
 
     try {
-      // Guard: all prayer-critical notifications (adhan, pre-adhan, tracker,
-      // ramadan, islamic events) use exact alarms. Skip everything and warn
-      // once if the permission is missing (mirrors Five Prayers).
+      // Exact alarms are preferred, not required: when the "Alarms & reminders"
+      // permission is missing Android rejects every exact schedule, so fall back
+      // to the closest inexact mode the plugin offers instead of scheduling
+      // nothing at all.
       final canSchedule = await canScheduleExactAlarms();
-      if (!canSchedule) {
-        await _warnMissingExactAlarmPermission();
-        return;
-      }
+      final AndroidScheduleMode exactMode = canSchedule
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle;
 
-      // Cancel pending prayer notifications while preserving daily reminder IDs (3000..3010)
+      // Cancel pending prayer notifications while preserving daily reminder IDs
+      // (3000..3010) and user-created Islamic-event reminders (9100..9199).
       try {
         final pending = await _notificationsPlugin.pendingNotificationRequests();
         await Future.wait(
           pending
-              .where((r) => r.id < 3000 || r.id > 3010)
+              .where(
+                (r) =>
+                    (r.id < 3000 || r.id > 3010) &&
+                    (r.id < hijriEventReminderIdBase ||
+                        r.id > hijriEventReminderIdMax),
+              )
               .map((r) => _notificationsPlugin.cancel(id: r.id)),
         );
       } catch (_) {}
       try {
         await AdhanNativeController.instance.cancelAllAlarms();
       } catch (_) {}
+
+      // Warn after the sweep, so the warning notification is not cancelled by it.
+      if (!canSchedule) {
+        await _warnMissingExactAlarmPermission();
+      }
 
       final alertFajr = storage.getBool('alert_fajr', defaultValue: true);
       final alertDhuhr = storage.getBool('alert_dhuhr', defaultValue: true);
@@ -564,6 +603,10 @@ class NotificationService {
       if (alertIsha && prayerData.isha.isNotEmpty) {
         prayersToSchedule['Isha'] = prayerData.isha;
       }
+
+      // Only flag the fallback when at least one prayer is actually scheduled.
+      adhanSchedulingInexact.value =
+          !canSchedule && prayersToSchedule.isNotEmpty;
 
       final now = DateTime.now();
 
@@ -839,8 +882,7 @@ class NotificationService {
                         : '$preAdhanMins $preEnUnit remaining until $localizedName Adhan.',
                     scheduledDate: tzPreDateTime,
                     notificationDetails: preDetails,
-                    androidScheduleMode:
-                        AndroidScheduleMode.exactAllowWhileIdle,
+                    androidScheduleMode: exactMode,
                     payload: 'prayer_times',
                   );
                 } catch (_) {}
@@ -930,8 +972,7 @@ class NotificationService {
                         presentSound: true,
                       ),
                     ),
-                    androidScheduleMode:
-                        AndroidScheduleMode.exactAllowWhileIdle,
+                    androidScheduleMode: exactMode,
                     payload: 'prayer_times',
                   );
                 } catch (_) {}
@@ -1013,8 +1054,7 @@ class NotificationService {
                         presentSound: true,
                       ),
                     ),
-                    androidScheduleMode:
-                        AndroidScheduleMode.exactAllowWhileIdle,
+                    androidScheduleMode: exactMode,
                     payload: 'prayer_times',
                   );
                 } catch (_) {}
@@ -1235,8 +1275,7 @@ class NotificationService {
                         largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
                       ),
                     ),
-                    androidScheduleMode:
-                        AndroidScheduleMode.exactAllowWhileIdle,
+                    androidScheduleMode: exactMode,
                     payload: 'prayer_times',
                   );
                 } catch (_) {}
@@ -1286,8 +1325,7 @@ class NotificationService {
                         largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
                       ),
                     ),
-                    androidScheduleMode:
-                        AndroidScheduleMode.exactAllowWhileIdle,
+                    androidScheduleMode: exactMode,
                     payload: 'prayer_times',
                   );
                 } catch (_) {}
@@ -1320,18 +1358,12 @@ class NotificationService {
                         largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
                       ),
                     ),
-                    androidScheduleMode:
-                        AndroidScheduleMode.exactAllowWhileIdle,
+                    androidScheduleMode: exactMode,
                     payload: 'prayer_times',
                   );
                 } catch (_) {}
               }
             }
-          }
-
-          // === ISLAMIC EVENTS REMINDERS ===
-          if (name == 'Fajr' && dayOffset == 0) {
-            _scheduleIslamicEvents(storage, now, isAr);
           }
 
           // === PRAYER TRACKER REMINDER (15 mins before next prayer) ===
@@ -1402,7 +1434,7 @@ class NotificationService {
                   body: isAr ? 'سجل صلاتك الآن.' : 'Log your prayer now.',
                   scheduledDate: tzTrackerTime,
                   notificationDetails: trackerDetails,
-                  androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+                  androidScheduleMode: exactMode,
                   payload: 'tracker:$dateStr:$prevPrayerKey',
                 );
               } catch (_) {}
@@ -1411,6 +1443,17 @@ class NotificationService {
         }
         id++;
       }
+
+      // === ISLAMIC EVENTS REMINDERS ===
+      // Recreated on every reschedule, independently of the per-prayer loop, so
+      // the automatic 9000 series is restored even when Fajr alerts are off.
+      _scheduleIslamicEvents(
+        storage,
+        now,
+        isNotificationArabic(storage),
+        exactMode,
+      );
+
       // Safety net: if the app is not opened for ~4 weeks, tell the user
       // before the 30-day adhan schedule runs out. Same id every time, so a
       // reschedule replaces it instead of piling up.
@@ -1443,7 +1486,7 @@ class NotificationService {
               presentSound: true,
             ),
           ),
-          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+          androidScheduleMode: exactMode,
           payload: 'prayer_times',
         );
       } catch (_) {}
@@ -1683,7 +1726,12 @@ class NotificationService {
     }
   }
 
-  void _scheduleIslamicEvents(StorageService storage, DateTime now, bool isAr) {
+  void _scheduleIslamicEvents(
+    StorageService storage,
+    DateTime now,
+    bool isAr,
+    AndroidScheduleMode scheduleMode,
+  ) {
     if (!storage.getBool('islamic_events_enabled', defaultValue: true)) {
       for (int id = 9000; id <= 9015; id++) {
         unawaited(_notificationsPlugin.cancel(id: id));
@@ -1763,7 +1811,7 @@ class NotificationService {
                 largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
               ),
             ),
-            androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+            androidScheduleMode: scheduleMode,
             payload: 'islamic_event',
           ),
         );

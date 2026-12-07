@@ -371,7 +371,21 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           notifyDate = notifyDate.add(Duration(days: offsetDays));
         }
 
-        final id = event['key'].hashCode + offsetDays;
+        // Stable id in the reserved 9100..9199 range. String.hashCode is not
+        // stable across Dart versions and the prayer sweep cancels unknown ids,
+        // which is why hand-set reminders used to disappear.
+        final keyParts = (event['key'] as String).split('_');
+        final eventMonth = int.tryParse(keyParts.first) ?? 0;
+        final eventDay = keyParts.length > 1
+            ? (int.tryParse(keyParts[1]) ?? 0)
+            : 0;
+        final eventIndex = sunnahHijriEvents.indexWhere(
+          (e) => e['m'] == eventMonth && e['d'] == eventDay,
+        );
+        final id = NotificationService.hijriEventReminderId(
+          eventIndex,
+          offsetDays,
+        );
 
         final isArabic = TranslationService.isArabic;
         final notificationTitle = isArabic
@@ -449,8 +463,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   }
 
   Future<void> _updateLocationWithGPS() async {
-    final isAndroid = Theme.of(context).platform == TargetPlatform.android;
-    final cardColor = Theme.of(context).cardColor;
     setState(() => _isLoading = true);
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -483,71 +495,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       }
 
       if (!mounted) return;
-      if (isAndroid && permission == LocationPermission.whileInUse) {
-        final bool proceed =
-            await showDialog<bool>(
-              context: context,
-              barrierDismissible: false,
-              builder: (dialogCtx) => AlertDialog(
-                backgroundColor: cardColor,
-                title: Text(
-                  TranslationService.isArabic
-                      ? "مطلوب إذن الموقع دائماً"
-                      : "Location Permission 'Always' Required",
-                  style: const TextStyle(
-                    color: Color(0xFFE5C158),
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                content: Text(
-                  TranslationService.isArabic
-                      ? "يتطلب التطبيق إذن الموقع 'سماح طوال الوقت' لتحديث مواقيت الصلاة تلقائياً في الخلفية بدون فتح التطبيق. يرجى الضغط على زر المتابعة لتغيير الإذن من إعدادات الهاتف إلى 'السماح طوال الوقت'."
-                      : "The app requires the location permission set to 'Allow all the time' to update prayer times automatically in the background. Please click continue to change it to 'Allow all the time' in your settings.",
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(dialogCtx, false),
-                    child: Text(
-                      TranslationService.t('cancel'),
-                      style: TextStyle(
-                        color:
-                            (Theme.of(context).textTheme.bodyMedium?.color ??
-                                    Colors.white)
-                                .withValues(alpha: 0.7),
-                      ),
-                    ),
-                  ),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFE5C158),
-                    ),
-                    onPressed: () => Navigator.pop(dialogCtx, true),
-                    child: Text(
-                      TranslationService.isArabic ? "متابعة" : "Continue",
-                      style: const TextStyle(color: Colors.black),
-                    ),
-                  ),
-                ],
-              ),
-            ) ??
-            false;
 
-        if (proceed) {
-          await Geolocator.openAppSettings();
-          await Future.delayed(const Duration(seconds: 3));
-          if (!mounted) return;
-          permission = await Geolocator.checkPermission();
-        }
-      }
-
-      if (isAndroid && permission != LocationPermission.always) {
-        throw Exception(
-          TranslationService.isArabic
-              ? "يرجى منح إذن الموقع 'السماح طوال الوقت' للاستمرار."
-              : "Please grant 'Allow all the time' location permission to proceed.",
-        );
-      }
-
+      // Foreground location is all this app needs: the saved coordinates drive
+      // prayer times and nothing in the app reads location in the background.
       Position? position = await ApiService.getBestLocation();
       double lat;
       double lon;

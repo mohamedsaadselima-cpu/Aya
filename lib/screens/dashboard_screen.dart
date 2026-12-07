@@ -2,6 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../models/prayer_models.dart';
+import 'settings/settings_screen.dart';
+import 'azkar_screen.dart';
+import 'quran_screen.dart';
+import '../widgets/aya_next_prayer_card.dart';
+import '../theme/aya_design.dart';
+import 'dart:math' as math;
 import '../services/api_service.dart';
 import '../services/storage_service.dart';
 import '../services/translation_service.dart';
@@ -797,476 +803,381 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   Widget build(BuildContext context) {
-    final location = widget.storage.getLocation();
-    final isDark = widget.storage.isDarkMode();
-    final theme = Theme.of(context);
-    // Parsing the six prayer times and sorting them is real work, and the
-    // prayer bar asks for it six times. Do it once per build.
-    final currentPrayer = _getCurrentPrayerName();
-
-    return SingleChildScrollView(
-      physics: const ClampingScrollPhysics(),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header Welcome Box
-            RepaintBoundary(
-              child: WelcomeHeader(
-                isDark: isDark,
-                randomVerse: _randomVerse,
+    return AyaBackground(
+      child: SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          physics: const ClampingScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(
+            Aya.gutter,
+            6,
+            Aya.gutter,
+            18,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _homeHeader(),
+              const SizedBox(height: 14),
+              _heroCard(),
+              // Quiet status line: adhan is scheduled inexactly because the
+              // "Alarms & reminders" permission is off.
+              ValueListenableBuilder<bool>(
+                valueListenable: NotificationService.adhanSchedulingInexact,
+                builder: (context, inexact, _) {
+                  if (!inexact) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: _notice(
+                      TranslationService.isArabic
+                          ? 'الأذان مجدول بدون دقة كاملة (إذن «المنبهات والتذكيرات» غير مفعّل)، فقد يتأخر بعض الدقائق.'
+                          : 'Adhan is scheduled without exact timing ("Alarms & reminders" permission is off), so it may be a few minutes late.',
+                    ),
+                  );
+                },
               ),
-            ),
-            const SizedBox(height: 24),
-
-            if (NotificationService.timezoneFallbackToUtc) ...[
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.15),
-                  border: Border.all(
-                    color: Colors.orange.withValues(alpha: 0.4),
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.warning_amber_rounded,
-                      color: Colors.orange,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        TranslationService.isArabic
-                            ? "تعذّر تحديد المنطقة الزمنية للجهاز. تم استخدام منطقة تقديرية، وقد تتأخر أو تتقدم بعض التذكيرات اليومية. تأكد من ضبط الوقت والمنطقة الزمنية في إعدادات الهاتف."
-                            : "Could not detect the device time zone. An estimated zone is in use, so some daily reminders may be early or late. Check your phone's date and time settings.",
-                        style: TextStyle(
-                          color: isDark
-                              ? Colors.orange[200]
-                              : Colors.orange[800],
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
-
-            // Live Countdown + Prayer Times (self-contained widget)
-            _isLoading
-                ? const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(24.0),
-                      child: CircularProgressIndicator(
-                        color: Color(0xFFE5C158),
-                      ),
-                    ),
-                  )
-                : _hasError
-                ? Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: theme.cardColor,
-                      border: Border.all(
-                        color: Colors.red.withValues(alpha: 0.3),
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      children: [
-                        const Icon(
-                          Icons.error_outline,
-                          color: Colors.red,
-                          size: 40,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          TranslationService.isArabic
-                              ? "فشل في تحميل مواقيت الصلاة"
-                              : "Failed to load prayer times",
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 12),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFE5C158),
-                            foregroundColor: Colors.black,
-                          ),
-                          onPressed: _loadPrayerTimes,
-                          child: Text(
-                            TranslationService.isArabic
-                                ? "إعادة المحاولة"
-                                : "Retry",
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                : _prayerData == null
-                ? const SizedBox.shrink()
-                : Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: theme.cardColor,
-                      border: Border.all(
-                        color: const Color(0xFFE5C158).withValues(alpha: 0.15),
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Theme.of(
-                            context,
-                          ).shadowColor.withValues(alpha: 0.05),
-                          blurRadius: 10,
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(
-                              0xFF10B981,
-                            ).withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            TranslationService.t('live_countdown'),
-                            style: const TextStyle(
-                              color: Color(0xFF10B981),
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          "${TranslationService.t('time_until')} ${TranslationService.t(_nextPrayerName.toLowerCase())}",
-                          style: TextStyle(
-                            color: theme.textTheme.titleMedium?.color
-                                ?.withValues(alpha: 0.7),
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        ValueListenableBuilder<Duration>(
-                          valueListenable: _nextPrayerCountdown,
-                          builder: (_, cd, _) => Text(
-                            '${_pad(cd.inHours)}:${_pad(cd.inMinutes.remainder(60))}:${_pad(cd.inSeconds.remainder(60))}',
-                            style: const TextStyle(
-                              color: Color(0xFFE5C158),
-                              fontSize: 42,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1,
-                              fontFeatures: [FontFeature.tabularFigures()],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Divider(color: theme.dividerColor),
-                        const SizedBox(height: 8),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            _pill(
-                              theme,
-                              TranslationService.t('sunrise'),
-                              _prayerData!.sunrise,
-                              Icons.wb_sunny_outlined,
-                            ),
-                            _pill(
-                              theme,
-                              TranslationService.t('fajr'),
-                              _prayerData!.fajr,
-                              Icons.cloud_queue,
-                            ),
-                            _pill(
-                              theme,
-                              TranslationService.t('sunset'),
-                              _prayerData!.sunset,
-                              Icons.wb_twilight,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-            const SizedBox(height: 24),
-
-            // Quick Actions Title
-            Text(
-              TranslationService.t('quick_actions'),
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-
-            // Quick Actions Grid/List
-            Column(
-              children: [
-                FutureBuilder<List<Map<String, dynamic>>>(
-                  future: _bookmarksFuture,
-                  builder: (context, snapshot) {
-                    final bookmarks = snapshot.data ?? [];
-                    final lastBookmark = bookmarks.isNotEmpty
-                        ? bookmarks.first
-                        : <String, dynamic>{};
-
-                    return QuickAccessPill(
-                      theme: theme,
-                      icon: Icons.bookmark_outline,
-                      title: TranslationService.t('continue_reading'),
-                      subtitle: lastBookmark.isEmpty
-                          ? TranslationService.t('no_active_bookmark')
-                          : "${TranslationService.isArabic ? 'سورة' : 'Surah'} ${lastBookmark['surahName']} : ${TranslationService.isArabic ? 'الآية' : 'Ayah'} ${lastBookmark['ayahNumber']}",
-                      onTap: () {
-                        if (lastBookmark.isNotEmpty) {
-                          widget.onContinueReading();
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                TranslationService.isArabic
-                                    ? "لا توجد علامة مرجعية بعد. ابدأ القراءة أولاً."
-                                    : "No bookmark saved yet. Start reading first.",
-                              ),
-                              duration: const Duration(seconds: 2),
-                            ),
-                          );
-                        }
-                      },
-                    );
-                  },
-                ),
-                const SizedBox(height: 12),
-                RepaintBoundary(child: GridView.count(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisCount: 3,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 0.85,
-                  children: [
-                    GridServiceCard(
-                      theme: theme,
-                      icon: Icons.menu_book,
-                      title: TranslationService.t('quran'),
-                      onTap: () => widget.onTabChange(1),
-                    ),
-                    GridServiceCard(
-                      theme: theme,
-                      icon: Icons.access_time_filled,
-                      title: TranslationService.t('prayer'),
-                      onTap: () => widget.onTabChange(2, subTab: 0),
-                    ),
-                    GridServiceCard(
-                      theme: theme,
-                      icon: Icons.explore,
-                      title: TranslationService.t('qibla'),
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                QiblaScreen(storage: widget.storage),
-                          ),
-                        );
-                      },
-                    ),
-                    GridServiceCard(
-                      theme: theme,
-                      icon: Icons.fingerprint,
-                      title: TranslationService.t('tasbih'),
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                TasbihScreen(storage: widget.storage),
-                          ),
-                        );
-                      },
-                    ),
-                    GridServiceCard(
-                      theme: theme,
-                      icon: Icons.track_changes,
-                      title: TranslationService.isArabic
-                          ? 'متتبع الصلاة'
-                          : 'Prayer Tracker',
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const PrayerTrackerScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                    GridServiceCard(
-                      theme: theme,
-                      icon: Icons.calendar_month,
-                      title: TranslationService.t('hijri_calendar'),
-                      onTap: () => widget.onTabChange(2, subTab: 2),
-                    ),
-                    GridServiceCard(
-                      theme: theme,
-                      icon: Icons.auto_stories,
-                      title: TranslationService.t('stories_of_prophets'),
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                ProphetsStoriesScreen(storage: widget.storage),
-                          ),
-                        );
-                      },
-                    ),
-                    GridServiceCard(
-                      theme: theme,
-                      icon: Icons.history_edu,
-                      title: TranslationService.t('prophetic_sirah'),
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                SirahScreen(storage: widget.storage),
-                          ),
-                        );
-                      },
-                    ),
-                    GridServiceCard(
-                      theme: theme,
-                      icon: Icons.menu_book_rounded,
-                      title: TranslationService.t('islamic_fiqh'),
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                FiqhScreen(storage: widget.storage),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                )),
+              if (NotificationService.timezoneFallbackToUtc) ...[
                 const SizedBox(height: 10),
-                RepaintBoundary(child: _buildPrayerGuides(theme)),
-              ],
-            ),
-            const SizedBox(height: 24),
-
-            // Today's schedule Title
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  TranslationService.t('today_schedule'),
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                _notice(
+                  TranslationService.isArabic
+                      ? 'تعذر قراءة توقيت الجهاز، لذلك قد تختلف المواقيت قليلاً. فعّل التوقيت التلقائي من إعدادات الهاتف.'
+                      : 'The device time zone could not be read, so the times may be a little off. Turn on automatic time in the phone settings.',
                 ),
-                Flexible(
-                  child: Container(
-                    margin: const EdgeInsetsDirectional.only(start: 16),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: theme.cardColor,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: theme.dividerColor),
-                    ),
+              ],
+              if (_hasError) ...[
+                const SizedBox(height: 10),
+                _notice(
+                  TranslationService.isArabic
+                      ? 'تعذر تحميل مواقيت الصلاة.'
+                      : 'Could not load the prayer times.',
+                  action: TextButton(
+                    onPressed: _loadPrayerTimes,
                     child: Text(
-                      "${location['city']}, ${location['country']}",
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: theme.textTheme.bodyMedium?.color?.withValues(
-                          alpha: 0.8,
-                        ),
-                      ),
+                      TranslationService.isArabic ? 'إعادة المحاولة' : 'Try again',
+                      style: Aya.sans(11, weight: 500, color: Aya.gold),
                     ),
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: 12),
-
-            // Horizontal Prayer Grid
-            _isLoading
-                ? const SizedBox.shrink()
-                : SizedBox(
-                    height: 120,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      physics: const ClampingScrollPhysics(),
-                      children: [
-                        PrayerBarCard(
-                          theme,
-                          TranslationService.t('fajr'),
-                          _prayerData?.fajr ?? "--:--",
-                          currentPrayer == 'Fajr',
-                          Icons.cloud_queue,
-                        ),
-                        PrayerBarCard(
-                          theme,
-                          TranslationService.t('sunrise'),
-                          _prayerData?.sunrise ?? "--:--",
-                          currentPrayer == 'Sunrise',
-                          Icons.wb_sunny_outlined,
-                        ),
-                        PrayerBarCard(
-                          theme,
-                          TranslationService.t('dhuhr'),
-                          _prayerData?.dhuhr ?? "--:--",
-                          currentPrayer == 'Dhuhr',
-                          Icons.wb_sunny,
-                        ),
-                        PrayerBarCard(
-                          theme,
-                          TranslationService.t('asr'),
-                          _prayerData?.asr ?? "--:--",
-                          currentPrayer == 'Asr',
-                          Icons.wb_twilight,
-                        ),
-                        PrayerBarCard(
-                          theme,
-                          TranslationService.t('maghrib'),
-                          _prayerData?.maghrib ?? "--:--",
-                          currentPrayer == 'Maghrib',
-                          Icons.wb_cloudy_outlined,
-                        ),
-                        PrayerBarCard(
-                          theme,
-                          TranslationService.t('isha'),
-                          _prayerData?.isha ?? "--:--",
-                          currentPrayer == 'Isha',
-                          Icons.nights_stay,
-                        ),
-                      ],
+              const SizedBox(height: 14),
+              _continueReadingRow(),
+              const SizedBox(height: Aya.groupGap),
+              AyaRow(
+                icon: Icons.auto_awesome_outlined,
+                title: TranslationService.isArabic
+                    ? 'الأذكار والأدعية'
+                    : 'Azkar and duas',
+                subtitle: TranslationService.isArabic
+                    ? 'أذكار الصباح والمساء'
+                    : 'Morning and evening',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          AzkarScreen(storage: widget.storage),
                     ),
-                  ),
-            const SizedBox(height: 85),
+                  );
+                },
+              ),
+              const SizedBox(height: Aya.groupGap),
+              AyaRow(
+                icon: Icons.explore_outlined,
+                title: TranslationService.t('qibla'),
+                subtitle: _qiblaSubtitle(),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          QiblaScreen(storage: widget.storage),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: Aya.groupGap),
+              AyaRow(
+                icon: Icons.self_improvement,
+                title: TranslationService.isArabic
+                    ? 'تعليم الصلاة'
+                    : 'Prayer guide',
+                subtitle: TranslationService.isArabic
+                    ? 'الفريضة والجنازة والاستخارة'
+                    : 'The fard, the funeral, istikhara',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          const SalahGuideScreen(initialGroup: 'during'),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 2),
+              AyaQuietAction(
+                label: TranslationService.isArabic ? 'المزيد' : 'More',
+                onTap: () => widget.onTabChange(3),
+              ),
+              const SizedBox(height: Aya.sectionGap),
+              _ayahCard(),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _homeHeader() {
+    return Row(
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              TranslationService.isArabic ? 'الندى' : 'Al Nada',
+              style: Aya.kufi(22, weight: 700, color: Aya.gold),
+            ),
+            const SizedBox(width: 6),
+            const Icon(
+              Icons.water_drop_outlined,
+              size: 17,
+              color: Aya.gold,
+            ),
           ],
         ),
+        const Spacer(),
+        AyaSquareButton(
+          icon: Icons.notifications_none,
+          tooltip: TranslationService.isArabic ? 'التنبيهات' : 'Notifications',
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => SettingsScreen(
+                  storage: widget.storage,
+                  onThemeChanged: () {},
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _heroCard() {
+    final data = _prayerData;
+    final use24h = widget.storage.getBool(
+      'use_24h_format',
+      defaultValue: false,
+    );
+
+    String timeOf(String? raw) {
+      if (data == null || raw == null || raw.isEmpty) return '--:--';
+      return formatPrayerTime(raw, use24h: use24h);
+    }
+
+    const keys = <String>['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+    final slots = <AyaPrayerSlot>[
+      AyaPrayerSlot(
+        label: TranslationService.t('fajr'),
+        time: timeOf(data?.fajr),
+        icon: Icons.nightlight_round,
+      ),
+      AyaPrayerSlot(
+        label: TranslationService.t('dhuhr'),
+        time: timeOf(data?.dhuhr),
+        icon: Icons.wb_sunny_outlined,
+      ),
+      AyaPrayerSlot(
+        label: TranslationService.t('asr'),
+        time: timeOf(data?.asr),
+        icon: Icons.wb_sunny,
+      ),
+      AyaPrayerSlot(
+        label: TranslationService.t('maghrib'),
+        time: timeOf(data?.maghrib),
+        icon: Icons.wb_twilight,
+      ),
+      AyaPrayerSlot(
+        label: TranslationService.t('isha'),
+        time: timeOf(data?.isha),
+        icon: Icons.nights_stay,
+      ),
+    ];
+
+    var active = keys.indexOf(_nextPrayerName);
+    if (active < 0) {
+      active = keys.indexOf(_getCurrentPrayerName());
+    }
+
+    final nextTime = switch (_nextPrayerName) {
+      'Fajr' => data?.fajr,
+      'Dhuhr' => data?.dhuhr,
+      'Asr' => data?.asr,
+      'Maghrib' => data?.maghrib,
+      'Isha' => data?.isha,
+      _ => null,
+    };
+
+    final dateLabel = (data?.gregorianDate.isNotEmpty ?? false)
+        ? data!.gregorianDate
+        : (data?.hijriDate ?? '');
+
+    return AyaNextPrayerCard(
+      prayerName: _nextPrayerName == '-'
+          ? (TranslationService.isArabic ? 'المواقيت' : 'Prayer')
+          : _prayerLabel(_nextPrayerName),
+      prayerTime: timeOf(nextTime),
+      dateLabel: dateLabel,
+      countdown: _nextPrayerCountdown,
+      slots: slots,
+      activeIndex: active,
+      onTap: () => widget.onTabChange(1),
+    );
+  }
+
+  String _prayerLabel(String english) {
+    switch (english) {
+      case 'Fajr':
+        return TranslationService.t('fajr');
+      case 'Sunrise':
+        return TranslationService.t('sunrise');
+      case 'Dhuhr':
+        return TranslationService.t('dhuhr');
+      case 'Asr':
+        return TranslationService.t('asr');
+      case 'Maghrib':
+        return TranslationService.t('maghrib');
+      case 'Isha':
+        return TranslationService.t('isha');
+      default:
+        return english;
+    }
+  }
+
+  String _qiblaSubtitle() {
+    final location = widget.storage.getLocation();
+    final city = (location['city'] as String?)?.trim() ?? '';
+    final lat = (location['latitude'] as num?)?.toDouble();
+    final lon = (location['longitude'] as num?)?.toDouble();
+    final bearing = (lat == null || lon == null) ? null : _qiblaBearing(lat, lon);
+    if (city.isEmpty) {
+      return bearing == null
+          ? (TranslationService.isArabic ? 'اتجاه الكعبة' : 'Qibla direction')
+          : '${AyaNum.of(bearing)}°';
+    }
+    return bearing == null
+        ? city
+        : '$city · ${AyaNum.of(bearing)}°';
+  }
+
+  /// Great-circle bearing from a position to the Kaaba, in whole degrees.
+  static int _qiblaBearing(double latitude, double longitude) {
+    const kaabaLat = 21.4225;
+    const kaabaLon = 39.8262;
+    final phi1 = latitude * math.pi / 180;
+    final phi2 = kaabaLat * math.pi / 180;
+    final deltaLon = (kaabaLon - longitude) * math.pi / 180;
+    final y = math.sin(deltaLon) * math.cos(phi2);
+    final x = math.cos(phi1) * math.sin(phi2) -
+        math.sin(phi1) * math.cos(phi2) * math.cos(deltaLon);
+    final degrees = math.atan2(y, x) * 180 / math.pi;
+    return ((degrees + 360) % 360).round();
+  }
+
+  Widget _continueReadingRow() {
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: _bookmarksFuture,
+      builder: (context, snapshot) {
+        final bookmarks = snapshot.data ?? const <Map<String, dynamic>>[];
+        final last = bookmarks.isEmpty ? null : bookmarks.first;
+        final surahName = last?['surahName']?.toString() ?? '';
+        final ayahNumber = last?['ayahNumber'];
+        final String subtitle;
+        if (last == null) {
+          subtitle = TranslationService.isArabic
+              ? '114 سورة · مكية ومدنية'
+              : '114 surahs';
+        } else {
+          subtitle = TranslationService.isArabic
+              ? 'متابعة من سورة $surahName · الآية ${AyaNum.of(ayahNumber)}'
+              : 'Continue $surahName · ayah ${AyaNum.of(ayahNumber)}';
+        }
+        return AyaRow(
+          icon: Icons.menu_book_outlined,
+          title: TranslationService.t('quran'),
+          subtitle: subtitle,
+          onTap: () {
+            if (last != null) {
+              widget.onContinueReading();
+              return;
+            }
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => QuranScreen(storage: widget.storage),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _ayahCard() {
+    final verse = _randomVerse;
+    return AyaCard(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: AyaEyebrow(
+              TranslationService.isArabic ? 'آية اليوم' : 'Verse of the day',
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            verse.arabic,
+            textAlign: TextAlign.center,
+            style: Aya.ayah,
+          ),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              '${verse.surahNameAr} · ${AyaNum.of(verse.ayahNumber)}',
+              style: Aya.caption,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _notice(String text, {Widget? action}) {
+    return AyaCard(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.info_outline,
+            size: 16,
+            color: Aya.goldMid,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: Aya.sans(11, weight: 400, color: Aya.textSecondary),
+            ),
+          ),
+          if (action != null) action,
+        ],
       ),
     );
   }

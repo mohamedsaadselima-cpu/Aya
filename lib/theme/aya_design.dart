@@ -1,0 +1,679 @@
+import 'dart:ui' show FontFeature, FontVariation;
+
+import 'package:flutter/material.dart';
+
+/// Design tokens for the Al-Nada redesign.
+///
+/// Every value here comes from the designer's sheet. Screens read these
+/// constants instead of inventing colours, sizes or radii, so a change to the
+/// look is a change in this one file.
+class Aya {
+  Aya._();
+
+  // ---------------------------------------------------------------- ground
+  static const Color ground = Color(0xFF04150F);
+  static const Color groundGlow = Color(0xFF1F5F46);
+  static const Color panelTop = Color(0xFF072019);
+  static const Color panelBottom = Color(0xFF0A2A20);
+
+  /// White at 3.5% over the ground.
+  static const Color cardFill = Color(0x09FFFFFF);
+
+  /// rgba(227, 192, 138, 0.16) hairline.
+  static const Color hairline = Color(0x29E3C08A);
+
+  // ------------------------------------------------------------------ gold
+  static const Color gold = Color(0xFFE3C08A);
+  static const Color goldLight = Color(0xFFF8E6C2);
+  static const Color goldMid = Color(0xFFC9A25F);
+  static const Color goldDim = Color(0xFF8A6C3C);
+
+  // ------------------------------------------------------------------ text
+  static const Color textPrimary = Color(0xFFF1EBDD);
+  static const Color textSecondary = Color(0xFF8CA396);
+  static const Color textTertiary = Color(0xFF61776B);
+
+  /// The one destructive action in the app.
+  static const Color danger = Color(0xFFB4544B);
+
+  // ------------------------------------------------------------- families
+  static const String kufiFamily = 'NotoKufiArabic';
+  static const String sansFamily = 'NotoSansArabic';
+  static const String naskhFamily = 'NotoNaskhArabic';
+
+  // --------------------------------------------------------------- shapes
+  static const double radiusHero = 26;
+  static const double radiusCard = 19;
+  static const double radiusRow = 17;
+  static const double radiusIconTile = 12;
+  static const double radiusPill = 7;
+  static const double radiusButton = 16;
+  static const double navHeight = 82;
+
+  // -------------------------------------------------------------- spacing
+  static const double unit = 4;
+  static const double gutter = 14;
+  static const double cardPadding = 15;
+  static const double groupGap = 10;
+  static const double sectionGap = 20;
+
+  // ------------------------------------------------------------ gradients
+  /// Big numbers: countdown, tasbih count, qibla degrees.
+  static const LinearGradient numberGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      Color(0xFFFBEFD3),
+      Color(0xFFEFD4A2),
+      Color(0xFFD9B478),
+      Color(0xFFB98F49),
+    ],
+    stops: [0.0, 0.38, 0.72, 1.0],
+  );
+
+  static const LinearGradient panelGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [panelTop, panelBottom],
+  );
+
+  /// The soft green wash at the top of every screen.
+  static const RadialGradient topGlow = RadialGradient(
+    center: Alignment(0, -1.02),
+    radius: 1.15,
+    colors: [Color(0x8C1F5F46), Color(0x001F5F46)],
+    stops: [0.0, 1.0],
+  );
+
+  /// The faint gold wash at the very bottom.
+  static const RadialGradient bottomGlow = RadialGradient(
+    center: Alignment(0, 1.06),
+    radius: 0.85,
+    colors: [Color(0x1AE3C08A), Color(0x00E3C08A)],
+    stops: [0.0, 1.0],
+  );
+
+  // ---------------------------------------------------------------- type
+  static TextStyle _style(
+    String family,
+    double size, {
+    double weight = 500,
+    Color color = textPrimary,
+    double? height,
+    double? letterSpacing,
+    bool tabular = false,
+  }) {
+    return TextStyle(
+      fontFamily: family,
+      fontSize: size,
+      height: height,
+      letterSpacing: letterSpacing,
+      color: color,
+      fontWeight: _weight(weight),
+      fontVariations: [FontVariation('wght', weight)],
+      fontFeatures: tabular ? [FontFeature.tabularFigures()] : null,
+    );
+  }
+
+  static FontWeight _weight(double w) {
+    if (w >= 800) return FontWeight.w800;
+    if (w >= 700) return FontWeight.w700;
+    if (w >= 600) return FontWeight.w600;
+    if (w >= 500) return FontWeight.w500;
+    if (w >= 400) return FontWeight.w400;
+    if (w >= 300) return FontWeight.w300;
+    return FontWeight.w200;
+  }
+
+  /// Noto Kufi Arabic, for titles and labels.
+  static TextStyle kufi(
+    double size, {
+    double weight = 600,
+    Color color = textPrimary,
+    double? height,
+    double? letterSpacing,
+  }) => _style(
+    kufiFamily,
+    size,
+    weight: weight,
+    color: color,
+    height: height,
+    letterSpacing: letterSpacing,
+  );
+
+  /// Noto Sans Arabic, for numbers, values and small labels.
+  static TextStyle sans(
+    double size, {
+    double weight = 500,
+    Color color = textPrimary,
+    double? height,
+    double? letterSpacing,
+    bool tabular = false,
+  }) => _style(
+    sansFamily,
+    size,
+    weight: weight,
+    color: color,
+    height: height,
+    letterSpacing: letterSpacing,
+    tabular: tabular,
+  );
+
+  /// Noto Naskh Arabic, for scripture: ayah, dhikr, hadith.
+  static TextStyle naskh(
+    double size, {
+    double weight = 400,
+    Color color = textPrimary,
+    double? height,
+  }) => _style(naskhFamily, size, weight: weight, color: color, height: height);
+
+  // The named roles from the sheet.
+  static TextStyle get screenTitle => kufi(22, weight: 700);
+  static TextStyle get heroName => kufi(31, weight: 700, color: gold);
+  static TextStyle get tasbihCount => sans(106, weight: 300);
+  static TextStyle get countdown => sans(42, weight: 300);
+  static TextStyle get degrees => sans(46, weight: 300);
+  static TextStyle get cardTitle => kufi(17, weight: 700);
+  static TextStyle get rowTitle => kufi(14.5, weight: 500);
+  static TextStyle get eyebrow =>
+      sans(9.5, weight: 500, color: goldMid, letterSpacing: 1.4);
+  static TextStyle get value => sans(13, weight: 500, tabular: true);
+  static TextStyle get timeValue => sans(14, weight: 500, tabular: true);
+  static TextStyle get caption =>
+      sans(9.5, weight: 400, color: textSecondary, tabular: true);
+  static TextStyle get ayah => naskh(19, height: 2.05);
+  static TextStyle get dhikr => naskh(16.5, height: 2.0);
+  static TextStyle get hadith => naskh(15.5, height: 1.95);
+  static TextStyle get latinName =>
+      sans(9, weight: 400, color: textTertiary, letterSpacing: 0.4);
+}
+
+/// One switch for the digits.
+///
+/// The design uses Latin digits everywhere. Flipping [arabicIndic] to true
+/// renders Arabic-Indic digits across the app, because every number on screen
+/// is formatted through here.
+class AyaNum {
+  AyaNum._();
+
+  static const bool arabicIndic = false;
+
+  static const List<String> _latin = [
+    '0',
+    '1',
+    '2',
+    '3',
+    '4',
+    '5',
+    '6',
+    '7',
+    '8',
+    '9',
+  ];
+  static const List<String> _eastern = [
+    '\u0660',
+    '\u0661',
+    '\u0662',
+    '\u0663',
+    '\u0664',
+    '\u0665',
+    '\u0666',
+    '\u0667',
+    '\u0668',
+    '\u0669',
+  ];
+
+  /// Formats any value as a digit string.
+  static String of(Object? value) {
+    final text = value?.toString() ?? '';
+    if (!arabicIndic) return text;
+    final buffer = StringBuffer();
+    for (final rune in text.runes) {
+      final ch = String.fromCharCode(rune);
+      final index = _latin.indexOf(ch);
+      buffer.write(index < 0 ? ch : _eastern[index]);
+    }
+    return buffer.toString();
+  }
+
+  /// Pads a number to two digits, then formats it.
+  static String pad2(int value) => of(value.toString().padLeft(2, '0'));
+}
+
+// ---------------------------------------------------------------------------
+// Shared surfaces
+// ---------------------------------------------------------------------------
+
+/// The green ground with its top wash and the faint gold at the bottom.
+class AyaBackground extends StatelessWidget {
+  final Widget child;
+
+  const AyaBackground({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: Aya.ground,
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(gradient: Aya.topGlow),
+              ),
+            ),
+          ),
+          const Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(gradient: Aya.bottomGlow),
+              ),
+            ),
+          ),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+/// A card: 3.5% white lift, one hairline, no shadow.
+class AyaCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final double radius;
+  final Gradient? gradient;
+  final Color? fill;
+  final VoidCallback? onTap;
+
+  const AyaCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(Aya.cardPadding),
+    this.radius = Aya.radiusCard,
+    this.gradient,
+    this.fill,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final content = Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: gradient == null ? (fill ?? Aya.cardFill) : null,
+        gradient: gradient,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: Aya.hairline, width: 1),
+      ),
+      child: child,
+    );
+    if (onTap == null) return content;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(radius),
+        child: content,
+      ),
+    );
+  }
+}
+
+/// A 36x36 gold icon tile, used at the start of a row.
+class AyaIconTile extends StatelessWidget {
+  final IconData icon;
+  final double size;
+
+  const AyaIconTile({super.key, required this.icon, this.size = 36});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: Aya.gold.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(Aya.radiusIconTile),
+        border: Border.all(color: Aya.gold.withValues(alpha: 0.18), width: 1),
+      ),
+      child: Icon(icon, size: size * 0.46, color: Aya.gold),
+    );
+  }
+}
+
+/// The small gold section label above a group.
+class AyaEyebrow extends StatelessWidget {
+  final String text;
+  final Color? color;
+  final TextAlign? align;
+
+  const AyaEyebrow(this.text, {super.key, this.color, this.align});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      textAlign: align,
+      style: Aya.eyebrow.copyWith(color: color),
+    );
+  }
+}
+
+/// The chevron that closes a row, gold at 42%.
+class AyaChevron extends StatelessWidget {
+  final double size;
+
+  const AyaChevron({super.key, this.size = 14});
+
+  @override
+  Widget build(BuildContext context) {
+    return Icon(
+      Icons.chevron_left,
+      size: size,
+      color: Aya.gold.withValues(alpha: 0.42),
+    );
+  }
+}
+
+/// A primary row: icon tile, title, optional sub-line, chevron.
+class AyaRow extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+  final bool showChevron;
+  final Color? titleColor;
+  final bool dim;
+
+  const AyaRow({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.onTap,
+    this.trailing,
+    this.showChevron = true,
+    this.titleColor,
+    this.dim = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final row = Container(
+      constraints: const BoxConstraints(minHeight: 58),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Aya.cardFill,
+        borderRadius: BorderRadius.circular(Aya.radiusRow),
+        border: Border.all(color: Aya.hairline, width: 1),
+      ),
+      child: Row(
+        children: [
+          Opacity(opacity: dim ? 0.45 : 1, child: AyaIconTile(icon: icon)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Aya.rowTitle.copyWith(
+                    color: titleColor ?? Aya.textPrimary,
+                  ),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Aya.sans(9.5, weight: 400, color: Aya.textSecondary),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          trailing ?? (showChevron ? const AyaChevron() : const SizedBox.shrink()),
+        ],
+      ),
+    );
+    if (onTap == null) return row;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Aya.radiusRow),
+        child: row,
+      ),
+    );
+  }
+}
+
+/// Rows stacked inside one card, separated by hairlines.
+class AyaGroup extends StatelessWidget {
+  final List<Widget> children;
+
+  const AyaGroup({super.key, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < children.length; i++) {
+      if (i > 0) {
+        rows.add(
+          const Divider(
+            height: 1,
+            thickness: 1,
+            indent: 12,
+            endIndent: 12,
+            color: Aya.hairline,
+          ),
+        );
+      }
+      rows.add(children[i]);
+    }
+    return AyaCard(
+      padding: EdgeInsets.zero,
+      child: Column(children: rows),
+    );
+  }
+}
+
+/// The quiet action under a group: المزيد.
+class AyaQuietAction extends StatelessWidget {
+  final String label;
+  final VoidCallback? onTap;
+
+  const AyaQuietAction({super.key, required this.label, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Aya.radiusPill),
+        child: SizedBox(
+          height: 34,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                label,
+                style: Aya.sans(11, weight: 500, color: Aya.textSecondary),
+              ),
+              const SizedBox(width: 4),
+              Icon(
+                Icons.chevron_left,
+                size: 12,
+                color: Aya.gold.withValues(alpha: 0.42),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The one primary button on a screen.
+class AyaPrimaryButton extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onTap;
+
+  const AyaPrimaryButton({
+    super.key,
+    required this.label,
+    this.icon,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Aya.radiusButton),
+        child: Container(
+          height: 52,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: Aya.gold.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(Aya.radiusButton),
+            border: Border.all(color: Aya.gold.withValues(alpha: 0.45), width: 1),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 16, color: Aya.gold),
+                const SizedBox(width: 8),
+              ],
+              Text(
+                label,
+                style: Aya.kufi(14, weight: 600, color: Aya.gold),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The square icon button used in every screen header.
+class AyaSquareButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback? onTap;
+  final String? tooltip;
+
+  const AyaSquareButton({
+    super.key,
+    required this.icon,
+    this.onTap,
+    this.tooltip,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final button = Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Aya.hairline, width: 1),
+          ),
+          child: Icon(icon, size: 18, color: Aya.textPrimary),
+        ),
+      ),
+    );
+    if (tooltip == null) return button;
+    return Tooltip(message: tooltip!, child: button);
+  }
+}
+
+/// The centred title header used by the inner screens.
+class AyaTopBar extends StatelessWidget {
+  final String title;
+  final Widget? leading;
+  final Widget? trailing;
+
+  const AyaTopBar({
+    super.key,
+    required this.title,
+    this.leading,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Aya.gutter,
+        8,
+        Aya.gutter,
+        10,
+      ),
+      child: Row(
+        children: [
+          if (trailing != null) trailing! else const SizedBox(width: 40),
+          Expanded(
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              style: Aya.screenTitle,
+            ),
+          ),
+          if (leading != null) leading! else const SizedBox(width: 40),
+        ],
+      ),
+    );
+  }
+}
+
+/// A small rounded pill, used for meta chips and counters.
+class AyaPill extends StatelessWidget {
+  final String text;
+  final bool highlighted;
+
+  const AyaPill({super.key, required this.text, this.highlighted = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: highlighted ? Aya.gold.withValues(alpha: 0.07) : Aya.cardFill,
+        borderRadius: BorderRadius.circular(Aya.radiusPill),
+        border: Border.all(
+          color: highlighted
+              ? Aya.gold.withValues(alpha: 0.30)
+              : Aya.hairline,
+          width: 1,
+        ),
+      ),
+      child: Text(
+        text,
+        style: Aya.sans(
+          10,
+          weight: 500,
+          color: highlighted ? Aya.goldMid : Aya.textSecondary,
+          tabular: true,
+        ),
+      ),
+    );
+  }
+}

@@ -71,58 +71,6 @@ extension SettingsAppearanceSection on _SettingsScreenState {
                   color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
                 ),
 
-                // Theme is fixed to dark (app-wide).
-                ListTile(
-                  leading: Icon(Icons.dark_mode_outlined, color: primary),
-                  title: Text(TranslationService.t('theme_preset_label')),
-                  subtitle: Text(
-                    isAr
-                        ? 'المظهر داكن دائمًا، ولا يتغير مع إعدادات الجهاز'
-                        : 'The app always uses the dark theme',
-                  ),
-                  trailing: Text(
-                    isAr ? 'داكن' : 'Dark',
-                    style: TextStyle(
-                      color: primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                Divider(
-                  height: 1,
-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
-                ),
-
-                // Bottom Navbar Style
-                ListTile(
-                  leading: Icon(Icons.view_quilt_outlined, color: primary),
-                  title: Text(TranslationService.t('bottom_navbar_style_label')),
-                  subtitle: Text(TranslationService.t('bottom_navbar_style_sub')),
-                  trailing: SettingsValueChip<String>(
-                    value: _bottomNavbarStyle,
-                    label: isAr ? 'نمط شريط التنقل' : 'Navigation Bar Style',
-                    items: [
-                      DropdownMenuItem(
-                        value: 'solid',
-                        child: Text(TranslationService.t('bottom_navbar_solid')),
-                      ),
-                      DropdownMenuItem(
-                        value: 'floating',
-                        child: Text(TranslationService.t('bottom_navbar_floating')),
-                      ),
-                    ],
-                    onChanged: (val) {
-                      if (val != null) {
-                        _changeBottomNavbarStyle(val);
-                      }
-                    },
-                  ),
-                ),
-                Divider(
-                  height: 1,
-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
-                ),
-
                 // Quran Font
                 ListTile(
                   leading: Icon(Icons.font_download_outlined, color: primary),

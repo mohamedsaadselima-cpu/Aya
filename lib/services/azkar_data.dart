@@ -6,6 +6,10 @@ class AzkarItem {
   final int count;
   final String reference;
 
+  /// A dhikr whose count is open: it only goes up, has no target, and is
+  /// zeroed from its own reset control. [count] is then only a nominal value.
+  final bool freeCount;
+
   AzkarItem({
     required this.id,
     required this.arabic,
@@ -13,7 +17,11 @@ class AzkarItem {
     required this.translation,
     required this.count,
     required this.reference,
+    this.freeCount = false,
   });
+
+  /// What the counter starts at, and what it returns to when it is zeroed.
+  int get startCount => freeCount ? 0 : count;
 
   /// When this dhikr is said. Empty for a dhikr the user added himself.
   String get when => AzkarNotes.byId[id]?.when ?? '';
@@ -188,6 +196,8 @@ class AzkarNotes {
     'pd6': AzkarNote('في صلاة الجنازة، بعد التكبيرة الثالثة', 'مرة واحدة'),
     'pd7': AzkarNote('عند الدعاء للمتوفين من المسلمين', 'بلا عدد محدد'),
     'pd8': AzkarNote('عند دخول المقبرة', 'مرة واحدة'),
+    'pd9': AzkarNote('عند زيارة القبور، وفي أي وقت؛ ولكل مؤمن ومؤمنة تستغفر له حسنة', 'بلا عدد محدد'),
+    'pd10': AzkarNote('عند زيارة القبور', 'بلا عدد محدد'),
     'rd1': AzkarNote('في ليلة القدر، وأفضله في العشر الأواخر من رمضان', 'بلا عدد محدد، وتكرر ما شئت', occasion: 'علمها النبي ﷺ عائشة رضي الله عنها لما سألته: أرأيت إن علمت أي ليلة ليلة القدر ما أقول فيها؟'),
     'rd2': AzkarNote('بعد الإفطار', 'مرة واحدة', occasion: 'كان النبي ﷺ يقوله إذا أفطر'),
     'rd3': AzkarNote('لمن أفطر عندك ودعاك', 'مرة واحدة', occasion: 'كان النبي ﷺ يقوله إذا أكل عند قوم'),
@@ -1648,6 +1658,31 @@ class AzkarData {
           "Peace be upon you, people of these dwellings, among the believers and the Muslims. We shall, God willing, join you. I ask Allah for well-being for us and for you. (Said when visiting a grave, for a father or a mother)",
       count: 1,
       reference: "Muslim 975",
+    ),
+    AzkarItem(
+      id: "pd9",
+      arabic:
+          "اللَّهُمَّ اغْفِرْ لِلْمُسْلِمِينَ وَالْمُسْلِمَاتِ، وَالْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ، الْأَحْيَاءِ مِنْهُمْ وَالْأَمْوَاتِ.",
+      transliteration:
+          "Allaahummagh-fir lil-muslimeena wal-muslimaat, wal-mu'mineena wal-mu'minaat, al-'ahyaa'i minhum wal-'amwaat.",
+      translation:
+          "O Allah, forgive the Muslim men and the Muslim women, the believing men and the believing women, the living among them and the dead. (For all the deceased Muslims)",
+      count: 1,
+      reference:
+          "The hadith of 'Ubada ibn as-Samit: whoever seeks forgiveness for the believing men and women has a good deed written for him for each one of them (at-Tabarani; hasan per al-Albani)",
+      freeCount: true,
+    ),
+    AzkarItem(
+      id: "pd10",
+      arabic:
+          "يَرْحَمُ اللَّهُ الْمُسْتَقْدِمِينَ مِنَّا وَالْمُسْتَأْخِرِينَ.",
+      transliteration:
+          "Yarhamullaahul-mustaqdimeena minnaa wal-musta'khireen.",
+      translation:
+          "May Allah have mercy on those of us who have gone before and those who come later. (For all the deceased Muslims)",
+      count: 1,
+      reference: "Muslim 974 (the Prophet's words at Baqi' as reported by Aisha)",
+      freeCount: true,
     ),
   ];
 

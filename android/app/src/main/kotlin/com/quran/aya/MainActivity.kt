@@ -6,6 +6,7 @@ import android.hardware.GeomagneticField
 import android.net.Uri
 import android.os.Build
 import android.app.AlarmManager
+import android.app.NotificationManager
 import android.view.WindowManager
 import android.provider.Settings
 import android.content.ComponentName
@@ -208,6 +209,40 @@ class MainActivity : FlutterActivity() {
                         result.success(true)
                     }
                 }
+                "checkFullScreenIntentPermission" -> {
+                    // Android 14+ no longer pre-grants USE_FULL_SCREEN_INTENT.
+                    // Null means the platform has no such setting.
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                        result.success(nm.canUseFullScreenIntent())
+                    } else {
+                        result.success(null)
+                    }
+                }
+                "requestFullScreenIntentPermission" -> {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        runOnUiThread {
+                            try {
+                                val intent = Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT).apply {
+                                    data = Uri.fromParts("package", packageName, null)
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                startActivity(intent)
+                            } catch (_: Exception) {
+                                try {
+                                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                        data = Uri.fromParts("package", packageName, null)
+                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    }
+                                    startActivity(intent)
+                                } catch (_: Exception) {}
+                            }
+                        }
+                        result.success(true)
+                    } else {
+                        result.success(true)
+                    }
+                }
                 "setKeepScreenOn" -> {
                     val enabled = call.argument<Boolean>("enabled") ?: false
                     if (enabled) {
@@ -328,9 +363,15 @@ class MainActivity : FlutterActivity() {
                 alarmManager.setExact(AlarmManager.RTC_WAKEUP, timestamp, pendingIntent)
             }
         } catch (e: SecurityException) {
-            alarmManager.setExactAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP, timestamp, pendingIntent
-            )
+            // Exact alarms are denied ("Alarms & reminders" off). Fall back to an
+            // inexact alarm instead of leaving the adhan unscheduled.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP, timestamp, pendingIntent
+                )
+            } else {
+                alarmManager.set(AlarmManager.RTC_WAKEUP, timestamp, pendingIntent)
+            }
         }
     }
 

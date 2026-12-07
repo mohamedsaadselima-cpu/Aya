@@ -90,7 +90,7 @@ class _AzkarScreenState extends State<AzkarScreen>
       for (var item in list) {
         _countsCache[item.id] = widget.storage.getInt(
           'azkar_count_${item.id}',
-          defaultValue: item.count,
+          defaultValue: item.startCount,
         );
       }
     }
@@ -459,7 +459,9 @@ class _AzkarScreenState extends State<AzkarScreen>
                       categoryOrSource: item.reference,
                       mainText: item.arabic,
                       translationText: item.translation.isNotEmpty ? item.translation : null,
-                      footnote: '${item.count}x • ${item.reference}',
+                      footnote: item.freeCount
+                          ? item.reference
+                          : '${item.count}x • ${item.reference}',
                     ),
                   );
                 },
@@ -515,11 +517,30 @@ class _AzkarScreenState extends State<AzkarScreen>
     }
   }
 
+  /// Free counters only go up. There is no target, so nothing is "done".
+  void _incrementFreeCount(String id) {
+    final next = (_countsCache[id] ?? 0) + 1;
+    setState(() {
+      _countsCache[id] = next;
+    });
+    widget.storage.setInt('azkar_count_$id', next);
+    HapticFeedback.selectionClick();
+  }
+
+  /// Back to zero, from the reset control above the free counter.
+  void _zeroFreeCount(String id) {
+    setState(() {
+      _countsCache[id] = 0;
+    });
+    widget.storage.setInt('azkar_count_$id', 0);
+    HapticFeedback.mediumImpact();
+  }
+
   void _resetAzkarTab(List<AzkarItem> items) {
     setState(() {
       for (var item in items) {
-        _countsCache[item.id] = item.count;
-        widget.storage.setInt('azkar_count_${item.id}', item.count);
+        _countsCache[item.id] = item.startCount;
+        widget.storage.setInt('azkar_count_${item.id}', item.startCount);
       }
     });
     HapticFeedback.mediumImpact();
@@ -880,6 +901,83 @@ class _AzkarScreenState extends State<AzkarScreen>
     );
   }
 
+  /// A counter with no target: tap to add one, and a reset control above it.
+  /// The number is scaled down so 100000 still fits.
+  Widget _freeCounter(AzkarItem item, int current) {
+    final isAr = TranslationService.isArabic;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        GestureDetector(
+          onTap: () => _zeroFreeCount(item.id),
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(
+                color: const Color(0xFFE5C158).withValues(alpha: 0.45),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.restart_alt,
+                  size: 12,
+                  color: Color(0xFFE5C158),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  isAr ? 'تصفير' : 'Reset',
+                  style: const TextStyle(
+                    color: Color(0xFFE5C158),
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        GestureDetector(
+          onTap: () => _incrementFreeCount(item.id),
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE5C158),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.add, size: 14, color: Colors.black),
+                const SizedBox(width: 6),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 84),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '$current',
+                      style: const TextStyle(
+                        color: Colors.black,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildAzkarList(List<AzkarItem> list, ThemeData theme) {
     return Column(
       children: [
@@ -916,8 +1014,9 @@ class _AzkarScreenState extends State<AzkarScreen>
             itemCount: list.length,
             itemBuilder: (context, index) {
               final item = list[index];
-              final currentCount = _countsCache[item.id] ?? item.count;
-              final isDone = currentCount == 0;
+              final currentCount = _countsCache[item.id] ?? item.startCount;
+              // A free counter has no target, so it is never "done".
+              final isDone = !item.freeCount && currentCount == 0;
 
               return GestureDetector(
                 onLongPress: () => _showAzkarOptionsSheet(item),
@@ -962,7 +1061,11 @@ class _AzkarScreenState extends State<AzkarScreen>
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    "${TranslationService.t('read')} ${item.count} ${TranslationService.t('times')}",
+                                    item.freeCount
+                                        ? (TranslationService.isArabic
+                                              ? 'بلا عدد محدد'
+                                              : 'No fixed number')
+                                        : "${TranslationService.t('read')} ${item.count} ${TranslationService.t('times')}",
                                     style: const TextStyle(
                                       color: Color(0xFFE5C158),
                                       fontSize: 10,
@@ -980,8 +1083,13 @@ class _AzkarScreenState extends State<AzkarScreen>
                                 ],
                               ),
                             ),
+                            // Free counter: only goes up, no target, zeroed
+                            // from its own control above it.
+                            if (item.freeCount)
+                              _freeCounter(item, currentCount)
                             // Interactive decrement counter
-                            ElevatedButton.icon(
+                            else
+                              ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: isDone
                                     ? const Color(0xFF10B981)
