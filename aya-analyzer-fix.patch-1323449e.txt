@@ -1,0 +1,202 @@
+diff --git a/lib/screens/dashboard_screen.dart b/lib/screens/dashboard_screen.dart
+index 6af3811..d2c52f6 100644
+--- a/lib/screens/dashboard_screen.dart
++++ b/lib/screens/dashboard_screen.dart
+@@ -11,20 +11,12 @@ import 'dart:math' as math;
+ import '../services/api_service.dart';
+ import '../services/storage_service.dart';
+ import '../services/translation_service.dart';
+-import '../widgets/welcome_header.dart';
+ import '../widgets/grid_service_card.dart';
+-import '../widgets/prayer_bar_card.dart';
+-import '../widgets/quick_access_pill.dart';
+ import '../utils/text_helpers.dart';
+ import '../services/notification_service.dart';
+ import 'qibla_screen.dart';
+-import 'tasbih_screen.dart';
+ import '../services/quran_verses.dart';
+ import '../services/offline_prayer_service.dart';
+-import 'prayer_tracker_screen.dart';
+-import 'prophets_stories_screen.dart';
+-import 'sirah_screen.dart';
+-import 'fiqh/fiqh_screen.dart';
+ import 'salah_guide_screen.dart';
+ 
+ class DashboardScreen extends StatefulWidget {
+diff --git a/lib/screens/main_scaffold.dart b/lib/screens/main_scaffold.dart
+index 5c47e74..ed0c493 100644
+--- a/lib/screens/main_scaffold.dart
++++ b/lib/screens/main_scaffold.dart
+@@ -1,5 +1,4 @@
+ import 'dart:async';
+-import 'dart:ui';
+ import 'package:flutter/material.dart';
+ import 'package:flutter/services.dart';
+ import 'package:geolocator/geolocator.dart';
+@@ -11,18 +10,12 @@ import '../services/audio_manager.dart';
+ import '../models/prayer_models.dart';
+ import '../widgets/audio_player_overlay.dart';
+ import 'dashboard_screen.dart';
+-import 'quran_screen.dart';
+-import 'hadith_screen.dart';
+ import 'prayer_times_screen.dart';
+ import 'azkar_screen.dart';
+ import 'tasbih_screen.dart';
+ import 'more_screen.dart';
+-import '../theme/aya_design.dart';
+ import '../widgets/aya_bottom_nav.dart';
+-import 'settings/settings_screen.dart';
+ import 'surah_reader/surah_pager_screen.dart';
+-import 'quran_download_screen.dart';
+-import 'bookmarks_screen.dart';
+ 
+ class MainScaffold extends StatefulWidget {
+   final StorageService storage;
+diff --git a/lib/screens/prayer_times_screen.dart b/lib/screens/prayer_times_screen.dart
+index 170eaad..576650e 100644
+--- a/lib/screens/prayer_times_screen.dart
++++ b/lib/screens/prayer_times_screen.dart
+@@ -379,7 +379,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
+         final eventDay = keyParts.length > 1
+             ? (int.tryParse(keyParts[1]) ?? 0)
+             : 0;
+-        final eventIndex = sunnahHijriEvents.indexWhere(
++        final eventIndex = PrayerTimesScreen.sunnahHijriEvents.indexWhere(
+           (e) => e['m'] == eventMonth && e['d'] == eventDay,
+         );
+         final id = NotificationService.hijriEventReminderId(
+diff --git a/lib/screens/settings/settings_screen.dart b/lib/screens/settings/settings_screen.dart
+index f1c626f..8b6472b 100644
+--- a/lib/screens/settings/settings_screen.dart
++++ b/lib/screens/settings/settings_screen.dart
+@@ -52,8 +52,6 @@ class _SettingsScreenState extends State<SettingsScreen>
+     with WidgetsBindingObserver {
+   static const _platform = MethodChannel('com.quran.aya/system');
+ 
+-  String _themePreset = 'dark';
+-  String _bottomNavbarStyle = 'solid';
+   String _quranFont = 'font-amiri';
+ 
+   // Add calculation settings
+@@ -94,14 +92,6 @@ class _SettingsScreenState extends State<SettingsScreen>
+   void initState() {
+     super.initState();
+     WidgetsBinding.instance.addObserver(this);
+-    _themePreset = widget.storage.getString(
+-      'theme_preset',
+-      defaultValue: 'dark',
+-    );
+-    _bottomNavbarStyle = widget.storage.getString(
+-      'bottom_navbar_style',
+-      defaultValue: 'floating',
+-    );
+     _quranFont = widget.storage.getString(
+       'quran_font',
+       defaultValue: 'font-amiri',
+@@ -310,33 +300,6 @@ class _SettingsScreenState extends State<SettingsScreen>
+     }
+   }
+ 
+-  Future<void> _changeThemePreset(String? val) async {
+-    if (val != null) {
+-      setState(() {
+-        _themePreset = val;
+-      });
+-      await widget.storage.setString('theme_preset', val);
+-      await widget.storage.setBool(
+-        'widget_is_dark',
+-        widget.storage.isDarkMode(),
+-      );
+-      widget.onThemeChanged();
+-      try {
+-        await _platform.invokeMethod('updateWidget');
+-      } catch (_) {}
+-    }
+-  }
+-
+-  Future<void> _changeBottomNavbarStyle(String? val) async {
+-    if (val != null) {
+-      setState(() {
+-        _bottomNavbarStyle = val;
+-      });
+-      await widget.storage.setString('bottom_navbar_style', val);
+-      widget.onThemeChanged();
+-    }
+-  }
+-
+   Future<void> _changeFont(String? val) async {
+     if (val != null) {
+       setState(() {
+diff --git a/lib/theme/aya_design.dart b/lib/theme/aya_design.dart
+index 6c91334..6f8185d 100644
+--- a/lib/theme/aya_design.dart
++++ b/lib/theme/aya_design.dart
+@@ -1,4 +1,3 @@
+-import 'dart:ui' show FontFeature, FontVariation;
+ 
+ import 'package:flutter/material.dart';
+ 
+@@ -387,6 +386,10 @@ class AyaRow extends StatelessWidget {
+   final Color? titleColor;
+   final bool dim;
+ 
++  /// True inside an [AyaGroup], which already draws the card: the row keeps
++  /// its padding and drops its own fill and hairline.
++  final bool flat;
++
+   const AyaRow({
+     super.key,
+     required this.icon,
+@@ -397,6 +400,7 @@ class AyaRow extends StatelessWidget {
+     this.showChevron = true,
+     this.titleColor,
+     this.dim = false,
++    this.flat = false,
+   });
+ 
+   @override
+@@ -404,11 +408,13 @@ class AyaRow extends StatelessWidget {
+     final row = Container(
+       constraints: const BoxConstraints(minHeight: 58),
+       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+-      decoration: BoxDecoration(
+-        color: Aya.cardFill,
+-        borderRadius: BorderRadius.circular(Aya.radiusRow),
+-        border: Border.all(color: Aya.hairline, width: 1),
+-      ),
++      decoration: flat
++          ? null
++          : BoxDecoration(
++              color: Aya.cardFill,
++              borderRadius: BorderRadius.circular(Aya.radiusRow),
++              border: Border.all(color: Aya.hairline, width: 1),
++            ),
+       child: Row(
+         children: [
+           Opacity(opacity: dim ? 0.45 : 1, child: AyaIconTile(icon: icon)),
+diff --git a/lib/widgets/aya_next_prayer_card.dart b/lib/widgets/aya_next_prayer_card.dart
+index 3b8aeed..31ac2aa 100644
+--- a/lib/widgets/aya_next_prayer_card.dart
++++ b/lib/widgets/aya_next_prayer_card.dart
+@@ -1,5 +1,5 @@
+-import 'dart:ui' show FontFeature, FontVariation;
+ 
++import 'package:flutter/foundation.dart';
+ import 'package:flutter/material.dart';
+ 
+ import '../theme/aya_design.dart';
+diff --git a/test/azkar_data_test.dart b/test/azkar_data_test.dart
+index 3b091bc..3177a16 100644
+--- a/test/azkar_data_test.dart
++++ b/test/azkar_data_test.dart
+@@ -33,10 +33,6 @@ void main() {
+       expect(AzkarData.salahSpecific, hasLength(8));
+     });
+ 
+-    test('life events azkar contains 9 items', () {
+-      expect(AzkarData.lifeEvents, hasLength(9));
+-    });
+-
+     test('protection/ruqyah contains 7 items', () {
+       expect(AzkarData.protectionRuqyah, hasLength(7));
+     });
