@@ -87,8 +87,8 @@ class AboutScreen extends StatelessWidget {
               theme,
               Icons.menu_book,
               isArabic
-                  ? "٨ قراءات قرآنية موثقة مع تلاوات من ١٩+ قارئاً"
-                  : "8 authentic Qira'at with recitations from 19+ reciters",
+                  ? "نص المصحف برواية حفص عن عاصم مع تلاوات من أكثر من ١٩ قارئاً"
+                  : "Hafs Quran text with recitations from more than 19 reciters",
             ),
             _featureCard(
               theme,
@@ -157,7 +157,7 @@ class AboutScreen extends StatelessWidget {
                   children: [
                     _sourceLine(
                       theme,
-                      isArabic ? "النص القرآني" : "Quran text",
+                      isArabic ? "النص القرآني (حفص)" : "Quran text (Hafs)",
                       isArabic
                           ? "مجمع الملك فهد لطباعة المصحف الشريف"
                           : "King Fahd Complex for the Printing of the Holy Quran",

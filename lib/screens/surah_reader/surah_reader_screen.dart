@@ -17,6 +17,7 @@ import '../../services/translation_service.dart';
 import '../../services/audio_manager.dart';
 import '../../services/tajweed_service.dart';
 import '../../utils/text_helpers.dart';
+import '../../utils/arabic_reference.dart';
 import '../../widgets/share_ayah_dialog.dart';
 import '../tajweed_guide_screen.dart';
 import '../../theme/aya_design.dart';
@@ -193,6 +194,12 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
       'quran_font',
       defaultValue: 'font-qpc-hafs',
     );
+    // A face cut for another reading's orthography is no longer offered.
+    // Migrate a saved choice so the font picker always has a matching entry.
+    final savedFace = widget.storage.getString('quran_arabic_font');
+    if (savedFace == 'Warsh' || savedFace == 'Qalun') {
+      widget.storage.setString('quran_arabic_font', Aya.mushafFamily);
+    }
     _translationEdition = widget.translationEdition ??
         widget.storage.getString(
           'default_translation',
@@ -260,8 +267,13 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
     Color? backgroundColor,
   }) {
     final customFont = widget.storage.getString('quran_arabic_font', defaultValue: '');
-    final fontFamily = customFont.isNotEmpty
-        ? customFont
+    // A face cut for another reading's orthography is no longer offered; a
+    // choice saved before that falls back to the KFGQPC Hafs face.
+    final requestedFont = (customFont == 'Warsh' || customFont == 'Qalun')
+        ? Aya.mushafFamily
+        : customFont;
+    final fontFamily = requestedFont.isNotEmpty
+        ? requestedFont
         : (_selectedFont == 'font-scheherazade'
               ? 'Scheherazade New'
               : (_selectedFont == 'font-qpc-hafs'
@@ -701,8 +713,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                     DropdownMenuItem(value: Aya.mushafFamily, child: Text('مصحف المدينة (KFGQPC)')),
                                     DropdownMenuItem(value: 'Amiri', child: Text('Amiri (أميري)')),
                                     DropdownMenuItem(value: 'Scheherazade New', child: Text('Scheherazade (شهرزاد)')),
-                                    DropdownMenuItem(value: 'Warsh', child: Text('Warsh (ورش)')),
-                                    DropdownMenuItem(value: 'Qalun', child: Text('Qalun (قالون)')),
                                   ],
                                   onChanged: (val) {
                                     if (val != null) {
@@ -716,6 +726,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                             ],
                           ),
                           const SizedBox(height: 16),
+                          if (LocalQuranService.offeredScripts.length > 1)
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -741,80 +752,20 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                     Icons.arrow_drop_down,
                                     color: Aya.gold,
                                   ),
-                                  items: [
-                                    DropdownMenuItem(
-                                      value: 'hafs',
-                                      child: Text(
-                                        TranslationService.isArabic
-                                            ? 'حفص عن عاصم'
-                                            : 'Hafs A\'n Assem',
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'warsh',
-                                      child: Text(
-                                        TranslationService.isArabic
-                                            ? 'ورش عن نافع'
-                                            : 'Warsh A\'n Nafi\'',
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'qaloon',
-                                      child: Text(
-                                        TranslationService.isArabic
-                                            ? 'قالون عن نافع'
-                                            : 'Qalun A\'n Nafi\'',
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'shuba',
-                                      child: Text(
-                                        TranslationService.isArabic
-                                            ? 'شعبة عن عاصم'
-                                            : 'Shuba A\'n Assem',
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'duri',
-                                      child: Text(
-                                        TranslationService.isArabic
-                                            ? 'الدوري عن أبي عمرو'
-                                            : 'Al-Duri A\'n Abi Amr',
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'susi',
-                                      child: Text(
-                                        TranslationService.isArabic
-                                            ? 'السوسي عن أبي عمرو'
-                                            : 'As-Susi A\'n Abi Amr',
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'bazzi',
-                                      child: Text(
-                                        TranslationService.isArabic
-                                            ? 'البزي عن ابن كثير'
-                                            : 'Al-Bazzi A\'n Ibn Katheer',
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'qunbul',
-                                      child: Text(
-                                        TranslationService.isArabic
-                                            ? 'قنبل عن ابن كثير'
-                                            : 'Qunbul A\'n Ibn Katheer',
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ],
+                                  items: LocalQuranService.offeredScripts
+                                      .map(
+                                        (v) => DropdownMenuItem(
+                                          value: v,
+                                          child: Text(
+                                            LocalQuranService.scriptLabels[v]![
+                                                TranslationService.isArabic
+                                                    ? 0
+                                                    : 1],
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      )
+                                      .toList(),
                                   onChanged: (String? newValue) {
                                     if (newValue != null) {
                                       setModalState(() {
@@ -1150,7 +1101,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                     },
                                   ),
                                   Text(
-                                    "${(_fontSizeMultiplier * 100).toInt()}%",
+                                    TranslationService.isArabic
+                                        ? "${toArabicDigits((_fontSizeMultiplier * 100).toInt())}٪"
+                                        : "${(_fontSizeMultiplier * 100).toInt()}%",
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -1278,7 +1231,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                           ),
                                           Text(
                                             TranslationService.isArabic
-                                                ? "${_selectedAyahs.length} آيات محددة"
+                                                ? "${toArabicDigits(_selectedAyahs.length)} آيات محددة"
                                                 : "${_selectedAyahs.length} Selected",
                                             style: const TextStyle(
                                               color: Aya.ground,

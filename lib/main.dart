@@ -10,6 +10,7 @@ import 'services/translation_service.dart';
 import 'services/notification_service.dart';
 import 'services/api_service.dart';
 import 'services/audio_manager.dart';
+import 'services/reciters_cache_service.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'theme/aya_theme.dart';
 import 'screens/splash_screen.dart';
@@ -49,6 +50,17 @@ void main() async {
   // Initialize Notification Service
   final notifications = NotificationService();
   await notifications.init();
+
+  // The reader shows the Hafs text, so a reciter stored for another reading
+  // must not play against it. Disk-only, so startup stays offline.
+  for (final key in const ['default_reciter', 'default_reciter_hafs']) {
+    final stored = storage.getString(key);
+    if (stored.isEmpty) continue;
+    if (await RecitersCacheService.isHafsReciter(stored, diskOnly: true)) {
+      continue;
+    }
+    await storage.setString(key, 'ar.alafasy');
+  }
 
   // Initialize Audio Manager
   AudioManager.instance.init(storage);

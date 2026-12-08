@@ -47,6 +47,43 @@ class RecitersCacheService {
     return filtered;
   }
 
+  /// True when [reciterId] is a static Hafs reciter, or an mp3quran moshaf
+  /// whose riwayah is Hafs (id 1).
+  ///
+  /// The reader shows the Hafs text, so a recitation in another reading must
+  /// never be played against it: the audio would follow that reading's verse
+  /// boundaries while the page shows Hafs.
+  /// [diskOnly] never touches the network, for the startup check. With no
+  /// cache on disk it answers true and leaves the stored value alone: a
+  /// reciter id can only have been stored from that cache in the first place.
+  static Future<bool> isHafsReciter(
+    String reciterId, {
+    bool diskOnly = false,
+  }) async {
+    if (!reciterId.startsWith('mp3quran_server_')) {
+      return availableReciters.any((r) => r.id == reciterId);
+    }
+    List<Map<String, dynamic>>? all;
+    if (diskOnly) {
+      all = _allReciters ?? await _readCache();
+      if (all == null) return true;
+    } else {
+      all = await _ensureLoaded();
+    }
+    final target = _normalizeServerUrl(reciterId.substring(16));
+    for (final r in all) {
+      final moshafs = (r['moshaf'] as List?) ?? const <dynamic>[];
+      for (final m in moshafs) {
+        if (m is Map &&
+            (m['rewaya_id'] as int?) == 1 &&
+            _normalizeServerUrl(m['server'] as String? ?? '') == target) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   /// Return all reciters across all riwayat (for the download picker).
   static Future<List<Map<String, dynamic>>> getAllReciters() async {
     return List<Map<String, dynamic>>.from(await _ensureLoaded());
