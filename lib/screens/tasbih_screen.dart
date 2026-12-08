@@ -820,19 +820,26 @@ class _TasbihScreenState extends State<TasbihScreen>
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      RepaintBoundary(
-                                        child: FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          child: ShaderMask(
-                                            shaderCallback: (rect) => Aya
-                                                .numberGradient
-                                                .createShader(rect),
-                                            blendMode: BlendMode.srcIn,
-                                            child: Text(
-                                              AyaNum.of(_count),
-                                              maxLines: 1,
-                                              softWrap: false,
-                                              style: Aya.tasbihCount,
+                                      // The circle is a fixed 210 tall, so
+                                      // the number has to be able to give
+                                      // height back: a long count or a large
+                                      // system font shrinks inside it instead
+                                      // of overflowing it.
+                                      Flexible(
+                                        child: RepaintBoundary(
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: ShaderMask(
+                                              shaderCallback: (rect) => Aya
+                                                  .numberGradient
+                                                  .createShader(rect),
+                                              blendMode: BlendMode.srcIn,
+                                              child: Text(
+                                                AyaNum.of(_count),
+                                                maxLines: 1,
+                                                softWrap: false,
+                                                style: Aya.tasbihCount,
+                                              ),
                                             ),
                                           ),
                                         ),

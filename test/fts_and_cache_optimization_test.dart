@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:aya_app/theme/aya_design.dart';
 import 'package:aya_app/utils/text_helpers.dart';
 import 'package:aya_app/services/storage/prayer_preferences.dart';
 
@@ -32,7 +33,9 @@ void main() {
       expect((spans[0] as TextSpan).style?.color, Colors.white);
 
       expect((spans[1] as TextSpan).text, 'المستقيم');
-      expect((spans[1] as TextSpan).style?.color, const Color(0xFFE5C158));
+      // The highlight colour comes from the palette, so assert against the
+      // token instead of a literal that goes stale when the gold is retuned.
+      expect((spans[1] as TextSpan).style?.color, Aya.gold);
       expect((spans[1] as TextSpan).style?.fontWeight, FontWeight.bold);
 
       expect((spans[2] as TextSpan).text, ' صرط الذين');
