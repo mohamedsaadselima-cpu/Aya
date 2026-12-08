@@ -257,7 +257,9 @@ class AyaBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: Aya.ground,
+      // The ground one step deeper: every card is a translucent lift over it,
+      // so a darker ground lifts the cards without lightening anything.
+      color: Aya.groundDeep,
       child: Stack(
         children: [
           const Positioned.fill(

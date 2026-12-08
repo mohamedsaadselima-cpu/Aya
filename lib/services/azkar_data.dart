@@ -338,13 +338,13 @@ class AzkarData {
     AzkarItem(
       id: "m9",
       arabic:
-          "اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ.",
+          "اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءًا، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ.",
       transliteration:
-          "Allaahumma 'Aalimal-ghaybi wash-shahaadah, Faatiras-samaawaati wal-'ardh, Rabba kulli shay'in wa Maleekah, 'ash-hadu 'an laa 'ilaaha 'illaa 'Anta, 'a'oodhu bika min sharri nafsee wa min sharrish-Shaytaani wa shirkih.",
+          "Allaahumma 'Aalimal-ghaybi wash-shahaadah, Faatiras-samaawaati wal-'ardh, Rabba kulli shay'in wa Maleekah, 'ash-hadu 'an laa 'ilaaha 'illaa 'Anta, 'a'oodhu bika min sharri nafsee wa min sharrish-Shaytaani wa shirkih, wa 'an 'aqtarifa 'alaa nafsee soo'an, 'aw 'ajurrahu 'ilaa muslim.",
       translation:
-          "O Allah, Knower of the unseen and the seen, Creator of the heavens and the earth, Lord and Sovereign of all things, I bear witness that none has the right to be worshipped except You. I seek refuge in You from the evil of my soul and from the evil of Shaytan and his shirk.",
+          "O Allah, Knower of the unseen and the seen, Creator of the heavens and the earth, Lord and Sovereign of all things, I bear witness that none has the right to be worshipped except You. I seek refuge in You from the evil of my soul and from the evil of Shaytan and his shirk, and from committing an evil against myself or bringing it upon a Muslim.",
       count: 1,
-      reference: "At-Tirmidhi 3392, Abu Dawud 5067 (Sahih)",
+      reference: "Abu Dawud 5067; At-Tirmidhi 3392, 3529; An-Nasa'i 7699",
     ),
     AzkarItem(
       id: "m10",
@@ -524,13 +524,13 @@ class AzkarData {
     AzkarItem(
       id: "e9",
       arabic:
-          "اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ.",
+          "اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءًا، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ.",
       transliteration:
-          "Allaahumma 'Aalimal-ghaybi wash-shahaadah, Faatiras-samaawaati wal-'ardh, Rabba kulli shay'in wa Maleekah, 'ash-hadu 'an laa 'ilaaha 'illaa 'Anta, 'a'oodhu bika min sharri nafsee wa min sharrish-Shaytaani wa shirkih.",
+          "Allaahumma 'Aalimal-ghaybi wash-shahaadah, Faatiras-samaawaati wal-'ardh, Rabba kulli shay'in wa Maleekah, 'ash-hadu 'an laa 'ilaaha 'illaa 'Anta, 'a'oodhu bika min sharri nafsee wa min sharrish-Shaytaani wa shirkih, wa 'an 'aqtarifa 'alaa nafsee soo'an, 'aw 'ajurrahu 'ilaa muslim.",
       translation:
-          "O Allah, Knower of the unseen and the seen, Creator of the heavens and the earth, Lord and Sovereign of all things, I bear witness that none has the right to be worshipped except You. I seek refuge in You from the evil of my soul and from the evil of Shaytan and his shirk.",
+          "O Allah, Knower of the unseen and the seen, Creator of the heavens and the earth, Lord and Sovereign of all things, I bear witness that none has the right to be worshipped except You. I seek refuge in You from the evil of my soul and from the evil of Shaytan and his shirk, and from committing an evil against myself or bringing it upon a Muslim.",
       count: 1,
-      reference: "At-Tirmidhi 3392, Abu Dawud 5067 (Sahih)",
+      reference: "Abu Dawud 5067; At-Tirmidhi 3392, 3529; An-Nasa'i 7699",
     ),
     AzkarItem(
       id: "e10",

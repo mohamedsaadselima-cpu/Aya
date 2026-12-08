@@ -5,6 +5,7 @@ import '../services/azkar_data.dart';
 import '../services/translation_service.dart';
 import '../theme/aya_design.dart';
 import '../widgets/share_guide_card.dart';
+import '../utils/arabic_reference.dart';
 
 /// How the prayer is performed, step by step.
 ///
@@ -131,9 +132,9 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
       margin: const EdgeInsets.only(bottom: 18),
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       decoration: BoxDecoration(
-        color: Aya.groundDeep,
+        color: Aya.cardFill,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Aya.hairline),
+        border: Border.all(color: Aya.gold.withValues(alpha: 0.28)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,10 +152,11 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
             _isArabic
                 ? "$total خطوة: الفريضة من الوضوء إلى السلام، ثم صلاة الاستخارة والجنازة وقيام الليل والنوافل والكسوف، كل خطوة بما يُقال فيها ومصدره. اضغط على أي خطوة."
                 : "$total steps: the fard from wudu to the salam, then istikhara, the funeral prayer, qiyam al-layl, the nawafil and the eclipse prayer, each with what is said and its source. Tap any step.",
-            style: const TextStyle(
+            style: TextStyle(
               color: Aya.textPrimary,
-              fontSize: 13,
-              height: 1.6,
+              fontFamily: _isArabic ? 'Amiri' : null,
+              fontSize: _isArabic ? 16.5 : 14.5,
+              height: 1.8,
             ),
           ),
         ],
@@ -249,9 +251,9 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
-        color: Aya.groundDeep,
+        color: Aya.cardFill,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Aya.hairline),
+        border: Border.all(color: Aya.gold.withValues(alpha: 0.28)),
         boxShadow: [
           BoxShadow(
             color: Aya.gold.withValues(alpha: 0.06),
@@ -274,10 +276,11 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
           const SizedBox(height: 6),
           Text(
             _isArabic ? step.summary : step.summaryEn,
-            style: const TextStyle(
+            style: TextStyle(
               color: Aya.textPrimary,
-              fontSize: 13,
-              height: 1.6,
+              fontFamily: _isArabic ? 'Amiri' : null,
+              fontSize: _isArabic ? 16.5 : 14.5,
+              height: 1.8,
             ),
           ),
         ],
@@ -312,11 +315,11 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
           highlightColor: Aya.gold.withValues(alpha: 0.05),
           child: Ink(
             decoration: BoxDecoration(
-              color: Aya.groundDeep,
+              color: theme.cardColor,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: _gold.withValues(alpha: isOpen ? 0.95 : 0.45),
-                width: isOpen ? 1.8 : 1.2,
+                color: _gold.withValues(alpha: isOpen ? 0.95 : 0.60),
+                width: isOpen ? 1.8 : 1.3,
               ),
               boxShadow: [
                 BoxShadow(
@@ -338,9 +341,9 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                         height: 34,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: Aya.cardFill,
+                          color: Colors.white.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(11),
-                          border: Border.all(color: Aya.gold, width: 1.4),
+                          border: Border.all(color: Aya.gold, width: 1.6),
                         ),
                         child: Text(
                           "$number",
@@ -403,7 +406,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                           child: Text(
                             repeatText,
                             style: const TextStyle(
-                              fontSize: 11.5,
+                              fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: Aya.textPrimary,
                             ),
@@ -417,9 +420,10 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                       const SizedBox(height: 10),
                       Text(
                         note,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          height: 1.6,
+                        style: TextStyle(
+                          fontSize: _isArabic ? 17 : 15,
+                          fontFamily: _isArabic ? 'Amiri' : null,
+                          height: 1.9,
                           color: Aya.textPrimary,
                         ),
                       ),
@@ -428,9 +432,10 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                       const SizedBox(height: 10),
                       Text(
                         body,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          height: 1.65,
+                        style: TextStyle(
+                          fontSize: _isArabic ? 17.5 : 15,
+                          fontFamily: _isArabic ? 'Amiri' : null,
+                          height: 1.95,
                           color: Aya.textPrimary,
                         ),
                       ),
@@ -454,9 +459,10 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                             Expanded(
                               child: Text(
                                 diff,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  height: 1.6,
+                                style: TextStyle(
+                                  fontSize: _isArabic ? 16.5 : 14.5,
+                                  fontFamily: _isArabic ? 'Amiri' : null,
+                                  height: 1.85,
                                   color: Aya.textPrimary,
                                 ),
                               ),
@@ -468,10 +474,10 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                     if (step.source.isNotEmpty) ...[
                       const SizedBox(height: 10),
                       Text(
-                        "${_isArabic ? 'المصدر' : 'Source'}: ${step.source}",
+                        "${_isArabic ? 'المصدر' : 'Source'}: ${localizeReference(step.source)}",
                         style: const TextStyle(
-                          fontSize: 11.5,
-                          height: 1.4,
+                          fontSize: 12.5,
+                          height: 1.5,
                           fontWeight: FontWeight.w600,
                           color: Aya.textSecondary,
                         ),
@@ -485,7 +491,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                           ? "اضغط لعرض النص والمصدر"
                           : "Tap to show the text and source",
                       style: const TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 13.5,
                         color: Aya.textSecondary,
                       ),
                     ),
@@ -551,7 +557,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
           ],
           const SizedBox(height: 8),
           Text(
-            "${_isArabic ? 'المصدر' : 'Source'}: ${item.reference}",
+            "${_isArabic ? 'المصدر' : 'Source'}: ${localizeReference(item.reference)}",
             style: const TextStyle(
               fontSize: 11,
               height: 1.4,

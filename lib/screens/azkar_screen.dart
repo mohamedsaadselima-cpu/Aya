@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import '../services/azkar_data.dart';
 import '../services/storage_service.dart';
 import '../services/translation_service.dart';
+import '../utils/arabic_reference.dart';
 import '../widgets/share_card_dialog.dart';
 import 'salah_guide_screen.dart';
 import '../theme/aya_design.dart';
@@ -383,7 +384,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                   transliteration: translitCtrl.text.trim(),
                   translation: translationCtrl.text.trim(),
                   count: int.tryParse(countCtrl.text) ?? item.count,
-                  reference: item.reference,
+                  reference: localizeReference(item.reference),
                 );
               });
               _saveMyAzkar();
@@ -1232,7 +1233,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                         ],
                         // Reference citation
                         Text(
-                          "${TranslationService.isArabic ? 'المصدر' : 'Source'}: ${item.reference}",
+                          "${TranslationService.isArabic ? 'المصدر' : 'Source'}: ${localizeReference(item.reference)}",
                           style: TextStyle(
                             fontSize: 10,
                             color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 
@@ -1578,7 +1579,7 @@ class _AzkarScreenState extends State<AzkarScreen>
 
                           // Source Citation
                           Text(
-                            "${TranslationService.isArabic ? 'المصدر' : 'Source'}: ${item.reference.isNotEmpty ? item.reference : (TranslationService.isArabic ? 'أذكار مخصصة' : 'Custom Dhikr')}",
+                            "${TranslationService.isArabic ? 'المصدر' : 'Source'}: ${item.reference.isNotEmpty ? localizeReference(item.reference) : (TranslationService.isArabic ? 'أذكار مخصصة' : 'Custom Dhikr')}",
                             style: TextStyle(
                               fontSize: 10,
                               color: Aya.textTertiary,

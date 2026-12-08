@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/aya_design.dart';
+import '../utils/arabic_reference.dart';
 
 /// The four card styles he picks from at share time.
 enum ShareCardTheme { darkGold, emerald, royalNavy, parchment }
@@ -179,6 +180,8 @@ class ShareCardCanvas extends StatelessWidget {
   /// Multipliers tried widest first. 1.9 is the cap, so a two-line card grows to
   /// a heading and not a billboard.
   static const List<double> ladder = [
+    2.2,
+    2.05,
     1.9,
     1.75,
     1.6,
@@ -307,16 +310,19 @@ class ShareCardCanvas extends StatelessWidget {
           innerHeight += line.gapBefore * s;
         }
         final textStyle = _styleFor(line.role, s);
-        final lineDir = _lineDir(line.text, dir);
+        final shown = line.role == ShareLineRole.small
+            ? localizeReference(line.text)
+            : line.text;
+        final lineDir = _lineDir(shown, dir);
         lines.add(
           Text(
-            line.text,
+            shown,
             textAlign: TextAlign.center,
             textDirection: lineDir,
             style: textStyle,
           ),
         );
-        innerHeight += _textHeight(line.text, textStyle, textWidth, lineDir);
+        innerHeight += _textHeight(shown, textStyle, textWidth, lineDir);
       }
 
       if (block.panel) {
@@ -385,7 +391,7 @@ class ShareCardCanvas extends StatelessWidget {
                 const SizedBox(width: 12),
                 Flexible(
                   child: Text(
-                    header,
+                    localizeReference(header),
                     textAlign: TextAlign.center,
                     textDirection: _lineDir(header, dir),
                     maxLines: 2,
@@ -408,10 +414,20 @@ class ShareCardCanvas extends StatelessWidget {
             child: Center(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
+                // A short step does not sit in the middle of the slot with a
+                // gap under it: the block spreads over the full height, so the
+                // air is even above, between and below its parts. A block that
+                // fills the slot is laid out from the top and never spread.
                 child: SizedBox(
                   width: _inner,
+                  height: chosen.height < slot ? slot : null,
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
+                    mainAxisSize: chosen.height < slot
+                        ? MainAxisSize.max
+                        : MainAxisSize.min,
+                    mainAxisAlignment: chosen.height < slot
+                        ? MainAxisAlignment.spaceEvenly
+                        : MainAxisAlignment.start,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: chosen.children,
                   ),
