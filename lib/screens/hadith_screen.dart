@@ -165,9 +165,28 @@ class _HadithScreenState extends State<HadithScreen> {
       final bookId = _selectedBook.id;
       final db = await DatabaseService.getInstance();
       final offset = (_currentPage - 1) * _pageSize;
-      final results = await db.hadith.getHadiths(bookId, _displayLang, _pageSize, offset);
-      await _loadGrades();
       await PrintedNumberService.instance.ensureLoaded();
+      final order = PrintedNumberService.instance.printedOrder(bookId);
+      final List<Map<String, dynamic>> results;
+      if (order == null) {
+        results = await db.hadith.getHadiths(
+            bookId, _displayLang, _pageSize, offset);
+      } else {
+        // The printed edition runs the records in a different order from the
+        // stored one, so the page is cut from the printed order and the rows
+        // are then read by their stored number. The numbers themselves are
+        // never rewritten, so a bookmark still opens the hadith it was taken
+        // on. A short mapping is null above, never a half page.
+        final numbers = order.skip(offset).take(_pageSize).toList();
+        final rows = <Map<String, dynamic>>[];
+        for (final number in numbers) {
+          final row =
+              await db.hadith.getHadithByNumber(bookId, _displayLang, number);
+          if (row != null) rows.add(row);
+        }
+        results = rows;
+      }
+      await _loadGrades();
 
       if (mounted) {
         final list = results.map((e) => {

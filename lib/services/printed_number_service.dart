@@ -81,6 +81,39 @@ class PrintedNumberService {
     return list[appNumber - 1];
   }
 
+  /// The stored numbers of [bookId]'s records in the order the printed edition
+  /// runs them, or null when the stored order already is that order.
+  ///
+  /// This is a display order only: the stored `hadith_number` values are never
+  /// touched, so bookmarks, favourites and last-read, which are keyed by them,
+  /// keep pointing at the same hadith. Riyad al-Salihin is the case that needs
+  /// it: its bundled corpus is rotated, with the Ibn Umar hadith on modesty at
+  /// index 0 and "innamal-a'malu bin-niyyat" at 1217, while the printed edition
+  /// opens on the latter.
+  ///
+  /// Null also covers a missing or short mapping, so a caller always falls back
+  /// to the stored order rather than showing a partial page.
+  List<int>? printedOrder(String bookId) {
+    final list = _cache[bookId];
+    if (list == null || list.isEmpty) return null;
+    final pairs = <MapEntry<int, int>>[];
+    for (var i = 0; i < list.length; i++) {
+      final printed = list[i];
+      if (printed == null) return null;
+      pairs.add(MapEntry(i + 1, printed));
+    }
+    pairs.sort((a, b) => a.value.compareTo(b.value));
+    var identity = true;
+    for (var i = 0; i < pairs.length; i++) {
+      if (pairs[i].key != i + 1) {
+        identity = false;
+        break;
+      }
+    }
+    if (identity) return null;
+    return pairs.map((e) => e.key).toList(growable: false);
+  }
+
   /// True when [bookId] is driven by a bundled mapping, whether or not this
   /// particular record has a printed number.
   bool appliesTo(String bookId) =>
