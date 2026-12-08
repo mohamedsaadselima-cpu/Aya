@@ -46,7 +46,7 @@ def _classify_commits(messages: list[str]) -> tuple[list[str], list[str], list[s
     feat, fix, other = [], [], []
     for msg in messages:
         # Skip merge commits and CI commits
-        if msg.startswith("Merge ") or msg.startswith("[skip ci]"):
+        if msg.startswith("Merge ") or "[skip ci]" in msg:
             continue
         lower = msg.lower()
         if lower.startswith("feat") or lower.startswith("add"):
