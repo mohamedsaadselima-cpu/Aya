@@ -204,7 +204,10 @@ class ShareCardCanvas extends StatelessWidget {
           fontFamilyFallback: Aya.mushafFallback,
           fontSize: 44 * s * Aya.mushafScale,
           height: Aya.mushafLineHeight,
-          fontWeight: FontWeight.w700,
+          // The King Fahd face ships one weight, so w700 is synthesised over the
+          // QPC marks and smears them. This is the largest text on the card, so
+          // it is the most visible place the one-weight rule was broken.
+          fontWeight: FontWeight.normal,
           color: style.text,
         );
       case ShareLineRole.prose:
@@ -248,10 +251,26 @@ class ShareCardCanvas extends StatelessWidget {
 
   /// A line of Latin text inside an Arabic card still runs left to right: an
   /// RTL paragraph would put its full stop at the start of the line.
-  static TextDirection _lineDir(String text, TextDirection fallback) =>
-      RegExp(r'[\u0600-\u06FF]').hasMatch(text)
-      ? fallback
-      : TextDirection.ltr;
+  ///
+  /// The direction comes from the first strong character, never from the mere
+  /// presence of an Arabic one: Arabic-Indic digits (U+0660-U+0669 and
+  /// U+06F0-U+06F9) live inside the Arabic block, so a Latin-leading line that
+  /// carries an ayah number, such as "Al-Baqara ٢٥٥", used to be laid out right
+  /// to left and its full stop landed at the wrong end. Digits never decide.
+  @visibleForTesting
+  static TextDirection lineDirection(String text, TextDirection fallback) {
+    for (final rune in text.runes) {
+      if (_strongArabic.hasMatch(String.fromCharCode(rune))) return fallback;
+      if (_strongLatin.hasMatch(String.fromCharCode(rune))) {
+        return TextDirection.ltr;
+      }
+    }
+    return TextDirection.ltr;
+  }
+
+  static final RegExp _strongArabic =
+      RegExp(r'[\u0621-\u064A\u066E-\u06D3\u06FA-\u06FF]');
+  static final RegExp _strongLatin = RegExp(r'[A-Za-z]');
 
   static double _textHeight(
     String text,
@@ -315,7 +334,7 @@ class ShareCardCanvas extends StatelessWidget {
         final shown = line.role == ShareLineRole.small
             ? localizeReference(line.text)
             : line.text;
-        final lineDir = _lineDir(shown, dir);
+        final lineDir = lineDirection(shown, dir);
         lines.add(
           Text(
             shown,
@@ -395,7 +414,7 @@ class ShareCardCanvas extends StatelessWidget {
                   child: Text(
                     localizeReference(header),
                     textAlign: TextAlign.center,
-                    textDirection: _lineDir(header, dir),
+                    textDirection: lineDirection(header, dir),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
