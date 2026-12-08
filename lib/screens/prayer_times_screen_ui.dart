@@ -154,7 +154,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
               const Icon(Icons.location_on, color: Aya.gold),
               const SizedBox(width: 8),
               Text(
-                "Location Settings",
+                TranslationService.t('location_settings'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
