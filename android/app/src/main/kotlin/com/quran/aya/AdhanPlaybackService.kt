@@ -48,10 +48,8 @@ class AdhanPlaybackService : Service() {
         }
         val ceiling = intent?.getIntExtra(EXTRA_CEILING_MS, 0) ?: 0
         handler.removeCallbacks(stopRunnable)
-        handler.postDelayed(
-            stopRunnable,
-            if (ceiling > 0) ceiling.toLong() else DEFAULT_CEILING_MS
-        )
+        val delayMs: Long = if (ceiling > 0) ceiling.toLong() else DEFAULT_CEILING_MS
+        handler.postDelayed(stopRunnable, delayMs)
         return START_NOT_STICKY
     }
 
@@ -117,10 +115,11 @@ class AdhanPlaybackService : Service() {
     companion object {
         private const val TAG = "AdhanPlaybackService"
         private const val FALLBACK_NOTIFICATION_ID = 41001
-        private const val DEFAULT_CEILING_MS = 10 * 60 * 1000
+        private const val DEFAULT_CEILING_MS = 10 * 60 * 1000L
 
         private const val EXTRA_NOTIFICATION_ID = "NOTIFICATION_ID"
         private const val EXTRA_CHANNEL_ID = "CHANNEL_ID"
+        private const val DEFAULT_CHANNEL_ID = "adhan_alert_v5"
         private const val EXTRA_TITLE = "TITLE"
         private const val EXTRA_TEXT = "TEXT"
         private const val EXTRA_PRAYER_NAME = "PRAYER"
