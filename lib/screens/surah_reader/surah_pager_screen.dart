@@ -472,7 +472,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                   if (LocalQuranService.offeredScripts.length > 1)
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                     Text(TranslationService.isArabic ? 'الرواية' : "Qira'ah", style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Aya.textSecondary)),
-                    SizedBox(width: 170, child: DropdownButton<String>(isExpanded: true, value: _quranScriptType, dropdownColor: theme.cardColor, underline: const SizedBox(), icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
+                    SizedBox(width: 170, child: DropdownButton<String>(isExpanded: true, value: _quranScriptType, dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow), underline: const SizedBox(), icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
                       items: LocalQuranService.offeredScripts.map((v) {
                         final label = LocalQuranService.scriptLabels[v]![TranslationService.isArabic ? 0 : 1];
                         return DropdownMenuItem(value: v, child: Text(label, overflow: TextOverflow.ellipsis));
@@ -514,7 +514,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                         : _quranScriptType == 'hafs'
                         ? SizedBox(width: 170, child: DropdownButton<String>(isExpanded: true,
                             value: availableReciters.any((r) => r.id == storedReciter) ? storedReciter : 'ar.alafasy',
-                            dropdownColor: theme.cardColor, underline: const SizedBox(), icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
+                            dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow), underline: const SizedBox(), icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
                             items: (List.from(availableReciters)..sort((a, b) => TranslationService.isArabic ? a.nameAr.compareTo(b.nameAr) : a.nameEn.compareTo(b.nameEn)))
                                 .map<DropdownMenuItem<String>>((r) => DropdownMenuItem(value: r.id, child: Text(TranslationService.isArabic ? r.nameAr : r.nameEn, overflow: TextOverflow.ellipsis))).toList(),
                             onChanged: (v) { if (v != null) { storedReciter = v; _saveReciter(v); setModalState(() {}); } },
@@ -525,7 +525,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                               final sc = storedReciter.substring(16);
                               return dynamicReciters.any((r) => (r['moshaf'] as List).isNotEmpty && (r['moshaf'][0]['server'] as String) == sc) ? sc : null;
                             })(),
-                            dropdownColor: theme.cardColor, underline: const SizedBox(), icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
+                            dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow), underline: const SizedBox(), icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
                             items: (dynamicReciters.where((r) => (r['moshaf'] as List).isNotEmpty).toList()
                               ..sort((a, b) => (a['name'] as String).compareTo(b['name'] as String)))
                               .map((r) => DropdownMenuItem<String>(value: (r['moshaf'][0]['server'] as String), child: Text(r['name'] as String, overflow: TextOverflow.ellipsis))).toList(),
@@ -548,7 +548,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                         value: availableTranslations.any((t) => t.identifier == storedTranslation)
                             ? storedTranslation
                             : 'en.sahih',
-                        dropdownColor: theme.cardColor,
+                        dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow),
                         underline: const SizedBox(),
                         icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
                         items: availableTranslations.map((t) {
@@ -589,7 +589,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                         value: availableTafsirs.any((t) => t.identifier == storedTafsir)
                             ? storedTafsir
                             : 'ar.muyassar',
-                        dropdownColor: theme.cardColor,
+                        dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow),
                         underline: const SizedBox(),
                         icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
                         items: availableTafsirs.map((t) {
@@ -611,51 +611,44 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                     ),
                   ]),
                   const SizedBox(height: 16),
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text(
-                      TranslationService.t('quran_font'),
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Aya.textSecondary,
+                  if (Aya.ayahFonts.length > 1)
+                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                      Text(
+                        TranslationService.t('quran_font'),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Aya.textSecondary,
+                        ),
                       ),
-                    ),
-                    SizedBox(
-                      width: 170,
-                      child: DropdownButton<String>(
-                        isExpanded: true,
-                        value: ['font-amiri', 'font-scheherazade', 'font-qpc-hafs']
-                                .contains(storedFont)
-                            ? storedFont
-                            : 'font-qpc-hafs',
-                        dropdownColor: theme.cardColor,
-                        underline: const SizedBox(),
-                        icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
-                        items: [
-                          DropdownMenuItem(
-                            value: 'font-qpc-hafs',
-                            child: Text(TranslationService.isArabic ? 'مصحف المدينة' : 'KFGQPC Hafs'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'font-scheherazade',
-                            child: Text(TranslationService.isArabic ? 'خط شهرزاد' : 'Scheherazade'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'font-amiri',
-                            child: Text(TranslationService.isArabic ? 'الخط الأميري' : 'Amiri'),
-                          ),
-                        ],
-                        onChanged: (v) async {
-                          if (v != null) {
-                            storedFont = v;
-                            _reloadKey++;
-                            await widget.storage.setString('quran_font', v);
-                            setModalState(() {});
-                            if (mounted) setState(() {});
-                          }
-                        },
+                      SizedBox(
+                        width: 170,
+                        child: DropdownButton<String>(
+                          isExpanded: true,
+                          value: Aya.ayahFonts.any((f) => f.key == storedFont)
+                              ? storedFont
+                              : Aya.ayahFonts.first.key,
+                          dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow),
+                          underline: const SizedBox(),
+                          icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
+                          items: [
+                            for (final face in Aya.ayahFonts)
+                              DropdownMenuItem(
+                                value: face.key,
+                                child: Text(TranslationService.isArabic ? face.labelAr : face.labelEn),
+                              ),
+                          ],
+                          onChanged: (v) async {
+                            if (v != null) {
+                              storedFont = v;
+                              _reloadKey++;
+                              await widget.storage.setString('quran_font', v);
+                              setModalState(() {});
+                              if (mounted) setState(() {});
+                            }
+                          },
+                        ),
                       ),
-                    ),
-                  ]),
+                    ]),
                   const SizedBox(height: 20),
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                     Text(TranslationService.t('arabic_font_size'), style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Aya.textSecondary)),

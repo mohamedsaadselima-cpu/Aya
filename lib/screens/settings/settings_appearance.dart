@@ -69,39 +69,35 @@ extension SettingsAppearanceSection on _SettingsScreenState {
                 color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
               ),
 
-              // Quran Font
-              ListTile(
-                leading: Icon(Icons.font_download_outlined, color: primary),
-                title: Text(TranslationService.t('quran_font')),
-                subtitle: Text(TranslationService.t('quran_font_sub')),
-                trailing: SettingsValueChip<String>(
-                  value: _quranFont,
-                  label: isAr ? 'خط المصحف' : 'Quran Font',
-                  items: [
-                    DropdownMenuItem(
-                      value: 'font-qpc-hafs',
-                      child: Text(isAr ? "مصحف المدينة" : "KFGQPC Hafs Font"),
-                    ),
-                    DropdownMenuItem(
-                      value: 'font-scheherazade',
-                      child: Text(isAr ? "خط شهرزاد" : "Scheherazade Font"),
-                    ),
-                    DropdownMenuItem(
-                      value: 'font-amiri',
-                      child: Text(isAr ? "الخط الأميري" : "Amiri Font"),
-                    ),
-                  ],
-                  onChanged: (val) {
-                    if (val != null) {
-                      _changeFont(val);
-                    }
-                  },
+              // Quran Font — hidden while only the King Fahd face is allowed
+              // (Aya.ayahFonts). Restoring a face is one line there.
+              if (Aya.ayahFonts.length > 1) ...[
+                ListTile(
+                  leading: Icon(Icons.font_download_outlined, color: primary),
+                  title: Text(TranslationService.t('quran_font')),
+                  subtitle: Text(TranslationService.t('quran_font_sub')),
+                  trailing: SettingsValueChip<String>(
+                    value: _quranFont,
+                    label: isAr ? 'خط المصحف' : 'Quran Font',
+                    items: [
+                      for (final face in Aya.ayahFonts)
+                        DropdownMenuItem(
+                          value: face.key,
+                          child: Text(isAr ? face.labelAr : face.labelEn),
+                        ),
+                    ],
+                    onChanged: (val) {
+                      if (val != null) {
+                        _changeFont(val);
+                      }
+                    },
+                  ),
                 ),
-              ),
-              Divider(
-                height: 1,
-                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
-              ),
+                Divider(
+                  height: 1,
+                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
+                ),
+              ],
 
               // First Day of Week
               ListTile(

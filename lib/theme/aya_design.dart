@@ -14,6 +14,26 @@ class Aya {
   static const String mushafFamily = 'KFGQPC Hafs';
   static const List<String> mushafFallback = <String>['Amiri', 'NotoSansArabic'];
 
+  /// Opaque surface for a floating menu. [cardFill] is a 3.5% white overlay
+  /// meant to sit on [ground]; painting a dropdown with it makes the menu
+  /// see-through, so the sheet's own labels show through the list.
+  static const Color popupFill = panelTop;
+
+  /// Fill, radius and hairline of a floating menu, matching the sheets.
+  static ShapeBorder get popupShape => RoundedRectangleBorder(
+        borderRadius: const BorderRadius.all(Radius.circular(radiusRow)),
+        side: const BorderSide(color: hairline),
+      );
+
+  /// Faces that may draw ayah text, in picker order. Only the King Fahd face
+  /// qualifies: the QPC marks in the bundled database are cut for it, and any
+  /// other face draws them wrong. The font files stay in assets/fonts and
+  /// pubspec.yaml, so adding a face here is the one line that brings its row
+  /// back in settings, the reader sheet and page mode.
+  static const List<AyahFontFace> ayahFonts = <AyahFontFace>[
+    AyahFontFace(mushafFamily, 'font-qpc-hafs', 'مصحف المدينة', 'KFGQPC Hafs'),
+  ];
+
   /// The QPC Hafs face sits a little smaller with looser lines than Amiri:
   /// at Amiri's size its marks crowd the line above. Every place that draws an
   /// ayah in [mushafFamily] takes these two numbers, so the reader, the share
@@ -728,4 +748,15 @@ class AyaPill extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One face the ayah picker may offer: the font family passed to the text
+/// style, the value stored under `quran_font`, and its two labels.
+class AyahFontFace {
+  final String family;
+  final String key;
+  final String labelAr;
+  final String labelEn;
+
+  const AyahFontFace(this.family, this.key, this.labelAr, this.labelEn);
 }

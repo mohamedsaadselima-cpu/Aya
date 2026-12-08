@@ -46,7 +46,7 @@ extension HadithScreenUi on _HadithScreenState {
               Expanded(
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<HadithBook>(
-                    dropdownColor: theme.cardColor,
+                    dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow),
                     value: _filteredBooks.contains(_selectedBook)
                         ? _selectedBook
                         : _filteredBooks.first,

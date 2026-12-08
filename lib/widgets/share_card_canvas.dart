@@ -88,7 +88,8 @@ class ShareCardStyle {
 /// How one line of a card is set. The role decides font, size and colour, so a
 /// line never carries its own styling and two cards cannot drift apart.
 enum ShareLineRole {
-  /// Arabic Qur'an, dua or dhikr: Amiri, large.
+  /// Arabic Qur'an, dua or dhikr: the King Fahd face, large. [mushafFallback]
+  /// carries any letter that face does not have.
   quote,
 
   /// Arabic explanation.

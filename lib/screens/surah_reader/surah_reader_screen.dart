@@ -197,7 +197,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
     // A face cut for another reading's orthography is no longer offered.
     // Migrate a saved choice so the font picker always has a matching entry.
     final savedFace = widget.storage.getString('quran_arabic_font');
-    if (savedFace == 'Warsh' || savedFace == 'Qalun') {
+    if (savedFace.isNotEmpty &&
+        !Aya.ayahFonts.any((face) => face.family == savedFace)) {
       widget.storage.setString('quran_arabic_font', Aya.mushafFamily);
     }
     _translationEdition = widget.translationEdition ??
@@ -267,18 +268,18 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
     Color? backgroundColor,
   }) {
     final customFont = widget.storage.getString('quran_arabic_font', defaultValue: '');
-    // A face cut for another reading's orthography is no longer offered; a
-    // choice saved before that falls back to the KFGQPC Hafs face.
-    final requestedFont = (customFont == 'Warsh' || customFont == 'Qalun')
-        ? Aya.mushafFamily
-        : customFont;
-    final fontFamily = requestedFont.isNotEmpty
-        ? requestedFont
-        : (_selectedFont == 'font-scheherazade'
-              ? 'Scheherazade New'
-              : (_selectedFont == 'font-qpc-hafs'
-                    ? Aya.mushafFamily
-                    : 'Amiri'));
+    // Only a face listed in Aya.ayahFonts may draw ayah text. The Hafs-only work
+    // already sent a saved Warsh or Qalun to the mushaf face; this sends every
+    // other removed face there too, so a stale Amiri or Scheherazade value can
+    // never draw ayat.
+    final fontFamily = Aya.ayahFonts.any((face) => face.family == customFont)
+        ? customFont
+        : Aya.ayahFonts
+            .firstWhere(
+              (face) => face.key == _selectedFont,
+              orElse: () => Aya.ayahFonts.first,
+            )
+            .family;
 
     final isQpc = fontFamily == Aya.mushafFamily;
     final qpcSize = fontSize * Aya.mushafScale;
@@ -689,42 +690,45 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                             },
                           ),
                           const SizedBox(height: 20),
-                          // ── Font Switcher (3.1) ──
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                TranslationService.isArabic ? 'خط المصحف' : 'Arabic Font',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 13,
-                                  color: Aya.textSecondary,
+                          // ── Font Switcher (3.1) — hidden while one face is allowed ──
+                          if (Aya.ayahFonts.length > 1)
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  TranslationService.isArabic ? 'خط المصحف' : 'Arabic Font',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                    color: Aya.textSecondary,
+                                  ),
                                 ),
-                              ),
-                              SizedBox(
-                                width: 170,
-                                child: DropdownButton<String>(
-                                  isExpanded: true,
-                                  value: widget.storage.getString('quran_arabic_font', defaultValue: Aya.mushafFamily),
-                                  dropdownColor: theme.cardColor,
-                                  underline: const SizedBox(),
-                                  icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
-                                  items: const [
-                                    DropdownMenuItem(value: Aya.mushafFamily, child: Text('مصحف المدينة (KFGQPC)')),
-                                    DropdownMenuItem(value: 'Amiri', child: Text('Amiri (أميري)')),
-                                    DropdownMenuItem(value: 'Scheherazade New', child: Text('Scheherazade (شهرزاد)')),
-                                  ],
-                                  onChanged: (val) {
-                                    if (val != null) {
-                                      widget.storage.setString('quran_arabic_font', val);
-                                      setModalState(() {});
-                                      setState(() {});
-                                    }
-                                  },
+                                SizedBox(
+                                  width: 170,
+                                  child: DropdownButton<String>(
+                                    isExpanded: true,
+                                    value: widget.storage.getString('quran_arabic_font', defaultValue: Aya.mushafFamily),
+                                    dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow),
+                                    underline: const SizedBox(),
+                                    icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
+                                    items: [
+                                      for (final face in Aya.ayahFonts)
+                                        DropdownMenuItem(
+                                          value: face.family,
+                                          child: Text('${face.labelAr} (${face.family})'),
+                                        ),
+                                    ],
+                                    onChanged: (val) {
+                                      if (val != null) {
+                                        widget.storage.setString('quran_arabic_font', val);
+                                        setModalState(() {});
+                                        setState(() {});
+                                      }
+                                    },
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
+                              ],
+                            ),
                           const SizedBox(height: 16),
                           if (LocalQuranService.offeredScripts.length > 1)
                           Row(
@@ -746,7 +750,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                 child: DropdownButton<String>(
                                   isExpanded: true,
                                   value: _quranScriptType,
-                                  dropdownColor: theme.cardColor,
+                                  dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow),
                                   underline: const SizedBox(),
                                   icon: const Icon(
                                     Icons.arrow_drop_down,
@@ -834,7 +838,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                           ? cur
                                           : 'ar.alafasy';
                                     })(),
-                                    dropdownColor: theme.cardColor,
+                                    dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow),
                                     underline: const SizedBox(),
                                     icon: const Icon(
                                       Icons.arrow_drop_down,
@@ -946,7 +950,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                           ? serverCurrent
                                           : null;
                                     })(),
-                                    dropdownColor: theme.cardColor,
+                                    dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow),
                                     underline: const SizedBox(),
                                     icon: const Icon(
                                       Icons.arrow_drop_down,
@@ -1043,7 +1047,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                   )
                                       ? _translationEdition
                                       : 'en.sahih',
-                                  dropdownColor: theme.cardColor,
+                                  dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow),
                                   underline: const SizedBox(),
                                   icon: const Icon(
                                     Icons.arrow_drop_down,

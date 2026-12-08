@@ -29,6 +29,7 @@ class StorageService {
     if (_instance == null) {
       _instance = StorageService._();
       _prefs = await SharedPreferences.getInstance();
+      await _lockAyahFont();
       _instance!.prayer = PrayerPreferences(_prefs!);
       try {
         _db = await DatabaseService.getInstance();
@@ -43,6 +44,23 @@ class StorageService {
     _instance = null;
     _prefs = null;
     _db = null;
+  }
+
+  /// Only the King Fahd face may draw ayah text (v1.6.9). Builds up to 1.6.8
+  /// saved 'font-amiri' or 'font-scheherazade' under quran_font, and the reader
+  /// sheet saved a family name under quran_arabic_font; both are reset here,
+  /// once, so an existing install opens on the King Fahd face.
+  static Future<void> _lockAyahFont() async {
+    if (_prefs!.getBool('ayah_font_locked_v1') ?? false) return;
+    final font = _prefs!.getString('quran_font');
+    if (font != null && font != 'font-qpc-hafs') {
+      await _prefs!.setString('quran_font', 'font-qpc-hafs');
+    }
+    final family = _prefs!.getString('quran_arabic_font');
+    if (family != null && family.isNotEmpty) {
+      await _prefs!.remove('quran_arabic_font');
+    }
+    await _prefs!.setBool('ayah_font_locked_v1', true);
   }
 
   static Future<void> _migrateIfNeeded() async {
