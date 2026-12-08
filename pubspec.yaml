@@ -86,6 +86,7 @@ flutter:
     - assets/quran/
     - assets/tafsir/
     - assets/hadith/
+    - assets/hadith/printed_numbers/
     - assets/timestamps/ar.abdulbasitmujawwad/
     - assets/timestamps/ar.abdulbasitmurattal/
     - assets/timestamps/ar.alafasy/

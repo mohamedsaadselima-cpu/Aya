@@ -9,6 +9,7 @@ import '../services/storage_service.dart';
 import '../services/translation_service.dart';
 import '../services/database_service.dart';
 import '../services/hadith_database_service.dart';
+import '../services/printed_number_service.dart';
 import '../utils/text_helpers.dart';
 import 'hadith_explanation_screen.dart';
 import '../widgets/share_card_dialog.dart';
@@ -166,6 +167,7 @@ class _HadithScreenState extends State<HadithScreen> {
       final offset = (_currentPage - 1) * _pageSize;
       final results = await db.hadith.getHadiths(bookId, _displayLang, _pageSize, offset);
       await _loadGrades();
+      await PrintedNumberService.instance.ensureLoaded();
 
       if (mounted) {
         final list = results.map((e) => {
@@ -614,10 +616,16 @@ class _HadithScreenState extends State<HadithScreen> {
                       ? (h['arabic'] != null && h['arabic'] != mainText ? h['arabic'].toString() : null)
                       : (h['english'] != null && h['english'] != mainText ? h['english'].toString() : null);
                   final bookName = isEng ? _selectedBook.nameEn : _selectedBook.nameAr;
-                  final numStr = h['number'] ?? h['hadithNumber'] ?? '';
-                  final footnoteText = numStr.toString().isNotEmpty
-                      ? (isEng ? 'Hadith No. $numStr • $bookName' : 'حديث رقم $numStr • $bookName')
-                      : bookName;
+                  final label = PrintedNumberService.labelFor(
+                    bookId: (h['_bookId'] ?? _selectedBook.id) as String,
+                    appNumber: h['number'] is int
+                        ? h['number'] as int
+                        : int.tryParse(h['number']?.toString() ?? ''),
+                    isArabic: !isEng,
+                  );
+                  final hasNumber = label != (isEng ? 'Hadith' : 'حديث');
+                  final footnoteText =
+                      hasNumber ? '$label • $bookName' : bookName;
 
                   showDialog(
                     context: context,
@@ -871,7 +879,19 @@ class _HadithScreenState extends State<HadithScreen> {
                                                       BorderRadius.circular(8),
                                                 ),
                                                 child: Text(
-                                                  "${TranslationService.isArabic ? 'حديث' : 'Hadith'} ${h['number']}",
+                                                  PrintedNumberService.labelFor(
+                                                    bookId: (h['_bookId'] ??
+                                                            _selectedBook.id)
+                                                        as String,
+                                                    appNumber:
+                                                        h['number'] is int
+                                                            ? h['number'] as int
+                                                            : int.tryParse(h['number']
+                                                                    ?.toString() ??
+                                                                ''),
+                                                    isArabic: TranslationService
+                                                        .isArabic,
+                                                  ),
                                                   style: TextStyle(
                                                     fontWeight: FontWeight.bold,
                                                     color: theme.colorScheme.primary,
