@@ -91,7 +91,11 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add lib/version.dart pubspec.yaml
           git commit -m "chore: bump version to v${NEW} [skip ci]"
-          git push origin main
+          # The checkout above is a bare SHA, so HEAD is detached and there is
+          # no local main ref to push. Push the commit explicitly; if main has
+          # moved since dispatch this is rejected as non-fast-forward, which is
+          # the loud failure we want.
+          git push origin HEAD:main
           echo "sha=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
 
   # ── Step 2: Google Play Build (IAP) ──────────────────────────────────
