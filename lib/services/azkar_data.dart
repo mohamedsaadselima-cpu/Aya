@@ -3561,10 +3561,28 @@ class AzkarData {
       title: "صلاة الجنازة",
       titleEn: "The funeral prayer",
       summary:
-          "أربع تكبيرات، ولا ركوع فيها ولا سجود، تصلى قائماً في جماعة. وبين التكبيرات ذكر: الفاتحة بعد الأولى، والصلاة على النبي ﷺ بعد الثانية، والدعاء للميت بعد الثالثة، ثم دعاء قصير بعد الرابعة وتسليمة واحدة.",
+          "أربع تكبيرات، لا ركوع فيها ولا سجود، تصلى قائماً وتنتهي بتسليمة واحدة. بعد الأولى: الفاتحة. وبعد الثانية: الصلاة على النبي ﷺ. وبعد الثالثة: الدعاء للميت. وبعد الرابعة: سكوت قصير ثم سلام. وهي فرض كفاية: إذا صلاها بعض المسلمين سقطت عن الباقين.",
       summaryEn:
-          "Four takbirs with no bowing or prostration, prayed standing in congregation. Between them: al-Fatiha after the first, the blessings on the Prophet after the second, the dua for the deceased after the third, then a short dua after the fourth and one taslim.",
+          "Four takbirs, no bowing and no prostration, prayed standing, ending with a single taslim. After the first: al-Fatiha. After the second: the blessings on the Prophet. After the third: the dua for the deceased. After the fourth: a short pause, then the salam. It is a communal obligation: when some Muslims pray it, the rest are absolved.",
+      note:
+          "المذاهب تختلف في بعض ما يقال بين التكبيرات، وفيما إذا كانت الفاتحة هنا ركناً أو سنة، فكل قول في هذه الصفحة منسوب إلى صاحبه. والمراجع الفقهية مذكورة بالكتاب والباب لا بالصفحة، إلا الفقه الميسر فبالصفحة لأنه مضمن في التطبيق.",
+      noteEn:
+          "The schools differ over some of what is said between the takbirs and over whether al-Fatiha here is a pillar or a sunnah, so every position on this page is named with its school. Fiqh references are given by book and chapter rather than page, except al-Fiqh al-Muyassar, which is cited by page because it ships with the app.",
       source: "Al-Bukhari 1334; Muslim 951; An-Nasa'i 1989",
+      items: [],
+    ),
+    SalahStep(
+      group: "janazah",
+      title: "أين يقف الإمام",
+      titleEn: "Where the imam stands",
+      note:
+          "يقف الإمام عند رأس الرجل، وعند وسط المرأة. ومن صلى منفرداً وقف الموضع نفسه.",
+      noteEn:
+          "The imam stands at the head of a man and at the middle of a woman. One praying alone stands in the same place.",
+      body:
+          "نص الفقه الميسر (ص ١٣٥) على أن الإمام والمنفرد يقومان عند رأس الرجل ووسط المرأة، وأن ذلك ثابت من فعله ﷺ فيما رواه عنه أنس رضي الله عنه. وذكر ابن قدامة في المغني، في كتاب الجنائز، باب موقف الإمام من الجنازة، أنه لا خلاف بين أهل العلم في ذلك.",
+      bodyEn:
+          "Al-Fiqh al-Muyassar (p.135) states that the imam and the one praying alone stand at the head of a man and at the middle of a woman, established from the Prophet's own practice as reported by Anas. Ibn Qudama, in al-Mughni, in the book of funerals, the chapter on where the imam stands, reports no disagreement among the scholars on this.",
       items: [],
     ),
     SalahStep(
@@ -3578,9 +3596,9 @@ class AzkarData {
       repeat: "التكبيرة ١ من ٤",
       repeatEn: "takbir 1 of 4",
       diff:
-          "الفاتحة بعد التكبيرة الأولى عند الشافعية والحنابلة، والحنفية يقرأون الثناء بدلها.",
+          "الفاتحة بعد التكبيرة الأولى عند الشافعية والحنابلة، والحنفية يقرأون الثناء (سبحانك اللهم وبحمدك) بدلها. والشافعية يرونها سنة في صلاة الجنازة لا ركناً فلا تبطل الصلاة بتركها، والحنابلة يجعلونها ركناً، كما في الفقه الميسر ص ١٣٤.",
       diffEn:
-          "Al-Fatiha after the first takbir is the Shafi'i and Hanbali position; the Hanafis recite the opening praise instead.",
+          "Al-Fatiha after the first takbir is the Shafi'i and Hanbali position; the Hanafis recite the opening praise (subhanaka Allahumma wa bihamdika) instead. The Shafi'is hold it a sunnah here, not a pillar, so leaving it does not invalidate the prayer; the Hanbalis count it a pillar, as al-Fiqh al-Muyassar p.134 states.",
       source: "Al-Bukhari 1335; An-Nasa'i 1989 (Sahih - Darussalam)",
       items: [byId('ss18')],
     ),
@@ -3598,7 +3616,7 @@ class AzkarData {
           "موضع الصلاة على النبي بعد التكبيرة الثانية هو عمل المذاهب الأربعة، وليس في السنة حديث صحيح صريح يحدد موضعها.",
       diffEn:
           "Putting the blessings after the second takbir is the practice of the four schools; there is no explicit sahih hadith fixing that place.",
-      source: "Al-Bukhari 3370; Muslim 406 — the wording of the Ibrahimiyya",
+      source: "Al-Bukhari 3370; Muslim 406",
       items: [byId('ss8')],
     ),
     SalahStep(
@@ -3606,14 +3624,32 @@ class AzkarData {
       title: "التكبيرة الثالثة ثم الدعاء للميت",
       titleEn: "The third takbir, then the dua for the deceased",
       note:
-          "كبّر الثالثة ثم ادعُ للميت. ومن أجمع ما حفظه الصحابة من دعائه ﷺ ما رواه عوف بن مالك: «اللهم اغفر له وارحمه وعافه واعف عنه، وأكرم نزله ووسع مدخله، واغسله بالماء والثلج والبرد، ونقه من الخطايا كما ينقى الثوب الأبيض من الدنس، وأبدله داراً خيراً من داره، وأهلاً خيراً من أهله، وأدخله الجنة وأعذه من عذاب القبر ومن عذاب النار». وإن كانت امرأة قلت: «اغفر لها وارحمها وعافها واعف عنها».",
+          "كبّر الثالثة ثم ادعُ للميت. ومن أجمع ما حفظه الصحابة من دعائه ﷺ ما رواه عوف بن مالك: «اللهم اغفر له وارحمه وعافه واعف عنه، وأكرم نزله ووسع مدخله، واغسله بالماء والثلج والبرد، ونقه من الخطايا كما ينقى الثوب الأبيض من الدنس، وأبدله داراً خيراً من داره، وأهلاً خيراً من أهله، وأدخله الجنة وأعذه من عذاب القبر ومن عذاب النار».",
       noteEn:
-          "Make the third takbir, then supplicate for the deceased. One of the fullest duas the Companions preserved is the one Auf b. Malik heard: «O Allah, forgive him, have mercy on him, grant him peace and pardon him, honour his place and make his resting place wide...». For a woman, use the feminine pronouns.",
+          "Make the third takbir, then supplicate for the deceased. One of the fullest duas the Companions preserved is the one Auf b. Malik heard: «O Allah, forgive him, have mercy on him, grant him peace and pardon him, honour his place and make his resting place wide, wash him with water and snow and hail, cleanse him of faults as a white garment is cleansed of dirt, give him a home better than his home and a family better than his family, admit him to Paradise and protect him from the torment of the grave and the Fire».",
       repeat: "التكبيرة ٣ من ٤",
       repeatEn: "takbir 3 of 4",
-      source:
-          "Muslim 963 (Sahih) — the chapter on supplicating for the deceased in the funeral prayer",
-      items: [byId('pd4'), byId('pd6')],
+      diff:
+          "الدعاء للميت ركن عند الحنابلة (الفقه الميسر ص ١٣٤)، وشرط عند غيرهم أن يخلص له الدعاء. ولا يتعين لفظ، فما دعوت به للميت أجزأ، وهذه الصيغ أفضلها.",
+      diffEn:
+          "The dua for the deceased is a pillar with the Hanbalis (al-Fiqh al-Muyassar p.134); the others require that the dua be sincere for the deceased. No single wording is fixed: whatever you supplicate for him suffices, and these wordings are the best of them.",
+      source: "Muslim 963 (Sahih)",
+      items: [byId('pd4')],
+    ),
+    SalahStep(
+      group: "janazah",
+      title: "صيغ أخرى للدعاء",
+      titleEn: "Other wordings of the dua",
+      note:
+          "إن كانت امرأة قلت: «اللهم اغفر لها وارحمها وعافها واعف عنها، وأكرم نزلها ووسع مدخلها». وإن كان صغيراً قلت: «اللهم اجعله سلفاً لوالديه، وفرطاً، وأجراً». ودعاء «اللهم اغفر لحينا وميتنا» يصلح للميت وغيره، ويقال في الجنازة وفي غيرها.",
+      noteEn:
+          "For a woman, use the feminine form: «O Allah, forgive her, have mercy on her, grant her peace and pardon her, honour her place and make her resting place wide». For a small child: «O Allah, make him a forerunner for his parents, a treasure kept for them, and a reward». The dua «O Allah, forgive our living and our dead» suits the deceased among others, in the funeral prayer and elsewhere.",
+      body:
+          "نص الفقه الميسر (ص ١٣٦) على أن الميت إن كان صغيراً قال: «اللهم اجعله سلفاً لوالديه، وفرطاً، وأجراً». وروى مسلم دعاء «اللهم اغفر لحينا وميتنا، وشاهدنا وغائبنا، وصغيرنا وكبيرنا، وذكرنا وأنثانا، اللهم من أحييته منا فأحيه على الإسلام، ومن توفيته منا فتوفه على الإيمان».",
+      bodyEn:
+          "Al-Fiqh al-Muyassar (p.136) gives the wording for a small child: «O Allah, make him a forerunner for his parents, a treasure kept for them, and a reward». Muslim reports the dua «O Allah, forgive our living and our dead, those present and those absent, our young and our old, our men and our women; whoever of us You keep alive, keep him alive on Islam, and whoever of us You take, take him on faith».",
+      source: "Muslim 963; Abu Dawud 3201 (Hasan - Al-Albani)",
+      items: [byId('pd6')],
     ),
     SalahStep(
       group: "janazah",
@@ -3626,10 +3662,67 @@ class AzkarData {
       repeat: "التكبيرة ٤ من ٤",
       repeatEn: "takbir 4 of 4",
       diff:
-          "التسليمة الواحدة هي التي في حديث أبي أمامة: «ثم يكبر ثلاثاً والتسليم عند الآخرة». ومن أهل العلم من يسلّم تسليمتين. وأحاديث التسليمة الواحدة تلقاء الوجه ضعيفة.",
+          "التسليمة الواحدة مذهب الشافعية والمالكية والحنابلة، والفقه الميسر (ص ١٣٦): «ثم يسلم تسليمة واحدة عن يمينه، وإن سلم تسليمتين فلا بأس به». والحنفية يسلّمون تسليمتين كسائر الصلوات. وأحاديث التسليمة الواحدة تلقاء الوجه ضعيفة.",
       diffEn:
-          "One taslim is what Abu Umama's report shows: three more takbirs after al-Fatiha, and the taslim at the last. Some scholars give two. The hadiths for a single taslim to the front are weak.",
+          "One taslim is the Shafi'i, Maliki and Hanbali position; al-Fiqh al-Muyassar (p.136) says: then he gives one taslim to his right, and if he gives two there is no harm. The Hanafis give two taslims as in every prayer. The reports of a single taslim straight to the front are weak.",
       source: "An-Nasa'i 1989 (Sahih - Darussalam); Ibn Majah 1503 (Da'if - Darussalam)",
+      items: [],
+    ),
+    SalahStep(
+      group: "janazah",
+      title: "الميت الغائب عن البلد",
+      titleEn: "The deceased who died elsewhere",
+      note:
+          "إذا مات مسلم في بلد آخر ولم يُصلَّ عليه هناك: تصح الصلاة عليه غائباً عند الشافعية والحنابلة، وهو ما فعله النبي ﷺ في النجاشي. ويمنعها الحنفية والمالكية، ويجعلون صلاته ﷺ على النجاشي خاصة به أو محمولة على أنه صُلي عليه في بلده. فمن كان على مذهب يمنعها فليدعُ له ولا يصلي عليه صلاة الجنازة.",
+      noteEn:
+          "When a Muslim dies in another land and no one has prayed over him there, praying over him in absence is valid with the Shafi'is and Hanbalis, which is what the Prophet ﷺ did for the Negus. The Hanafis and Malikis do not allow it, holding that his prayer over the Negus was particular to him, or that the Negus had been prayed over in his own land. If your school is one that forbids it, make dua for him instead of praying the funeral prayer.",
+      body:
+          "نص الفقه الميسر (ص ١٣٦): «ويصلى على الغائب عن البلد عند العلم بوفاته ولو بشهر أو أكثر». وذكر ابن قدامة في المغني، في كتاب الجنائز، فصل الصلاة على الغائب، أن الصلاة عليه جائزة، واحتج بحديث النجاشي. وخالفهم صاحب الهداية من الحنفية وصاحب بداية المجتهد من المالكية.",
+      bodyEn:
+          "Al-Fiqh al-Muyassar (p.136): «The one absent from the land is prayed over once his death is known, even a month or more later». Ibn Qudama, in al-Mughni, in the book of funerals, the section on praying over the absent, holds the prayer valid and argues from the Negus hadith. The Hanafi al-Hidaya and the Maliki Bidayat al-Mujtahid take the contrary position.",
+      source: "Al-Bukhari 1334; Muslim 951",
+      items: [],
+    ),
+    SalahStep(
+      group: "janazah",
+      title: "السقط",
+      titleEn: "The stillborn and the miscarriage",
+      note:
+          "من وُلد حياً ثم مات صُلي عليه، ولا خلاف في ذلك. وأما السقط الذي لم يستهل فالمشهور عند الحنفية والشافعية أنه لا يصلى عليه. والفقه الميسر (ص ١٣٦) يوسع في ذلك: «ويصلى على السقط إذا تم له أربعة أشهر فأكثر، وإن كان أقل من ذلك فلا يصلى عليه».",
+      noteEn:
+          "A child born alive who then dies is prayed over, with no disagreement. For a stillborn who never cried out, the well-known Hanafi and Shafi'i position is that no funeral prayer is made. Al-Fiqh al-Muyassar (p.136) takes a wider view: «The stillborn is prayed over once it has reached four months, and not if it is less than that».",
+      body:
+          "الحد الفاصل عند من يوسع في الصلاة عليه نفخ الروح، وهو بعد أربعة أشهر. وأما قبل ذلك فليس بميت يُصلَّى عليه، وإنما يُغسَّل ويُكفَّن ويُدفن. ومن كان في بلد يغلب فيه مذهب يرى الصلاة عليه فليتبع مذهبه، ولا حرج على من صلى ولا على من ترك.",
+      bodyEn:
+          "The dividing line for those who allow the prayer is the breathing in of the soul, after four months. Before that the remains are not a deceased person over whom the prayer is made: they are washed, shrouded and buried. Follow the school that prevails where you are; there is no blame on the one who prays nor on the one who does not.",
+      items: [],
+    ),
+    SalahStep(
+      group: "janazah",
+      title: "الشهيد",
+      titleEn: "The martyr",
+      note:
+          "من قُتل في المعركة شهيداً لا يُغسَّل ولا يُصلَّى عليه عند المذاهب الأربعة، ويُدفن بدمه وثيابه. وأما من مات بغير قتال، كالغريق والحريق والمبطون، فهو كغيره: يُغسَّل ويُصلَّى عليه، وإن كان له أجر الشهادة.",
+      noteEn:
+          "One killed in battle as a martyr is neither washed nor prayed over, in all four schools, and is buried in his blood and his clothes. One who dies by other means, such as drowning, fire or illness of the belly, is treated like anyone else: washed and prayed over, though he has the reward of martyrdom.",
+      body:
+          "أمر النبي ﷺ في شهداء أُحد أن يُدفنوا بدمائهم ولم يُغسَّلوا، وهو في صحيح البخاري في كتاب الجنائز. وروي أنه ﷺ صلى على قتلى أُحد، وحمل الجمهور ذلك على أنه دعاء لهم لا صلاة جنازة، أو على أنه كان قبل النهي عن الصلاة على الشهيد. والمسألة في المغني كتاب الجنائز، وفي المجموع كتاب الجنائز، باب الصلاة على الشهيد.",
+      bodyEn:
+          "The Prophet ﷺ ordered the martyrs of Uhud buried in their blood, unwashed, in Sahih al-Bukhari, the book of funerals. It is also reported that he prayed over the fallen of Uhud; the majority read that as supplication rather than the funeral prayer, or as occurring before the ruling that the martyr is not prayed over. The question is treated in al-Mughni, book of funerals, and in al-Majmu', book of funerals, the chapter on praying over the martyr.",
+      items: [],
+    ),
+    SalahStep(
+      group: "janazah",
+      title: "من فاته بعض التكبيرات",
+      titleEn: "If you miss a takbir",
+      note:
+          "من أدرك الإمام في بعض التكبيرات كبّر معه وتابع الإمام، فإذا سلّم قضى ما فاته من التكبيرات على صفته ثم سلّم. وهذا مذهب الحنابلة والشافعية، وخالفهم من رأى أن المسبوق يكبّر ما أدرك ويسلّم مع الإمام ولا يقضي.",
+      noteEn:
+          "If you catch the imam at some of the takbirs, say the takbir with him and follow him; when he gives the salam, make up the takbirs you missed in their proper form, then give the salam. That is the Hanbali and Shafi'i position; others hold that the latecomer says only the takbirs he caught and gives the salam with the imam, making nothing up.",
+      body:
+          "نص الفقه الميسر (ص ١٣٦): «ومن فاته بعض الصلاة دخل مع الإمام، وإذا سلم قضى ما فاته على صفته». ومن جاء بعد انتهاء الصلاة فاتته مع الجماعة، وله أن يصلي عليها قبل الدفن، أو على القبر بعده؛ لفعل النبي ﷺ ذلك في المرأة التي كانت تَقُمُّ المسجد.",
+      bodyEn:
+          "Al-Fiqh al-Muyassar (p.136): «Whoever misses part of the prayer joins the imam, and when the imam gives the salam he makes up what he missed in its proper form». One who arrives after the prayer has missed it in congregation, and may pray over the deceased before burial, or at the grave afterwards: the Prophet ﷺ did that for the woman who used to sweep the mosque.",
       items: [],
     ),
     SalahStep(
