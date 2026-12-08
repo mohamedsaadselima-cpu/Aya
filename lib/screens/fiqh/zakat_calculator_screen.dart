@@ -75,25 +75,28 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen> {
     return total > 0 ? total : 0.0;
   }
 
+  /// True when the silver Nisab is the one in force. Zakah on cash and trade
+  /// goods is measured against the lower of the two Nisabs: at any ordinary
+  /// gold-to-silver price ratio the gold Nisab comes out about twelve times
+  /// the silver one, so testing against gold alone tells a person whose cash
+  /// sits between the two that no Zakah is due.
   bool get _isUsingSilverNisab {
     final goldPrice = _parse(_goldPriceController);
     final silverPrice = _parse(_silverPriceController);
-    if (goldPrice <= 0 && silverPrice > 0) return true;
-    return false;
+    if (silverPrice <= 0) return false;
+    if (goldPrice <= 0) return true;
+    return 595.0 * silverPrice < 85.0 * goldPrice;
   }
 
   double get _nisabThreshold {
     final goldPrice = _parse(_goldPriceController);
-    // Standard gold Nisab is 85 grams of pure 24k gold
-    if (goldPrice > 0) {
-      return 85.0 * goldPrice;
-    }
-    // Fallback if only silver price is provided: 595 grams of pure silver
     final silverPrice = _parse(_silverPriceController);
-    if (silverPrice > 0) {
-      return 595.0 * silverPrice;
-    }
-    return 0.0;
+    final thresholds = <double>[
+      if (goldPrice > 0) 85.0 * goldPrice, // 85 g of pure 24k gold
+      if (silverPrice > 0) 595.0 * silverPrice, // 595 g of pure silver
+    ];
+    if (thresholds.isEmpty) return 0.0;
+    return thresholds.reduce((a, b) => a < b ? a : b);
   }
 
   bool get _isNisabReached {

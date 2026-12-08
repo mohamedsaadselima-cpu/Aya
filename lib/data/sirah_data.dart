@@ -31,9 +31,9 @@ class SirahData {
       titleAr: 'المولد النبوي المبارك ورضاعة بني سعد',
       titleEn: 'The Blessed Birth and Childhood in the Desert',
       summaryAr:
-          'ولد النبي ﷺ يتيماً يوم الاثنين ١٢ ربيع الأول عام الفيل، وأرضعته حليمة السعدية في بادية بني سعد حيث حلت البركات في ديارهم.',
+          'ولد النبي ﷺ يتيماً يوم الاثنين من عام الفيل. وأما يوم الشهر فلم يثبت فيه خبر صحيح، وقد ذكر ابن كثير في البداية والنهاية أنه قيل: الثاني، والثامن، والعاشر، والثاني عشر من ربيع الأول. وأرضعته حليمة السعدية في بادية بني سعد حيث حلت البركات في ديارهم.',
       summaryEn:
-          'Born orphaned on Monday 12th of Rabi\' al-Awwal in the Year of the Elephant; nursed by Halimah al-Sa\'diyyah in the pure desert where miraculous blessings flourished.',
+          'Born orphaned on a Monday of the Year of the Elephant. The day of the month is not fixed by any authentic report: Ibn Kathir (al-Bidaya wa al-Nihaya) lists the 2nd, 8th, 10th and 12th of Rabi\' al-Awwal. He was nursed by Halimah al-Sa\'diyyah in the desert of Banu Sa\'d.',
       readTimeMinutes: 4,
       bookStartPage: 43,
       bookEndPage: 47,

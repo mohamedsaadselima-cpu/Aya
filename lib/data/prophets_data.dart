@@ -25,7 +25,7 @@ class ProphetsData {
       id: 2,
       nameAr: 'إدريس عليه السلام',
       nameEn: 'Idris (Enoch)',
-      titleAr: 'النبي الصديق وأول من خط بالقلم',
+      titleAr: 'النبي الصديق الذي رفعه الله مكاناً علياً',
       titleEn: 'The Truthful Prophet Raised to High Rank',
       quranMentions: 2,
       keySurahs: ['Maryam', 'Al-Anbiya'],
@@ -206,7 +206,7 @@ class ProphetsData {
       titleEn: 'The Truthful, Noble Minister of Egypt',
       quranMentions: 27,
       keySurahs: ['Yusuf', 'Al-An\'am', 'Ghafir'],
-      periodAr: 'مصر القديمة في عهد الهكسوس',
+      periodAr: 'مصر القديمة (ولا يثبت في تعيين عصره خبر)',
       periodEn: 'Ancient Egypt',
       summaryAr:
           'أحسن القصص؛ من غياهب الجب وبيعه عبداً، إلى فتنة امرأة العزيز والسجن، حتى مكن الله له في الأرض وصار عزيز مصر.',
@@ -302,7 +302,7 @@ class ProphetsData {
     ProphetStory(
       id: 16,
       nameAr: 'ذو الكفل عليه السلام',
-      nameEn: 'Dhul-Kifl (Ezekiel)',
+      nameEn: 'Dhul-Kifl',
       titleAr: 'النبي الصابر الكافل بالحق والعدل',
       titleEn: 'The Patient Prophet Who Maintained His Pledge',
       quranMentions: 2,
@@ -348,7 +348,7 @@ class ProphetsData {
       periodAr: 'مملكة القدس والشام',
       periodEn: 'Jerusalem and Southern Levant',
       summaryAr:
-          'ورث داود، وسخر الله له الريح تجري بأمره، وعلمه لغة الطير والحيوان، وسخر له الجن، ودعا ملكة سبأ بلقيس إلى الإسلام فأسلمت.',
+          'ورث داود، وسخر الله له الريح تجري بأمره، وعلمه لغة الطير والحيوان، وسخر له الجن، ودعا ملكة سبأ إلى الإسلام فأسلمت. واسمها بلقيس ليس في القرآن ولا في حديث صحيح، وإنما ذكره الأخباريون.',
       summaryEn:
           'Inherited prophetic wisdom and was granted an empire unequaled in history; wind and jinn obeyed him, he understood ants and birds, and guided Queen Bilqis to Islam.',
       bookStartPage: 698,

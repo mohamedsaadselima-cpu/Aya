@@ -61,8 +61,8 @@ class FiqhData {
         FiqhSection(
           titleAr: 'أركان (فروض) الوضوء الستة',
           titleEn: 'The Six Obligatory Pillars of Wudu',
-          contentAr: 'أركان الوضوء هي التي لا يصح الوضوء إلا بها، وإذا تُرك واحد منها بطل الوضوء وجبت إعادته:',
-          contentEn: 'The pillars of Wudu without which ablution is invalid. Omitting any of them invalidates the Wudu:',
+          contentAr: 'هذا ترتيب الشافعية والحنابلة، وهم يعدّون النية شرطاً والترتيب والموالاة ركنين، وأما الحنفية ففروض الوضوء عندهم أربعة: الوجه واليدان والرأس والرجلان، والنية والترتيب والموالاة سنن عندهم. وإذا تُرك واحد من الأركان بطل الوضوء وجبت إعادته:',
+          contentEn: 'This is the Shafi\'i and Hanbali arrangement, in which the intention is a condition and order and continuity are pillars. The Hanafis count four obligatory acts only (face, arms, head, feet); intention, order and continuity are sunnah with them. Omitting any pillar invalidates the Wudu:',
           bulletPointsAr: [
             'النية: ومحلها القلب، لقوله ﷺ: «إنما الأعمال بالنيات».',
             'غسل الوجه كاملاً: ومنه المضمضة والاستنشاق، وحده من منابت شعر الرأس إلى أسفل اللحية طولاً، ومن الأذن إلى الأذن عرضاً.',
@@ -186,8 +186,8 @@ class FiqhData {
         FiqhSection(
           titleAr: 'مدة المسح',
           titleEn: 'Duration of Wiping',
-          contentAr: 'تبدأ مدة المسح من أول مسحة بعد الحدث وليس من وقت اللبس:',
-          contentEn: 'The duration counter begins from the FIRST WIPE after breaking wudu, NOT from when the socks were put on:',
+          contentAr: 'في ابتداء المدة خلاف بين المذاهب: فمذهب الشافعية والحنابلة أن المدة تبتدئ من أول حدث بعد اللبس، وهو الذي في كتاب الفقه الميسر المرفق ص ٤٦، ومذهب الحنفية أنها تبتدئ من أول مسحة بعد الحدث. فمن كان على مذهب الشافعية أو الحنابلة حسب المدة من وقت حدثه لا من وقت مسحه:',
+          contentEn: 'The schools differ on where the count starts: the Shafi\'is and Hanbalis count from the first time you break wudu after putting them on (this is what the bundled Fiqh al-Muyassar says, p. 46), and the Hanafis count from the first wipe after that. If you follow the Shafi\'i or Hanbali school, count from the hadath, not from the wipe:',
           bulletPointsAr: [
             'للمقيم: يوم وليلة (24 ساعة كاملة).',
             'للمسافر: ثلاثة أيام بلياليهن (72 ساعة كاملة).',
@@ -336,8 +336,8 @@ class FiqhData {
         FiqhSection(
           titleAr: 'أركان الصلاة الـ 14 (لا تسقط عمداً ولا سهواً)',
           titleEn: 'The 14 Pillars of Prayer (Never Waived)',
-          contentAr: 'الركن جزء من الصلاة لا يسقط عمداً ولا سهواً ولا جهلاً؛ فإن تُرِك وجب الإتيان به وبما بعده مع سجود السهو:',
-          contentEn: 'Core structural pillars that cannot be skipped, whether intentionally or by mistake. If missed, they must be made up:',
+          contentAr: 'الركن جزء من الصلاة لا يسقط عمداً ولا سهواً ولا جهلاً؛ فإن تُرِك لم تصح الصلاة حتى يُؤتى به وبما بعده، ولا يقوم سجود السهو مقامه. وهذا العدد ترتيب الحنابلة، وأما الحنفية فالأركان عندهم ستة: القيام، وتكبيرة الإحرام، والقراءة، والركوع، والسجود، والقعدة الأخيرة:',
+          contentEn: 'Core structural pillars that cannot be skipped, whether intentionally or by mistake. If one is missed the prayer is not valid until it and what follows it are performed; Sujood as-Sahw never stands in for a pillar. The count of fourteen is the Hanbali arrangement; the Hanafis count six.',
           bulletPointsAr: [
             'القيام في الفرض للقادر عليه.',
             'تكبيرة الإحرام (قول: الله أكبر في البداية).',
@@ -761,7 +761,7 @@ class FiqhData {
             'المؤلفة قلوبهم: الداخلون في الإسلام حديثاً لتثبيتهم أو من يُرجى إسلامه أو كف شره.',
             'في الرقاب: إعانة المكاتبين لفك رقابهم أو تحرير الأسرى المسلمين.',
             'الغارمون: المدينون العاجزون عن سداد ديونهم في غير معصية.',
-            'في سبيل الله: المجاهدون والدعاة والمشاريع الدعوية الخالصة.',
+            'في سبيل الله: الغزاة المجاهدون في سبيله، وهو قول المذاهب الأربعة؛ ولا يصح عندهم دفع الزكاة إلى جهة أو مشروع دعوي، لأن الزكاة تشترط تمليكها لآدمي معين.',
             'ابن السبيل: المسافر المنقطع عن بلده ونفد ماله.',
           ],
           bulletPointsEn: [
@@ -771,7 +771,7 @@ class FiqhData {
             'Those with inclined hearts: New Muslims to strengthen them or to attract to Islam.',
             'Freeing captives/slaves.',
             'Debt-ridden (Al-Gharimun): Those unable to pay off legitimate debts.',
-            'In the cause of Allah (Fi Sabilillah).',
+            'In the cause of Allah: those fighting in His path, as all four schools hold. The schools require the Zakah to be handed to an eligible person as his own property, so paying it to an organisation or a da\'wah project does not discharge it.',
             'Stranded travelers (Ibn As-Sabil) whose funds have run out.',
           ],
         ),

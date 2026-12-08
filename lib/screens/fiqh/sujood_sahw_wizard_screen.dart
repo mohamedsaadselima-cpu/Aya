@@ -382,7 +382,10 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
         : (isArabic ? 'السجود بعد السلام' : 'PROSTRATE AFTER SALAM');
 
     final String explanation = _getExplanation(isArabic);
-    final String dalil = _getDalil(isArabic);
+    final String dalil = _getDalil(isArabic) +
+        (isArabic
+            ? '\n\nوهذا الترتيب ترتيب الحنابلة: السجود قبل السلام عند النقص والشك، وبعده عند الزيادة. وأما الحنفية فيسجدون للسهو بعد السلام في كل حال، والشافعية والمالكية قبله في الأصل.'
+            : '\n\nThis timing is the Hanbali arrangement: before the salam for an omission or a doubt, after it for an addition. The Hanafis prostrate after the salam in every case, and the Shafi\'is and Malikis before it in principle.');
 
     return Container(
       padding: const EdgeInsets.all(20),

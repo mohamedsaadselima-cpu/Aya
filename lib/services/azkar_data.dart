@@ -3219,9 +3219,9 @@ class AzkarData {
       body: "قبل التكبير تأكد من خمسة أشياء: دخل وقت الصلاة، وأنت على طهارة، وعورتك مغطاة، ووجهك إلى القبلة، ونويت بقلبك. والنية معناها أن تعزم بقلبك على أن تصلي هذه الصلاة لله. ولا تحتاج أن تقولها بصوتك.",
       bodyEn:
           "Before the takbir, check: the time has begun, you are pure, your awrah is covered, you face the qibla, and you have formed the intention. The intention is in the heart: it is simply resolving to pray this particular prayer for Allah, and saying it out loud is not required.",
-      diff: "النية في القلب عند الحنفية والشافعية والحنابلة، ولا يقولونها بصوت. والمالكية يستحبون أن تقولها بصوت.",
+      diff: "النية محلها القلب عند الأربعة. والشافعية يستحبون أن ينطق بها اللسان مع القلب. والحنفية والحنابلة لا يشرعون التلفظ بها. والمالكية لا يشرعونه كذلك، وقد أنكر مالك رفع الصوت بها.",
       diffEn:
-          "Most schools (Hanafi, Shafi'i, Hanbali) hold that the intention is not said out loud; the Malikis consider saying it recommended.",
+          "The intention is in the heart in all four schools. The Shafi'is recommend pronouncing it with the tongue as well; the Hanafis and Hanbalis do not prescribe pronouncing it, and neither do the Malikis, and Malik reproved raising the voice with it.",
       items: [],
     ),
     SalahStep(
@@ -3268,9 +3268,9 @@ class AzkarData {
       titleEn: "Surah al-Fatiha",
       note: "الفاتحة ركن، أي لا تصح الصلاة بدونها. وتقرأ في كل ركعة، في الفريضة والنافلة.",
       noteEn: "A pillar without which the prayer is invalid, recited in every rak'ah.",
-      diff: "البسملة: الحنفية والشافعية يقولونها بصوت في الصلاة الجهرية. والمالكية والحنابلة يقولونها سراً.",
+      diff: "البسملة: الحنفية والشافعية يقولونها بصوت في الصلاة الجهرية. والحنابلة يقولونها سراً. والمالكية لا يقرأونها في الفريضة أصلاً، ويقرأها بعضهم سراً في النافلة.",
       diffEn:
-          "The basmala: the Hanafis and Shafi'is say it aloud in the audible prayers; the Malikis and Hanbalis say it quietly.",
+          "The basmala: the Hanafis and Shafi'is say it aloud in the audible prayers, the Hanbalis say it quietly, and the Malikis do not recite it at all in the obligatory prayer; some of them recite it quietly in voluntary prayers.",
       items: [byId('ss18')],
     ),
     SalahStep(
