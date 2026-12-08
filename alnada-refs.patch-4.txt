@@ -1,0 +1,527 @@
+diff --git a/lib/screens/azkar_screen.dart b/lib/screens/azkar_screen.dart
+index fe98e81..008302f 100644
+--- a/lib/screens/azkar_screen.dart
++++ b/lib/screens/azkar_screen.dart
+@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
+ import '../services/azkar_data.dart';
+ import '../services/storage_service.dart';
+ import '../services/translation_service.dart';
++import '../utils/arabic_reference.dart';
+ import '../widgets/share_card_dialog.dart';
+ import 'salah_guide_screen.dart';
+ import '../theme/aya_design.dart';
+@@ -383,7 +384,7 @@ class _AzkarScreenState extends State<AzkarScreen>
+                   transliteration: translitCtrl.text.trim(),
+                   translation: translationCtrl.text.trim(),
+                   count: int.tryParse(countCtrl.text) ?? item.count,
+-                  reference: item.reference,
++                  reference: localizeReference(item.reference),
+                 );
+               });
+               _saveMyAzkar();
+@@ -1232,7 +1233,7 @@ class _AzkarScreenState extends State<AzkarScreen>
+                         ],
+                         // Reference citation
+                         Text(
+-                          "${TranslationService.isArabic ? 'المصدر' : 'Source'}: ${item.reference}",
++                          "${TranslationService.isArabic ? 'المصدر' : 'Source'}: ${localizeReference(item.reference)}",
+                           style: TextStyle(
+                             fontSize: 10,
+                             color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 
+@@ -1578,7 +1579,7 @@ class _AzkarScreenState extends State<AzkarScreen>
+ 
+                           // Source Citation
+                           Text(
+-                            "${TranslationService.isArabic ? 'المصدر' : 'Source'}: ${item.reference.isNotEmpty ? item.reference : (TranslationService.isArabic ? 'أذكار مخصصة' : 'Custom Dhikr')}",
++                            "${TranslationService.isArabic ? 'المصدر' : 'Source'}: ${item.reference.isNotEmpty ? localizeReference(item.reference) : (TranslationService.isArabic ? 'أذكار مخصصة' : 'Custom Dhikr')}",
+                             style: TextStyle(
+                               fontSize: 10,
+                               color: Aya.textTertiary,
+diff --git a/lib/screens/salah_guide_screen.dart b/lib/screens/salah_guide_screen.dart
+index 799e516..da31c2c 100644
+--- a/lib/screens/salah_guide_screen.dart
++++ b/lib/screens/salah_guide_screen.dart
+@@ -5,6 +5,7 @@ import '../services/azkar_data.dart';
+ import '../services/translation_service.dart';
+ import '../theme/aya_design.dart';
+ import '../widgets/share_guide_card.dart';
++import '../utils/arabic_reference.dart';
+ 
+ /// How the prayer is performed, step by step.
+ ///
+@@ -131,9 +132,9 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
+       margin: const EdgeInsets.only(bottom: 18),
+       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+       decoration: BoxDecoration(
+-        color: Aya.groundDeep,
++        color: Aya.cardFill,
+         borderRadius: BorderRadius.circular(20),
+-        border: Border.all(color: Aya.hairline),
++        border: Border.all(color: Aya.gold.withValues(alpha: 0.28)),
+       ),
+       child: Column(
+         crossAxisAlignment: CrossAxisAlignment.start,
+@@ -151,10 +152,11 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
+             _isArabic
+                 ? "$total خطوة: الفريضة من الوضوء إلى السلام، ثم صلاة الاستخارة والجنازة وقيام الليل والنوافل والكسوف، كل خطوة بما يُقال فيها ومصدره. اضغط على أي خطوة."
+                 : "$total steps: the fard from wudu to the salam, then istikhara, the funeral prayer, qiyam al-layl, the nawafil and the eclipse prayer, each with what is said and its source. Tap any step.",
+-            style: const TextStyle(
++            style: TextStyle(
+               color: Aya.textPrimary,
+-              fontSize: 13,
+-              height: 1.6,
++              fontFamily: _isArabic ? 'Amiri' : null,
++              fontSize: _isArabic ? 16.5 : 14.5,
++              height: 1.8,
+             ),
+           ),
+         ],
+@@ -249,9 +251,9 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
+       margin: const EdgeInsets.only(bottom: 14),
+       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+       decoration: BoxDecoration(
+-        color: Aya.groundDeep,
++        color: Aya.cardFill,
+         borderRadius: BorderRadius.circular(18),
+-        border: Border.all(color: Aya.hairline),
++        border: Border.all(color: Aya.gold.withValues(alpha: 0.28)),
+         boxShadow: [
+           BoxShadow(
+             color: Aya.gold.withValues(alpha: 0.06),
+@@ -274,10 +276,11 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
+           const SizedBox(height: 6),
+           Text(
+             _isArabic ? step.summary : step.summaryEn,
+-            style: const TextStyle(
++            style: TextStyle(
+               color: Aya.textPrimary,
+-              fontSize: 13,
+-              height: 1.6,
++              fontFamily: _isArabic ? 'Amiri' : null,
++              fontSize: _isArabic ? 16.5 : 14.5,
++              height: 1.8,
+             ),
+           ),
+         ],
+@@ -312,11 +315,11 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
+           highlightColor: Aya.gold.withValues(alpha: 0.05),
+           child: Ink(
+             decoration: BoxDecoration(
+-              color: Aya.groundDeep,
++              color: theme.cardColor,
+               borderRadius: BorderRadius.circular(18),
+               border: Border.all(
+-                color: _gold.withValues(alpha: isOpen ? 0.95 : 0.45),
+-                width: isOpen ? 1.8 : 1.2,
++                color: _gold.withValues(alpha: isOpen ? 0.95 : 0.60),
++                width: isOpen ? 1.8 : 1.3,
+               ),
+               boxShadow: [
+                 BoxShadow(
+@@ -338,9 +341,9 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
+                         height: 34,
+                         alignment: Alignment.center,
+                         decoration: BoxDecoration(
+-                          color: Aya.cardFill,
++                          color: Colors.white.withValues(alpha: 0.08),
+                           borderRadius: BorderRadius.circular(11),
+-                          border: Border.all(color: Aya.gold, width: 1.4),
++                          border: Border.all(color: Aya.gold, width: 1.6),
+                         ),
+                         child: Text(
+                           "$number",
+@@ -403,7 +406,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
+                           child: Text(
+                             repeatText,
+                             style: const TextStyle(
+-                              fontSize: 11.5,
++                              fontSize: 13,
+                               fontWeight: FontWeight.w600,
+                               color: Aya.textPrimary,
+                             ),
+@@ -417,9 +420,10 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
+                       const SizedBox(height: 10),
+                       Text(
+                         note,
+-                        style: const TextStyle(
+-                          fontSize: 13,
+-                          height: 1.6,
++                        style: TextStyle(
++                          fontSize: _isArabic ? 17 : 15,
++                          fontFamily: _isArabic ? 'Amiri' : null,
++                          height: 1.9,
+                           color: Aya.textPrimary,
+                         ),
+                       ),
+@@ -428,9 +432,10 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
+                       const SizedBox(height: 10),
+                       Text(
+                         body,
+-                        style: const TextStyle(
+-                          fontSize: 13,
+-                          height: 1.65,
++                        style: TextStyle(
++                          fontSize: _isArabic ? 17.5 : 15,
++                          fontFamily: _isArabic ? 'Amiri' : null,
++                          height: 1.95,
+                           color: Aya.textPrimary,
+                         ),
+                       ),
+@@ -454,9 +459,10 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
+                             Expanded(
+                               child: Text(
+                                 diff,
+-                                style: const TextStyle(
+-                                  fontSize: 13,
+-                                  height: 1.6,
++                                style: TextStyle(
++                                  fontSize: _isArabic ? 16.5 : 14.5,
++                                  fontFamily: _isArabic ? 'Amiri' : null,
++                                  height: 1.85,
+                                   color: Aya.textPrimary,
+                                 ),
+                               ),
+@@ -468,10 +474,10 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
+                     if (step.source.isNotEmpty) ...[
+                       const SizedBox(height: 10),
+                       Text(
+-                        "${_isArabic ? 'المصدر' : 'Source'}: ${step.source}",
++                        "${_isArabic ? 'المصدر' : 'Source'}: ${localizeReference(step.source)}",
+                         style: const TextStyle(
+-                          fontSize: 11.5,
+-                          height: 1.4,
++                          fontSize: 12.5,
++                          height: 1.5,
+                           fontWeight: FontWeight.w600,
+                           color: Aya.textSecondary,
+                         ),
+@@ -485,7 +491,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
+                           ? "اضغط لعرض النص والمصدر"
+                           : "Tap to show the text and source",
+                       style: const TextStyle(
+-                        fontSize: 11.5,
++                        fontSize: 13.5,
+                         color: Aya.textSecondary,
+                       ),
+                     ),
+@@ -551,7 +557,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
+           ],
+           const SizedBox(height: 8),
+           Text(
+-            "${_isArabic ? 'المصدر' : 'Source'}: ${item.reference}",
++            "${_isArabic ? 'المصدر' : 'Source'}: ${localizeReference(item.reference)}",
+             style: const TextStyle(
+               fontSize: 11,
+               height: 1.4,
+diff --git a/lib/services/azkar_data.dart b/lib/services/azkar_data.dart
+index 82b4366..952bee6 100644
+--- a/lib/services/azkar_data.dart
++++ b/lib/services/azkar_data.dart
+@@ -338,13 +338,13 @@ class AzkarData {
+     AzkarItem(
+       id: "m9",
+       arabic:
+-          "اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ.",
++          "اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءًا، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ.",
+       transliteration:
+-          "Allaahumma 'Aalimal-ghaybi wash-shahaadah, Faatiras-samaawaati wal-'ardh, Rabba kulli shay'in wa Maleekah, 'ash-hadu 'an laa 'ilaaha 'illaa 'Anta, 'a'oodhu bika min sharri nafsee wa min sharrish-Shaytaani wa shirkih.",
++          "Allaahumma 'Aalimal-ghaybi wash-shahaadah, Faatiras-samaawaati wal-'ardh, Rabba kulli shay'in wa Maleekah, 'ash-hadu 'an laa 'ilaaha 'illaa 'Anta, 'a'oodhu bika min sharri nafsee wa min sharrish-Shaytaani wa shirkih, wa 'an 'aqtarifa 'alaa nafsee soo'an, 'aw 'ajurrahu 'ilaa muslim.",
+       translation:
+-          "O Allah, Knower of the unseen and the seen, Creator of the heavens and the earth, Lord and Sovereign of all things, I bear witness that none has the right to be worshipped except You. I seek refuge in You from the evil of my soul and from the evil of Shaytan and his shirk.",
++          "O Allah, Knower of the unseen and the seen, Creator of the heavens and the earth, Lord and Sovereign of all things, I bear witness that none has the right to be worshipped except You. I seek refuge in You from the evil of my soul and from the evil of Shaytan and his shirk, and from committing an evil against myself or bringing it upon a Muslim.",
+       count: 1,
+-      reference: "At-Tirmidhi 3392, Abu Dawud 5067 (Sahih)",
++      reference: "Abu Dawud 5067; At-Tirmidhi 3392, 3529; An-Nasa'i 7699",
+     ),
+     AzkarItem(
+       id: "m10",
+@@ -524,13 +524,13 @@ class AzkarData {
+     AzkarItem(
+       id: "e9",
+       arabic:
+-          "اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ.",
++          "اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءًا، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ.",
+       transliteration:
+-          "Allaahumma 'Aalimal-ghaybi wash-shahaadah, Faatiras-samaawaati wal-'ardh, Rabba kulli shay'in wa Maleekah, 'ash-hadu 'an laa 'ilaaha 'illaa 'Anta, 'a'oodhu bika min sharri nafsee wa min sharrish-Shaytaani wa shirkih.",
++          "Allaahumma 'Aalimal-ghaybi wash-shahaadah, Faatiras-samaawaati wal-'ardh, Rabba kulli shay'in wa Maleekah, 'ash-hadu 'an laa 'ilaaha 'illaa 'Anta, 'a'oodhu bika min sharri nafsee wa min sharrish-Shaytaani wa shirkih, wa 'an 'aqtarifa 'alaa nafsee soo'an, 'aw 'ajurrahu 'ilaa muslim.",
+       translation:
+-          "O Allah, Knower of the unseen and the seen, Creator of the heavens and the earth, Lord and Sovereign of all things, I bear witness that none has the right to be worshipped except You. I seek refuge in You from the evil of my soul and from the evil of Shaytan and his shirk.",
++          "O Allah, Knower of the unseen and the seen, Creator of the heavens and the earth, Lord and Sovereign of all things, I bear witness that none has the right to be worshipped except You. I seek refuge in You from the evil of my soul and from the evil of Shaytan and his shirk, and from committing an evil against myself or bringing it upon a Muslim.",
+       count: 1,
+-      reference: "At-Tirmidhi 3392, Abu Dawud 5067 (Sahih)",
++      reference: "Abu Dawud 5067; At-Tirmidhi 3392, 3529; An-Nasa'i 7699",
+     ),
+     AzkarItem(
+       id: "e10",
+diff --git a/lib/theme/aya_design.dart b/lib/theme/aya_design.dart
+index e31e3cf..6fa5042 100644
+--- a/lib/theme/aya_design.dart
++++ b/lib/theme/aya_design.dart
+@@ -257,7 +257,9 @@ class AyaBackground extends StatelessWidget {
+   @override
+   Widget build(BuildContext context) {
+     return ColoredBox(
+-      color: Aya.ground,
++      // The ground one step deeper: every card is a translucent lift over it,
++      // so a darker ground lifts the cards without lightening anything.
++      color: Aya.groundDeep,
+       child: Stack(
+         children: [
+           const Positioned.fill(
+diff --git a/lib/utils/arabic_reference.dart b/lib/utils/arabic_reference.dart
+new file mode 100644
+index 0000000..d3679d7
+--- /dev/null
++++ b/lib/utils/arabic_reference.dart
+@@ -0,0 +1,176 @@
++import '../services/translation_service.dart';
++import 'text_helpers.dart';
++
++/// References are stored in Latin — "Muslim 591", "Abu Dawud 1522, An-Nasa'i
++/// 1303", "Surah Al-Baqarah 2:255" — because they are data shared by both
++/// languages. This is the one place that turns one into what the reader sees:
++/// Arabic script and Arabic-Indic digits when the interface is Arabic, and the
++/// stored string untouched when it is not.
++///
++/// It only rewrites what it knows: a name in [_names], the digits, and the
++/// separators that Arabic sets differently. Anything else passes through, so an
++/// unknown reference is shown as stored rather than mangled.
++String localizeReference(String raw) {
++  if (raw.isEmpty || !TranslationService.isArabic) return raw;
++
++  var out = _full[raw] ?? raw;
++
++  for (final entry in _ordered) {
++    out = out.replaceAll(
++      RegExp(RegExp.escape(entry.key), caseSensitive: false),
++      entry.value,
++    );
++  }
++
++  // A count in front of a reference: "1x" reads as "١×".
++  out = out.replaceAllMapped(
++    RegExp(r'(\d+)\s*x\b'),
++    (m) => '${toArabicDigits(m[1]!)}×',
++  );
++
++  out = out.replaceAllMapped(RegExp(r'[0-9]+'), (m) => toArabicDigits(m[0]!));
++  out = out
++      .replaceAll(';', '؛')
++      .replaceAll(',', '،')
++      .replaceAll(' - ', ' — ');
++
++  return out;
++}
++
++/// Longest first, so "Al-Bukhari" is replaced before "Bukhari" can match
++/// inside it.
++final List<MapEntry<String, String>> _ordered =
++    _names.entries.toList()
++      ..sort((a, b) => b.key.length.compareTo(a.key.length));
++
++const Map<String, String> _names = {
++  // collections
++  'Riyad as-Salihin': 'رياض الصالحين',
++  'Riyad us-Salihin': 'رياض الصالحين',
++  'Sunan Abi Dawud': 'سنن أبي داود',
++  'Sunan Ibn Majah': 'سنن ابن ماجه',
++  'Sunan an-Nasa\'i': 'سنن النسائي',
++  'Jami at-Tirmidhi': 'جامع الترمذي',
++  'Muwatta Malik': 'موطأ مالك',
++  'Musnad Ahmad': 'مسند أحمد',
++  'Sahih al-Bukhari': 'صحيح البخاري',
++  'Sahih Muslim': 'صحيح مسلم',
++  'Al-Bukhari': 'البخاري',
++  'AlBukhari': 'البخاري',
++  'Bukhari': 'البخاري',
++  'Muslim': 'مسلم',
++  'Abu Dawud': 'أبو داود',
++  'Abi Dawud': 'أبي داود',
++  'Al-Tirmidhi': 'الترمذي',
++  'At-Tirmidhi': 'الترمذي',
++  'Tirmidhi': 'الترمذي',
++  'Al-Nasa\'i': 'النسائي',
++  'An-Nasa\'i': 'النسائي',
++  'Nasa\'i': 'النسائي',
++  'Ibn Majah': 'ابن ماجه',
++  'Ad-Darimi': 'الدارمي',
++  'Ahmad': 'أحمد',
++  'Malik': 'مالك',
++  'Musnad': 'مسند',
++  'Sunan': 'سنن',
++  'Sahih': 'صحيح',
++  'Hasan': 'حسن',
++  'Da\'if': 'ضعيف',
++  'Darussalam': 'دار السلام',
++  'Al-Albani': 'الألباني',
++  'Albani': 'الألباني',
++  // Qur'an
++  'Surah': 'سورة',
++  'Surat': 'سورة',
++  'Ayah': 'آية',
++  'Ayahs': 'آيات',
++  'Al-Baqarah': 'البقرة',
++  'Al-Fatihah': 'الفاتحة',
++  'Al-Fatiha': 'الفاتحة',
++  'An-Nisa': 'النساء',
++  'Al-Kahf': 'الكهف',
++  'Yasin': 'يس',
++  'Ar-Rahman': 'الرحمن',
++  'Al-Mulk': 'الملك',
++  'Al-Ikhlas': 'الإخلاص',
++  'Al-Falaq': 'الفلق',
++  'An-Nas': 'الناس',
++  'Al-Kursi': 'الكرسي',
++  'Sahihah': 'الصحيحة',
++  'Amal al-Yawm': 'عمل اليوم والليلة',
++  'Al-Hakim': 'الحاكم',
++  'Ibn Hibban': 'ابن حبان',
++  "Shu'ayb al-Arna'ut": 'شعيب الأرناؤوط',
++  // surahs cited by reference lines
++  'Al-Kawthar': 'الكوثر',
++  'Az-Zukhruf': 'الزخرف',
++  "Al-A'raf": 'الأعراف',
++  'Aal-Imran': 'آل عمران',
++  'Al-Anbiya': 'الأنبياء',
++  'Al-Isra': 'الإسراء',
++  'Al-Hashr': 'الحشر',
++  'Ibrahim': 'إبراهيم',
++  'Nuh': 'نوح',
++};
++
++/// Whole reference strings whose stored text carries an English gloss after
++/// the citation. Keyed by the stored string, mapped to the same citation with
++/// the gloss in Arabic, so the Arabic interface never shows English here.
++const Map<String, String> _full = {
++  "Ibn Majah 925 (Sahih - Darussalam; the chain is disputed) — said after the salam of the Fajr prayer, not as a general morning dhikr":
++      "Ibn Majah 925 (صحيح — دار السلام؛ وفي إسناده خلاف) — تُقال بعد سلام صلاة الفجر، لا كذكر عام في الصباح",
++  "Abu Dawud & Al-Tirmidhi - Recited 3 times morning & evening suffices everything.":
++      "Abu Dawud & Al-Tirmidhi — من قالها ثلاثًا صباحًا ومساءً كفته من كل شيء.",
++  "Al-Bukhari 6306 - Entry to Paradise if recited and dying on the same day.":
++      "Al-Bukhari 6306 — من قالها ومات من يومه دخل الجنة.",
++  "Abu Dawud 5088 - Nothing will harm whoever recites it 3 times.":
++      "Abu Dawud 5088 — من قالها ثلاث مرات لم يضره شيء.",
++  "Muslim 2691; Al-Bukhari 6405 - Sins are wiped away even if they are like the foam of the sea, a hundred times a day; in the morning and evening: Muslim 2692.":
++      "Muslim 2691؛ Al-Bukhari 6405 — تُحط الخطايا ولو كانت مثل زبد البحر، مئة مرة في اليوم؛ صباحًا ومساءً: Muslim 2692.",
++  "Abu Dawud 5090 (Hasan in chain - Al-Albani)":
++      "Abu Dawud 5090 (حسن الإسناد — Al-Albani)",
++  "Ahmad 15363 (Sahih - Al-Albani, Silsilah Sahihah 6/1230) — morning only; the addition 'and when evening comes' is shadhdh":
++      "Ahmad 15363 (صحيح — Al-Albani، السلسلة الصحيحة ٦/١٢٣٠) — في الصباح فقط؛ وزيادة «وإذا أمسى» شاذة",
++  "Muslim 2702 (Sahih) — a hundred times a day":
++      "Muslim 2702 (صحيح) — مئة مرة في اليوم",
++  "Al-Bukhari 3293; Muslim 2691 (Sahih) — recite 100x daily":
++      "Al-Bukhari 3293؛ Muslim 2691 (صحيح) — مئة مرة في اليوم",
++  "Al-Bukhari 3293; Muslim 2691 (Sahih) — a hundred times daily":
++      "Al-Bukhari 3293؛ Muslim 2691 (صحيح) — مئة مرة في اليوم",
++  "Al-Tirmidhi 3/187 - Protected from poisonous bites and general evil at night.":
++      "Al-Tirmidhi 3/187 — عصمة من لدغ الهوام والشرور بالليل.",
++  "An-Nasa'i - Recited after every obligatory prayer.":
++      "An-Nasa'i — تُقال بعد كل صلاة مفروضة.",
++  "Abu Dawud & Al-Tirmidhi - Recited after every obligatory prayer.":
++      "Abu Dawud & Al-Tirmidhi — تُقال بعد كل صلاة مفروضة.",
++  "Al-Bukhari 5736 (Sahih) — the Companion recited it as ruqyah and the Prophet approved it":
++      "Al-Bukhari 5736 (صحيح) — رقى بها الصحابي فأقرّه النبي ﷺ",
++  "Muslim 2186 (Sahih) — the ruqyah Jibril recited over the Prophet":
++      "Muslim 2186 (صحيح) — رقية جبريل عليه السلام للنبي ﷺ",
++  "Al-Bukhari 3371 (Sahih) — the Prophet used it to seek refuge for Hasan and Husayn":
++      "Al-Bukhari 3371 (صحيح) — استعاذ بها النبي ﷺ للحسن والحسين",
++  "Muslim 2192 (Sahih) — he blew over himself with the Mu'awwidhat and wiped with his hand":
++      "Muslim 2192 (صحيح) — نفث على نفسه بالمعوذات ومسح بيده",
++  "Muslim 2708 (Sahih) — whoever says it on landing anywhere, nothing harms him until he leaves":
++      "Muslim 2708 (صحيح) — من قالها عند نزوله منزلًا لم يضره شيء حتى يرتحل",
++  "Al-Bukhari 5745 (Sahih) — the ruqyah the Prophet said to the sick":
++      "Al-Bukhari 5745 (صحيح) — الرقية التي كان النبي ﷺ يقولها للمريض",
++  "Abu Dawud 1516 (Sahih - Al-Albani) — a hundred times in one sitting":
++      "Abu Dawud 1516 (صحيح — Al-Albani) — مئة مرة في المجلس الواحد",
++  "Al-Bukhari 5675 (Sahih) — what the Prophet said when visiting a patient":
++      "Al-Bukhari 5675 (صحيح) — ما كان النبي ﷺ يقوله عند عيادة المريض",
++  "Al-Bukhari 5648 (Sahih) — fever and illness wipe out sins as a tree sheds its leaves":
++      "Al-Bukhari 5648 (صحيح) — الحمى والمرض يحطّان الخطايا كما تحطّ الشجرة ورقها",
++  "Al-Bukhari 198 (Sahih) — the Prophet asked to be nursed in Aishah's house in his final illness":
++      "Al-Bukhari 198 (صحيح) — استأذن النبي ﷺ أن يُمرَّض في بيت عائشة في مرضه الأخير",
++  "Al-Bukhari 4440 (Sahih) — what the Prophet said leaning on Aishah in his final illness":
++      "Al-Bukhari 4440 (صحيح) — ما قاله النبي ﷺ متكئًا على عائشة في مرضه الأخير",
++  "Muslim 963 (the Prophet's dua in the funeral prayer)":
++      "Muslim 963 (دعاء النبي ﷺ في صلاة الجنازة)",
++  "Muslim 963, in the feminine form taught in the funeral prayer":
++      "Muslim 963، بلفظ المؤنث كما في صلاة الجنازة",
++  "The hadith of 'Ubada ibn as-Samit: whoever seeks forgiveness for the believing men and women has a good deed written for him for each one of them (at-Tabarani; hasan per al-Albani)":
++      "حديث عبادة بن الصامت: من استغفر للمؤمنين والمؤمنات كتب الله له حسنة بكل واحد منهم (الطبراني؛ حسن عند Al-Albani)",
++  "Muslim 974 (the Prophet's words at Baqi' as reported by Aisha)":
++      "Muslim 974 (قول النبي ﷺ في البقيع كما روت عائشة)",
++};
+diff --git a/lib/widgets/share_card_canvas.dart b/lib/widgets/share_card_canvas.dart
+index 477cd6f..06f4191 100644
+--- a/lib/widgets/share_card_canvas.dart
++++ b/lib/widgets/share_card_canvas.dart
+@@ -3,6 +3,7 @@
+ import 'package:flutter/material.dart';
+ 
+ import '../theme/aya_design.dart';
++import '../utils/arabic_reference.dart';
+ 
+ /// The four card styles he picks from at share time.
+ enum ShareCardTheme { darkGold, emerald, royalNavy, parchment }
+@@ -179,6 +180,8 @@ class ShareCardCanvas extends StatelessWidget {
+   /// Multipliers tried widest first. 1.9 is the cap, so a two-line card grows to
+   /// a heading and not a billboard.
+   static const List<double> ladder = [
++    2.2,
++    2.05,
+     1.9,
+     1.75,
+     1.6,
+@@ -307,16 +310,19 @@ class ShareCardCanvas extends StatelessWidget {
+           innerHeight += line.gapBefore * s;
+         }
+         final textStyle = _styleFor(line.role, s);
+-        final lineDir = _lineDir(line.text, dir);
++        final shown = line.role == ShareLineRole.small
++            ? localizeReference(line.text)
++            : line.text;
++        final lineDir = _lineDir(shown, dir);
+         lines.add(
+           Text(
+-            line.text,
++            shown,
+             textAlign: TextAlign.center,
+             textDirection: lineDir,
+             style: textStyle,
+           ),
+         );
+-        innerHeight += _textHeight(line.text, textStyle, textWidth, lineDir);
++        innerHeight += _textHeight(shown, textStyle, textWidth, lineDir);
+       }
+ 
+       if (block.panel) {
+@@ -385,7 +391,7 @@ class ShareCardCanvas extends StatelessWidget {
+                 const SizedBox(width: 12),
+                 Flexible(
+                   child: Text(
+-                    header,
++                    localizeReference(header),
+                     textAlign: TextAlign.center,
+                     textDirection: _lineDir(header, dir),
+                     maxLines: 2,
+@@ -408,10 +414,20 @@ class ShareCardCanvas extends StatelessWidget {
+             child: Center(
+               child: FittedBox(
+                 fit: BoxFit.scaleDown,
++                // A short step does not sit in the middle of the slot with a
++                // gap under it: the block spreads over the full height, so the
++                // air is even above, between and below its parts. A block that
++                // fills the slot is laid out from the top and never spread.
+                 child: SizedBox(
+                   width: _inner,
++                  height: chosen.height < slot ? slot : null,
+                   child: Column(
+-                    mainAxisSize: MainAxisSize.min,
++                    mainAxisSize: chosen.height < slot
++                        ? MainAxisSize.max
++                        : MainAxisSize.min,
++                    mainAxisAlignment: chosen.height < slot
++                        ? MainAxisAlignment.spaceEvenly
++                        : MainAxisAlignment.start,
+                     crossAxisAlignment: CrossAxisAlignment.stretch,
+                     children: chosen.children,
+                   ),
