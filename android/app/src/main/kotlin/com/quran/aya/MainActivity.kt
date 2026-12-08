@@ -572,6 +572,18 @@ class MainActivity : FlutterActivity() {
                 }
             } catch (_: Exception) {}
         }
+        // Nothing on the list matched. That is the case on Transsion builds
+        // (Infinix, Tecno, itel) and on other OEM task killers with no stable
+        // autostart component. Those builds keep the same switch inside the
+        // system battery-optimisation list, so the user lands somewhere that
+        // can actually change the behaviour instead of the app's own info page.
+        try {
+            val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(intent)
+            return
+        } catch (_: Exception) {}
         try {
             val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                 data = Uri.fromParts("package", packageName, null)

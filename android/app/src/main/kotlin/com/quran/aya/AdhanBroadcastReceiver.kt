@@ -31,6 +31,23 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
     /// has no access to the intent, and more than one adhan can be live.
     private var currentAlarmId: Int = 0
 
+    /// The missed-prayer notification: shown when a held adhan has gone stale,
+    /// and now also when the in-call retry window runs out.
+    private fun missedPrayerNotification(
+        context: Context,
+        channelId: String,
+        prayerName: String,
+        isAr: Boolean
+    ) = NotificationCompat.Builder(context, channelId)
+        .setSmallIcon(
+            context.resources.getIdentifier("ic_notification", "drawable", context.packageName)
+                .let { if (it != 0) it else android.R.drawable.ic_popup_reminder }
+        )
+        .setContentTitle(if (isAr) "فاتتك صلاة $prayerName" else "You missed $prayerName")
+        .setPriority(NotificationCompat.PRIORITY_HIGH)
+        .setAutoCancel(true)
+        .build()
+
     @SuppressLint("MissingPermission")
     override fun onReceive(context: Context, intent: Intent) {
         val alarmId = intent.getIntExtra("ALARM_ID", 0)
@@ -165,9 +182,12 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
                 .build()
             notifManager.notify(alarmId, heldNotif)
 
-            // Re-check every 45s for up to six tries. A long call falls through
-            // to the missed-prayer notification above instead of ringing late.
-            if (deferCount < 6) {
+            // Re-check every 45s, up to forty tries: half an hour of call. The
+            // old cap of six stopped the chain after four and a half minutes and
+            // then returned without scheduling anything, so a longer call lost
+            // the adhan with nothing shown at all. When the window does run out
+            // the user gets the missed-prayer notification instead of silence.
+            if (deferCount < 40) {
                 val retryIntent = Intent(context, AdhanBroadcastReceiver::class.java).apply {
                     putExtras(intent)
                     putExtra("ADHAN_DEFER_COUNT", deferCount + 1)
@@ -185,6 +205,11 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
                 } catch (_: SecurityException) {
                     alarmManager.set(android.app.AlarmManager.RTC_WAKEUP, retryAt, retryPending)
                 }
+            } else {
+                notifManager.notify(
+                    alarmId + 8000,
+                    missedPrayerNotification(context, channelId, prayerName, isAr)
+                )
             }
             return
         }
@@ -197,20 +222,10 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
         if (deferCount > 0 && scheduledTimestamp > 0 &&
             now - scheduledTimestamp > 7 * 60 * 1000
         ) {
-            val missedIcon = context.resources.getIdentifier(
-                "ic_notification", "drawable", context.packageName
+            notifManager.notify(
+                alarmId + 8000,
+                missedPrayerNotification(context, channelId, prayerName, isAr)
             )
-            val missedNotif = NotificationCompat.Builder(context, channelId)
-                .setSmallIcon(
-                    if (missedIcon != 0) missedIcon else android.R.drawable.ic_popup_reminder
-                )
-                .setContentTitle(
-                    if (isAr) "فاتتك صلاة $prayerName" else "You missed $prayerName"
-                )
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setAutoCancel(true)
-                .build()
-            notifManager.notify(alarmId + 8000, missedNotif)
             return
         }
 
