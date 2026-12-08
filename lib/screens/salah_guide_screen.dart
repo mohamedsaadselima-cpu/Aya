@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../services/azkar_data.dart';
 import '../services/translation_service.dart';
 import '../theme/aya_design.dart';
+import '../widgets/share_guide_card.dart';
 
 /// How the prayer is performed, step by step.
 ///
@@ -149,9 +152,9 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                 ? "$total خطوة: الفريضة من الوضوء إلى السلام، ثم صلاة الاستخارة والجنازة وقيام الليل والنوافل والكسوف، كل خطوة بما يُقال فيها ومصدره. اضغط على أي خطوة."
                 : "$total steps: the fard from wudu to the salam, then istikhara, the funeral prayer, qiyam al-layl, the nawafil and the eclipse prayer, each with what is said and its source. Tap any step.",
             style: const TextStyle(
-              color: Aya.textSecondary,
-              fontSize: 12.5,
-              height: 1.5,
+              color: Aya.textPrimary,
+              fontSize: 13,
+              height: 1.6,
             ),
           ),
         ],
@@ -272,9 +275,9 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
           Text(
             _isArabic ? step.summary : step.summaryEn,
             style: const TextStyle(
-              color: Aya.textSecondary,
-              fontSize: 12.5,
-              height: 1.55,
+              color: Aya.textPrimary,
+              fontSize: 13,
+              height: 1.6,
             ),
           ),
         ],
@@ -285,9 +288,6 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
   Widget _buildStepCard(ThemeData theme, int index, int number, SalahStep step) {
     final isOpen = _open.contains(index);
     final goldInk = _goldInk(theme);
-    final muted =
-        Aya.textSecondary ??
-        theme.textTheme.bodyMedium?.color;
 
     final title = _isArabic ? step.title : step.titleEn;
     final note = _isArabic ? step.note : step.noteEn;
@@ -355,6 +355,27 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                           ),
                         ),
                       ),
+                      if (isOpen)
+                        IconButton(
+                          icon: const Icon(Icons.ios_share, size: 19),
+                          color: Aya.gold,
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 34,
+                            minHeight: 34,
+                          ),
+                          tooltip: _isArabic ? 'مشاركة كصورة' : 'Share as image',
+                          onPressed: () {
+                            unawaited(
+                              showShareGuideCard(
+                                context,
+                                step: step,
+                                isArabic: _isArabic,
+                              ),
+                            );
+                          },
+                        ),
                       Icon(
                         isOpen ? Icons.expand_less : Icons.expand_more,
                         color: _gold,
@@ -371,10 +392,10 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                         Expanded(
                           child: Text(
                             repeatText,
-                            style: TextStyle(
-                              fontSize: 11,
+                            style: const TextStyle(
+                              fontSize: 11.5,
                               fontWeight: FontWeight.w600,
-                              color: _goldInk(theme),
+                              color: Aya.textPrimary,
                             ),
                           ),
                         ),
@@ -386,10 +407,10 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                       const SizedBox(height: 10),
                       Text(
                         note,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 13,
-                          height: 1.55,
-                          color: muted,
+                          height: 1.6,
+                          color: Aya.textPrimary,
                         ),
                       ),
                     ],
@@ -397,10 +418,10 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                       const SizedBox(height: 10),
                       Text(
                         body,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 13,
-                          height: 1.6,
-                          color: muted,
+                          height: 1.65,
+                          color: Aya.textPrimary,
                         ),
                       ),
                     ],
@@ -423,10 +444,10 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                             Expanded(
                               child: Text(
                                 diff,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  height: 1.5,
-                                  color: goldInk,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  height: 1.6,
+                                  color: Aya.textPrimary,
                                 ),
                               ),
                             ),
@@ -438,10 +459,11 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                       const SizedBox(height: 10),
                       Text(
                         "${_isArabic ? 'المصدر' : 'Source'}: ${step.source}",
-                        style: TextStyle(
-                          fontSize: 10.5,
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          height: 1.4,
                           fontWeight: FontWeight.w600,
-                          color: _goldInk(theme),
+                          color: Aya.textSecondary,
                         ),
                       ),
                     ],
@@ -452,9 +474,9 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                       _isArabic
                           ? "اضغط لعرض النص والمصدر"
                           : "Tap to show the text and source",
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: _goldInk(theme).withValues(alpha: 0.75),
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: Aya.textSecondary,
                       ),
                     ),
                   ],
@@ -510,15 +532,20 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
             const SizedBox(height: 6),
             Text(
               item.translation,
-              style: TextStyle(fontSize: 12, height: 1.4, color: muted),
+              style: const TextStyle(
+                fontSize: 12.5,
+                height: 1.5,
+                color: Aya.textPrimary,
+              ),
             ),
           ],
           const SizedBox(height: 8),
           Text(
             "${_isArabic ? 'المصدر' : 'Source'}: ${item.reference}",
-            style: TextStyle(
-              fontSize: 10.5,
-              color: _goldInk(theme).withValues(alpha: 0.85),
+            style: const TextStyle(
+              fontSize: 11,
+              height: 1.4,
+              color: Aya.textSecondary,
             ),
           ),
         ],

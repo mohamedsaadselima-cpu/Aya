@@ -20,14 +20,26 @@ class ShareCard916 extends StatelessWidget {
   final bool showTranslation;
   final String chipLabel;
 
+  /// Overrides the cartouche text. Used when the card carries something other
+  /// than an ayah, such as a prayer-guide step.
+  final String? cartoucheLabel;
+
+  /// Replaces the ayah, divider and translation block. The frame, the star, the
+  /// droplet and the «تطبيق الندى» footer stay exactly as they are, so a guide
+  /// card and an ayah card look like the same card. The slot is a fixed box; the
+  /// child is expected to scale itself down rather than overflow.
+  final Widget? content;
+
   const ShareCard916({
     super.key,
-    required this.arabic,
-    required this.translation,
-    required this.surahName,
-    required this.ayahNumber,
+    this.arabic = '',
+    this.translation = '',
+    this.surahName = '',
+    this.ayahNumber = 0,
     this.showTranslation = true,
     this.chipLabel = 'اضغط للنسخ',
+    this.cartoucheLabel,
+    this.content,
   });
 
   static const double cardWidth = 1080;
@@ -67,6 +79,10 @@ class ShareCard916 extends StatelessWidget {
   ];
 
   static const double floorSize = 38;
+
+  /// Height of the [content] slot: the card minus its insets, title block,
+  /// star, label block and footer, with the same air as the ayah layout.
+  static const double contentSlot = 1180;
 
   static TextStyle ayahStyle(double size) => TextStyle(
     fontFamily: 'Amiri',
@@ -191,9 +207,12 @@ class ShareCard916 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rung = resolve(arabic, translation, showTranslation: showTranslation);
-    final body = _trimSurahPunctuation(translation);
-    final keepTranslation = rung.translationSize != null && body.isNotEmpty;
+    final rung = content == null
+        ? resolve(arabic, translation, showTranslation: showTranslation)
+        : null;
+    final body = content == null ? _trimSurahPunctuation(translation) : '';
+    final keepTranslation =
+        rung != null && rung.translationSize != null && body.isNotEmpty;
 
     return Container(
       width: cardWidth,
@@ -225,33 +244,43 @@ class ShareCard916 extends StatelessWidget {
                     // ayah and Ayat al-Kursi both end with the credit in the
                     // same place.
                     const Spacer(),
-                    _Cartouche(label: '$surahName · ${AyaNum.of(ayahNumber)}'),
+                    _Cartouche(
+                      label: cartoucheLabel ?? '$surahName · ${AyaNum.of(ayahNumber)}',
+                    ),
                     const SizedBox(height: 34),
                     const _Octagram(),
                     const SizedBox(height: 40),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: _ayahMeasure),
-                      child: Text(
-                        arabic,
-                        textAlign: TextAlign.center,
-                        textDirection: TextDirection.rtl,
-                        style: ayahStyle(rung.size),
-                      ),
-                    ),
-                    const SizedBox(height: 30),
-                    const _FloralDivider(),
-                    const SizedBox(height: 44),
-                    if (keepTranslation) ...[
+                    if (content != null)
+                      SizedBox(
+                        width: _ayahMeasure,
+                        height: contentSlot,
+                        child: content,
+                      )
+                    else ...[
                       ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: _translationMeasure),
+                        constraints: const BoxConstraints(maxWidth: _ayahMeasure),
                         child: Text(
-                          body,
+                          arabic,
                           textAlign: TextAlign.center,
-                          textDirection: TextDirection.ltr,
-                          style: translationStyle(rung.translationSize!),
+                          textDirection: TextDirection.rtl,
+                          style: ayahStyle(rung!.size),
                         ),
                       ),
-                      const SizedBox(height: 46),
+                      const SizedBox(height: 30),
+                      const _FloralDivider(),
+                      const SizedBox(height: 44),
+                      if (keepTranslation) ...[
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: _translationMeasure),
+                          child: Text(
+                            body,
+                            textAlign: TextAlign.center,
+                            textDirection: TextDirection.ltr,
+                            style: translationStyle(rung.translationSize!),
+                          ),
+                        ),
+                        const SizedBox(height: 46),
+                      ],
                     ],
                     const Spacer(),
                     const _Footer(),
