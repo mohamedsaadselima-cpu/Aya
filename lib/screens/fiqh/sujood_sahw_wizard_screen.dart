@@ -428,11 +428,11 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
                 const SizedBox(width: 8),
                 Text(
                   timingBadge,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Aya.textPrimary,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    letterSpacing: 0.5,
+                    letterSpacing: Aya.tracking(0.5),
                   ),
                 ),
               ],

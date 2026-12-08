@@ -766,11 +766,13 @@ class _TasbihScreenState extends State<TasbihScreen>
                                 _arabicText,
                                 textDirection: TextDirection.rtl,
                                 softWrap: true,
-                                style: const TextStyle(
-                                  fontFamily: 'Amiri',
-                                  fontSize: 26,
-                                  color: Aya.gold,
-                                  fontWeight: FontWeight.bold,
+                                style: Aya.scripture(
+                                  _arabicText,
+                                  const TextStyle(
+                                    fontSize: 26,
+                                    color: Aya.gold,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                                 textAlign: TextAlign.center,
                               ),

@@ -229,11 +229,14 @@ extension SurahReaderActions on _SurahReaderScreenState {
                                     textDirection: edition.language == 'en'
                                         ? TextDirection.ltr
                                         : TextDirection.rtl,
-                                    style: TextStyle(
-                                      fontFamily: edition.language == 'en' ? null : 'Amiri',
-                                      fontSize: 14,
-                                      height: 1.8,
-                                      color: theme.textTheme.bodyLarge?.color,
+                                    style: Aya.scripture(
+                                      tafsirText,
+                                      TextStyle(
+                                        fontSize: 14,
+                                        height: 1.8,
+                                        color: theme.textTheme.bodyLarge?.color,
+                                      ),
+                                      isArabic: edition.language != 'en',
                                     ),
                                   ),
                                   if (hasFailed)
@@ -271,7 +274,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
   }
 
   void _shareAyahAsImage(Ayah ayah) {
-    final fontFamily = _getArabicTextStyle(22).fontFamily ?? 'Amiri';
+    final fontFamily = _getArabicTextStyle(22).fontFamily ?? Aya.mushafFamily;
     showDialog(
       context: context,
       builder: (ctx) => ShareAyahDialog(
@@ -289,7 +292,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
     final selectedAyahsList = _ayahList
         .where((a) => sorted.contains(a.numberInSurah))
         .toList();
-    final fontFamily = _getArabicTextStyle(22).fontFamily ?? 'Amiri';
+    final fontFamily = _getArabicTextStyle(22).fontFamily ?? Aya.mushafFamily;
 
     showDialog(
       context: context,

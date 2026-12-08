@@ -441,11 +441,12 @@ class _QuranScreenState extends State<QuranScreen> {
             color: Colors.transparent,
             child: Text(
               surah.name,
-              style: const TextStyle(
-                fontFamily: 'Amiri', // Arabic font loaded
-                color: Aya.gold,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
+              style: Aya.name(
+                const TextStyle(
+                  color: Aya.gold,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ),

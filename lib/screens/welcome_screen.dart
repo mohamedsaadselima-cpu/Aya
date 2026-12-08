@@ -403,7 +403,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             style: TextStyle(
               fontSize: 36,
               fontWeight: FontWeight.w900,
-              letterSpacing: TranslationService.isArabic ? 0 : 4,
+              letterSpacing: Aya.tracking(4),
               color: primaryColor,
             ),
           ),
@@ -414,7 +414,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               fontSize: 16,
               fontWeight: FontWeight.w500,
               color: subtextColor,
-              letterSpacing: 1.5,
+              letterSpacing: Aya.tracking(1.5),
             ),
           ),
           const Spacer(),

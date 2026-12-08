@@ -193,10 +193,14 @@ class AboutScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-              style: TextStyle(
-                fontFamily: 'Amiri',
-                fontSize: 18,
-                color: Aya.gold.withValues(alpha: 0.6),
+              // A verse, so it belongs on the mushaf face. It carries only
+              // U+0670, which du'a text carries too, so the codepoint
+              // predicate cannot tell it apart; the site names the face.
+              style: Aya.quran(
+                TextStyle(
+                  fontSize: 18,
+                  color: Aya.gold.withValues(alpha: 0.6),
+                ),
               ),
             ),
             const SizedBox(height: 16),

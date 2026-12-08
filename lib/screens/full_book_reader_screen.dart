@@ -612,13 +612,23 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                   child: SelectableText(
                     cleanText,
                     textDirection: _isEnglish ? TextDirection.ltr : TextDirection.rtl,
-                    style: TextStyle(
-                      fontFamily: _isEnglish ? 'Inter' : 'Amiri',
-                      fontSize: _fontSize,
-                      height: _isEnglish ? 1.65 : 2.0,
-                      letterSpacing: _isEnglish ? 0.3 : 0.2,
-                      color: theme.colorScheme.onSurface,
-                    ),
+                    style: _isEnglish
+                        ? TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: _fontSize,
+                            height: 1.65,
+                            letterSpacing: 0.3,  // latin-only: the Inter branch
+                            color: theme.colorScheme.onSurface,
+                          )
+                        : Aya.scripture(
+                            cleanText,
+                            TextStyle(
+                              fontSize: _fontSize,
+                              height: 2.0,
+                              letterSpacing: Aya.tracking(0.2),
+                              color: theme.colorScheme.onSurface,
+                            ),
+                          ),
                   ),
                 );
               },

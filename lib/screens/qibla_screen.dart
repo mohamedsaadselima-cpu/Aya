@@ -573,9 +573,9 @@ class _QiblaScreenState extends State<QiblaScreen>
               icon: const Icon(Icons.map, size: 20),
               label: Text(
                 TranslationService.t('show_map_makkah').toUpperCase(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  letterSpacing: 0.5,
+                  letterSpacing: Aya.tracking(0.5),
                   fontSize: 12,
                 ),
               ),
@@ -623,7 +623,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                   (Theme.of(context).textTheme.bodyMedium?.color ??
                           Aya.textPrimary)
                       .withValues(alpha: 0.38),
-              letterSpacing: 0.5,
+              letterSpacing: Aya.tracking(0.5),
             ),
           ),
           const SizedBox(height: 4),

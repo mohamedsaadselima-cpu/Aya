@@ -1183,11 +1183,13 @@ class _AzkarScreenState extends State<AzkarScreen>
                           child: Text(
                             item.arabic,
                             textDirection: TextDirection.rtl,
-                            style: const TextStyle(
-                              fontFamily: 'Amiri',
-                              fontSize: 22,
-                              height: 1.8,
-                              fontWeight: FontWeight.bold,
+                            style: Aya.scripture(
+                              item.arabic,
+                              const TextStyle(
+                                fontSize: 22,
+                                height: 1.8,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ),
@@ -1345,11 +1347,13 @@ class _AzkarScreenState extends State<AzkarScreen>
                   Text(
                     item.arabic,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontFamily: 'Amiri',
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Aya.gold,
+                    style: Aya.scripture(
+                      item.arabic,
+                      const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Aya.gold,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -1531,11 +1535,13 @@ class _AzkarScreenState extends State<AzkarScreen>
                             child: Text(
                               item.arabic,
                               textDirection: TextDirection.rtl,
-                              style: const TextStyle(
-                                fontFamily: 'Amiri',
-                                fontSize: 22,
-                                height: 1.8,
-                                fontWeight: FontWeight.bold,
+                              style: Aya.scripture(
+                                item.arabic,
+                                const TextStyle(
+                                  fontSize: 22,
+                                  height: 1.8,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ),

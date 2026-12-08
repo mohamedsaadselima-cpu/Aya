@@ -438,7 +438,7 @@ Calculated via Al Nada App
               color: Aya.gold,
               fontSize: 34,
               fontWeight: FontWeight.bold,
-              letterSpacing: 0.5,
+              letterSpacing: 0.5,  // latin-only: an amount
             ),
           ),
           if (_nisabThreshold <= 0 && _netWealth > 0) ...[

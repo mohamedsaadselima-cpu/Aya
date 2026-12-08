@@ -99,38 +99,6 @@ extension HadithScreenUi on _HadithScreenState {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              TextButton(
-                onPressed: () {
-                  final newLang = _displayLang == 'ara' ? 'eng' : 'ara';
-                  updateState(() {
-                    _displayLang = newLang;
-                    _currentPage = 1;
-                    if (newLang == 'eng' && _selectedBook.arabicOnly) {
-                      _selectedBook = hadithBooks[0];
-                    }
-                  });
-                  _loadSelectedBookData();
-                },
-                style: TextButton.styleFrom(
-                  backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                ),
-                child: Text(
-                  _displayLang == 'ara' ? 'EN' : 'عربي',
-                  style: const TextStyle(
-                    color: Aya.gold,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
             ],
           ),
           const SizedBox(height: 10),

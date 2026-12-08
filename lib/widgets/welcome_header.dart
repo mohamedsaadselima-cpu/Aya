@@ -46,7 +46,7 @@ class WelcomeHeader extends StatelessWidget {
                   : Aya.textPrimary.withValues(alpha: 0.9),
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              letterSpacing: 2,
+              letterSpacing: Aya.tracking(2),
             ),
           ),
           const SizedBox(height: 8),

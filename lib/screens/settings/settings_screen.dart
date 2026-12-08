@@ -486,8 +486,8 @@ class _SettingsScreenState extends State<SettingsScreen>
                 const SizedBox(height: 12),
                 Text(
                   TranslationService.t('app_title').toUpperCase(),
-                  style: const TextStyle(
-                    letterSpacing: 4,
+                  style: TextStyle(
+                    letterSpacing: Aya.tracking(4),
                     fontWeight: FontWeight.bold,
                     fontSize: 18,
                   ),

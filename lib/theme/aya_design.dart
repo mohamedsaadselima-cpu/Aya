@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
 
+import '../services/translation_service.dart';
+
 /// Design tokens for the Al-Nada redesign.
 ///
 /// Every value here comes from the designer's sheet. Screens read these
@@ -12,7 +14,7 @@ class Aya {
   /// faces the reader falls back to if it is missing, so an ayah is never
   /// drawn as empty boxes.
   static const String mushafFamily = 'KFGQPC Hafs';
-  static const List<String> mushafFallback = <String>['Amiri', 'NotoSansArabic'];
+  static const List<String> mushafFallback = <String>['NotoNaskhArabic'];
 
   /// Opaque surface for a floating menu. [cardFill] is a 3.5% white overlay
   /// meant to sit on [ground]; painting a dropdown with it makes the menu
@@ -86,6 +88,23 @@ class Aya {
   static const String kufiFamily = 'NotoKufiArabic';
   static const String sansFamily = 'NotoSansArabic';
   static const String naskhFamily = 'NotoNaskhArabic';
+
+  /// The naskh face that draws a vocalised body which is not a verse. Wider and
+  /// more calligraphic than the sans face, and its marks sit on the letters.
+  static const String scriptureFamily = 'ScheherazadeNew';
+
+  /// The display face, kept for lettering that carries no harakat: surah names,
+  /// the wordmark on the splash screen. It is the face that floats its marks, so
+  /// it must never draw vocalised text.
+  static const String displayFamily = 'Amiri';
+
+  // ------------------------------------------------------------- tracking
+  /// Letter spacing for a line that may be Arabic. Arabic is cursive: any
+  /// nonzero tracking pulls the joins apart and the word falls into separate
+  /// glyphs, so the script gets 0 and Latin keeps the value it asks for. Every
+  /// spaced site in the app goes through here rather than writing a number.
+  static double tracking(double latin) =>
+      TranslationService.isArabic ? 0.0 : latin;
 
   // --------------------------------------------------------------- shapes
   static const double radiusHero = 26;
@@ -213,6 +232,71 @@ class Aya {
     double? height,
   }) => _style(naskhFamily, size, weight: weight, color: color, height: height);
 
+  /// The codepoints only Uthmani Quran text carries: alef wasla, the maddah,
+  /// the Quranic annotation signs and the small high letters. A body that
+  /// contains any of them is a verse, not a du'a.
+  /// Codepoints that only Uthmani Quran text carries, so the text decides
+  /// whether it is a verse and no screen has to guess.
+  ///
+  /// U+0653 maddah above is deliberately absent. The corpus stores the
+  /// alef-madda decomposed as U+0627 U+0653, because the King Fahd face has no
+  /// U+0622, so U+0653 now appears in 24 du'a entries as well and would drag
+  /// them onto the mushaf face. sw16 used to match on it alone; it is an
+  /// instruction ("recite Alif Lam Mim Tanzil and Tabarak"), not a verse.
+  static const Set<int> uthmaniOnly = <int>{
+    0x0671, 0x06D6, 0x06DA, 0x06E1, 0x06E2, 0x08F0, 0x08F1, 0x08F2,
+  };
+
+  static bool isQuranic(String text) {
+    for (final rune in text.runes) {
+      if (uthmaniOnly.contains(rune)) return true;
+    }
+    return false;
+  }
+
+  /// The face for a body of vocalised Arabic, decided from the text itself so
+  /// no screen has to guess and the rule cannot drift between them. A verse
+  /// goes on the King Fahd face, which is the only face the QPC marks are cut
+  /// for, with the naskh face behind it for the punctuation that face does not
+  /// carry. Everything else goes on [scriptureFamily]. [isArabic] false returns
+  /// [base] untouched, so a bilingual screen keeps inheriting for its English
+  /// line.
+  static TextStyle scripture(
+    String text,
+    TextStyle base, {
+    bool isArabic = true,
+  }) {
+    if (!isArabic) return base;
+    if (!isQuranic(text)) {
+      return base.copyWith(
+        fontFamily: scriptureFamily,
+        fontFamilyFallback: null,
+      );
+    }
+    return quran(base);
+  }
+
+  /// The mushaf face itself, for a fixed verse the codepoint predicate cannot
+  /// see. The basmala on About carries only U+0670, which du'a text carries
+  /// too, so the call site names the face instead of the text deciding it.
+  static TextStyle quran(TextStyle base) => base.copyWith(
+        fontFamily: mushafFamily,
+        fontFamilyFallback: const <String>[naskhFamily],
+        // The King Fahd face ships one weight. A bold request would be
+        // synthesised over the QPC marks, so a verse keeps its own weight.
+        fontWeight: FontWeight.normal,
+      );
+
+  /// A vocalised name that is not a verse body: a surah name, a book title.
+  /// Always [scriptureFamily], never the mushaf face. The predicate reads the
+  /// text, and «سُورَةُ آلِ عِمۡرَانَ» carries an Uthmani mark, so a name sent
+  /// through [scripture] would jump to the one-weight mushaf face and stop
+  /// matching its neighbours in the same list.
+  static TextStyle name(TextStyle base) => base.copyWith(
+        fontFamily: scriptureFamily,
+        fontFamilyFallback: null,
+      );
+
   // The named roles from the sheet.
   static TextStyle get screenTitle => kufi(22, weight: 700);
   static TextStyle get heroName => kufi(31, weight: 700, color: gold);
@@ -255,8 +339,10 @@ class Aya {
   /// outside the reader such as the daily verse card. The reader builds its
   /// own style because the size there follows the user's setting.
   static TextStyle get ayahMushaf => ayahStyle(19, color: textPrimary);
-  static TextStyle get dhikr => naskh(16.5, height: 2.0);
-  static TextStyle get hadith => naskh(15.5, height: 1.95);
+  static TextStyle get dhikr =>
+      _style(scriptureFamily, 16.5, weight: 400, height: 2.0);
+  static TextStyle get hadith =>
+      _style(scriptureFamily, 15.5, weight: 400, height: 1.95);
   static TextStyle get latinName =>
       sans(9, weight: 400, color: textTertiary, letterSpacing: 0.4);
 }

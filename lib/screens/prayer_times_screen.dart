@@ -1124,7 +1124,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 11,
-                          letterSpacing: 0.3,
+                          letterSpacing: Aya.tracking(0.3),
                           color: theme.textTheme.bodyMedium?.color?.withValues(
                             alpha: 0.55,
                           ),
@@ -1568,10 +1568,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             const SizedBox(width: 8),
             Text(
               TranslationService.t('upcoming_holy_days'),
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 13.5,
-                letterSpacing: 0.8,
+                letterSpacing: Aya.tracking(0.8),
                 color: Aya.gold,
               ),
             ),

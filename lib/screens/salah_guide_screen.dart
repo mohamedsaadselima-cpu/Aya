@@ -128,6 +128,9 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
   }
 
   Widget _buildHeader(ThemeData theme, int total) {
+    final hint = _isArabic
+        ? "$total خطوة: الفريضة من الوضوء إلى السلام، ثم صلاة الاستخارة والجنازة وقيام الليل والنوافل والكسوف، كل خطوة بما يُقال فيها ومصدره. اضغط على أي خطوة."
+        : "$total steps: the fard from wudu to the salam, then istikhara, the funeral prayer, qiyam al-layl, the nawafil and the eclipse prayer, each with what is said and its source. Tap any step.";
     return Container(
       margin: const EdgeInsets.only(bottom: 18),
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
@@ -149,14 +152,15 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            _isArabic
-                ? "$total خطوة: الفريضة من الوضوء إلى السلام، ثم صلاة الاستخارة والجنازة وقيام الليل والنوافل والكسوف، كل خطوة بما يُقال فيها ومصدره. اضغط على أي خطوة."
-                : "$total steps: the fard from wudu to the salam, then istikhara, the funeral prayer, qiyam al-layl, the nawafil and the eclipse prayer, each with what is said and its source. Tap any step.",
-            style: TextStyle(
-              color: Aya.textPrimary,
-              fontFamily: _isArabic ? 'Amiri' : null,
-              fontSize: _isArabic ? 16.5 : 14.5,
-              height: 1.8,
+            hint,
+            style: Aya.scripture(
+              hint,
+              TextStyle(
+                color: Aya.textPrimary,
+                fontSize: _isArabic ? 16.5 : 14.5,
+                height: 1.8,
+              ),
+              isArabic: _isArabic,
             ),
           ),
         ],
@@ -235,7 +239,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                 color: goldInk,
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
-                letterSpacing: 0.2,
+                letterSpacing: Aya.tracking(0.2),
               ),
             ),
           ],
@@ -276,11 +280,14 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
           const SizedBox(height: 6),
           Text(
             _isArabic ? step.summary : step.summaryEn,
-            style: TextStyle(
-              color: Aya.textPrimary,
-              fontFamily: _isArabic ? 'Amiri' : null,
-              fontSize: _isArabic ? 16.5 : 14.5,
-              height: 1.8,
+            style: Aya.scripture(
+              step.summary,
+              TextStyle(
+                color: Aya.textPrimary,
+                fontSize: _isArabic ? 16.5 : 14.5,
+                height: 1.8,
+              ),
+              isArabic: _isArabic,
             ),
           ),
         ],
@@ -420,11 +427,14 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                       const SizedBox(height: 10),
                       Text(
                         note,
-                        style: TextStyle(
-                          fontSize: _isArabic ? 17 : 15,
-                          fontFamily: _isArabic ? 'Amiri' : null,
-                          height: 1.9,
-                          color: Aya.textPrimary,
+                        style: Aya.scripture(
+                          note,
+                          TextStyle(
+                            fontSize: _isArabic ? 17 : 15,
+                            height: 1.9,
+                            color: Aya.textPrimary,
+                          ),
+                          isArabic: _isArabic,
                         ),
                       ),
                     ],
@@ -432,11 +442,14 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                       const SizedBox(height: 10),
                       Text(
                         body,
-                        style: TextStyle(
-                          fontSize: _isArabic ? 17.5 : 15,
-                          fontFamily: _isArabic ? 'Amiri' : null,
-                          height: 1.95,
-                          color: Aya.textPrimary,
+                        style: Aya.scripture(
+                          body,
+                          TextStyle(
+                            fontSize: _isArabic ? 17.5 : 15,
+                            height: 1.95,
+                            color: Aya.textPrimary,
+                          ),
+                          isArabic: _isArabic,
                         ),
                       ),
                     ],
@@ -459,11 +472,14 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                             Expanded(
                               child: Text(
                                 diff,
-                                style: TextStyle(
-                                  fontSize: _isArabic ? 16.5 : 14.5,
-                                  fontFamily: _isArabic ? 'Amiri' : null,
-                                  height: 1.85,
-                                  color: Aya.textPrimary,
+                                style: Aya.scripture(
+                                  diff,
+                                  TextStyle(
+                                    fontSize: _isArabic ? 16.5 : 14.5,
+                                    height: 1.85,
+                                    color: Aya.textPrimary,
+                                  ),
+                                  isArabic: _isArabic,
                                 ),
                               ),
                             ),
@@ -525,11 +541,13 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
             item.arabic,
             textDirection: TextDirection.rtl,
             textAlign: TextAlign.right,
-            style: const TextStyle(
-              fontFamily: 'Amiri',
-              fontSize: 21,
-              height: 1.95,
-              fontWeight: FontWeight.bold,
+            style: Aya.scripture(
+              item.arabic,
+              const TextStyle(
+                fontSize: 21,
+                height: 1.95,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           if (!_isArabic && item.transliteration.isNotEmpty) ...[

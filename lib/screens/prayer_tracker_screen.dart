@@ -399,10 +399,10 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
               ),
               Text(
                 monthStr.toUpperCase(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  letterSpacing: 1.0,
+                  letterSpacing: Aya.tracking(1.0),
                 ),
               ),
               IconButton(
@@ -579,7 +579,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
-                  letterSpacing: 1.2,
+                  letterSpacing: Aya.tracking(1.2),
                   color: isToday
                       ? theme.textTheme.bodyLarge?.color
                       : Aya.textSecondary,
@@ -760,7 +760,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  letterSpacing: 1.0,
+                  letterSpacing: 1.0,  // latin-only: a year number
                 ),
               ),
               IconButton(
@@ -803,10 +803,10 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                     ),
                     child: Text(
                       monthStr.toUpperCase(),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        letterSpacing: 1.0,
+                        letterSpacing: Aya.tracking(1.0),
                       ),
                     ),
                   ),
@@ -1029,7 +1029,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
-                letterSpacing: 1.5,
+                letterSpacing: Aya.tracking(1.5),
                 color: Aya.textSecondary,
               ),
             ),
@@ -1106,7 +1106,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
             color: Aya.textTertiary,
             fontSize: 10,
             fontWeight: FontWeight.bold,
-            letterSpacing: 1.0,
+            letterSpacing: Aya.tracking(1.0),
           ),
         ),
       ],

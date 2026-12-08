@@ -76,10 +76,12 @@ extension SurahReaderUi on _SurahReaderScreenState {
               color: Colors.transparent,
               child: Text(
                 _currentSurah.name,
-                style: const TextStyle(fontFamily: 'Amiri',
-                  color: Aya.gold,
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
+                style: Aya.name(
+                  const TextStyle(
+                    color: Aya.gold,
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
@@ -90,7 +92,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
             style: const TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 14,
-              letterSpacing: 1,
+              letterSpacing: 1,  // latin-only: the English surah name
             ),
           ),
           Text(
@@ -293,19 +295,29 @@ extension SurahReaderUi on _SurahReaderScreenState {
                     builder: (context) {
                       final isRtl = _translationEdition.startsWith('ur.') ||
                           _translationEdition.startsWith('ar.');
+                      final text = cleanTranslationText(ayah.translation);
+                      final ink = theme.textTheme.bodyMedium?.color
+                          ?.withValues(alpha: 0.85);
                       return Text(
-                        cleanTranslationText(ayah.translation),
+                        text,
                         textDirection:
                             isRtl ? TextDirection.rtl : TextDirection.ltr,
                         textAlign: isRtl ? TextAlign.right : TextAlign.left,
-                        style: TextStyle(
-                          fontFamily: isRtl ? 'Amiri' : 'Inter',
-                          fontSize: (isRtl ? 15 : 14) * _fontSizeMultiplier,
-                          color: theme.textTheme.bodyMedium?.color?.withValues(
-                            alpha: 0.85,
-                          ),
-                          height: isRtl ? 1.7 : 1.5,
-                        ),
+                        style: isRtl
+                            ? Aya.scripture(
+                                text,
+                                TextStyle(
+                                  fontSize: 15 * _fontSizeMultiplier,
+                                  color: ink,
+                                  height: 1.7,
+                                ),
+                              )
+                            : TextStyle(
+                                fontFamily: 'Inter',
+                                fontSize: 14 * _fontSizeMultiplier,
+                                color: ink,
+                                height: 1.5,
+                              ),
                       );
                     },
                   ),

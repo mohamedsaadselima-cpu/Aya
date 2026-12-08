@@ -206,7 +206,13 @@ class _SplashScreenState extends State<SplashScreen>
                           child: Text(
                             TranslationService.t('app_title'),
                             style: const TextStyle(
-                              fontFamily: 'Amiri',
+                              // The one exception to the scripture rule: the
+                              // wordmark, «الندى», carries no harakat, so the
+                              // display face is safe here. Do not move any other
+                              // Arabic onto it, and do not delete the guard test
+                              // in test/scripture_face_test.dart to make a build
+                              // pass: it fails on every other raw 'Amiri'.
+                              fontFamily: Aya.displayFamily,
                               fontSize: 52,
                               fontWeight: FontWeight.w700,
                               height: 1.1,
@@ -225,10 +231,10 @@ class _SplashScreenState extends State<SplashScreen>
                 child: Text(
                   TranslationService.t('welcome_spiritual_companion'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    letterSpacing: 1.2,
+                    letterSpacing: Aya.tracking(1.2),
                     color: Color(0xFFBFE3D5),
                   ),
                 ),

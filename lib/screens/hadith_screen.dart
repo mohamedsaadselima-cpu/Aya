@@ -74,7 +74,10 @@ class _HadithScreenState extends State<HadithScreen> {
   @override
   void initState() {
     super.initState();
-    _displayLang = TranslationService.isArabic ? 'ara' : 'eng';
+    // The book text is Arabic only: the English bundles were removed, so an
+    // English-language app must still read the Arabic books rather than fall
+    // through to a file that is not there.
+    _displayLang = 'ara';
     // If opened from a bookmark, switch to that book
     if (widget.initialBookId != null) {
       final found = hadithBooks
@@ -617,7 +620,7 @@ class _HadithScreenState extends State<HadithScreen> {
                 ),
                 onTap: () {
                   Navigator.pop(context);
-                  final isEng = _displayLang == 'eng' || !TranslationService.isArabic;
+                  final isEng = _displayLang == 'eng';
                   final mainText = isEng
                       ? (h['english'] ?? h['arabic'] ?? '').toString()
                       : (h['arabic'] ?? h['english'] ?? '').toString();
@@ -1027,24 +1030,28 @@ class _HadithScreenState extends State<HadithScreen> {
                                             ? _buildHighlightedText(
                                                 text: h['arabic'].toString(),
                                                 query: _searchController.text,
-                                                style: TextStyle(
-                                                  fontFamily: 'Amiri',
-                                                  fontSize: 18,
-                                                  height: 1.8,
-                                                  fontWeight: FontWeight.w500,
-                                                  color: theme.textTheme.bodyLarge?.color,
+                                                style: Aya.scripture(
+                                                  h['arabic'].toString(),
+                                                  TextStyle(
+                                                    fontSize: 18,
+                                                    height: 1.8,
+                                                    fontWeight: FontWeight.w500,
+                                                    color: theme.textTheme.bodyLarge?.color,
+                                                  ),
                                                 ),
                                                 highlightColor: Aya.gold,
                                                 textDirection: TextDirection.rtl,
                                               )
                                             : Text(
                                                 h['arabic'].toString(),
-                                                style: TextStyle(
-                                                  fontFamily: 'Amiri',
-                                                  fontSize: 18,
-                                                  height: 1.8,
-                                                  fontWeight: FontWeight.w500,
-                                                  color: theme.textTheme.bodyLarge?.color,
+                                                style: Aya.scripture(
+                                                  h['arabic'].toString(),
+                                                  TextStyle(
+                                                    fontSize: 18,
+                                                    height: 1.8,
+                                                    fontWeight: FontWeight.w500,
+                                                    color: theme.textTheme.bodyLarge?.color,
+                                                  ),
                                                 ),
                                                 textAlign: TextAlign.start,
                                                 textDirection: TextDirection.rtl,
