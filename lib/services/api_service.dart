@@ -2,12 +2,13 @@ import 'package:http/http.dart' as http;
 import 'offline_prayer_service.dart';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 
 import '../models/quran_models.dart';
 import '../models/prayer_models.dart';
@@ -330,9 +331,45 @@ class ApiService {
   }
 
   static final Map<String, String> _tafsirMemoryCache = {};
-  static final Map<String, Map<String, dynamic>> _bundledTafsirAssetCache = {};
   static const int _maxTafsirCacheEntries = 500;
-  static const int _maxBundledTafsirAssetEntries = 3;
+
+  // The decoded bundled editions, bounded by characters instead of by a count.
+  //
+  // The three bundled editions total 11.1 M characters (ibn Kathir 8.6 M,
+  // as-Saddi 1.5 M, al-Jalalayn 1.0 M) and one ibn Kathir costs about 49 MB
+  // live, so a count of three let the app hold the whole corpus for the rest of
+  // a session. The budget sits under that total on purpose: the big edition fits
+  // with room for one small one, and the cache can never hold all three.
+  static final Map<String, Map<String, dynamic>> _bundledTafsirAssetCache = {};
+  static final Map<String, int> _bundledTafsirAssetChars = {};
+  static int _bundledTafsirCacheChars = 0;
+  static const int _bundledTafsirCacheBudget = 11000000;
+
+  @visibleForTesting
+  static int get bundledTafsirCacheChars => _bundledTafsirCacheChars;
+
+  @visibleForTesting
+  static int get bundledTafsirCacheEditions => _bundledTafsirAssetCache.length;
+
+  @visibleForTesting
+  static int get bundledTafsirCacheBudget => _bundledTafsirCacheBudget;
+
+  @visibleForTesting
+  static void debugPutBundledTafsir(String id, int chars) => _putBundledTafsir(
+        id,
+        <String, dynamic>{
+          '_pool': const <String>[],
+          '_map': const <String, dynamic>{},
+        },
+        chars,
+      );
+
+  @visibleForTesting
+  static void debugResetBundledTafsirCache() {
+    _bundledTafsirAssetCache.clear();
+    _bundledTafsirAssetChars.clear();
+    _bundledTafsirCacheChars = 0;
+  }
 
   static void _setTafsirCache(String key, String text) {
     if (_tafsirMemoryCache.length >= _maxTafsirCacheEntries) {
@@ -345,21 +382,74 @@ class ApiService {
 
   static Future<void> _ensureBundledTafsirLoaded(String editionId) async {
     final effectiveId = resolveBundledTafsirAssetId(editionId);
-    if (_bundledTafsirAssetCache.containsKey(effectiveId)) return;
+    if (_bundledTafsirAssetCache.containsKey(effectiveId)) {
+      // Touch: the newest use goes to the end so eviction drops the oldest.
+      final root = _bundledTafsirAssetCache.remove(effectiveId)!;
+      _bundledTafsirAssetCache[effectiveId] = root;
+      return;
+    }
     try {
-      if (_bundledTafsirAssetCache.length >= _maxBundledTafsirAssetEntries) {
-        _bundledTafsirAssetCache.remove(_bundledTafsirAssetCache.keys.first);
-      }
-      String jsonStr;
-      try {
-        final bytes = await rootBundle.load('assets/tafsir/$effectiveId.json.gz');
-        jsonStr = utf8.decode(gzip.decode(bytes.buffer.asUint8List()));
-      } catch (_) {
-        jsonStr = await rootBundle.loadString('assets/tafsir/$effectiveId.json');
-      }
-      _bundledTafsirAssetCache[effectiveId] =
-          jsonDecode(jsonStr) as Map<String, dynamic>;
+      final packed = await _decodeBundledTafsir(effectiveId);
+      if (packed == null) return;
+      _putBundledTafsir(
+        effectiveId,
+        packed['root'] as Map<String, dynamic>,
+        packed['chars'] as int,
+      );
     } catch (_) {}
+  }
+
+  /// Reads and decodes one bundled edition on a background isolate. The gzip
+  /// bytes, the UTF-8 string and the decoded tree are all built there, so the UI
+  /// isolate receives the tree alone instead of holding the string beside it;
+  /// that string is 8.6 M characters for ibn Kathir, and decoding it inline
+  /// blocked the frame for 114 ms on a desktop.
+  static Future<Map<String, Object>?> _decodeBundledTafsir(
+    String effectiveId,
+  ) async {
+    try {
+      final data = await rootBundle.load('assets/tafsir/$effectiveId.json.gz');
+      final bytes =
+          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      return await Isolate.run(() {
+        final text = utf8.decode(gzip.decode(bytes));
+        return <String, Object>{
+          'root': jsonDecode(text) as Map<String, dynamic>,
+          'chars': text.length,
+        };
+      });
+    } catch (_) {
+      try {
+        final text =
+            await rootBundle.loadString('assets/tafsir/$effectiveId.json');
+        return await Isolate.run(() => <String, Object>{
+              'root': jsonDecode(text) as Map<String, dynamic>,
+              'chars': text.length,
+            });
+      } catch (_) {
+        return null;
+      }
+    }
+  }
+
+  /// Puts a decoded edition in the cache, dropping the oldest ones until it fits.
+  /// An edition larger than the whole budget is never cached: it would evict
+  /// everything and still be over.
+  static void _putBundledTafsir(
+    String id,
+    Map<String, dynamic> root,
+    int chars,
+  ) {
+    if (chars > _bundledTafsirCacheBudget) return;
+    while (_bundledTafsirAssetCache.isNotEmpty &&
+        _bundledTafsirCacheChars + chars > _bundledTafsirCacheBudget) {
+      final oldest = _bundledTafsirAssetCache.keys.first;
+      _bundledTafsirCacheChars -= _bundledTafsirAssetChars.remove(oldest) ?? 0;
+      _bundledTafsirAssetCache.remove(oldest);
+    }
+    _bundledTafsirAssetCache[id] = root;
+    _bundledTafsirAssetChars[id] = chars;
+    _bundledTafsirCacheChars += chars;
   }
 
   static String _lookupBundledTafsir(
