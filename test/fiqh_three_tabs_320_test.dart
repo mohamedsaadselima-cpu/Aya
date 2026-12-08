@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:aya_app/data/fiqh_chapters_data.dart';
 import 'package:aya_app/screens/fiqh/fiqh_screen.dart';
 import 'package:aya_app/screens/fiqh/salah_coach_screen.dart';
 import 'package:aya_app/services/storage_service.dart';
@@ -182,6 +183,27 @@ void main() {
         );
       });
     }
+
+    // The chapters label carries a hand-written number. This keeps it tied to
+    // the data, so a chapter added later cannot leave a stale count on screen.
+    testWidgets('the chapters tab names the number of chapters ($language)',
+        (tester) async {
+      await pumpScreen(tester, language: language);
+
+      final bar = tester.widget<TabBar>(find.byType(TabBar));
+      final label = (bar.tabs[1] as Tab).text!;
+      final match = RegExp(r'\(([^)]+)\)').firstMatch(label);
+      expect(match, isNotNull, reason: 'the chapters label carries its count');
+
+      final western = match!.group(1)!.split('').map((c) {
+        final index = '٠١٢٣٤٥٦٧٨٩'.indexOf(c);
+        return index >= 0 ? '$index' : c;
+      }).join();
+
+      expect(int.tryParse(western), FiqhChaptersData.chapters.length,
+          reason: 'the label "$label" must name the number of chapters the '
+              'data actually holds');
+    });
 
     testWidgets('the تعلّم tab opens the prayer coach ($language)',
         (tester) async {
