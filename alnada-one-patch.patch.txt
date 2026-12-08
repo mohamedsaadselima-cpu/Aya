@@ -1,0 +1,1790 @@
+diff --git a/.github/workflows/build-apk.yml b/.github/workflows/build-apk.yml
+index 9f20c49..492fab9 100644
+--- a/.github/workflows/build-apk.yml
++++ b/.github/workflows/build-apk.yml
+@@ -212,3 +212,67 @@ jobs:
+             apks/*.apk
+         env:
+           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
++
++  # ── Step 5: Google Play App Bundle (.aab) ────────────────────────────
++  # A first Play release has to be an .aab, not an APK. The APK jobs above
++  # stay for direct downloads; this one produces the Play upload.
++  play-bundle:
++    needs: bump
++    runs-on: ubuntu-latest
++    permissions:
++      contents: write
++    steps:
++      - uses: actions/checkout@v6
++        with:
++          token: ${{ secrets.GITHUB_TOKEN }}
++          ref: main
++          fetch-depth: 0
++
++      - name: Set up Java
++        uses: actions/setup-java@v5
++        with:
++          distribution: 'zulu'
++          java-version: '17'
++          cache: 'gradle'
++
++      - name: Set up Flutter
++        uses: subosito/flutter-action@v2
++        with:
++          flutter-version: '3.44.4'
++          channel: 'stable'
++          cache: true
++
++      - name: Set up signing
++        env:
++          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
++          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
++          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
++          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
++        run: |
++          echo "$KEYSTORE_BASE64" | base64 -d > android/upload-keystore.jks
++          cat > android/key.properties << EOF
++          storePassword=${STORE_PASSWORD}
++          keyPassword=${KEY_PASSWORD}
++          keyAlias=${KEY_ALIAS}
++          storeFile=upload-keystore.jks
++          EOF
++
++      - name: Install dependencies
++        run: flutter pub get
++
++      - name: Build Play App Bundle
++        run: flutter build appbundle --flavor play --release --obfuscate --split-debug-info=build/debug-info --dart-define=GOOGLE_PLAY=true
++
++      - name: Rename App Bundle
++        run: |
++          VER="${{ needs.bump.outputs.new_version }}"
++          mkdir -p release_aab
++          cp build/app/outputs/bundle/playRelease/app-play-release.aab \
++             release_aab/AlNada-v${VER}-googleplay.aab
++          ls -la release_aab
++
++      - name: Upload App Bundle
++        uses: actions/upload-artifact@v6
++        with:
++          name: google-play-aab
++          path: release_aab/
+diff --git a/android/app/build.gradle.kts b/android/app/build.gradle.kts
+index 91e8e09..d98e341 100644
+--- a/android/app/build.gradle.kts
++++ b/android/app/build.gradle.kts
+@@ -88,10 +88,9 @@ android {
+                 getDefaultProguardFile("proguard-android-optimize.txt"),
+                 "proguard-rules.pro"
+             )
+-            signingConfig = if (hasReleaseSigning)
+-                signingConfigs.getByName("release")
+-            else
+-                signingConfigs.getByName("debug")
++            // Never the debug config: the guard below refuses to build a
++            // release without the upload key.
++            signingConfig = signingConfigs.getByName("release")
+         }
+     }
+ 
+@@ -109,6 +108,25 @@ android {
+     }
+ }
+ 
++// A release build without the upload key used to fall back to the debug signing
++// config. Google Play rejects a debug-signed bundle only at upload time, after
++// the build has been archived and handed over. Fail here instead, before
++// anything is produced.
++gradle.taskGraph.whenReady {
++    val buildingRelease = allTasks.any {
++        (it.name.startsWith("assemble") || it.name.startsWith("bundle")) &&
++            it.name.contains("Release")
++    }
++    if (buildingRelease && !hasReleaseSigning) {
++        throw org.gradle.api.GradleException(
++            "Release signing is not configured: android/key.properties is missing or " +
++                "incomplete, or the keystore it points at does not exist. A release " +
++                "build would be debug-signed and rejected by Google Play. Set storeFile, " +
++                "storePassword, keyAlias and keyPassword in android/key.properties."
++        )
++    }
++}
++
+ tasks.matching { it.name.contains("compile", ignoreCase = true) }.configureEach {
+     doFirst {
+         val flutterCaches = File(System.getProperty("user.home"), ".gradle/caches/modules-2/files-2.1/io.flutter")
+diff --git a/android/app/src/main/kotlin/com/quran/aya/AdhanBroadcastReceiver.kt b/android/app/src/main/kotlin/com/quran/aya/AdhanBroadcastReceiver.kt
+index 0ee36ed..f1d9c6a 100644
+--- a/android/app/src/main/kotlin/com/quran/aya/AdhanBroadcastReceiver.kt
++++ b/android/app/src/main/kotlin/com/quran/aya/AdhanBroadcastReceiver.kt
+@@ -27,6 +27,10 @@ import android.util.Log
+ 
+ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
+ 
++    /// The alarm this receiver instance is handling. The accelerometer callback
++    /// has no access to the intent, and more than one adhan can be live.
++    private var currentAlarmId: Int = 0
++
+     @SuppressLint("MissingPermission")
+     override fun onReceive(context: Context, intent: Intent) {
+         val alarmId = intent.getIntExtra("ALARM_ID", 0)
+@@ -101,22 +105,8 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
+             notifManager.createNotificationChannel(channel)
+         }
+ 
+-        // ── Missed Prayer Check (If delayed by >5 minutes in deep sleep) ─────
+         val now = System.currentTimeMillis()
+-        if (scheduledTimestamp > 0 && now - scheduledTimestamp > 5 * 60 * 1000) {
+-            val iconRes = context.resources.getIdentifier("ic_notification", "drawable", context.packageName)
+-            val missedTitle = if (isAr) "⚠️ فاتك وقت صلاة $prayerName" else "⚠️ Missed $prayerName prayer time"
+-            val missedText = if (isAr) "تأخر التنبيه بسبب وضع توفير الطاقة" else "Alert delayed due to battery saver"
+-            val missedNotif = NotificationCompat.Builder(context, channelId)
+-                .setSmallIcon(if (iconRes != 0) iconRes else android.R.drawable.ic_popup_reminder)
+-                .setContentTitle(missedTitle)
+-                .setContentText(missedText)
+-                .setPriority(NotificationCompat.PRIORITY_HIGH)
+-                .setAutoCancel(true)
+-                .build()
+-            notifManager.notify(alarmId + 8000, missedNotif)
+-            return
+-        }
++        val deferCount = intent.getIntExtra("ADHAN_DEFER_COUNT", 0)
+ 
+         // ── Never ring while the phone is in a call ──────────────────────────
+         // AudioManager.mode is the in-call signal that needs no permission on
+@@ -131,7 +121,6 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
+             audioMode == AudioManager.MODE_RINGTONE
+ 
+         if (inCall) {
+-            val deferCount = intent.getIntExtra("ADHAN_DEFER_COUNT", 0)
+             val heldIcon = context.resources.getIdentifier(
+                 "ic_notification", "drawable", context.packageName
+             )
+@@ -200,6 +189,32 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
+             return
+         }
+ 
++        // ── Post-call path ───────────────────────────────────────────────────
++        // An adhan that was held for a call only plays when the prayer time was
++        // less than 7 minutes ago. Later than that the user gets the
++        // missed-prayer notification instead of a late adhan. Outside a call
++        // there is no cutoff: a late adhan still plays, it is never swallowed.
++        if (deferCount > 0 && scheduledTimestamp > 0 &&
++            now - scheduledTimestamp > 7 * 60 * 1000
++        ) {
++            val missedIcon = context.resources.getIdentifier(
++                "ic_notification", "drawable", context.packageName
++            )
++            val missedNotif = NotificationCompat.Builder(context, channelId)
++                .setSmallIcon(
++                    if (missedIcon != 0) missedIcon else android.R.drawable.ic_popup_reminder
++                )
++                .setContentTitle(
++                    if (isAr) "فاتتك صلاة $prayerName" else "You missed $prayerName"
++                )
++                .setPriority(NotificationCompat.PRIORITY_HIGH)
++                .setAutoCancel(true)
++                .build()
++            notifManager.notify(alarmId + 8000, missedNotif)
++            return
++        }
++
++        currentAlarmId = alarmId
+         val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+         val wakeLock = powerManager.newWakeLock(
+             PowerManager.PARTIAL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
+@@ -425,10 +440,7 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
+         fun stop() {
+             if (isStopped) return
+             isStopped = true
+-            Companion.activeStop = null
+-            if (Companion.activeAlarmId == alarmId) {
+-                Companion.activeAlarmId = null
+-            }
++            Companion.unregisterStop(alarmId)
+ 
+             try {
+                 sensorManager?.unregisterListener(this)
+@@ -472,7 +484,26 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
+             mediaSession?.isActive = true
+         }
+ 
++        // ── Volume Ramp-Up (20% -> 100% over 5 seconds) ───────────────
++        val rampUpEnabled = prefs.getBoolean("flutter.volume_ramp_up", true)
++
++        // ── Takbeer-only / Beep max duration handling ────────────────────
++        val effectiveMaxDurationMs = when {
++            maxDurationMs > 0 -> maxDurationMs
++            storedPrayerMode == "takbeer_only" -> 15_000
++            storedPrayerMode == "beep" -> 8_000
++            else -> 0
++        }
++        if (effectiveMaxDurationMs > 0) {
++            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
++                stop()
++            }, effectiveMaxDurationMs.toLong())
++        }
++
+         // ── MediaPlayer ─────────────────────────────────────────────
++        // prepareAsync, never prepare: a synchronous prepare inside onReceive
++        // blocks the broadcast thread and is the classic ANR shape on a loaded
++        // device. Playback starts from the prepared callback.
+         try {
+             val mp = MediaPlayer().apply {
+                 setAudioAttributes(
+@@ -486,8 +517,42 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
+                 if (afd != null) {
+                     setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                     afd.close()
+-                    prepare()
+                 }
++                setOnPreparedListener { prepared ->
++                    try {
++                        if (rampUpEnabled) prepared.setVolume(0.2f, 0.2f)
++                        prepared.start()
++                        if (rampUpEnabled) {
++                            val handler = android.os.Handler(android.os.Looper.getMainLooper())
++                            val steps = 8
++                            val interval = 5000L / steps
++                            for (i in 1..steps) {
++                                handler.postDelayed({
++                                    try {
++                                        if (prepared.isPlaying) {
++                                            val vol = 0.2f + (0.8f * i / steps)
++                                            prepared.setVolume(vol, vol)
++                                        }
++                                    } catch (e: Exception) {
++                                        Log.e(
++                                            "AdhanBroadcastReceiver",
++                                            "Volume ramp step failed: ${e.message}"
++                                        )
++                                    }
++                                }, interval * i)
++                            }
++                        }
++                    } catch (e: Exception) {
++                        Log.e("AdhanBroadcastReceiver", "Error starting adhan: ${e.message}", e)
++                        stop()
++                    }
++                }
++                setOnCompletionListener { stop() }
++                setOnErrorListener { _, _, _ ->
++                    stop()
++                    true
++                }
++                prepareAsync()
+             }
+             player = mp
+         } catch (e: Exception) {
+@@ -496,51 +561,7 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
+             return
+         }
+ 
+-        Companion.activeAlarmId = alarmId
+-        Companion.activeStop = ::stop
+-
+-        player?.setOnCompletionListener {
+-            stop()
+-        }
+-        player?.setOnErrorListener { mp, _, _ ->
+-            stop()
+-            true
+-        }
+-
+-        // ── Volume Ramp-Up (20% -> 100% over 5 seconds) ───────────────
+-        val rampUpEnabled = prefs.getBoolean("flutter.volume_ramp_up", true)
+-        if (rampUpEnabled) {
+-            player?.setVolume(0.2f, 0.2f)
+-            val handler = android.os.Handler(android.os.Looper.getMainLooper())
+-            val steps = 8
+-            val interval = 5000L / steps
+-            for (i in 1..steps) {
+-                handler.postDelayed({
+-                    try {
+-                        val p = player
+-                        if (p != null && p.isPlaying) {
+-                            val vol = 0.2f + (0.8f * i / steps)
+-                            p.setVolume(vol, vol)
+-                        }
+-                    } catch (_: Exception) {}
+-                }, interval * i)
+-            }
+-        }
+-
+-        // ── Takbeer-only / Beep max duration handling ────────────────────
+-        val effectiveMaxDurationMs = when {
+-            maxDurationMs > 0 -> maxDurationMs
+-            storedPrayerMode == "takbeer_only" -> 15_000
+-            storedPrayerMode == "beep" -> 8_000
+-            else -> 0
+-        }
+-        if (effectiveMaxDurationMs > 0) {
+-            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+-                stop()
+-            }, effectiveMaxDurationMs.toLong())
+-        }
+-
+-        player?.start()
++        Companion.registerStop(alarmId, ::stop)
+     }
+ 
+     override fun onSensorChanged(event: SensorEvent?) {
+@@ -554,7 +575,7 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
+             val z = event.values[2]
+             // Require transition from upright/face-up (lastZ >= 0) to face-down (z < -8.5f)
+             if (z < -8.5f && Companion.lastZ >= 0f) {
+-                Companion.activeStop?.invoke()
++                Companion.stopById(currentAlarmId)
+             }
+             Companion.lastZ = z
+         }
+@@ -563,21 +584,41 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
+     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+ 
+     companion object {
+-        var activeStop: (() -> Unit)? = null
+-        var activeAlarmId: Int? = null
++        /// One stop handle per running adhan. A single static slot meant a
++        /// second adhan overwrote the first, and the first then played on with
++        /// nothing able to stop it.
++        private val activeStops = java.util.concurrent.ConcurrentHashMap<Int, () -> Unit>()
++
+         var lastZ: Float = 0f
+         var alarmStartTime: Long = 0L
+ 
+-        fun stop(context: Context? = null) {
+-            val idToCancel = activeAlarmId
+-            activeStop?.invoke()
+-            activeStop = null
+-            activeAlarmId = null
+-            if (idToCancel != null && context != null) {
++        fun registerStop(id: Int, stop: () -> Unit) {
++            activeStops[id] = stop
++        }
++
++        fun unregisterStop(id: Int) {
++            activeStops.remove(id)
++        }
++
++        fun stopById(id: Int) {
++            activeStops[id]?.invoke()
++        }
++
++        /// Every live adhan, for the notification's stop action and the app.
++        fun stopAll() {
++            val stops = activeStops.values.toList()
++            activeStops.clear()
++            for (stop in stops) {
+                 try {
+-                    NotificationManagerCompat.from(context).cancel(idToCancel)
+-                } catch (_: Exception) {}
++                    stop()
++                } catch (e: Exception) {
++                    Log.e("AdhanBroadcastReceiver", "Stop failed: ${e.message}", e)
++                }
+             }
+         }
++
++        fun stop(context: Context? = null) {
++            stopAll()
++        }
+     }
+ }
+diff --git a/android/app/src/main/kotlin/com/quran/aya/BootReceiver.kt b/android/app/src/main/kotlin/com/quran/aya/BootReceiver.kt
+index 4aed850..8a79bad 100644
+--- a/android/app/src/main/kotlin/com/quran/aya/BootReceiver.kt
++++ b/android/app/src/main/kotlin/com/quran/aya/BootReceiver.kt
+@@ -1,11 +1,15 @@
+ package com.quran.aya
+ 
+ import android.app.AlarmManager
++import android.app.NotificationChannel
++import android.app.NotificationManager
+ import android.app.PendingIntent
+ import android.content.BroadcastReceiver
+ import android.content.Context
+ import android.content.Intent
+ import android.os.Build
++import androidx.core.app.NotificationCompat
++import androidx.core.app.NotificationManagerCompat
+ 
+ class BootReceiver : BroadcastReceiver() {
+ 
+@@ -22,11 +26,94 @@ class BootReceiver : BroadcastReceiver() {
+ 
+         if (intent.action !in validActions) return
+ 
++        // A clock or time zone change makes every stored absolute trigger
++        // wrong: the same instant is no longer the same local prayer time.
++        // Recomputing needs the Dart calculator, so drop the stale alarms and
++        // ask for the app to be opened. The app rebuilds the whole schedule
++        // from the offline calculator when it comes to the foreground.
++        if (intent.action == Intent.ACTION_TIME_CHANGED ||
++            intent.action == Intent.ACTION_TIMEZONE_CHANGED
++        ) {
++            cancelStoredAlarms(context)
++            WidgetUtils.updateAllWidgets(context)
++            notifyNeedsReschedule(context)
++            return
++        }
++
+         rescheduleAlarms(context)
+         WidgetUtils.updateAllWidgets(context)
+     }
+ 
+     companion object {
++        /// Drops every alarm this app stored, so nothing rings at a time that
++        /// no longer belongs to the user's local prayer times.
++        fun cancelStoredAlarms(context: Context) {
++            val prefs = context.getSharedPreferences("adhan_alarms_native", Context.MODE_PRIVATE)
++            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
++            val ids = prefs.all.keys
++                .filter { it.endsWith("_trigger") }
++                .mapNotNull { it.removePrefix("alarm_").removeSuffix("_trigger").toIntOrNull() }
++                .distinct()
++            for (id in ids) {
++                for (cls in listOf(
++                    AdhanBroadcastReceiver::class.java,
++                    PreAdhanBroadcastReceiver::class.java
++                )) {
++                    val pendingIntent = PendingIntent.getBroadcast(
++                        context,
++                        id,
++                        Intent(context, cls),
++                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
++                    )
++                    alarmManager.cancel(pendingIntent)
++                }
++            }
++            prefs.edit().clear().apply()
++        }
++
++        fun notifyNeedsReschedule(context: Context) {
++            try {
++                val flutterPrefs =
++                    context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
++                val isAr = flutterPrefs.getString("flutter.lang_code", "ar") != "en"
++                val notifManager = NotificationManagerCompat.from(context)
++                val channelId = "adhan_reschedule_v1"
++                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
++                    notifManager.createNotificationChannel(
++                        NotificationChannel(
++                            channelId,
++                            if (isAr) "مواعيد الأذان" else "Adhan schedule",
++                            NotificationManager.IMPORTANCE_DEFAULT
++                        ).apply {
++                            description = "Asks for the app to be opened after a clock change"
++                            setSound(null, null)
++                            enableVibration(false)
++                            setShowBadge(false)
++                        }
++                    )
++                }
++                val iconRes = context.resources.getIdentifier(
++                    "ic_notification", "drawable", context.packageName
++                )
++                val notif = NotificationCompat.Builder(context, channelId)
++                    .setSmallIcon(if (iconRes != 0) iconRes else android.R.drawable.ic_popup_reminder)
++                    .setContentTitle(
++                        if (isAr) "افتح الندى لتحديث مواعيد الأذان"
++                        else "Open Al Nada to refresh adhan times"
++                    )
++                    .setContentText(
++                        if (isAr) "تغيّر وقت الجهاز أو منطقته الزمنية، والمواعيد تحتاج إعادة حساب."
++                        else "The device clock or time zone changed, so the times need to be rebuilt."
++                    )
++                    .setPriority(NotificationCompat.PRIORITY_DEFAULT)
++                    .setAutoCancel(true)
++                    .build()
++                notifManager.notify(3020, notif)
++            } catch (e: Exception) {
++                android.util.Log.e("BootReceiver", "Reschedule notice failed: ${e.message}", e)
++            }
++        }
++
+         fun rescheduleAlarms(context: Context) {
+             val prefs = context.getSharedPreferences("adhan_alarms_native", Context.MODE_PRIVATE)
+             val allKeys = prefs.all.keys.filter { it.endsWith("_trigger") }
+diff --git a/android/app/src/main/kotlin/com/quran/aya/MainActivity.kt b/android/app/src/main/kotlin/com/quran/aya/MainActivity.kt
+index 09d8976..06d1bac 100644
+--- a/android/app/src/main/kotlin/com/quran/aya/MainActivity.kt
++++ b/android/app/src/main/kotlin/com/quran/aya/MainActivity.kt
+@@ -105,14 +105,15 @@ class MainActivity : FlutterActivity() {
+                     val timestamp = call.argument<Long>("timestamp")
+                     val id = call.argument<Int>("id")
+                     if (timestamp != null && id != null) {
+-                        scheduleExactAlarm(
++                        val exact = scheduleExactAlarm(
+                             timestamp = timestamp,
+                             id = id,
+                             mp3ResName = call.argument<String>("mp3ResName") ?: "",
+                             prayerName = call.argument<String>("prayerName") ?: "Prayer",
+                             enableVibration = call.argument<Boolean>("enableVibration") ?: true,
+                         )
+-                        result.success(true)
++                        // false means Android only accepted an inexact alarm
++                        result.success(exact)
+                     } else {
+                         result.error("INVALID_ARGS", "Missing timestamp or id", null)
+                     }
+@@ -124,14 +125,14 @@ class MainActivity : FlutterActivity() {
+                     val minutesBefore = call.argument<Int>("minutesBefore") ?: 10
+                     val alertMode = call.argument<String>("alertMode") ?: "vibrate"
+                     if (timestamp != null && id != null) {
+-                        schedulePreAdhanAlarm(
++                        val exact = schedulePreAdhanAlarm(
+                             timestamp = timestamp,
+                             id = id,
+                             prayerName = prayerName,
+                             minutesBefore = minutesBefore,
+                             alertMode = alertMode,
+                         )
+-                        result.success(true)
++                        result.success(exact)
+                     } else {
+                         result.error("INVALID_ARGS", "Missing timestamp or id", null)
+                     }
+@@ -270,9 +271,32 @@ class MainActivity : FlutterActivity() {
+                     startActivityForResult(intent, PICK_FILE_REQUEST)
+                 }
+                 "stopAdhan" -> {
+-                    AdhanBroadcastReceiver.activeStop?.invoke()
++                    AdhanBroadcastReceiver.stopAll()
+                     result.success(true)
+                 }
++                "getAlarmManagerState" -> {
++                    // What Android itself holds for this app. The app's own
++                    // preferences say what it meant to schedule; only this says
++                    // whether the alarm survived.
++                    val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
++                    val next = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
++                        alarmManager.nextAlarmClock
++                    } else {
++                        null
++                    }
++                    result.success(
++                        mapOf(
++                            "nextAlarmClock" to (next?.triggerTime ?: 0L),
++                            "nextAlarmClockPackage" to (next?.showIntent?.creatorPackage ?: ""),
++                            "canScheduleExact" to
++                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
++                                    alarmManager.canScheduleExactAlarms()
++                                } else {
++                                    true
++                                },
++                        )
++                    )
++                }
+                 "getTimeZoneName" -> {
+                     result.success(java.util.TimeZone.getDefault().id)
+                 }
+@@ -324,13 +348,16 @@ class MainActivity : FlutterActivity() {
+         }
+     }
+ 
++    /// Returns true when the alarm is an exact alarm clock, false when Android
++    /// only accepted the inexact fallback. The Dart side shows the "adhan may be
++    /// late" warning from this, instead of assuming every schedule succeeded.
+     private fun scheduleExactAlarm(
+         timestamp: Long,
+         id: Int,
+         mp3ResName: String,
+         prayerName: String,
+         enableVibration: Boolean,
+-    ) {
++    ): Boolean {
+         val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+         val intent = Intent(this, AdhanBroadcastReceiver::class.java).apply {
+             putExtra("ALARM_ID", id)
+@@ -355,23 +382,29 @@ class MainActivity : FlutterActivity() {
+             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+         )
+ 
+-        try {
++        return try {
+             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                 val clockInfo = AlarmManager.AlarmClockInfo(timestamp, showIntent)
+                 alarmManager.setAlarmClock(clockInfo, pendingIntent)
+             } else {
+                 alarmManager.setExact(AlarmManager.RTC_WAKEUP, timestamp, pendingIntent)
+             }
++            true
+         } catch (e: SecurityException) {
+             // Exact alarms are denied ("Alarms & reminders" off). Fall back to an
+             // inexact alarm instead of leaving the adhan unscheduled.
+-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+-                alarmManager.setAndAllowWhileIdle(
+-                    AlarmManager.RTC_WAKEUP, timestamp, pendingIntent
+-                )
+-            } else {
+-                alarmManager.set(AlarmManager.RTC_WAKEUP, timestamp, pendingIntent)
++            try {
++                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
++                    alarmManager.setAndAllowWhileIdle(
++                        AlarmManager.RTC_WAKEUP, timestamp, pendingIntent
++                    )
++                } else {
++                    alarmManager.set(AlarmManager.RTC_WAKEUP, timestamp, pendingIntent)
++                }
++            } catch (inner: Exception) {
++                android.util.Log.e("MainActivity", "Adhan alarm $id not armed: ${inner.message}", inner)
+             }
++            false
+         }
+     }
+ 
+@@ -381,7 +414,7 @@ class MainActivity : FlutterActivity() {
+         prayerName: String,
+         minutesBefore: Int,
+         alertMode: String,
+-    ) {
++    ): Boolean {
+         val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+         val intent = Intent(this, PreAdhanBroadcastReceiver::class.java).apply {
+             putExtra("ALARM_ID", id)
+@@ -397,7 +430,7 @@ class MainActivity : FlutterActivity() {
+ 
+         saveAlarmInfo(id, timestamp, "", prayerName, alertMode != "silent", isPreAdhan = true, minutesBefore = minutesBefore, alertMode = alertMode)
+ 
+-        try {
++        return try {
+             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                 alarmManager.setExactAndAllowWhileIdle(
+                     AlarmManager.RTC_WAKEUP, timestamp, pendingIntent
+@@ -405,12 +438,18 @@ class MainActivity : FlutterActivity() {
+             } else {
+                 alarmManager.setExact(AlarmManager.RTC_WAKEUP, timestamp, pendingIntent)
+             }
+-        } catch (_: SecurityException) {
+-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+-                alarmManager.setAndAllowWhileIdle(
+-                    AlarmManager.RTC_WAKEUP, timestamp, pendingIntent
+-                )
++            true
++        } catch (e: SecurityException) {
++            try {
++                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
++                    alarmManager.setAndAllowWhileIdle(
++                        AlarmManager.RTC_WAKEUP, timestamp, pendingIntent
++                    )
++                }
++            } catch (inner: Exception) {
++                android.util.Log.e("MainActivity", "Pre-adhan alarm $id not armed: ${inner.message}", inner)
+             }
++            false
+         }
+     }
+ 
+diff --git a/android/app/src/main/kotlin/com/quran/aya/WidgetUtils.kt b/android/app/src/main/kotlin/com/quran/aya/WidgetUtils.kt
+index c9e863a..d28313a 100644
+--- a/android/app/src/main/kotlin/com/quran/aya/WidgetUtils.kt
++++ b/android/app/src/main/kotlin/com/quran/aya/WidgetUtils.kt
+@@ -287,14 +287,12 @@ object WidgetUtils {
+             }
+         }
+ 
+-        // ── Tier 3: Native Offline Solar Astronomical Engine (Runs Forever Without App Open) ──
+-        try {
+-            val astroResult = calculateAstronomicalUpcomingPrayer(context, prefs, isArabic, nowMs)
+-            if (astroResult != null && astroResult.epochMs > nowMs) {
+-                scheduleNextPrayerWidgetAlarm(context, astroResult.epochMs)
+-                return astroResult
+-            }
+-        } catch (_: Throwable) {}
++        // Tier 3 used to be a second, hand-written solar calculator in this
++        // file. It disagreed with the Dart one: a hardcoded +1 minute on Dhuhr
++        // and "Auto" hardwired to the Egyptian method, so the widget could show
++        // a time the app never showed. The widget now reads the 30-day schedule
++        // the app writes (Tier 1), with the single-day epochs (Tier 2) as the
++        // fallback. No prayer times are computed here.
+ 
+         // ── Tier 4: Graceful Absolute Fallback ──
+         val fallbackName = getSafeString(prefs, "widget_next_prayer_name", if (isArabic) "الفجر" else "Fajr")
+@@ -471,205 +469,6 @@ object WidgetUtils {
+             views.setOnClickPendingIntent(viewId, pendingIntent)
+         } catch (_: Throwable) {}
+     }
+-
+-    // ── Native Astronomical Prayer Calculation Engine ───────────────────────
+-
+-    private fun calculateAstronomicalUpcomingPrayer(
+-        context: Context,
+-        prefs: SharedPreferences,
+-        isArabic: Boolean,
+-        nowMs: Long
+-    ): UpcomingPrayerInfo? {
+-        var lat = getSafeDouble(prefs, "widget_user_latitude", 0.0)
+-        var lng = getSafeDouble(prefs, "widget_user_longitude", 0.0)
+-        if (lat == 0.0 && lng == 0.0) {
+-            val rawLoc = getSafeString(prefs, "user_location", "")
+-            if (rawLoc.isNotEmpty()) {
+-                try {
+-                    val obj = JSONObject(rawLoc)
+-                    lat = obj.optDouble("latitude", 30.0444)
+-                    lng = obj.optDouble("longitude", 31.2357)
+-                } catch (_: Throwable) {
+-                    lat = 30.0444
+-                    lng = 31.2357
+-                }
+-            } else {
+-                lat = 30.0444
+-                lng = 31.2357
+-            }
+-        }
+-
+-        val rawMethod = getSafeInt(prefs, "widget_calc_method", 0)
+-        val method = if (rawMethod == 0) 5 else rawMethod
+-        val madhab = getSafeInt(prefs, "widget_asr_method", 0)
+-        val use24h = getSafeBoolean(prefs, "widget_time_format_24h", false)
+-        val customFajr = getSafeDouble(prefs, "widget_custom_fajr_angle", 18.0)
+-        val customIsha = getSafeDouble(prefs, "widget_custom_isha_angle", 17.0)
+-
+-        val cal = Calendar.getInstance()
+-        val todayPrayers = computeSolarPrayersForDay(
+-            cal, lat, lng, method, madhab, use24h, isArabic, customFajr, customIsha, prefs
+-        )
+-
+-        // Check if any prayer today is upcoming
+-        for (item in todayPrayers.values) {
+-            if (item.epochMs > nowMs) {
+-                val allTimes = todayPrayers.mapValues { it.value.formattedTime }
+-                return item.copy(allPrayersToday = allTimes, isTomorrow = false)
+-            }
+-        }
+-
+-        // All today passed, compute tomorrow
+-        cal.add(Calendar.DAY_OF_YEAR, 1)
+-        val tomorrowPrayers = computeSolarPrayersForDay(
+-            cal, lat, lng, method, madhab, use24h, isArabic, customFajr, customIsha, prefs
+-        )
+-        val tomorrowFajr = tomorrowPrayers["fajr"]
+-        if (tomorrowFajr != null) {
+-            val allTimes = tomorrowPrayers.mapValues { it.value.formattedTime }
+-            return tomorrowFajr.copy(allPrayersToday = allTimes, isTomorrow = true)
+-        }
+-
+-        return null
+-    }
+-
+-    private fun computeSolarPrayersForDay(
+-        cal: Calendar,
+-        lat: Double,
+-        lng: Double,
+-        method: Int,
+-        madhab: Int,
+-        use24h: Boolean,
+-        isArabic: Boolean,
+-        customFajr: Double = 18.0,
+-        customIsha: Double = 17.0,
+-        prefs: SharedPreferences? = null
+-    ): Map<String, UpcomingPrayerInfo> {
+-        val y = cal.get(Calendar.YEAR)
+-        val m = cal.get(Calendar.MONTH) + 1
+-        val d = cal.get(Calendar.DAY_OF_MONTH)
+-
+-        val tzOffsetHours = cal.timeZone.getOffset(cal.timeInMillis) / 3600000.0
+-
+-        // Julian Day
+-        var jy = y
+-        var jm = m
+-        if (jm <= 2) {
+-            jy -= 1
+-            jm += 12
+-        }
+-        val ja = floor(jy / 100.0)
+-        val jb = 2 - ja + floor(ja / 4.0)
+-        val jd = floor(365.25 * (jy + 4716)) + floor(30.6001 * (jm + 1)) + d + jb - 1524.5
+-
+-        val dJ2000 = jd - 2451545.0
+-        val M = Math.toRadians((357.529 + 0.98560028 * dJ2000) % 360)
+-        val L0 = (280.459 + 0.98564736 * dJ2000) % 360
+-        val lambda = Math.toRadians((L0 + 1.915 * sin(M) + 0.020 * sin(2 * M)) % 360)
+-        val eps = Math.toRadians(23.439 - 0.00000036 * dJ2000)
+-
+-        val alpha = Math.toDegrees(atan2(cos(eps) * sin(lambda), cos(lambda))) % 360
+-        val delta = asin(sin(eps) * sin(lambda))
+-
+-        var eot = (L0 - alpha) / 15.0
+-        while (eot > 12) eot -= 24
+-        while (eot < -12) eot += 24
+-
+-        val dhuhrHours = 12.0 + tzOffsetHours - (lng / 15.0) - eot
+-
+-        val latRad = Math.toRadians(lat)
+-
+-        fun hourAngle(angle: Double): Double {
+-            val cosH = (sin(Math.toRadians(-angle)) - sin(latRad) * sin(delta)) / (cos(latRad) * cos(delta))
+-            if (cosH > 1.0 || cosH < -1.0) return 0.0
+-            return Math.toDegrees(acos(cosH)) / 15.0
+-        }
+-
+-        // Method angles
+-        val (fajrAngle, ishaAngle, ishaFixedMinutes) = when (method) {
+-            -1 -> Triple(customFajr, customIsha, 0) // Custom angles
+-            1 -> Triple(18.0, 18.0, 0) // Karachi
+-            2 -> Triple(15.0, 15.0, 0) // North America (ISNA)
+-            3 -> Triple(18.0, 17.0, 0) // MWL
+-            4 -> Triple(18.5, 0.0, 90) // Umm Al-Qura (90 min)
+-            5, 6 -> Triple(19.5, 17.5, 0) // Egyptian / Iraq Sunni Endowment
+-            7 -> Triple(17.7, 14.0, 0) // Tehran
+-            8, 16 -> Triple(18.2, 18.2, 0) // Gulf / Dubai / UAE
+-            9 -> Triple(18.0, 17.5, 0) // Kuwait
+-            10 -> Triple(18.0, 0.0, 90) // Qatar
+-            11 -> Triple(20.0, 18.0, 0) // Singapore
+-            12 -> Triple(12.0, 12.0, 0) // France (UOIF)
+-            13 -> Triple(18.0, 17.0, 0) // Turkey (Diyanet)
+-            14 -> Triple(16.0, 15.0, 0) // Russia (SAMR)
+-            else -> Triple(18.0, 17.0, 0)
+-        }
+-
+-        val fajrHours = dhuhrHours - hourAngle(fajrAngle)
+-        val sunsetHours = dhuhrHours + hourAngle(0.833)
+-        val maghribHours = sunsetHours
+-
+-        val ishaHours = if (ishaFixedMinutes > 0) {
+-            maghribHours + (ishaFixedMinutes / 60.0)
+-        } else {
+-            dhuhrHours + hourAngle(ishaAngle)
+-        }
+-
+-        // Asr (Shafi n=1, Hanafi n=2)
+-        val n = if (madhab == 1) 2.0 else 1.0
+-        val asrAlt = atan(1.0 / (n + tan(abs(latRad - delta))))
+-        val cosAsr = (sin(asrAlt) - sin(latRad) * sin(delta)) / (cos(latRad) * cos(delta))
+-        val asrHA = if (cosAsr in -1.0..1.0) Math.toDegrees(acos(cosAsr)) / 15.0 else 0.0
+-        val asrHours = dhuhrHours + asrHA
+-
+-        fun toEpoch(hoursFraction: Double): Long {
+-            var h = hoursFraction
+-            while (h < 0) h += 24
+-            while (h >= 24) h -= 24
+-            val ih = h.toInt()
+-            val remMin = (h - ih) * 60
+-            val im = round(remMin).toInt()
+-            val c = Calendar.getInstance(cal.timeZone).apply {
+-                timeInMillis = cal.timeInMillis
+-                set(Calendar.HOUR_OF_DAY, ih)
+-                set(Calendar.MINUTE, im)
+-                set(Calendar.SECOND, 0)
+-                set(Calendar.MILLISECOND, 0)
+-            }
+-            return c.timeInMillis
+-        }
+-
+-        fun formatTime(epoch: Long): String {
+-            val c = Calendar.getInstance(cal.timeZone).apply { timeInMillis = epoch }
+-            val hour = c.get(Calendar.HOUR_OF_DAY)
+-            val minute = c.get(Calendar.MINUTE).toString().padStart(2, '0')
+-            if (use24h) {
+-                return "${hour.toString().padStart(2, '0')}:$minute"
+-            }
+-            val isPm = hour >= 12
+-            val displayHour = if (hour % 12 == 0) 12 else hour % 12
+-            val suffix = if (isPm) (if (isArabic) "م" else "PM") else (if (isArabic) "ص" else "AM")
+-            return "$displayHour:$minute $suffix"
+-        }
+-
+-        val methodDhuhrAdj = if (method in setOf(3, 5, 6)) 1L else 0L
+-        val fajrOffset = prefs?.let { getSafeInt(it, "fajr_offset", 0) } ?: 0
+-        val dhuhrOffset = prefs?.let { getSafeInt(it, "dhuhr_offset", 0) } ?: 0
+-        val asrOffset = prefs?.let { getSafeInt(it, "asr_offset", 0) } ?: 0
+-        val maghribOffset = prefs?.let { getSafeInt(it, "maghrib_offset", 0) } ?: 0
+-        val ishaOffset = prefs?.let { getSafeInt(it, "isha_offset", 0) } ?: 0
+-
+-        val fEpoch = toEpoch(fajrHours) + fajrOffset * 60_000L
+-        val dEpoch = toEpoch(dhuhrHours) + (methodDhuhrAdj + dhuhrOffset) * 60_000L
+-        val aEpoch = toEpoch(asrHours) + asrOffset * 60_000L
+-        val mEpoch = toEpoch(maghribHours) + maghribOffset * 60_000L
+-        val iEpoch = toEpoch(ishaHours) + ishaOffset * 60_000L
+-
+-        return mapOf(
+-            "fajr" to UpcomingPrayerInfo(if (isArabic) "الفجر" else "Fajr", fEpoch, formatTime(fEpoch), "fajr"),
+-            "dhuhr" to UpcomingPrayerInfo(if (isArabic) "الظهر" else "Dhuhr", dEpoch, formatTime(dEpoch), "dhuhr"),
+-            "asr" to UpcomingPrayerInfo(if (isArabic) "العصر" else "Asr", aEpoch, formatTime(aEpoch), "asr"),
+-            "maghrib" to UpcomingPrayerInfo(if (isArabic) "المغرب" else "Maghrib", mEpoch, formatTime(mEpoch), "maghrib"),
+-            "isha" to UpcomingPrayerInfo(if (isArabic) "العشاء" else "Isha", iEpoch, formatTime(iEpoch), "isha")
+-        )
+-    }
++    // The prayer-time maths lives in Dart (lib/services/offline_prayer_service.dart).
++    // One engine, one answer: the app and the widget cannot drift apart.
+ }
+diff --git a/assets/LICENSE b/assets/LICENSE
+new file mode 100644
+index 0000000..7802667
+--- /dev/null
++++ b/assets/LICENSE
+@@ -0,0 +1,21 @@
++MIT License
++
++Copyright (c) 2026 Cancellls
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/lib/core/adhan_native_controller.dart b/lib/core/adhan_native_controller.dart
+index 12c45eb..1e24960 100644
+--- a/lib/core/adhan_native_controller.dart
++++ b/lib/core/adhan_native_controller.dart
+@@ -7,6 +7,9 @@ class AdhanNativeController {
+ 
+   final MethodChannel _channel = const MethodChannel('com.adhan.app/alarm');
+ 
++  /// Returns true only when the alarm is armed as an exact alarm. False means
++  /// Android armed it with the inexact fallback, or nothing was armed at all,
++  /// so the caller can tell the user the adhan may be late.
+   Future<bool> schedulePrayerAlarm({
+     required int id,
+     required DateTime time,
+@@ -15,20 +18,24 @@ class AdhanNativeController {
+     bool enableVibration = true,
+   }) async {
+     try {
+-      await _channel.invokeMethod('scheduleExactAlarm', {
+-        'id': id,
+-        'timestamp': time.millisecondsSinceEpoch,
+-        'mp3ResName': mp3ResName,
+-        'prayerName': prayerName,
+-        'enableVibration': enableVibration,
+-      });
+-      return true;
++      final bool? exact = await _channel.invokeMethod<bool>(
++        'scheduleExactAlarm',
++        {
++          'id': id,
++          'timestamp': time.millisecondsSinceEpoch,
++          'mp3ResName': mp3ResName,
++          'prayerName': prayerName,
++          'enableVibration': enableVibration,
++        },
++      );
++      return exact ?? false;
+     } on PlatformException catch (e) {
+       debugPrint("Failed to schedule native alarm: '${e.message}'.");
+       return false;
+     }
+   }
+ 
++  /// Same contract as [schedulePrayerAlarm]: true means exact.
+   Future<bool> schedulePreAdhanAlarm({
+     required int id,
+     required DateTime time,
+@@ -37,14 +44,17 @@ class AdhanNativeController {
+     String alertMode = 'vibrate',
+   }) async {
+     try {
+-      await _channel.invokeMethod('schedulePreAdhanAlarm', {
+-        'id': id,
+-        'timestamp': time.millisecondsSinceEpoch,
+-        'prayerName': prayerName,
+-        'minutesBefore': minutesBefore,
+-        'alertMode': alertMode,
+-      });
+-      return true;
++      final bool? exact = await _channel.invokeMethod<bool>(
++        'schedulePreAdhanAlarm',
++        {
++          'id': id,
++          'timestamp': time.millisecondsSinceEpoch,
++          'prayerName': prayerName,
++          'minutesBefore': minutesBefore,
++          'alertMode': alertMode,
++        },
++      );
++      return exact ?? false;
+     } on PlatformException catch (e) {
+       debugPrint("Failed to schedule pre-adhan native alarm: '${e.message}'.");
+       return false;
+@@ -83,6 +93,21 @@ class AdhanNativeController {
+     return [];
+   }
+ 
++  /// What Android itself reports about this app's alarms. [nextAlarmClock] is
++  /// 0 when the system holds no alarm clock for the app, which is how a
++  /// dropped schedule shows up.
++  Future<Map<String, dynamic>> getAlarmManagerState() async {
++    try {
++      final res = await _channel.invokeMapMethod<String, dynamic>(
++        'getAlarmManagerState',
++      );
++      if (res != null) return res;
++    } on PlatformException catch (e) {
++      debugPrint("Failed to read AlarmManager state: '${e.message}'.");
++    }
++    return <String, dynamic>{};
++  }
++
+   Future<bool> requestOemAutostart() async {
+     try {
+       await _channel.invokeMethod('openOemAutoStartSettings');
+diff --git a/lib/main.dart b/lib/main.dart
+index 6300d1a..0e6aa04 100644
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -1,5 +1,7 @@
+ import 'dart:io';
++import 'package:flutter/foundation.dart';
+ import 'package:flutter/material.dart';
++import 'package:flutter/services.dart';
+ import 'package:path_provider/path_provider.dart';
+ import 'package:dorar_hadith_flutter/dorar_hadith_flutter.dart';
+ import 'package:flutter_localizations/flutter_localizations.dart';
+@@ -14,6 +16,17 @@ import 'screens/splash_screen.dart';
+ 
+ void main() async {
+   WidgetsFlutterBinding.ensureInitialized();
++
++  // The upstream project's MIT notice travels with the app here, on the
++  // licences page, instead of as a visible credit on the About screen.
++  LicenseRegistry.addLicense(() async* {
++    final license = await rootBundle.loadString('assets/LICENSE');
++    yield LicenseEntryWithLineBreaks(<String>[
++      'aya_app',
++      'Aya (upstream project, MIT)',
++    ], license);
++  });
++
+   final supportDir = await getApplicationSupportDirectory();
+   final dbDir = Directory('${supportDir.path}/dorar_databases');
+   if (!dbDir.existsSync()) {
+@@ -97,11 +110,22 @@ class _AyaAppState extends State<AyaApp> {
+             GlobalCupertinoLocalizations.delegate,
+           ],
+           builder: (context, child) {
+-            return Directionality(
+-              textDirection: TranslationService.isArabic
+-                  ? TextDirection.rtl
+-                  : TextDirection.ltr,
+-              child: child ?? const SizedBox.shrink(),
++            // One clamp for the whole app: the layouts are built for the
++            // system font size, not for the 2.0x some devices offer.
++            final media = MediaQuery.of(context);
++            return MediaQuery(
++              data: media.copyWith(
++                textScaler: media.textScaler.clamp(
++                  minScaleFactor: 0.85,
++                  maxScaleFactor: 1.5,
++                ),
++              ),
++              child: Directionality(
++                textDirection: TranslationService.isArabic
++                    ? TextDirection.rtl
++                    : TextDirection.ltr,
++                child: child ?? const SizedBox.shrink(),
++              ),
+             );
+           },
+           home: SplashScreen(
+diff --git a/lib/screens/about_screen.dart b/lib/screens/about_screen.dart
+index 584b4eb..b438710 100644
+--- a/lib/screens/about_screen.dart
++++ b/lib/screens/about_screen.dart
+@@ -152,19 +152,6 @@ class AboutScreen extends StatelessWidget {
+                 fontSize: 13,
+               ),
+             ),
+-            const SizedBox(height: 6),
+-            // MIT requires the copyright notice to travel with the app, so it
+-            // stays even though the repository link is gone.
+-            Text(
+-              isArabic
+-                  ? "مبني على مشروع Aya مفتوح المصدر، رخصة MIT © ٢٠٢٦ Cancellls"
+-                  : "Built on the open-source Aya project, MIT License © 2026 Cancellls",
+-              textAlign: TextAlign.center,
+-              style: TextStyle(
+-                color: Aya.textSecondary,
+-                fontSize: 12,
+-              ),
+-            ),
+             const SizedBox(height: 8),
+             Text(
+               "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+diff --git a/lib/screens/azkar_screen.dart b/lib/screens/azkar_screen.dart
+index 2c1cb58..fe98e81 100644
+--- a/lib/screens/azkar_screen.dart
++++ b/lib/screens/azkar_screen.dart
+@@ -171,6 +171,15 @@ class _AzkarScreenState extends State<AzkarScreen>
+     widget.storage.setString(_readNamesKey, jsonEncode(_readNames.toList()));
+   }
+ 
++  /// Same affordance as the azkar tabs: one tap puts the counter back to zero.
++  void _resetReadNames() {
++    setState(() {
++      _readNames.clear();
++    });
++    _saveReadNames();
++    HapticFeedback.mediumImpact();
++  }
++
+   void _toggleNameRead(int number) {
+     setState(() {
+       if (!_readNames.remove(number)) {
+@@ -766,7 +775,8 @@ class _AzkarScreenState extends State<AzkarScreen>
+                 _azkarTab(
+                   index: 6,
+                   label: TranslationService.isArabic ? "أسماء الله" : "Allah's Names",
+-                  badge: '99',
++                  badge:
++                      '${_readNames.length}/${NamesOfAllahData.names.length}',
+                 ),
+                 _azkarTab(
+                   index: 7,
+@@ -830,7 +840,7 @@ class _AzkarScreenState extends State<AzkarScreen>
+                 _buildSalahTab(theme),
+                 _buildAzkarList(AzkarData.daily, theme),
+                 _buildAzkarList(AzkarData.sleepWaking, theme),
+-                _buildNamesOfAllahGrid(theme),
++                _buildNamesTab(theme),
+                 _buildAzkarList(AzkarData.forgivenessTawbah, theme),
+                 _buildAzkarList(AzkarData.calamityDistress, theme),
+                 _buildAzkarList(AzkarData.protectionRuqyah, theme),
+@@ -1242,6 +1252,35 @@ class _AzkarScreenState extends State<AzkarScreen>
+     );
+   }
+ 
++  Widget _buildNamesTab(ThemeData theme) {
++    return Column(
++      children: [
++        // Tab Actions (Reset button), matching the azkar tabs.
++        Padding(
++          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
++          child: Row(
++            mainAxisAlignment: MainAxisAlignment.end,
++            children: [
++              TextButton.icon(
++                onPressed: _resetReadNames,
++                icon: const Icon(Icons.restore, size: 16, color: Aya.gold),
++                label: Text(
++                  TranslationService.t('reset_counts'),
++                  style: const TextStyle(
++                    color: Aya.gold,
++                    fontSize: 12,
++                    fontWeight: FontWeight.bold,
++                  ),
++                ),
++              ),
++            ],
++          ),
++        ),
++        Expanded(child: _buildNamesOfAllahGrid(theme)),
++      ],
++    );
++  }
++
+   Widget _buildNamesOfAllahGrid(ThemeData theme) {
+     final list = NamesOfAllahData.names;
+     return GridView.builder(
+diff --git a/lib/screens/main_scaffold.dart b/lib/screens/main_scaffold.dart
+index 2e868ef..97c4d7d 100644
+--- a/lib/screens/main_scaffold.dart
++++ b/lib/screens/main_scaffold.dart
+@@ -6,6 +6,7 @@ import '../services/storage_service.dart';
+ import '../services/translation_service.dart';
+ import '../services/notification_service.dart';
+ import '../services/api_service.dart';
++import '../services/offline_prayer_service.dart';
+ import '../services/audio_manager.dart';
+ import '../models/prayer_models.dart';
+ import '../widgets/audio_player_overlay.dart';
+@@ -148,6 +149,14 @@ class _MainScaffoldState extends State<MainScaffold>
+     if (state == AppLifecycleState.resumed) {
+       _checkAlarmPermissionChange();
+       _loadLastBookmark();
++      // A time zone change, a DST switch or an alarm the system dropped is
++      // repaired the next time the app comes to the foreground. Ten minutes
++      // keeps a quick app switch from rebuilding the whole schedule.
++      final last = _lastReschedule;
++      if (last == null || DateTime.now().difference(last).inMinutes >= 10) {
++        _lastReschedule = DateTime.now();
++        unawaited(_rescheduleAllAlarms());
++      }
+     }
+   }
+ 
+@@ -162,20 +171,35 @@ class _MainScaffoldState extends State<MainScaffold>
+     }
+   }
+ 
++  DateTime? _lastReschedule;
++
++  /// Rebuilds the adhan schedule from the offline calculator, so it works with
++  /// no network. BootReceiver drops the stale alarms on a time zone or clock
++  /// change and asks the user to open the app; this is the other half of that.
+   Future<void> _rescheduleAllAlarms() async {
+     try {
+       final loc = widget.storage.getLocation();
+       final method = widget.storage.getInt('calc_method', defaultValue: 0);
+       final school = widget.storage.getInt('asr_method', defaultValue: 0);
+ 
+-      final PrayerTimeData data = await ApiService.fetchPrayerTimes(
++      final PrayerTimeData data = await OfflinePrayerService.getPrayerTimes(
+         latitude: loc['latitude'] ?? 30.0444,
+         longitude: loc['longitude'] ?? 31.2357,
+         method: method,
+         school: school,
++        customFajr: widget.storage.getDouble(
++          'custom_fajr_angle',
++          defaultValue: 18.0,
++        ),
++        customIsha: widget.storage.getDouble(
++          'custom_isha_angle',
++          defaultValue: 17.0,
++        ),
+       );
+       await NotificationService().schedulePrayerAlarms(data, widget.storage);
+-    } catch (_) {}
++    } catch (e) {
++      debugPrint('main_scaffold: adhan reschedule failed: $e');
++    }
+   }
+ 
+   Future<void> _loadLastBookmark() async {
+diff --git a/lib/screens/settings/settings_about.dart b/lib/screens/settings/settings_about.dart
+index 4398483..b8fa74d 100644
+--- a/lib/screens/settings/settings_about.dart
++++ b/lib/screens/settings/settings_about.dart
+@@ -32,7 +32,7 @@ extension SettingsAboutSection on _SettingsScreenState {
+                   style: const TextStyle(fontWeight: FontWeight.bold),
+                 ),
+                 subtitle: Text(
+-                  isAr ? "معلومات الإصدار وتفاصيل الحقوق والتطوير" : "App version, licenses, and development credits",
++                  isAr ? "معلومات الإصدار والتطوير" : "App version and development credits",
+                   style: const TextStyle(fontSize: 12),
+                 ),
+                 trailing: const Icon(Icons.chevron_right),
+@@ -43,6 +43,25 @@ extension SettingsAboutSection on _SettingsScreenState {
+                   );
+                 },
+               ),
++              ListTile(
++                leading: Icon(Icons.description_outlined, color: primary),
++                title: Text(
++                  isAr ? "التراخيص مفتوحة المصدر" : "Open-source licences",
++                  style: const TextStyle(fontWeight: FontWeight.bold),
++                ),
++                subtitle: Text(
++                  isAr
++                      ? "نصوص تراخيص التطبيق والمكتبات المستخدمة"
++                      : "Licence texts for the app and the libraries it uses",
++                  style: const TextStyle(fontSize: 12),
++                ),
++                trailing: const Icon(Icons.chevron_right),
++                onTap: () => showLicensePage(
++                  context: context,
++                  applicationName: isAr ? 'الندى' : 'Al Nada',
++                  applicationVersion: appVersion,
++                ),
++              ),
+             ],
+           ),
+         ),
+diff --git a/lib/screens/surah_reader/surah_reader_navigation.dart b/lib/screens/surah_reader/surah_reader_navigation.dart
+index 3d9bab7..96dc60a 100644
+--- a/lib/screens/surah_reader/surah_reader_navigation.dart
++++ b/lib/screens/surah_reader/surah_reader_navigation.dart
+@@ -11,7 +11,6 @@ extension SurahReaderNavigation on _SurahReaderScreenState {
+       return;
+     }
+     if (currentIdx != -1 && currentIdx < _allSurahs.length - 1) {
+-      _slideDirection = 1;
+       _navigateToSurahWithAnimation(_allSurahs[currentIdx + 1].number, true);
+     }
+   }
+@@ -26,7 +25,6 @@ extension SurahReaderNavigation on _SurahReaderScreenState {
+       return;
+     }
+     if (currentIdx != -1 && currentIdx > 0) {
+-      _slideDirection = -1;
+       _navigateToSurahWithAnimation(_allSurahs[currentIdx - 1].number, false);
+     }
+   }
+diff --git a/lib/screens/surah_reader/surah_reader_screen.dart b/lib/screens/surah_reader/surah_reader_screen.dart
+index 1b5cc3f..c91d42e 100644
+--- a/lib/screens/surah_reader/surah_reader_screen.dart
++++ b/lib/screens/surah_reader/surah_reader_screen.dart
+@@ -79,7 +79,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
+ 
+   List<Ayah> _ayahList = [];
+   bool _isLoading = true;
+-  int _slideDirection = 1;
+   double _fontSizeMultiplier = 1.0;
+   double _baseFontSizeMultiplier = 1.0;
+   String _readingMode =
+@@ -1192,29 +1191,13 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
+           );
+           widget.onFontSizeMultiplierChanged?.call(_fontSizeMultiplier);
+         },
+-        child: AnimatedSwitcher(
+-          duration: const Duration(milliseconds: 350),
+-          switchInCurve: Curves.easeOutCubic,
+-          switchOutCurve: Curves.easeOutCubic,
+-          transitionBuilder: (Widget child, Animation<double> animation) {
+-            final offsetAnimation = Tween<Offset>(
+-              begin: Offset(_slideDirection * 0.3, 0.0),
+-              end: Offset.zero,
+-            ).animate(CurvedAnimation(
+-              parent: animation,
+-              curve: Curves.easeOutCubic,
+-            ));
+-            return SlideTransition(
+-              position: offsetAnimation,
+-              child: FadeTransition(
+-                opacity: CurvedAnimation(
+-                  parent: animation,
+-                  curve: Curves.easeOutCubic,
+-                ),
+-                child: child,
+-              ),
+-            );
+-          },
++        // The body is deliberately not wrapped in an AnimatedSwitcher.
++        // It used to be, and that is what made opening or changing a surah
++        // flash: the whole page (loading spinner included) cross-faded from
++        // opacity 0 while sliding in from 30% of its width, so for 350 ms the
++        // page underneath showed through the gaps and the ayah text moved.
++        // The pager already moves whole pages between surahs, so this page
++        // stays opaque and appears at once.
+           child: _isLoading
+               ? const Center(
+                   key: ValueKey('loading'),
+@@ -1535,7 +1518,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
+                     ),
+                   ],
+                 ),
+-        ),
+       ),
+     );
+   }
+diff --git a/lib/screens/tasbih_screen.dart b/lib/screens/tasbih_screen.dart
+index 5affc0c..8f814d1 100644
+--- a/lib/screens/tasbih_screen.dart
++++ b/lib/screens/tasbih_screen.dart
+@@ -398,12 +398,20 @@ class _TasbihScreenState extends State<TasbihScreen>
+   void _showTargetReachedNotification() {
+     ScaffoldMessenger.of(context).showSnackBar(
+       SnackBar(
++        // The dhikr name is often Latin, so it sits on its own line. Inside the
++        // Arabic sentence the bidi run put the punctuation in front of it.
+         content: Text(
+           TranslationService.isArabic
+-              ? 'تم الوصول للهدف $_target لـ $_currentDhikrName!'
+-              : 'Target of $_target reached for $_currentDhikrName!',
++              ? 'تم الوصول للهدف $_target\n$_currentDhikrName'
++              : 'Target of $_target reached for $_currentDhikrName',
++          style: const TextStyle(color: Aya.textPrimary),
+         ),
+-        backgroundColor: Aya.gold,
++        backgroundColor: Color.alphaBlend(Aya.cardFill, Aya.ground),
++        shape: RoundedRectangleBorder(
++          borderRadius: BorderRadius.circular(Aya.radiusRow),
++          side: const BorderSide(color: Aya.hairline, width: 1),
++        ),
++        behavior: SnackBarBehavior.floating,
+         duration: const Duration(seconds: 2),
+       ),
+     );
+diff --git a/lib/services/alarm_health_service.dart b/lib/services/alarm_health_service.dart
+index 387c420..0a608e4 100644
+--- a/lib/services/alarm_health_service.dart
++++ b/lib/services/alarm_health_service.dart
+@@ -3,10 +3,13 @@ import '../core/adhan_native_controller.dart';
+ class AlarmHealthService {
+   static Future<Map<String, dynamic>> checkHealth() async {
+     final alarms = await AdhanNativeController.instance.getScheduledAlarms();
++    final systemState = await AdhanNativeController.instance
++        .getAlarmManagerState();
+ 
+     int activeCount = 0;
+     int activeMainCount = 0;
+     int pastCount = 0;
++    int earliestFutureMain = 0;
+ 
+     for (final alarm in alarms) {
+       final bool isPast = alarm['isPast'] as bool? ?? false;
+@@ -19,16 +22,35 @@ class AlarmHealthService {
+         }
+       } else {
+         activeCount++;
+-        if (!isPreAdhan) activeMainCount++;
++        if (!isPreAdhan) {
++          activeMainCount++;
++          final int trigger = (alarm['trigger'] as num?)?.toInt() ?? 0;
++          if (trigger > 0 && (earliestFutureMain == 0 || trigger < earliestFutureMain)) {
++            earliestFutureMain = trigger;
++          }
++        }
+       }
+     }
+ 
++    // The app's own record says an alarm exists. Android only proves it when
++    // its next alarm clock for this app matches the earliest stored trigger,
++    // so a schedule that was dropped in the background shows up here.
++    final int systemNextAlarmClock =
++        (systemState['nextAlarmClock'] as num?)?.toInt() ?? 0;
++    final bool systemMatches = earliestFutureMain > 0 &&
++        systemNextAlarmClock > 0 &&
++        (systemNextAlarmClock - earliestFutureMain).abs() <= 1000;
++    final bool canScheduleExact = systemState['canScheduleExact'] as bool? ?? true;
++
+     return {
+       'total': alarms.length,
+       'active': activeCount,
+       'activeMain': activeMainCount,
+       'cleanedPast': pastCount,
+-      'isHealthy': activeMainCount >= 5,
++      'systemNextAlarmClock': systemNextAlarmClock,
++      'systemMatches': systemMatches,
++      'canScheduleExact': canScheduleExact,
++      'isHealthy': activeMainCount >= 5 && systemMatches,
+     };
+   }
+ }
+diff --git a/lib/services/notification_service.dart b/lib/services/notification_service.dart
+index 2c1d0d6..c27f716 100644
+--- a/lib/services/notification_service.dart
++++ b/lib/services/notification_service.dart
+@@ -51,7 +51,9 @@ void notificationTapBackground(
+   } else if (notificationResponse.actionId == 'action_stop_adhan') {
+     try {
+       const MethodChannel('com.quran.aya/system').invokeMethod('stopAdhan');
+-    } catch (_) {}
++    } catch (e) {
++      debugPrint('notification_service: $e');
++    }
+   }
+ }
+ 
+@@ -166,7 +168,9 @@ class NotificationService {
+   static void stopActiveAdhan() {
+     try {
+       const MethodChannel('com.quran.aya/system').invokeMethod('stopAdhan');
+-    } catch (_) {}
++    } catch (e) {
++      debugPrint('notification_service: $e');
++    }
+   }
+ 
+   Future<void> scheduleHijriEventReminder({
+@@ -295,7 +299,9 @@ class NotificationService {
+             break;
+           }
+         }
+-      } catch (_) {}
++      } catch (e) {
++        debugPrint('notification_service: $e');
++      }
+       tz.setLocalLocation(tz.getLocation(fallbackName));
+     }
+ 
+@@ -438,7 +444,9 @@ class NotificationService {
+     try {
+       final storage = await StorageService.getInstance();
+       await scheduleDailyReminders(storage);
+-    } catch (_) {}
++    } catch (e) {
++      debugPrint('notification_service: $e');
++    }
+   }
+ 
+   Future<bool> checkPermissions() async {
+@@ -515,16 +523,22 @@ class NotificationService {
+         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+         notificationDetails: details,
+       );
+-    } catch (_) {}
++    } catch (e) {
++      debugPrint('notification_service: $e');
++    }
+   }
+ 
+   Future<void> cancelAllNotifications() async {
+     try {
+       await _notificationsPlugin.cancelAll();
+-    } catch (_) {}
++    } catch (e) {
++      debugPrint('notification_service: $e');
++    }
+     try {
+       await AdhanNativeController.instance.cancelAllAlarms();
+-    } catch (_) {}
++    } catch (e) {
++      debugPrint('notification_service: $e');
++    }
+   }
+ 
+   Future<void> schedulePrayerAlarms(
+@@ -572,10 +586,14 @@ class NotificationService {
+               )
+               .map((r) => _notificationsPlugin.cancel(id: r.id)),
+         );
+-      } catch (_) {}
++      } catch (e) {
++        debugPrint('notification_service: $e');
++      }
+       try {
+         await AdhanNativeController.instance.cancelAllAlarms();
+-      } catch (_) {}
++      } catch (e) {
++        debugPrint('notification_service: $e');
++      }
+ 
+       // Warn after the sweep, so the warning notification is not cancelled by it.
+       if (!canSchedule) {
+@@ -608,6 +626,9 @@ class NotificationService {
+       // Only flag the fallback when at least one prayer is actually scheduled.
+       adhanSchedulingInexact.value =
+           !canSchedule && prayersToSchedule.isNotEmpty;
++      // Set again after the loop when the native side reports that a specific
++      // alarm had to be armed inexactly.
++      var anyInexact = false;
+ 
+       final now = DateTime.now();
+ 
+@@ -808,14 +829,20 @@ class NotificationService {
+           // === ADHAN — native AlarmManager → MediaPlayer + silent notification ===
+           if (prayerAdhanMode != 'off') {
+             try {
+-              await AdhanNativeController.instance.schedulePrayerAlarm(
+-                id: notificationId,
+-                time: scheduledDate,
+-                mp3ResName: getAdhanSound(name),
+-                prayerName: localizedName,
+-                enableVibration: prayerAdhanMode != 'silent',
++              final exact = await AdhanNativeController.instance
++                  .schedulePrayerAlarm(
++                    id: notificationId,
++                    time: scheduledDate,
++                    mp3ResName: getAdhanSound(name),
++                    prayerName: localizedName,
++                    enableVibration: prayerAdhanMode != 'silent',
++                  );
++              if (!exact) anyInexact = true;
++            } catch (e) {
++              debugPrint(
++                'notification_service: adhan $notificationId was not scheduled: $e',
+               );
+-            } catch (_) {}
++            }
+           }
+ 
+           // === PRE-ADHAN NOTIFICATION (Native AlarmManager with Flutter backup) ===
+@@ -836,7 +863,9 @@ class NotificationService {
+                   alertMode: preAdhanAlertMode,
+                 );
+                 scheduledNatively = true;
+-              } catch (_) {}
++              } catch (e) {
++                debugPrint('notification_service: $e');
++              }
+ 
+               if (!scheduledNatively) {
+                 final tzPreDateTime = tz.TZDateTime.from(preAzanTime, tz.local);
+@@ -886,7 +915,9 @@ class NotificationService {
+                     androidScheduleMode: exactMode,
+                     payload: 'prayer_times',
+                   );
+-                } catch (_) {}
++                } catch (e) {
++                  debugPrint('notification_service: $e');
++                }
+               }
+             }
+           }
+@@ -927,7 +958,9 @@ class NotificationService {
+                   alertMode: earlyMode,
+                 );
+                 scheduledNatively = true;
+-              } catch (_) {}
++              } catch (e) {
++                debugPrint('notification_service: $e');
++              }
+ 
+               if (!scheduledNatively) {
+                 final tzEarlyDateTime = tz.TZDateTime.from(earlyTime, tz.local);
+@@ -976,7 +1009,9 @@ class NotificationService {
+                     androidScheduleMode: exactMode,
+                     payload: 'prayer_times',
+                   );
+-                } catch (_) {}
++                } catch (e) {
++                  debugPrint('notification_service: $e');
++                }
+               }
+             }
+           }
+@@ -1000,7 +1035,9 @@ class NotificationService {
+           if (iqamahEnabled && iqamahMins > 0 && iqamahMode != 'off') {
+             final iqamahTime = scheduledDate.add(Duration(minutes: iqamahMins));
+             if (iqamahTime.isAfter(now)) {
+-              final iqamahNotifId = notificationId + 2800;
++              // 3100..3395: clear of the daily reminders (3000..3011) and of
++              // the user's Islamic-event reminders (9100..9199).
++              final iqamahNotifId = notificationId + 3100;
+               bool scheduledNatively = false;
+ 
+               try {
+@@ -1012,7 +1049,9 @@ class NotificationService {
+                   alertMode: iqamahMode,
+                 );
+                 scheduledNatively = true;
+-              } catch (_) {}
++              } catch (e) {
++                debugPrint('notification_service: $e');
++              }
+ 
+               if (!scheduledNatively) {
+                 final tzIqamahDateTime = tz.TZDateTime.from(
+@@ -1058,7 +1097,9 @@ class NotificationService {
+                     androidScheduleMode: exactMode,
+                     payload: 'prayer_times',
+                   );
+-                } catch (_) {}
++                } catch (e) {
++                  debugPrint('notification_service: $e');
++                }
+               }
+             }
+           }
+@@ -1086,7 +1127,9 @@ class NotificationService {
+                     minutesBefore: jumuahMins,
+                     alertMode: preAdhanAlertMode,
+                   );
+-                } catch (_) {}
++                } catch (e) {
++                  debugPrint('notification_service: $e');
++                }
+               }
+             }
+           }
+@@ -1198,7 +1241,9 @@ class NotificationService {
+                   alertMode: preAdhanAlertMode,
+                 );
+               }
+-            } catch (_) {}
++            } catch (e) {
++              debugPrint('notification_service: $e');
++            }
+           }
+ 
+           // === RAMADAN: IMSAK & IFTAR ===
+@@ -1279,7 +1324,9 @@ class NotificationService {
+                     androidScheduleMode: exactMode,
+                     payload: 'prayer_times',
+                   );
+-                } catch (_) {}
++                } catch (e) {
++                  debugPrint('notification_service: $e');
++                }
+               }
+             }
+ 
+@@ -1329,7 +1376,9 @@ class NotificationService {
+                     androidScheduleMode: exactMode,
+                     payload: 'prayer_times',
+                   );
+-                } catch (_) {}
++                } catch (e) {
++                  debugPrint('notification_service: $e');
++                }
+               }
+             }
+ 
+@@ -1362,7 +1411,9 @@ class NotificationService {
+                     androidScheduleMode: exactMode,
+                     payload: 'prayer_times',
+                   );
+-                } catch (_) {}
++                } catch (e) {
++                  debugPrint('notification_service: $e');
++                }
+               }
+             }
+           }
+@@ -1438,13 +1489,19 @@ class NotificationService {
+                   androidScheduleMode: exactMode,
+                   payload: 'tracker:$dateStr:$prevPrayerKey',
+                 );
+-              } catch (_) {}
++              } catch (e) {
++                debugPrint('notification_service: $e');
++              }
+             }
+           }
+         }
+         id++;
+       }
+ 
++      if (anyInexact) {
++        adhanSchedulingInexact.value = true;
++      }
++
+       // === ISLAMIC EVENTS REMINDERS ===
+       // Recreated on every reschedule, independently of the per-prayer loop, so
+       // the automatic 9000 series is restored even when Fajr alerts are off.
+@@ -1490,12 +1547,16 @@ class NotificationService {
+           androidScheduleMode: exactMode,
+           payload: 'prayer_times',
+         );
+-      } catch (_) {}
++      } catch (e) {
++        debugPrint('notification_service: $e');
++      }
+       try {
+         await OfflinePrayerService.syncHomeWidgets(
+           isArabic: TranslationService.isArabic,
+         );
+-      } catch (_) {}
++      } catch (e) {
++        debugPrint('notification_service: $e');
++      }
+     } finally {
+       _isScheduling = false;
+       if (_pendingReschedule &&
+@@ -1785,7 +1846,9 @@ class NotificationService {
+             targetDt = candidate;
+             break;
+           }
+-        } catch (_) {}
++        } catch (e) {
++          debugPrint('notification_service: $e');
++        }
+       }
+       if (targetDt == null) {
+         eventId++;
+@@ -1816,7 +1879,9 @@ class NotificationService {
+             payload: 'islamic_event',
+           ),
+         );
+-      } catch (_) {}
++      } catch (e) {
++        debugPrint('notification_service: $e');
++      }
+       eventId++;
+     }
+   }
+diff --git a/pubspec.yaml b/pubspec.yaml
+index b56f053..224e9a1 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -101,6 +101,7 @@ flutter:
+     - assets/fonts/
+     - assets/db/
+     - assets/books/
++    - assets/LICENSE
+ 
+   fonts:
+     - family: Amiri
