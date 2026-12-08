@@ -11,7 +11,7 @@ class DatabaseService {
   static DatabaseService? _instance;
   static Database? _database;
   static Future<DatabaseService>? _initFuture;
-  static const int _version = 15;
+  static const int _version = 16;
 
   /// What the bundled mushaf must contain, plus a fingerprint of the text:
   /// FNV-1a over the ayah text in mushaf order. Recomputed from
@@ -404,8 +404,6 @@ class DatabaseService {
         hadith_number INTEGER,
         arabic TEXT NOT NULL,
         english TEXT NOT NULL,
-        search_arabic TEXT NOT NULL,
-        search_english TEXT NOT NULL,
         grades TEXT NOT NULL,
         FOREIGN KEY(book_id) REFERENCES hadith_books(book_id)
       )
@@ -415,7 +413,8 @@ class DatabaseService {
     // ── FTS5 full-text search (guaranteed by bundled SQLite via FFI) ──
     await db.execute('''
       CREATE VIRTUAL TABLE IF NOT EXISTS hadiths_fts USING fts5(
-        search_arabic, search_english,
+        arabic, english,
+        content='hadiths', content_rowid='id',
         tokenize='unicode61 remove_diacritics 2'
       )
     ''');
@@ -753,6 +752,49 @@ class DatabaseService {
         await _resyncAyahTextFromSeed(db);
       } catch (_) {
         // Keep the existing text rather than failing to open.
+      }
+    }
+
+    if (oldVersion < 16) {
+      // Hadith books ship as prebuilt databases now (tools/generate_hadith_databases.py),
+      // with the search text indexed in place instead of copied into two more
+      // columns. An older copy is dropped rather than converted: the rows are
+      // rebuilt from the bundled database the next time a book is opened, and
+      // the app has never shipped to a store, so there is no user database in
+      // the world whose contents only exist here. A failure leaves the old
+      // tables alone and the book reseeds itself on open.
+      try {
+        await db.execute('DROP TABLE IF EXISTS hadiths_fts');
+        await db.execute('DROP TABLE IF EXISTS hadiths');
+        await db.execute('DROP TABLE IF EXISTS hadith_books');
+        await db.execute('''
+          CREATE TABLE hadith_books (
+            book_id TEXT PRIMARY KEY,
+            lang TEXT NOT NULL,
+            downloaded_at INTEGER NOT NULL
+          )
+        ''');
+        await db.execute('''
+          CREATE TABLE hadiths (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            book_id TEXT NOT NULL,
+            hadith_number INTEGER,
+            arabic TEXT NOT NULL,
+            english TEXT NOT NULL,
+            grades TEXT NOT NULL,
+            FOREIGN KEY(book_id) REFERENCES hadith_books(book_id)
+          )
+        ''');
+        await db.execute('CREATE INDEX IF NOT EXISTS idx_hadiths_book ON hadiths(book_id)');
+        await db.execute('''
+          CREATE VIRTUAL TABLE hadiths_fts USING fts5(
+            arabic, english,
+            content='hadiths', content_rowid='id',
+            tokenize='unicode61 remove_diacritics 2'
+          )
+        ''');
+      } catch (_) {
+        // The book screen reseeds from the bundled database on open.
       }
     }
   }

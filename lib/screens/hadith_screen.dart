@@ -8,7 +8,6 @@ import 'package:share_plus/share_plus.dart';
 import '../services/storage_service.dart';
 import '../services/translation_service.dart';
 import '../services/database_service.dart';
-import '../services/hadith_database_service.dart';
 import '../services/printed_number_service.dart';
 import '../utils/text_helpers.dart';
 import 'hadith_explanation_screen.dart';
@@ -123,11 +122,9 @@ class _HadithScreenState extends State<HadithScreen> {
     bool isDownloaded = await db.hadith.isHadithBookDownloaded(bookId, _displayLang);
     if (!isDownloaded) {
       try {
-        final jsonString = await DefaultAssetBundle.of(context)
-            .loadString('assets/hadith/$_displayLang-$bookId.json');
-        // Parse JSON in background isolate — keeps spinner smooth
-        final hadiths = await HadithDatabaseService.parseHadithJson(jsonString);
-        await db.hadith.insertHadithBook(bookId, _displayLang, hadiths);
+        // The book ships as a finished database, so this is a copy rather than
+        // a parse. See tools/generate_hadith_databases.py.
+        await db.hadith.seedPrebuiltBook(bookId, _displayLang);
         isDownloaded = true;
       } catch (e) {
         print("Failed to seed bundled hadith: $e");
@@ -193,8 +190,8 @@ class _HadithScreenState extends State<HadithScreen> {
           'number': e['hadith_number'],
           'arabic': e['arabic'],
           'english': e['english'],
-          'searchArText': e['search_arabic'],
-          'searchEnText': e['search_english'],
+          'searchArText': e['arabic'],
+          'searchEnText': e['english'],
           'grades': jsonDecode(e['grades'] ?? '[]'),
         }).toList();
         _injectGrades(list, bookId);
@@ -359,8 +356,8 @@ class _HadithScreenState extends State<HadithScreen> {
         'number': r['hadith_number'],
         'arabic': r['arabic'],
         'english': r['english'],
-        'searchArText': r['search_arabic'],
-        'searchEnText': r['search_english'],
+        'searchArText': r['arabic'],
+        'searchEnText': r['english'],
         'snippetArabic': r['snippet_arabic'],
         'snippetEnglish': r['snippet_english'],
         'grades': jsonDecode((r['grades'] as String?) ?? '[]'),

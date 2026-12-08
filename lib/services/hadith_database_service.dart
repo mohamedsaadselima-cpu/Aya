@@ -1,5 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:isolate';
+
+import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import '../utils/text_helpers.dart';
@@ -46,67 +50,55 @@ class HadithDatabaseService {
     return (count ?? 0) > 0;
   }
 
-  Future<void> insertHadithBook(
-    String bookId,
-    String lang,
-    List<dynamic> hadiths,
-  ) async {
+  /// Copies one bundled book database into the app database.
+  ///
+  /// Each book ships as a finished SQLite file built by
+  /// tools/generate_hadith_databases.py, so opening a book is a file copy plus
+  /// one INSERT ... SELECT, not a decode of 25 MB of JSON into 26,363 maps on a
+  /// heap that a low-memory phone caps at 128 MB.
+  Future<void> seedPrebuiltBook(String bookId, String lang) async {
     final dbBookId = '${lang}_$bookId';
-
-    await _db.transaction((txn) async {
-      await txn.insert('hadith_books', {
-        'book_id': dbBookId,
-        'lang': lang,
-        'downloaded_at': DateTime.now().millisecondsSinceEpoch,
-      }, conflictAlgorithm: ConflictAlgorithm.replace);
-
-      await txn.execute(
-        'DELETE FROM hadiths_fts WHERE rowid IN (SELECT id FROM hadiths WHERE book_id = ?)',
-        [dbBookId],
-      );
-      await txn.delete('hadiths', where: 'book_id = ?', whereArgs: [dbBookId]);
-
-      // Insert in chunks. One batch holding every hadith of a large book keeps
-      // a second full copy of the corpus alive, because each row map carries the
-      // text plus its stripped search copy, and that copy is what pushes a
-      // low-memory device into an OOM kill on first open. The chunks commit
-      // inside this same transaction, so the write is still all or nothing.
-      const int chunkSize = 500;
-      for (var start = 0; start < hadiths.length; start += chunkSize) {
-        final int end = (start + chunkSize < hadiths.length)
-            ? start + chunkSize
-            : hadiths.length;
-        final batch = txn.batch();
-        for (var i = start; i < end; i++) {
-          final h = hadiths[i];
-          final text =
-              h['text'] ?? h['hadithText'] ?? h['arabic'] ?? h['body'] ?? '';
-          final number =
-              h['hadithnumber'] ?? h['hadithNumber'] ?? h['number'] ?? 0;
-          batch.insert('hadiths', {
-            'book_id': dbBookId,
-            'hadith_number': number,
-            'arabic': lang == 'ara' ? text : '',
-            'english': lang == 'eng' ? text : '',
-            'search_arabic': lang == 'ara'
-                ? stripTashkeel(text.toString()).toLowerCase()
-                : '',
-            'search_english': lang == 'eng'
-                ? text.toString().toLowerCase()
-                : '',
-            'grades': jsonEncode(h['grades'] ?? []),
-          });
-        }
-        await batch.commit(noResult: true);
+    final data = await rootBundle.load('assets/hadith_db/$dbBookId.db');
+    final bytes = data.buffer.asUint8List(
+      data.offsetInBytes,
+      data.lengthInBytes,
+    );
+    final temp = File(p.join(p.dirname(_db.path), 'seed_$dbBookId.tmp.db'));
+    await temp.writeAsBytes(bytes, flush: true);
+    try {
+      await _db.execute('ATTACH DATABASE ? AS seed', [temp.path]);
+      try {
+        await _db.transaction((txn) async {
+          await txn.insert(
+            'hadith_books',
+            {
+              'book_id': dbBookId,
+              'lang': lang,
+              'downloaded_at': DateTime.now().millisecondsSinceEpoch,
+            },
+            conflictAlgorithm: ConflictAlgorithm.replace,
+          );
+          await txn.delete('hadiths',
+              where: 'book_id = ?', whereArgs: [dbBookId]);
+          await txn.rawInsert(
+            'INSERT INTO hadiths (book_id, hadith_number, arabic, english, grades) '
+            'SELECT book_id, hadith_number, arabic, english, grades '
+            'FROM seed.hadiths WHERE book_id = ?',
+            [dbBookId],
+          );
+          // The index is external content over hadiths, so it is rebuilt after
+          // the rows land rather than written row by row.
+          await txn
+              .execute("INSERT INTO hadiths_fts(hadiths_fts) VALUES('rebuild')");
+        });
+      } finally {
+        await _db.execute('DETACH DATABASE seed');
       }
-      // Populate FTS5 index with explicit rowid = hadiths.id
-      await txn.execute(
-        'INSERT INTO hadiths_fts(rowid, search_arabic, search_english) '
-        'SELECT id, search_arabic, search_english FROM hadiths '
-        'WHERE book_id = ?',
-        [dbBookId],
-      );
-    });
+    } finally {
+      if (await temp.exists()) {
+        await temp.delete();
+      }
+    }
   }
 
   Future<List<Map<String, dynamic>>> getHadiths(
@@ -184,12 +176,12 @@ class HadithDatabaseService {
       final p = '%$cleanQuery%';
       if (intQuery != null) {
         return await _db.query('hadiths',
-          where: 'book_id LIKE ? AND (hadith_number = ? OR search_arabic LIKE ? OR search_english LIKE ?)',
+          where: 'book_id LIKE ? AND (hadith_number = ? OR arabic LIKE ? OR english LIKE ?)',
           whereArgs: [langPrefix, intQuery, p, p],
           orderBy: 'hadith_number ASC', limit: limit);
       }
       return await _db.query('hadiths',
-        where: 'book_id LIKE ? AND (search_arabic LIKE ? OR search_english LIKE ?)',
+        where: 'book_id LIKE ? AND (arabic LIKE ? OR english LIKE ?)',
         whereArgs: [langPrefix, p, p],
         orderBy: 'hadith_number ASC', limit: limit);
     }
