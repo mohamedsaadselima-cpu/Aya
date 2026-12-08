@@ -30,6 +30,7 @@ class StorageService {
       _instance = StorageService._();
       _prefs = await SharedPreferences.getInstance();
       await _lockAyahFont();
+      await _dropEnglishHadithBookmarks();
       _instance!.prayer = PrayerPreferences(_prefs!);
       try {
         _db = await DatabaseService.getInstance();
@@ -61,6 +62,28 @@ class StorageService {
       await _prefs!.remove('quran_arabic_font');
     }
     await _prefs!.setBool('ayah_font_locked_v1', true);
+  }
+
+  /// Hadith bookmarks saved by builds that still shipped the English books are
+  /// dead now: those bundles are gone and the screen is Arabic only. Remove
+  /// them once, so the bookmarks screen does not offer a hadith that can never
+  /// open. Anything that cannot be parsed is kept, exactly as before.
+  static Future<void> _dropEnglishHadithBookmarks() async {
+    if (_prefs!.getBool('eng_hadith_bookmarks_purged_v1') ?? false) return;
+    final stored = _prefs!.getStringList('hadith_bookmarks') ?? const <String>[];
+    final kept = stored.where((entry) {
+      try {
+        final decoded = jsonDecode(entry) as Map<String, dynamic>;
+        final bookId = decoded['bookId']?.toString() ?? '';
+        return !bookId.startsWith('eng_');
+      } catch (_) {
+        return true;
+      }
+    }).toList();
+    if (kept.length != stored.length) {
+      await _prefs!.setStringList('hadith_bookmarks', kept);
+    }
+    await _prefs!.setBool('eng_hadith_bookmarks_purged_v1', true);
   }
 
   static Future<void> _migrateIfNeeded() async {

@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:share_plus/share_plus.dart';
 
 import '../services/storage_service.dart';
@@ -141,29 +140,16 @@ class _HadithScreenState extends State<HadithScreen> {
       return;
     }
 
-    // Online fallback
-    try {
-      final url = 'https://cdn.jsdelivr.net/gh/Cancelllls/Islamic-Assets@main/hadith/$_displayLang-$bookId.json';
-      final response = await http.get(Uri.parse(url)).timeout(const Duration(seconds: 10));
-      if (response.statusCode == 200) {
-        final rawHadiths = await HadithDatabaseService.parseHadithJson(
-          response.body,
-        );
-        await db.hadith.insertHadithBook(bookId, _displayLang, rawHadiths);
-        _totalHadiths = await db.hadith.getHadithCount(bookId, _displayLang);
-        await _loadCurrentPageHadiths();
-      } else {
-        throw Exception('Failed to load online data');
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _error = TranslationService.isArabic
-              ? "فشل في تحميل الأحاديث الشريفة."
-              : "Failed to load Hadiths.";
-          _isLoading = false;
-        });
-      }
+    // No online fallback. The bundled books are the only source: a screen that
+    // says it failed is better than one that quietly pulls a 25 MB payload over
+    // mobile data.
+    if (mounted) {
+      setState(() {
+        _error = TranslationService.isArabic
+            ? "فشل في تحميل الأحاديث الشريفة."
+            : "Failed to load Hadiths.";
+        _isLoading = false;
+      });
     }
   }
 

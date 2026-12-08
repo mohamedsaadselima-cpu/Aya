@@ -11,7 +11,7 @@ class DatabaseService {
   static DatabaseService? _instance;
   static Database? _database;
   static Future<DatabaseService>? _initFuture;
-  static const int _version = 14;
+  static const int _version = 15;
 
   /// What the bundled mushaf must contain, plus a fingerprint of the text:
   /// FNV-1a over the ayah text in mushaf order. Recomputed from
@@ -716,6 +716,22 @@ class DatabaseService {
           'SELECT id, search_arabic, search_english FROM hadiths',
         );
       } catch (_) {}
+    }
+
+    if (oldVersion < 15) {
+      // The English hadith bundles are no longer shipped: the screen is Arabic
+      // only and no eng- asset exists. Drop what earlier builds stored, so the
+      // books table cannot list a book that will not open and the search index
+      // keeps no rows pointing at a hadith that is gone.
+      try {
+        await db.execute("DELETE FROM hadiths WHERE book_id GLOB 'eng_*'");
+        await db.execute("DELETE FROM hadith_books WHERE book_id GLOB 'eng_*'");
+        await db.execute(
+          'DELETE FROM hadiths_fts WHERE rowid NOT IN (SELECT id FROM hadiths)',
+        );
+      } catch (_) {
+        // Best effort: a copy that cannot be cleaned still opens and reads.
+      }
     }
 
     if (oldVersion < 14) {

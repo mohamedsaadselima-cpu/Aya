@@ -283,7 +283,12 @@ class BackupService {
 
       // 4. Preferences, written only after the database committed.
       if (plan.bookmarks.isNotEmpty) {
-        await storage.setStringList('hadith_bookmarks', plan.bookmarks);
+        // A backup taken before the English books were dropped can still carry
+        // bookmarks for them, and those hadith can never open now.
+        await storage.setStringList(
+          'hadith_bookmarks',
+          plan.bookmarks.where((e) => !_isEnglishHadithBookmark(e)).toList(),
+        );
         imported++;
       }
       if (plan.quranBookmarks.isNotEmpty) {
@@ -382,6 +387,18 @@ class BackupService {
       return await file.readAsString();
     } catch (_) {
       return null;
+    }
+  }
+
+  /// True for a saved hadith bookmark that points at one of the removed
+  /// English books. Unparseable entries are kept: they were kept before.
+  static bool _isEnglishHadithBookmark(String entry) {
+    try {
+      final decoded = jsonDecode(entry) as Map<String, dynamic>;
+      final bookId = decoded['bookId']?.toString() ?? '';
+      return bookId.startsWith('eng_');
+    } catch (_) {
+      return false;
     }
   }
 }
