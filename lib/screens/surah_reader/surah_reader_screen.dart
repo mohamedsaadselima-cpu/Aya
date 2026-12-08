@@ -18,6 +18,7 @@ import '../../services/audio_manager.dart';
 import '../../services/tajweed_service.dart';
 import '../../utils/text_helpers.dart';
 import '../../utils/arabic_reference.dart';
+import '../../utils/quran_share_text.dart';
 import '../../widgets/share_ayah_dialog.dart';
 import '../tajweed_guide_screen.dart';
 import '../../theme/aya_design.dart';

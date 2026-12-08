@@ -441,7 +441,8 @@ extension SurahReaderActions on _SurahReaderScreenState {
                       '${_currentSurah.englishName} ${_currentSurah.number}:${ayah.numberInSurah}';
                   SharePlus.instance.share(
                     ShareParams(
-                      text: '${ayah.text}\n\n${cleanTranslationText(ayah.translation)}\n\n— $ref • Aya App',
+                      text:
+                          '${normaliseQuranicMarksForSharing(ayah.text)}\n\n${cleanTranslationText(ayah.translation)}\n\n— $ref • Aya App',
                     ),
                   );
                 },
@@ -461,7 +462,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                 title: Text(TranslationService.t('copy_verse')),
                 onTap: () {
                   Navigator.pop(context);
-                  Clipboard.setData(ClipboardData(text: ayah.text));
+                  copyAyahToClipboard(ayah.text);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(TranslationService.t('verse_copied')),
@@ -548,7 +549,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
     final sorted = _selectedAyahs.toList()..sort();
     final selectedTextList = _ayahList
         .where((a) => sorted.contains(a.numberInSurah))
-        .map((a) => "${a.text} ﴿${a.numberInSurah}﴾")
+        .map((a) => "${normaliseQuranicMarksForSharing(a.text)} ﴿${a.numberInSurah}﴾")
         .join("\n");
     final ref = "${_currentSurah.name} (${_selectionRefLabel(sorted)})";
     Clipboard.setData(ClipboardData(text: "$selectedTextList\n\n— $ref"));
@@ -596,7 +597,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                   Navigator.pop(ctx);
                   final selectedTextList = _ayahList
                       .where((a) => sorted.contains(a.numberInSurah))
-                      .map((a) => "${a.text} ﴿${a.numberInSurah}﴾")
+                      .map((a) => "${normaliseQuranicMarksForSharing(a.text)} ﴿${a.numberInSurah}﴾")
                       .join("\n");
                   final ref = "${_currentSurah.name} (${_selectionRefLabel(sorted)})";
                   SharePlus.instance.share(
