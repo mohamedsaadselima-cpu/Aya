@@ -9,6 +9,7 @@ import '../../services/translation_service.dart';
 import '../full_book_reader_screen.dart';
 import 'fiqh_topic_detail_screen.dart';
 import 'sujood_sahw_wizard_screen.dart';
+import 'wudu_teaching_screen.dart';
 import 'zakat_calculator_screen.dart';
 import '../../theme/aya_design.dart';
 
@@ -675,6 +676,8 @@ class _FiqhScreenState extends State<FiqhScreen> {
               children: [
                 _buildBookHeroCard(theme, isArabic),
                 const SizedBox(height: 18),
+                _buildTeachingCard(theme, isArabic),
+                const SizedBox(height: 18),
                 Text(
                   isArabic ? 'أدوات فقهية تفاعلية' : 'Interactive Fiqh Tools',
                   style: const TextStyle(
@@ -965,6 +968,114 @@ class _FiqhScreenState extends State<FiqhScreen> {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // The teaching path. Stage 2, الوضوء, is the only stage built; stages 1, 3
+  // and 4 are planned and have no entry here yet.
+  // ---------------------------------------------------------------------------
+  Widget _buildTeachingCard(ThemeData theme, bool isArabic) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () {
+          HapticFeedback.lightImpact();
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => WuduTeachingScreen(isEnglish: _isEnglish),
+            ),
+          );
+        },
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: theme.dividerColor.withValues(alpha: 0.6),
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Aya.gold.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Aya.gold.withValues(alpha: 0.5)),
+                ),
+                child: const Icon(
+                  Icons.water_drop_outlined,
+                  color: Aya.gold,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Aya.gold,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            isArabic ? 'المرحلة ٢' : 'Stage 2',
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: Aya.ground,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            isArabic
+                                ? 'تعلّم الوضوء خطوة بخطوة'
+                                : 'Learn wudu step by step',
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      isArabic
+                          ? 'ستة فروض وثماني حركات، كل واحدة بمصدرها'
+                          : 'Six obligatory parts, eight movements, each with its source',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Aya.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                isArabic ? Icons.chevron_left : Icons.chevron_right,
+                color: Aya.textTertiary,
+                size: 20,
+              ),
+            ],
           ),
         ),
       ),
