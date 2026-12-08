@@ -181,7 +181,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
     return Directionality(
       textDirection: _isEnglish ? TextDirection.ltr : TextDirection.rtl,
       child: DefaultTabController(
-        length: 2,
+        length: 3,
         child: Scaffold(
           backgroundColor: theme.scaffoldBackgroundColor,
           appBar: AppBar(
@@ -222,8 +222,12 @@ class _FiqhScreenState extends State<FiqhScreen> {
             indicatorWeight: 3,
             tabs: [
               Tab(
+                icon: const Icon(Icons.school_outlined, size: 20),
+                text: isArabic ? 'تعلّم' : 'Learn',
+              ),
+              Tab(
                 icon: const Icon(Icons.menu_book_rounded, size: 20),
-                text: isArabic ? 'أبواب الكتاب (١٥)' : 'Book Chapters (15)',
+                text: isArabic ? 'الأبواب (١٥)' : 'Chapters (15)',
               ),
               Tab(
                 icon: const Icon(Icons.widgets_outlined, size: 20),
@@ -234,6 +238,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
         ),
         body: TabBarView(
           children: [
+            _buildTeachingTab(theme, isArabic),
             _buildChaptersTab(theme, isArabic),
             _buildGuidesAndToolsTab(theme, isArabic),
           ],
@@ -244,7 +249,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
 }
 
   // ---------------------------------------------------------------------------
-  // TAB 1: BOOK CHAPTERS (فصول وأبواب كتاب الفقه الميسر)
+  // TAB 2: BOOK CHAPTERS (فصول وأبواب كتاب الفقه الميسر)
   // ---------------------------------------------------------------------------
   Widget _buildChaptersTab(ThemeData theme, bool isArabic) {
     final chapters = _filteredChapters;
@@ -534,23 +539,34 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: theme.dividerColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      isArabic ? chapter.categoryAr : chapter.categoryEn,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Aya.textSecondary,
-                        fontWeight: FontWeight.w500,
+                  // The category chip takes whatever the badge and the read
+                  // toggle leave, and ellipsises past that: the badge and the
+                  // toggle keep their size, so the row cannot overflow on a
+                  // narrow phone or a long category name.
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: theme.dividerColor.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          isArabic ? chapter.categoryAr : chapter.categoryEn,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Aya.textSecondary,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 6),
                   IconButton(
                     icon: Icon(
                       isRead ? Icons.check_circle : Icons.radio_button_unchecked,
@@ -597,43 +613,62 @@ class _FiqhScreenState extends State<FiqhScreen> {
               ),
               const SizedBox(height: 12),
 
-              // Footer: Pages + Time + Action
-              Row(
+              // Footer: Pages + Time + Action. A Wrap rather than a Row: the
+              // three groups keep their order and their look, and when they do
+              // not fit side by side on a narrow phone the action drops to its
+              // own line instead of running off the card.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 6,
                 children: [
-                  const Icon(
-                    Icons.auto_stories_outlined,
-                    size: 14,
-                    color: Aya.gold,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    isArabic
-                        ? 'ص ${chapter.bookStartPage} - ${chapter.bookEndPage} ($pageCount ص)'
-                        : 'pp. ${chapter.bookStartPage} - ${chapter.bookEndPage} ($pageCount p)',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.8),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Icon(
-                    Icons.access_time_rounded,
-                    size: 13,
-                    color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.7),
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    isArabic
-                        ? '${chapter.readTimeMinutes} د'
-                        : '${chapter.readTimeMinutes} min',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.7),
-                    ),
-                  ),
-                  const Spacer(),
                   Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.auto_stories_outlined,
+                        size: 14,
+                        color: Aya.gold,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          isArabic
+                              ? 'ص ${chapter.bookStartPage} - ${chapter.bookEndPage} ($pageCount ص)'
+                              : 'pp. ${chapter.bookStartPage} - ${chapter.bookEndPage} ($pageCount p)',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: theme.textTheme.bodySmall?.color
+                                ?.withValues(alpha: 0.8),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Icon(
+                        Icons.access_time_rounded,
+                        size: 13,
+                        color: theme.textTheme.bodySmall?.color
+                            ?.withValues(alpha: 0.7),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        isArabic
+                            ? '${chapter.readTimeMinutes} د'
+                            : '${chapter.readTimeMinutes} min',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: theme.textTheme.bodySmall?.color
+                              ?.withValues(alpha: 0.7),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         isArabic ? 'قراءة الباب' : 'Read Chapter',
@@ -661,7 +696,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
   }
 
   // ---------------------------------------------------------------------------
-  // TAB 2: TOOLS & GUIDES (المسائل والأدوات التفاعلية)
+  // TAB 3: TOOLS & GUIDES (المسائل والأدوات التفاعلية)
   // ---------------------------------------------------------------------------
   Widget _buildGuidesAndToolsTab(ThemeData theme, bool isArabic) {
     final topics = _filteredTopics;
@@ -675,8 +710,6 @@ class _FiqhScreenState extends State<FiqhScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildBookHeroCard(theme, isArabic),
-                const SizedBox(height: 18),
-                _buildTeachingCard(theme, isArabic),
                 const SizedBox(height: 18),
                 Text(
                   isArabic ? 'أدوات فقهية تفاعلية' : 'Interactive Fiqh Tools',
@@ -975,9 +1008,19 @@ class _FiqhScreenState extends State<FiqhScreen> {
   }
 
   // ---------------------------------------------------------------------------
-  // The teaching path. Stage 2, الوضوء, is the only stage built; stages 1, 3
-  // and 4 are planned and have no entry here yet.
+  // TAB 1: LEARN (تعلّم)
+  // Stage 2, الوضوء, is the only stage built; stages 1, 3 and 4 are planned
+  // and have no entry here yet.
   // ---------------------------------------------------------------------------
+  Widget _buildTeachingTab(ThemeData theme, bool isArabic) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      children: [
+        _buildTeachingCard(theme, isArabic),
+      ],
+    );
+  }
+
   Widget _buildTeachingCard(ThemeData theme, bool isArabic) {
     return Material(
       color: Colors.transparent,

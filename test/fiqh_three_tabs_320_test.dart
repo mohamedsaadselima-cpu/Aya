@@ -1,0 +1,185 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:aya_app/screens/fiqh/fiqh_screen.dart';
+import 'package:aya_app/services/storage_service.dart';
+import 'package:aya_app/services/translation_service.dart';
+import 'package:aya_app/theme/aya_theme.dart';
+
+/// The fiqh screen now opens on a third tab, and its bar fills the width with
+/// three labels at 320dp, the narrowest width the app supports.
+///
+/// The app's own fonts are loaded here, because the test's default font draws
+/// every glyph as a full-width box: measured with it, labels look far wider
+/// than they are and every row looks like it overflows. These assertions are
+/// meant to describe the app, so the app's face does the measuring.
+Future<void> _loadFont(String family, String path) async {
+  final loader = FontLoader(family);
+  loader.addFont(
+    Future<ByteData>.value(ByteData.sublistView(File(path).readAsBytesSync())),
+  );
+  await loader.load();
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late StorageService storage;
+
+  setUpAll(() async {
+    await _loadFont('NotoKufiArabic', 'assets/fonts/NotoKufiArabic-Variable.ttf');
+    await _loadFont('NotoSansArabic', 'assets/fonts/NotoSansArabic-Variable.ttf');
+  });
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    StorageService.resetForTesting();
+    storage = await StorageService.getInstance();
+  });
+
+  const labelsAr = <String>['تعلّم', 'الأبواب (١٥)', 'الأدوات والدليل'];
+  const labelsEn = <String>['Learn', 'Chapters (15)', 'Tools & Guides'];
+  const bodiesAr = <String>[
+    'تعلّم الوضوء خطوة بخطوة',
+    'ابحث في أبواب الفقه الميسر...',
+    'أدوات فقهية تفاعلية',
+  ];
+  const bodiesEn = <String>[
+    'Learn wudu step by step',
+    'Search book chapters...',
+    'Interactive Fiqh Tools',
+  ];
+
+  Future<List<String>> pumpScreen(
+    WidgetTester tester, {
+    required String language,
+    double textScale = 1.0,
+  }) async {
+    TranslationService.setLanguage(language);
+    final overflows = <String>[];
+    final previousOnError = FlutterError.onError;
+    FlutterError.onError = (FlutterErrorDetails details) {
+      final text = details.exceptionAsString();
+      if (text.contains('overflowed')) overflows.add(text.split('\n').first);
+      previousOnError?.call(details);
+    };
+    addTearDown(() => FlutterError.onError = previousOnError);
+
+    tester.view.physicalSize = const Size(320 * 3, 640 * 3);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAyaTheme(),
+        home: MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+          child: FiqhScreen(storage: storage),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    return overflows;
+  }
+
+  for (final language in <String>['ar', 'en']) {
+    final labels = language == 'ar' ? labelsAr : labelsEn;
+    final bodies = language == 'ar' ? bodiesAr : bodiesEn;
+
+    testWidgets('three tabs fill 320dp ($language)', (tester) async {
+      final overflows = await pumpScreen(tester, language: language);
+      expect(overflows, isEmpty, reason: 'opening the screen at 320dp');
+
+      final bar = tester.widget<TabBar>(find.byType(TabBar));
+      expect(bar.isScrollable, isFalse,
+          reason: 'the bar fills the width, as it did before the third tab');
+      expect(bar.tabs.length, 3);
+
+      // The screen opens on the teaching tab, which is the point of putting it
+      // first.
+      expect(find.text(bodies[0]), findsOneWidget,
+          reason: 'the screen opens on تعلّم');
+
+      final slot = 320 / 3;
+      for (var i = 0; i < 3; i++) {
+        final label = find.descendant(
+          of: find.byType(TabBar),
+          matching: find.text(labels[i]),
+        );
+        expect(label, findsOneWidget, reason: 'tab ${i + 1} label is present');
+
+        // Each label has to fit the share a fixed bar gives it, or it fades
+        // instead of failing loudly.
+        final paragraph = tester.renderObject<RenderParagraph>(label);
+        final width = paragraph.getMaxIntrinsicWidth(double.infinity);
+        expect(width, lessThanOrEqualTo(slot),
+            reason: 'tab ${i + 1} label "${labels[i]}" measures '
+                '${width.toStringAsFixed(1)}px against a ${slot.toStringAsFixed(1)}px share');
+
+        overflows.clear();
+        await tester.tap(label);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(overflows, isEmpty, reason: 'after switching to tab ${i + 1}');
+
+        for (var j = 0; j < 3; j++) {
+          expect(
+            find.text(bodies[j]),
+            j == i ? findsOneWidget : findsNothing,
+            reason: 'tab ${i + 1} shows its own content and nothing else',
+          );
+        }
+      }
+    });
+
+    for (final textScale in <double>[1.0, 1.3]) {
+      testWidgets('chapter cards at 320dp ($language, text scale $textScale)',
+          (tester) async {
+        final overflows = await pumpScreen(
+          tester,
+          language: language,
+          textScale: textScale,
+        );
+
+        await tester.tap(find.descendant(
+          of: find.byType(TabBar),
+          matching: find.text(labels[1]),
+        ));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+
+        // The header row is the one with the number badge, the category chip
+        // and the read toggle; the footer row carries the pages, the reading
+        // time and the read link. Walk the list so the cards are laid out.
+        final list = find.byType(CustomScrollView);
+        for (var step = 0; step < 8; step++) {
+          await tester.drag(list, const Offset(0, -300));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 200));
+          expect(overflows, isEmpty,
+              reason: 'chapter cards must not overflow at 320dp, '
+                  'text scale $textScale, scroll step $step');
+        }
+
+        // The fix must not have bought its room by dropping anything.
+        expect(
+          find.byIcon(Icons.radio_button_unchecked).evaluate().isNotEmpty ||
+              find.byIcon(Icons.check_circle).evaluate().isNotEmpty,
+          isTrue,
+          reason: 'the read toggle is still on the cards',
+        );
+        expect(
+          find.text(language == 'ar' ? 'قراءة الباب' : 'Read Chapter'),
+          findsWidgets,
+          reason: 'the read link is still on the cards',
+        );
+      });
+    }
+  }
+}
