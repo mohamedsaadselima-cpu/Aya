@@ -88,6 +88,15 @@ void main() {
     expect(Aya.quran(bold).fontFamily, Aya.mushafFamily);
     expect(Aya.quran(bold).fontWeight, isNot(FontWeight.bold));
 
+    // Every ayah entry point refuses bold, not only the ones that take the
+    // text: ayahStyle is what the fiqh evidence cards call.
+    expect(Aya.ayahStyle(15, fontWeight: FontWeight.bold).fontWeight,
+        FontWeight.normal,
+        reason: 'the King Fahd face has one weight; a bold request is '
+            'synthesised over the QPC marks');
+    expect(Aya.ayahStyle(15, fontWeight: FontWeight.bold).fontFamily,
+        Aya.mushafFamily);
+
     // The scripture tokens agree with the helper.
     expect(Aya.dhikr.fontFamily, Aya.scriptureFamily);
     expect(Aya.hadith.fontFamily, Aya.scriptureFamily);

@@ -328,7 +328,10 @@ class Aya {
       fontSize: scaled < mushafMinSize ? mushafMinSize : scaled,
       height: mushafLineHeight,
       color: color,
-      fontWeight: fontWeight,
+      // The King Fahd face ships one weight, so a bold request would be
+      // synthesised over the QPC marks and smear them. A verse keeps its own
+      // weight whatever the call site asks for, the same rule [quran] applies.
+      fontWeight: FontWeight.normal,
       // Explicit: a TextStyle merges over the ambient DefaultTextStyle, so an
       // inherited underline would draw a rule through every ayah line.
       decoration: TextDecoration.none,
