@@ -74,6 +74,70 @@ class HadithDatabaseService {
     }
   }
 
+  /// The old seeding path, kept as a fallback.
+  ///
+  /// Runs only when a book's prebuilt database is missing or its merge throws,
+  /// so a book that fails to seed still opens with the text it would have had
+  /// before rather than looking deleted. This is the memory-heavy path, which
+  /// is why it is no longer the default: the JSON is decoded into a list of
+  /// every hadith before any of it is written.
+  Future<void> seedFromJsonBook(
+    String bookId,
+    String lang,
+    String jsonString,
+  ) =>
+      mergeJsonBook(_db, jsonString, bookId, lang);
+
+  /// Writes one book from its JSON into [db], in chunks.
+  ///
+  /// Split out from [seedFromJsonBook] so a test can run it against a throwaway
+  /// database and check the fallback really seeds the book.
+  static Future<void> mergeJsonBook(
+    Database db,
+    String jsonString,
+    String bookId,
+    String lang,
+  ) async {
+    final hadiths = await parseHadithJson(jsonString);
+    final dbBookId = '${lang}_$bookId';
+    await db.transaction((txn) async {
+      await txn.insert(
+        'hadith_books',
+        {
+          'book_id': dbBookId,
+          'lang': lang,
+          'downloaded_at': DateTime.now().millisecondsSinceEpoch,
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      await txn.delete('hadiths', where: 'book_id = ?', whereArgs: [dbBookId]);
+      const int chunkSize = 500;
+      for (var start = 0; start < hadiths.length; start += chunkSize) {
+        final int end = (start + chunkSize < hadiths.length)
+            ? start + chunkSize
+            : hadiths.length;
+        final batch = txn.batch();
+        for (var i = start; i < end; i++) {
+          final h = hadiths[i];
+          final text =
+              h['text'] ?? h['hadithText'] ?? h['arabic'] ?? h['body'] ?? '';
+          final number =
+              h['hadithnumber'] ?? h['hadithNumber'] ?? h['number'] ?? 0;
+          batch.insert('hadiths', {
+            'book_id': dbBookId,
+            'hadith_number': number,
+            'arabic': lang == 'ara' ? text : '',
+            'english': lang == 'eng' ? text : '',
+            'grades': jsonEncode(h['grades'] ?? []),
+          });
+        }
+        await batch.commit(noResult: true);
+      }
+      await txn
+          .execute("INSERT INTO hadiths_fts(hadiths_fts) VALUES('rebuild')");
+    });
+  }
+
   /// Merges one prebuilt book database into [db].
   ///
   /// Split out from [seedPrebuiltBook] so a test can run exactly this SQL

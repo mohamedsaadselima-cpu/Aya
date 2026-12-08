@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:aya_app/services/hadith_database_service.dart';
@@ -158,5 +159,44 @@ void main() {
         await app.rawQuery('SELECT COUNT(*) FROM hadiths_fts'));
     expect(indexed, _hadiths.length,
         reason: 'the index should hold one row per hadith, not one per merge');
+  });
+
+  test('a broken prebuilt file falls back to the JSON and still seeds the book',
+      () async {
+    final broken = p.join(dir.path, 'broken.db');
+    File(broken).writeAsStringSync('this is not a database');
+
+    await expectLater(
+      HadithDatabaseService.mergePrebuiltBook(app, broken, 'test', 'ara'),
+      throwsA(anything),
+      reason: 'a corrupt prebuilt file must fail loudly enough to reach the '
+          'fallback, not seed a half book',
+    );
+    final afterFailure = Sqflite.firstIntValue(await app.rawQuery(
+        'SELECT COUNT(*) FROM hadiths WHERE book_id = ?', [_book]));
+    expect(afterFailure, 0, reason: 'the failed merge must roll back');
+
+    // The fallback the book screen runs in that case: the bundled JSON.
+    final json = jsonEncode({
+      'hadiths': [
+        for (final (number, arabic, english) in _hadiths)
+          {'hadithnumber': number, 'text': arabic, 'english': english},
+      ],
+    });
+    await HadithDatabaseService.mergeJsonBook(app, json, 'test', 'ara');
+
+    final rows = await app.query('hadiths',
+        where: 'book_id = ?', whereArgs: [_book], orderBy: 'hadith_number');
+    expect(rows.length, _hadiths.length);
+    expect(rows.first['arabic'], _hadiths.first.$2);
+
+    final hits = await app.rawQuery(
+      'SELECT h.hadith_number FROM hadiths h '
+      'JOIN hadiths_fts f ON h.id = f.rowid '
+      'WHERE hadiths_fts MATCH ? ORDER BY h.hadith_number',
+      ['النصيحة'],
+    );
+    expect(hits.map((r) => r['hadith_number']).toList(), [2],
+        reason: 'the fallback must leave a working search index too');
   });
 }

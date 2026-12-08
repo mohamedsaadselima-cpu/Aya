@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:ui';
 import 'dart:convert';
 import 'dart:async';
@@ -127,7 +128,20 @@ class _HadithScreenState extends State<HadithScreen> {
         await db.hadith.seedPrebuiltBook(bookId, _displayLang);
         isDownloaded = true;
       } catch (e) {
-        print("Failed to seed bundled hadith: $e");
+        // A book that cannot be seeded from its prebuilt database must not open
+        // empty, so the old JSON path runs for this one book. It costs the
+        // memory the prebuilt path was introduced to save, and a book that
+        // looks deleted costs more.
+        debugPrint('Prebuilt hadith database for $bookId failed ($e); '
+            'seeding from the bundled JSON instead');
+        try {
+          final jsonString = await DefaultAssetBundle.of(context)
+              .loadString('assets/hadith/$_displayLang-$bookId.json');
+          await db.hadith.seedFromJsonBook(bookId, _displayLang, jsonString);
+          isDownloaded = true;
+        } catch (fallbackError) {
+          debugPrint('Failed to seed bundled hadith: $fallbackError');
+        }
       }
     }
 
