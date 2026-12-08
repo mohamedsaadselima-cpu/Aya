@@ -947,7 +947,6 @@ class _AzkarScreenState extends State<AzkarScreen>
               style: TextStyle(
                 fontSize: 11.5,
                 height: 1.6,
-                fontStyle: FontStyle.italic,
                 fontWeight: FontWeight.w500,
                 color: accent,
               ),

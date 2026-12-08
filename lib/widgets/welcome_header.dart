@@ -64,7 +64,6 @@ class WelcomeHeader extends StatelessWidget {
             style: TextStyle(
               color: Aya.textPrimary.withValues(alpha: 0.7),
               fontSize: 14,
-              fontStyle: FontStyle.italic,
             ),
           ),
         ],

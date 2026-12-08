@@ -507,7 +507,6 @@ class _SettingsScreenState extends State<SettingsScreen>
                   TranslationService.t('bless_journey'),
                   style: TextStyle(
                     fontSize: 12,
-                    fontStyle: FontStyle.italic,
                     color:
                         (Theme.of(context).textTheme.bodyMedium?.color ??
                                 Aya.textPrimary)

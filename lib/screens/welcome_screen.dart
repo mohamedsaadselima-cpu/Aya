@@ -852,9 +852,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                       color: requiresPrior ? Aya.goldMid : subtextColor,
                       fontSize: 11,
                       height: 1.3,
-                      fontStyle: requiresPrior
-                          ? FontStyle.italic
-                          : FontStyle.normal,
                     ),
                     textAlign: TextAlign.start,
                   ),

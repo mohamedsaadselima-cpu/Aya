@@ -501,7 +501,6 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
             dalil,
             style: const TextStyle(
               fontSize: 12,
-              fontStyle: FontStyle.italic,
               color: Aya.gold,
               height: 1.4,
             ),
