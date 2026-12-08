@@ -217,7 +217,7 @@ class ShareCard916 extends StatelessWidget {
     return Container(
       width: cardWidth,
       height: cardHeight,
-      color: Aya.ground,
+      color: Aya.groundDeep,
       child: Stack(
         children: [
           Positioned.fill(

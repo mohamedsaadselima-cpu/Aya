@@ -11,6 +11,11 @@ class Aya {
 
   // ---------------------------------------------------------------- ground
   static const Color ground = Color(0xFF04150F);
+
+  /// The ground taken one step deeper. Long-form text sits on this instead of
+  /// on a lift, so legibility comes from a darker surface: the cream stays
+  /// cream and nothing in the palette gets brighter.
+  static const Color groundDeep = Color(0xFF020F0A);
   static const Color groundGlow = Color(0xFF1F5F46);
   static const Color panelTop = Color(0xFF072019);
   static const Color panelBottom = Color(0xFF0A2A20);

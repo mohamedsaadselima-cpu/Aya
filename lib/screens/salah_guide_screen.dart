@@ -131,7 +131,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
       margin: const EdgeInsets.only(bottom: 18),
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       decoration: BoxDecoration(
-        color: Aya.cardFill,
+        color: Aya.groundDeep,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Aya.hairline),
       ),
@@ -249,7 +249,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
-        color: Aya.cardFill,
+        color: Aya.groundDeep,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Aya.hairline),
         boxShadow: [
@@ -303,9 +303,16 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
           onTap: () => _toggle(index),
+          // No ripple. The default splash blooms as a grey disc across the
+          // whole card, and the share icon sits inside this tap target, so
+          // every share press started one over the step just before the sheet
+          // appeared. A flat gold tint on press is the only feedback.
+          splashFactory: NoSplash.splashFactory,
+          splashColor: Colors.transparent,
+          highlightColor: Aya.gold.withValues(alpha: 0.05),
           child: Ink(
             decoration: BoxDecoration(
-              color: theme.cardColor,
+              color: Aya.groundDeep,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color: _gold.withValues(alpha: isOpen ? 0.95 : 0.45),
@@ -357,9 +364,12 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                       ),
                       if (isOpen)
                         IconButton(
-                          icon: const Icon(Icons.ios_share, size: 19),
+                          icon: const Icon(Icons.share_rounded, size: 19),
                           color: Aya.gold,
                           visualDensity: VisualDensity.compact,
+                          // No splash: the sheet should simply appear.
+                          splashColor: Colors.transparent,
+                          highlightColor: Aya.gold.withValues(alpha: 0.10),
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(
                             minWidth: 34,
@@ -430,7 +440,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                       Container(
                         padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
                         decoration: BoxDecoration(
-                          color: _gold.withValues(alpha: 0.12),
+                          color: Colors.black.withValues(alpha: 0.30),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: _gold.withValues(alpha: 0.35),
@@ -498,7 +508,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
       decoration: BoxDecoration(
-        color: _gold.withValues(alpha: 0.06),
+        color: Colors.black.withValues(alpha: 0.30),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: _gold.withValues(alpha: 0.22)),
       ),

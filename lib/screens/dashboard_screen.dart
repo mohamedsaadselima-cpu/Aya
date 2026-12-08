@@ -12,6 +12,7 @@ import '../services/api_service.dart';
 import '../services/storage_service.dart';
 import '../services/translation_service.dart';
 import '../widgets/grid_service_card.dart';
+import '../widgets/share_card_dialog.dart';
 import '../utils/text_helpers.dart';
 import '../services/notification_service.dart';
 import 'qibla_screen.dart';
@@ -1121,16 +1122,51 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   Widget _ayahCard() {
     final verse = _randomVerse;
-    return AyaCard(
+    final isAr = TranslationService.isArabic;
+    final reference =
+        '${isAr ? verse.surahNameAr : verse.surahNameEn} · ${AyaNum.of(verse.ayahNumber)}';
+
+    void share() {
+      showDialog<void>(
+        context: context,
+        barrierColor: Colors.black54,
+        builder: (_) => ShareCardDialog(
+          title: isAr ? 'آية اليوم' : 'Verse of the day',
+          categoryOrSource: reference,
+          mainText: verse.arabic,
+          translationText: verse.translation,
+          footnote: reference,
+        ),
+      );
+    }
+
+    return GestureDetector(
+      // A long press is invisible on its own, so the card also carries a share
+      // button in its eyebrow row. Both open the same sheet, with the same four
+      // styles, as every other share in the app.
+      onLongPress: share,
+      child: AyaCard(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: AyaEyebrow(
-              TranslationService.isArabic ? 'آية اليوم' : 'Verse of the day',
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: AyaEyebrow(
+                  isAr ? 'آية اليوم' : 'Verse of the day',
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.share_rounded, size: 17),
+                color: Aya.gold,
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                tooltip: isAr ? 'مشاركة كصورة' : 'Share as image',
+                onPressed: share,
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           Text(
@@ -1142,11 +1178,12 @@ class _DashboardScreenState extends State<DashboardScreen>
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: Text(
-              '${verse.surahNameAr} · ${AyaNum.of(verse.ayahNumber)}',
+              reference,
               style: Aya.caption,
             ),
           ),
         ],
+      ),
       ),
     );
   }

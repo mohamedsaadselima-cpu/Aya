@@ -6,8 +6,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../services/translation_service.dart';
 import '../theme/aya_design.dart';
+import 'share_card_canvas.dart';
 
-enum ShareCardTheme { darkGold, emerald, royalNavy, parchment }
+export 'share_card_canvas.dart';
 
 class ShareCardDialog extends StatefulWidget {
   final String title;
@@ -16,13 +17,21 @@ class ShareCardDialog extends StatefulWidget {
   final String? translationText;
   final String? footnote;
 
+  /// Replaces the single-text card with one the caller builds for each style.
+  /// Used by the prayer-guide share, where the card carries a note, up to three
+  /// duas with their references, a paragraph and a source line. The builder
+  /// returns a fixed-size card: the dialog scales it for the preview and
+  /// exports it at its own size, so every shared step is the same shape.
+  final Widget Function(ShareCardTheme theme)? cardBuilder;
+
   const ShareCardDialog({
     super.key,
-    required this.title,
-    required this.categoryOrSource,
-    required this.mainText,
+    this.title = '',
+    this.categoryOrSource = '',
+    this.mainText = '',
     this.translationText,
     this.footnote,
+    this.cardBuilder,
   });
 
   @override
@@ -33,62 +42,6 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
   final GlobalKey _repaintKey = GlobalKey();
   ShareCardTheme _selectedTheme = ShareCardTheme.darkGold;
   bool _isExporting = false;
-
-  LinearGradient get _bgGradient {
-    switch (_selectedTheme) {
-      case ShareCardTheme.darkGold:
-        return const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF101720), Color(0xFF1D2733)],
-        );
-      case ShareCardTheme.emerald:
-        return const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF0B2118), Color(0xFF153B2B)],
-        );
-      case ShareCardTheme.royalNavy:
-        return const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF0A1726), Color(0xFF162F49)],
-        );
-      case ShareCardTheme.parchment:
-        return const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFFDFAF1), Color(0xFFF1E8D4)],
-        );
-    }
-  }
-
-  Color get _textColor {
-    switch (_selectedTheme) {
-      case ShareCardTheme.parchment:
-        return const Color(0xFF2C221E);
-      default:
-        return Aya.textPrimary;
-    }
-  }
-
-  Color get _subtitleColor {
-    switch (_selectedTheme) {
-      case ShareCardTheme.parchment:
-        return const Color(0xFF5C4033);
-      default:
-        return Aya.textSecondary;
-    }
-  }
-
-  Color get _accentColor {
-    switch (_selectedTheme) {
-      case ShareCardTheme.parchment:
-        return const Color(0xFF8B5E3C);
-      default:
-        return Aya.gold;
-    }
-  }
 
   Future<void> _shareImage() async {
     if (_isExporting) return;
@@ -102,9 +55,9 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
         return;
       }
 
-      final maxRatio = boundary.size.height > 0
-          ? (4096.0 / boundary.size.height).clamp(1.0, 2.5)
-          : 2.5;
+      // The card is 1080 × 1920 and it is posted to a story, so the export is
+      // exactly the card: 1080 × 1920, one pixel for one pixel.
+      const maxRatio = 1.0;
       final image = await boundary.toImage(pixelRatio: maxRatio);
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
       if (byteData == null) {
@@ -197,147 +150,18 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
                 ),
                 const SizedBox(height: 16),
 
-                // Live Preview Card
-                RepaintBoundary(
-                  key: _repaintKey,
-                  child: Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      gradient: _bgGradient,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: _accentColor, width: 2),
-                      boxShadow: [
-                        BoxShadow(
-                          color: _accentColor.withValues(alpha: 0.15),
-                          blurRadius: 16,
-                          spreadRadius: 2,
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Top Header Badge
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.star, color: _accentColor, size: 14),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(
-                                widget.categoryOrSource.isNotEmpty
-                                    ? widget.categoryOrSource
-                                    : widget.title,
-                                textAlign: TextAlign.center,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: _accentColor,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Icon(Icons.star, color: _accentColor, size: 14),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-
-                        // Main Text (Arabic / Dhikr / Hadith)
-                        Builder(
-                          builder: (_) {
-                            final isRtlMain = RegExp(
-                              r'[\u0600-\u06FF]',
-                            ).hasMatch(widget.mainText);
-                            return Text(
-                              widget.mainText,
-                              textAlign: TextAlign.center,
-                              textDirection: isRtlMain
-                                  ? TextDirection.rtl
-                                  : TextDirection.ltr,
-                              style: TextStyle(
-                                fontFamily: isRtlMain ? 'Amiri' : null,
-                                fontSize: isRtlMain ? 22 : 16,
-                                height: isRtlMain ? 1.9 : 1.5,
-                                fontWeight: FontWeight.bold,
-                                color: _textColor,
-                              ),
-                            );
-                          },
-                        ),
-
-                        // Translation text (if available)
-                        if (widget.translationText != null &&
-                            widget.translationText!.isNotEmpty) ...[
-                          const SizedBox(height: 14),
-                          Divider(
-                            color: _accentColor.withValues(alpha: 0.3),
-                            thickness: 1,
-                          ),
-                          const SizedBox(height: 10),
-                          Builder(
-                            builder: (_) {
-                              final isRtlTrans = RegExp(
-                                r'[\u0600-\u06FF]',
-                              ).hasMatch(widget.translationText!);
-                              return Text(
-                                widget.translationText!,
-                                textAlign: TextAlign.center,
-                                textDirection: isRtlTrans
-                                    ? TextDirection.rtl
-                                    : TextDirection.ltr,
-                                style: TextStyle(
-                                  fontFamily: isRtlTrans ? 'Amiri' : null,
-                                  fontSize: 13,
-                                  height: 1.5,
-                                  fontStyle: isRtlTrans
-                                      ? FontStyle.normal
-                                      : FontStyle.italic,
-                                  color: _subtitleColor,
-                                ),
-                              );
-                            },
-                          ),
-                        ],
-
-                        // Footnote (repetition count or narrator reference)
-                        if (widget.footnote != null &&
-                            widget.footnote!.isNotEmpty) ...[
-                          const SizedBox(height: 12),
-                          Text(
-                            widget.footnote!,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: _accentColor,
-                            ),
-                          ),
-                        ],
-
-                        const SizedBox(height: 20),
-                        // Bottom Branding Tag
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.auto_awesome,
-                              color: _accentColor,
-                              size: 14,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'Al Nada • الندى',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: _subtitleColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                // Live Preview Card. One widget, scaled to fit: the same node
+                // is what gets exported, so the preview and the PNG cannot be
+                // two different cards.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.5,
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    child: RepaintBoundary(
+                      key: _repaintKey,
+                      child: _cardFor(_selectedTheme),
                     ),
                   ),
                 ),
@@ -420,6 +244,57 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
         ),
       ),
     );
+  }
+
+  /// The card for one style: the caller's card when it has one, otherwise the
+  /// single-text card this sheet has always shown.
+  Widget _cardFor(ShareCardTheme theme) {
+    if (widget.cardBuilder != null) return widget.cardBuilder!(theme);
+    return ShareCardCanvas(
+      header: widget.categoryOrSource.isNotEmpty
+          ? widget.categoryOrSource
+          : widget.title,
+      blocks: _defaultBlocks,
+      style: ShareCardStyle.of(theme),
+      isArabic: TranslationService.isArabic,
+    );
+  }
+
+  /// A dua, a dhikr, an ayah or a hadith: one passage, its translation and its
+  /// reference.
+  List<ShareBlock> get _defaultBlocks {
+    final arabic = RegExp(r'[\u0600-\u06FF]');
+    final blocks = <ShareBlock>[
+      ShareBlock([
+        ShareLine(
+          widget.mainText,
+          arabic.hasMatch(widget.mainText)
+              ? ShareLineRole.quote
+              : ShareLineRole.latin,
+        ),
+      ]),
+    ];
+
+    final translation = widget.translationText;
+    if (translation != null && translation.isNotEmpty) {
+      blocks.add(
+        ShareBlock([
+          ShareLine(
+            translation,
+            arabic.hasMatch(translation)
+                ? ShareLineRole.quote
+                : ShareLineRole.translation,
+          ),
+        ], dividerBefore: true),
+      );
+    }
+
+    final footnote = widget.footnote;
+    if (footnote != null && footnote.isNotEmpty) {
+      blocks.add(ShareBlock([ShareLine(footnote, ShareLineRole.small)]));
+    }
+
+    return blocks;
   }
 
   Widget _buildThemeChip(ShareCardTheme theme, Color bg, String label) {
