@@ -417,24 +417,28 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
               child: Text(_isArabic ? 'السابق' : 'Back'),
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: FilledButton(
-              key: const Key('coach-next'),
-              onPressed: _isDone ? null : _next,
-              style: FilledButton.styleFrom(
-                backgroundColor: Aya.gold,
-                foregroundColor: Aya.ground,
-                disabledBackgroundColor: Aya.gold.withValues(alpha: 0.3),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-              child: Text(
-                lastStep || _isDone
-                    ? (_isArabic ? 'تم' : 'Done')
-                    : (_isArabic ? 'التالي' : 'Next'),
+          // Finished: no greyed "Done" beside Back. A dead button on a
+          // completed screen reads as unfinished, and Back already keeps the
+          // last step one tap away.
+          if (!_isDone) ...[
+            const SizedBox(width: 12),
+            Expanded(
+              child: FilledButton(
+                key: const Key('coach-next'),
+                onPressed: _next,
+                style: FilledButton.styleFrom(
+                  backgroundColor: Aya.gold,
+                  foregroundColor: Aya.ground,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                child: Text(
+                  lastStep
+                      ? (_isArabic ? 'تم' : 'Done')
+                      : (_isArabic ? 'التالي' : 'Next'),
+                ),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );

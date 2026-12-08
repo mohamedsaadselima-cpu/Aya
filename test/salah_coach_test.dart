@@ -107,6 +107,10 @@ void main() {
     expect(openedDiff, isTrue,
         reason: 'the walk must have opened at least one schools-differ note');
     expect(find.byKey(const Key('coach-restart')), findsOneWidget);
+    expect(find.byKey(const Key('coach-next')), findsNothing,
+        reason: 'a finished screen shows no dead Done button');
+    expect(find.byKey(const Key('coach-back')), findsOneWidget,
+        reason: 'Back stays, so the last step is one tap away');
     expect(
       find.textContaining(digits('${steps.length}', arabic)),
       findsWidgets,
