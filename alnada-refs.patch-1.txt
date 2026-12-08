@@ -1,0 +1,313 @@
+diff --git a/lib/screens/azkar_screen.dart b/lib/screens/azkar_screen.dart
+index fe98e81..008302f 100644
+--- a/lib/screens/azkar_screen.dart
++++ b/lib/screens/azkar_screen.dart
+@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
+ import '../services/azkar_data.dart';
+ import '../services/storage_service.dart';
+ import '../services/translation_service.dart';
++import '../utils/arabic_reference.dart';
+ import '../widgets/share_card_dialog.dart';
+ import 'salah_guide_screen.dart';
+ import '../theme/aya_design.dart';
+@@ -383,7 +384,7 @@ class _AzkarScreenState extends State<AzkarScreen>
+                   transliteration: translitCtrl.text.trim(),
+                   translation: translationCtrl.text.trim(),
+                   count: int.tryParse(countCtrl.text) ?? item.count,
+-                  reference: item.reference,
++                  reference: localizeReference(item.reference),
+                 );
+               });
+               _saveMyAzkar();
+@@ -1232,7 +1233,7 @@ class _AzkarScreenState extends State<AzkarScreen>
+                         ],
+                         // Reference citation
+                         Text(
+-                          "${TranslationService.isArabic ? 'المصدر' : 'Source'}: ${item.reference}",
++                          "${TranslationService.isArabic ? 'المصدر' : 'Source'}: ${localizeReference(item.reference)}",
+                           style: TextStyle(
+                             fontSize: 10,
+                             color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 
+@@ -1578,7 +1579,7 @@ class _AzkarScreenState extends State<AzkarScreen>
+ 
+                           // Source Citation
+                           Text(
+-                            "${TranslationService.isArabic ? 'المصدر' : 'Source'}: ${item.reference.isNotEmpty ? item.reference : (TranslationService.isArabic ? 'أذكار مخصصة' : 'Custom Dhikr')}",
++                            "${TranslationService.isArabic ? 'المصدر' : 'Source'}: ${item.reference.isNotEmpty ? localizeReference(item.reference) : (TranslationService.isArabic ? 'أذكار مخصصة' : 'Custom Dhikr')}",
+                             style: TextStyle(
+                               fontSize: 10,
+                               color: Aya.textTertiary,
+diff --git a/lib/screens/salah_guide_screen.dart b/lib/screens/salah_guide_screen.dart
+index 799e516..f0f87e5 100644
+--- a/lib/screens/salah_guide_screen.dart
++++ b/lib/screens/salah_guide_screen.dart
+@@ -5,6 +5,7 @@ import '../services/azkar_data.dart';
+ import '../services/translation_service.dart';
+ import '../theme/aya_design.dart';
+ import '../widgets/share_guide_card.dart';
++import '../utils/arabic_reference.dart';
+ 
+ /// How the prayer is performed, step by step.
+ ///
+@@ -131,9 +132,9 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
+       margin: const EdgeInsets.only(bottom: 18),
+       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+       decoration: BoxDecoration(
+-        color: Aya.groundDeep,
++        color: Aya.cardFill,
+         borderRadius: BorderRadius.circular(20),
+-        border: Border.all(color: Aya.hairline),
++        border: Border.all(color: Aya.gold.withValues(alpha: 0.28)),
+       ),
+       child: Column(
+         crossAxisAlignment: CrossAxisAlignment.start,
+@@ -249,9 +250,9 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
+       margin: const EdgeInsets.only(bottom: 14),
+       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+       decoration: BoxDecoration(
+-        color: Aya.groundDeep,
++        color: Aya.cardFill,
+         borderRadius: BorderRadius.circular(18),
+-        border: Border.all(color: Aya.hairline),
++        border: Border.all(color: Aya.gold.withValues(alpha: 0.28)),
+         boxShadow: [
+           BoxShadow(
+             color: Aya.gold.withValues(alpha: 0.06),
+@@ -312,11 +313,11 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
+           highlightColor: Aya.gold.withValues(alpha: 0.05),
+           child: Ink(
+             decoration: BoxDecoration(
+-              color: Aya.groundDeep,
++              color: theme.cardColor,
+               borderRadius: BorderRadius.circular(18),
+               border: Border.all(
+-                color: _gold.withValues(alpha: isOpen ? 0.95 : 0.45),
+-                width: isOpen ? 1.8 : 1.2,
++                color: _gold.withValues(alpha: isOpen ? 0.95 : 0.60),
++                width: isOpen ? 1.8 : 1.3,
+               ),
+               boxShadow: [
+                 BoxShadow(
+@@ -338,9 +339,9 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
+                         height: 34,
+                         alignment: Alignment.center,
+                         decoration: BoxDecoration(
+-                          color: Aya.cardFill,
++                          color: Colors.white.withValues(alpha: 0.08),
+                           borderRadius: BorderRadius.circular(11),
+-                          border: Border.all(color: Aya.gold, width: 1.4),
++                          border: Border.all(color: Aya.gold, width: 1.6),
+                         ),
+                         child: Text(
+                           "$number",
+@@ -468,7 +469,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
+                     if (step.source.isNotEmpty) ...[
+                       const SizedBox(height: 10),
+                       Text(
+-                        "${_isArabic ? 'المصدر' : 'Source'}: ${step.source}",
++                        "${_isArabic ? 'المصدر' : 'Source'}: ${localizeReference(step.source)}",
+                         style: const TextStyle(
+                           fontSize: 11.5,
+                           height: 1.4,
+@@ -551,7 +552,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
+           ],
+           const SizedBox(height: 8),
+           Text(
+-            "${_isArabic ? 'المصدر' : 'Source'}: ${item.reference}",
++            "${_isArabic ? 'المصدر' : 'Source'}: ${localizeReference(item.reference)}",
+             style: const TextStyle(
+               fontSize: 11,
+               height: 1.4,
+diff --git a/lib/theme/aya_design.dart b/lib/theme/aya_design.dart
+index e31e3cf..6fa5042 100644
+--- a/lib/theme/aya_design.dart
++++ b/lib/theme/aya_design.dart
+@@ -257,7 +257,9 @@ class AyaBackground extends StatelessWidget {
+   @override
+   Widget build(BuildContext context) {
+     return ColoredBox(
+-      color: Aya.ground,
++      // The ground one step deeper: every card is a translucent lift over it,
++      // so a darker ground lifts the cards without lightening anything.
++      color: Aya.groundDeep,
+       child: Stack(
+         children: [
+           const Positioned.fill(
+diff --git a/lib/utils/arabic_reference.dart b/lib/utils/arabic_reference.dart
+new file mode 100644
+index 0000000..841e35d
+--- /dev/null
++++ b/lib/utils/arabic_reference.dart
+@@ -0,0 +1,97 @@
++import '../services/translation_service.dart';
++import 'text_helpers.dart';
++
++/// References are stored in Latin — "Muslim 591", "Abu Dawud 1522, An-Nasa'i
++/// 1303", "Surah Al-Baqarah 2:255" — because they are data shared by both
++/// languages. This is the one place that turns one into what the reader sees:
++/// Arabic script and Arabic-Indic digits when the interface is Arabic, and the
++/// stored string untouched when it is not.
++///
++/// It only rewrites what it knows: a name in [_names], the digits, and the
++/// separators that Arabic sets differently. Anything else passes through, so an
++/// unknown reference is shown as stored rather than mangled.
++String localizeReference(String raw) {
++  if (raw.isEmpty || !TranslationService.isArabic) return raw;
++
++  var out = raw;
++
++  for (final entry in _ordered) {
++    out = out.replaceAll(
++      RegExp(RegExp.escape(entry.key), caseSensitive: false),
++      entry.value,
++    );
++  }
++
++  // A count in front of a reference: "1x" reads as "١×".
++  out = out.replaceAllMapped(
++    RegExp(r'(\d+)\s*x\b'),
++    (m) => '${toArabicDigits(m[1]!)}×',
++  );
++
++  out = out.replaceAllMapped(RegExp(r'[0-9]+'), (m) => toArabicDigits(m[0]!));
++  out = out
++      .replaceAll(';', '؛')
++      .replaceAll(',', '،')
++      .replaceAll(' - ', ' — ');
++
++  return out;
++}
++
++/// Longest first, so "Al-Bukhari" is replaced before "Bukhari" can match
++/// inside it.
++final List<MapEntry<String, String>> _ordered =
++    _names.entries.toList()
++      ..sort((a, b) => b.key.length.compareTo(a.key.length));
++
++const Map<String, String> _names = {
++  // collections
++  'Riyad as-Salihin': 'رياض الصالحين',
++  'Riyad us-Salihin': 'رياض الصالحين',
++  'Sunan Abi Dawud': 'سنن أبي داود',
++  'Sunan Ibn Majah': 'سنن ابن ماجه',
++  'Sunan an-Nasa\'i': 'سنن النسائي',
++  'Jami at-Tirmidhi': 'جامع الترمذي',
++  'Muwatta Malik': 'موطأ مالك',
++  'Musnad Ahmad': 'مسند أحمد',
++  'Sahih al-Bukhari': 'صحيح البخاري',
++  'Sahih Muslim': 'صحيح مسلم',
++  'Al-Bukhari': 'البخاري',
++  'AlBukhari': 'البخاري',
++  'Bukhari': 'البخاري',
++  'Muslim': 'مسلم',
++  'Abu Dawud': 'أبو داود',
++  'Abi Dawud': 'أبي داود',
++  'At-Tirmidhi': 'الترمذي',
++  'Tirmidhi': 'الترمذي',
++  'An-Nasa\'i': 'النسائي',
++  'Nasa\'i': 'النسائي',
++  'Ibn Majah': 'ابن ماجه',
++  'Ad-Darimi': 'الدارمي',
++  'Ahmad': 'أحمد',
++  'Malik': 'مالك',
++  'Musnad': 'مسند',
++  'Sunan': 'سنن',
++  'Sahih': 'صحيح',
++  'Hasan': 'حسن',
++  'Da\'if': 'ضعيف',
++  'Darussalam': 'دار السلام',
++  'Al-Albani': 'الألباني',
++  'Albani': 'الألباني',
++  // Qur'an
++  'Surah': 'سورة',
++  'Surat': 'سورة',
++  'Ayah': 'آية',
++  'Ayahs': 'آيات',
++  'Al-Baqarah': 'البقرة',
++  'Al-Fatihah': 'الفاتحة',
++  'Al-Fatiha': 'الفاتحة',
++  'An-Nisa': 'النساء',
++  'Al-Kahf': 'الكهف',
++  'Yasin': 'يس',
++  'Ar-Rahman': 'الرحمن',
++  'Al-Mulk': 'الملك',
++  'Al-Ikhlas': 'الإخلاص',
++  'Al-Falaq': 'الفلق',
++  'An-Nas': 'الناس',
++  'Al-Kursi': 'الكرسي',
++};
+diff --git a/lib/widgets/share_card_canvas.dart b/lib/widgets/share_card_canvas.dart
+index 477cd6f..06f4191 100644
+--- a/lib/widgets/share_card_canvas.dart
++++ b/lib/widgets/share_card_canvas.dart
+@@ -3,6 +3,7 @@
+ import 'package:flutter/material.dart';
+ 
+ import '../theme/aya_design.dart';
++import '../utils/arabic_reference.dart';
+ 
+ /// The four card styles he picks from at share time.
+ enum ShareCardTheme { darkGold, emerald, royalNavy, parchment }
+@@ -179,6 +180,8 @@ class ShareCardCanvas extends StatelessWidget {
+   /// Multipliers tried widest first. 1.9 is the cap, so a two-line card grows to
+   /// a heading and not a billboard.
+   static const List<double> ladder = [
++    2.2,
++    2.05,
+     1.9,
+     1.75,
+     1.6,
+@@ -307,16 +310,19 @@ class ShareCardCanvas extends StatelessWidget {
+           innerHeight += line.gapBefore * s;
+         }
+         final textStyle = _styleFor(line.role, s);
+-        final lineDir = _lineDir(line.text, dir);
++        final shown = line.role == ShareLineRole.small
++            ? localizeReference(line.text)
++            : line.text;
++        final lineDir = _lineDir(shown, dir);
+         lines.add(
+           Text(
+-            line.text,
++            shown,
+             textAlign: TextAlign.center,
+             textDirection: lineDir,
+             style: textStyle,
+           ),
+         );
+-        innerHeight += _textHeight(line.text, textStyle, textWidth, lineDir);
++        innerHeight += _textHeight(shown, textStyle, textWidth, lineDir);
+       }
+ 
+       if (block.panel) {
+@@ -385,7 +391,7 @@ class ShareCardCanvas extends StatelessWidget {
+                 const SizedBox(width: 12),
+                 Flexible(
+                   child: Text(
+-                    header,
++                    localizeReference(header),
+                     textAlign: TextAlign.center,
+                     textDirection: _lineDir(header, dir),
+                     maxLines: 2,
+@@ -408,10 +414,20 @@ class ShareCardCanvas extends StatelessWidget {
+             child: Center(
+               child: FittedBox(
+                 fit: BoxFit.scaleDown,
++                // A short step does not sit in the middle of the slot with a
++                // gap under it: the block spreads over the full height, so the
++                // air is even above, between and below its parts. A block that
++                // fills the slot is laid out from the top and never spread.
+                 child: SizedBox(
+                   width: _inner,
++                  height: chosen.height < slot ? slot : null,
+                   child: Column(
+-                    mainAxisSize: MainAxisSize.min,
++                    mainAxisSize: chosen.height < slot
++                        ? MainAxisSize.max
++                        : MainAxisSize.min,
++                    mainAxisAlignment: chosen.height < slot
++                        ? MainAxisAlignment.spaceEvenly
++                        : MainAxisAlignment.start,
+                     crossAxisAlignment: CrossAxisAlignment.stretch,
+                     children: chosen.children,
+                   ),
