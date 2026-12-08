@@ -341,12 +341,16 @@ $sectionsText
           const SizedBox(height: 10),
           Text(
             text,
-            style: TextStyle(
-              fontSize: 15,
-              height: 1.6,
-              fontFamily: isQuran ? 'Amiri' : null,
-              fontWeight: isQuran ? FontWeight.bold : FontWeight.w500,
-            ),
+            // Ayah evidence is scripture: the one face allowed to draw it, with
+            // its scale and its floor. Hadith and other evidence stay as they
+            // were.
+            style: isQuran
+                ? Aya.ayahStyle(15, fontWeight: FontWeight.bold)
+                : const TextStyle(
+                    fontSize: 15,
+                    height: 1.6,
+                    fontWeight: FontWeight.w500,
+                  ),
           ),
         ],
       ),

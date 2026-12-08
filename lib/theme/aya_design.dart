@@ -229,19 +229,32 @@ class Aya {
       sans(9.5, weight: 400, color: textSecondary, tabular: true);
   static TextStyle get ayah => naskh(19, height: 2.05);
 
+  /// An ayah at an explicit size, in the one face allowed to draw ayah text.
+  /// The family comes from [ayahFonts], and the size never goes under
+  /// [mushafMinSize]: below it the QPC marks run together.
+  static TextStyle ayahStyle(
+    double size, {
+    Color? color,
+    FontWeight? fontWeight,
+  }) {
+    final double scaled = size * mushafScale;
+    return TextStyle(
+      fontFamily: ayahFonts.first.family,
+      fontFamilyFallback: mushafFallback,
+      fontSize: scaled < mushafMinSize ? mushafMinSize : scaled,
+      height: mushafLineHeight,
+      color: color,
+      fontWeight: fontWeight,
+      // Explicit: a TextStyle merges over the ambient DefaultTextStyle, so an
+      // inherited underline would draw a rule through every ayah line.
+      decoration: TextDecoration.none,
+    );
+  }
+
   /// An ayah drawn in the mushaf face at the reader's scale, for surfaces
   /// outside the reader such as the daily verse card. The reader builds its
   /// own style because the size there follows the user's setting.
-  static TextStyle get ayahMushaf => TextStyle(
-    fontFamily: mushafFamily,
-    fontFamilyFallback: mushafFallback,
-    fontSize: 19 * mushafScale,
-    height: mushafLineHeight,
-    color: textPrimary,
-    // Explicit: a TextStyle merges over the ambient DefaultTextStyle, so an
-    // inherited underline would draw a rule through every ayah line.
-    decoration: TextDecoration.none,
-  );
+  static TextStyle get ayahMushaf => ayahStyle(19, color: textPrimary);
   static TextStyle get dhikr => naskh(16.5, height: 2.0);
   static TextStyle get hadith => naskh(15.5, height: 1.95);
   static TextStyle get latinName =>

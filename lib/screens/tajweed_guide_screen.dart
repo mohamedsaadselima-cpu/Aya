@@ -195,9 +195,10 @@ class TajweedGuideScreen extends StatelessWidget {
                         child: Text(
                           info.exampleAr,
                           textDirection: TextDirection.rtl,
-                          style: TextStyle(
-                            fontFamily: 'Amiri',
-                            fontSize: 18,
+                          // The examples are Quranic fragments, so they take
+                          // the ayah face and its floor like every other ayah.
+                          style: Aya.ayahStyle(
+                            24,
                             color: info.color,
                             fontWeight: FontWeight.bold,
                           ),
