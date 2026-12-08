@@ -23,6 +23,20 @@ class DatabaseService {
 
   /// Set when this open ran a migration, so the text check follows it.
   static bool _upgradedThisOpen = false;
+
+  /// True only while the database being opened was created moments ago by
+  /// copying the bundled seed.
+  ///
+  /// Such a copy already holds the seed's ayah text, page, juz and hizb values,
+  /// so the v14 re-sync would write every row back to the value it already has.
+  /// Skipping it there is what keeps a fresh install from paying for a second
+  /// 11.6 MB asset read, a second full copy on disk, 6236 UPDATEs and a full
+  /// FTS rebuild before the first frame.
+  ///
+  /// It does not weaken the fingerprint below: a copy of the seed is exactly
+  /// what the re-sync produces, so the text check still runs on a fresh install
+  /// (`freshInstall` is true there) and still matches `_quranTextHash`.
+  static bool _seededFromBundledDb = false;
   // Keep in sync with android/app/build.gradle.kts applicationId
   static const String _packageName = 'com.mohamedsaad.alnada';
 
@@ -93,6 +107,9 @@ class DatabaseService {
         await file.parent.create(recursive: true);
         await file.writeAsBytes(bytes, flush: true);
         freshInstall = true;
+        // The file is now byte-identical to the asset, so a migration that only
+        // re-applies the asset's own text has nothing left to do.
+        _seededFromBundledDb = true;
       } catch (_) {
         // Fallback to normal creation if seed DB asset is not bundled
       }
@@ -708,6 +725,14 @@ class DatabaseService {
       //
       // A failure here must never cost the reader the whole database: the copy
       // keeps the text it already has and the app opens normally.
+      if (_seededFromBundledDb) {
+        // The database was created from the bundled seed a moment ago, so its
+        // ayah text and mushaf position columns are already the seed's values.
+        // Re-applying them would read the same 11.6 MB asset again, write a
+        // second full copy and rewrite all 6236 rows to what they already are.
+        _seededFromBundledDb = false;
+        return;
+      }
       try {
         await _resyncAyahTextFromSeed(db);
       } catch (_) {

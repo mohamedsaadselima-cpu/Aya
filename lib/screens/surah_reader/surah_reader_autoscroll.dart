@@ -376,7 +376,9 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    "x$_speedLevel",
+                    TranslationService.isArabic
+                        ? "×${toArabicDigits(_speedLevel)}"
+                        : "x$_speedLevel",
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,

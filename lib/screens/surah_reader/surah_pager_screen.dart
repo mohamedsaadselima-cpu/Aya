@@ -2,12 +2,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../models/quran_models.dart';
 import '../../services/storage_service.dart';
+import '../../services/local_quran_service.dart';
 import '../../services/reciters_cache_service.dart';
 import '../../services/translation_service.dart';
 import '../../services/audio_manager.dart';
 import '../../models/offline_surahs.dart';
 import '../tajweed_guide_screen.dart';
 import 'surah_reader_screen.dart';
+import '../../utils/text_helpers.dart';
 import '../../theme/aya_design.dart';
 
 class SurahPagerScreen extends StatefulWidget {
@@ -55,7 +57,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
       widget.storage.setString('reading_mode', 'continuous');
     }
     _quranScriptType = widget.storage.getString('quran_script_type', defaultValue: 'hafs');
-    if (_quranScriptType != 'hafs' && !['warsh', 'qaloon', 'shuba', 'duri', 'susi', 'bazzi', 'qunbul'].contains(_quranScriptType)) {
+    if (!LocalQuranService.offeredScripts.contains(_quranScriptType)) {
       _quranScriptType = 'hafs';
       widget.storage.setString('quran_script_type', 'hafs');
     }
@@ -367,7 +369,9 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                       ],
                     ),
                     child: Text(
-                      "${(_fontSizeMultiplier * 100).toInt()}%",
+                      TranslationService.isArabic
+                          ? "${toArabicDigits((_fontSizeMultiplier * 100).toInt())}٪"
+                          : "${(_fontSizeMultiplier * 100).toInt()}%",
                       style: const TextStyle(
                         color: Aya.gold,
                         fontWeight: FontWeight.bold,
@@ -465,12 +469,13 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                     },
                   ),
                   const SizedBox(height: 20),
+                  if (LocalQuranService.offeredScripts.length > 1)
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                     Text(TranslationService.isArabic ? 'الرواية' : "Qira'ah", style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Aya.textSecondary)),
                     SizedBox(width: 170, child: DropdownButton<String>(isExpanded: true, value: _quranScriptType, dropdownColor: theme.cardColor, underline: const SizedBox(), icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
-                      items: ['hafs','warsh','qaloon','shuba','duri','susi','bazzi','qunbul'].map((v) {
-                        final labels = {'hafs': ['حفص عن عاصم', "Hafs A'n Assem"], 'warsh': ['ورش عن نافع', "Warsh A'n Nafi'"], 'qaloon': ['قالون عن نافع', "Qalun A'n Nafi'"], 'shuba': ['شعبة عن عاصم', "Shuba A'n Assem"], 'duri': ['الدوري عن أبي عمرو', "Al-Duri A'n Abi Amr"], 'susi': ['السوسي عن أبي عمرو', "As-Susi A'n Abi Amr"], 'bazzi': ['البزي عن ابن كثير', "Al-Bazzi A'n Ibn Katheer"], 'qunbul': ['قنبل عن ابن كثير', "Qunbul A'n Ibn Katheer"]};
-                        return DropdownMenuItem(value: v, child: Text(labels[v]![TranslationService.isArabic ? 0 : 1], overflow: TextOverflow.ellipsis));
+                      items: LocalQuranService.offeredScripts.map((v) {
+                        final label = LocalQuranService.scriptLabels[v]![TranslationService.isArabic ? 0 : 1];
+                        return DropdownMenuItem(value: v, child: Text(label, overflow: TextOverflow.ellipsis));
                       }).toList(),
                       onChanged: (v) async {
                         if (v == null) return;
@@ -656,7 +661,9 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                     Text(TranslationService.t('arabic_font_size'), style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Aya.textSecondary)),
                     Row(children: [
                       IconButton(icon: const Icon(Icons.remove_circle_outline, color: Aya.gold), onPressed: () { _changeFontSize(-0.1); setModalState(() {}); }),
-                      Text("${(_fontSizeMultiplier * 100).toInt()}%", style: const TextStyle(fontWeight: FontWeight.bold)),
+                      Text(TranslationService.isArabic
+                          ? "${toArabicDigits((_fontSizeMultiplier * 100).toInt())}٪"
+                          : "${(_fontSizeMultiplier * 100).toInt()}%", style: const TextStyle(fontWeight: FontWeight.bold)),
                       IconButton(icon: const Icon(Icons.add_circle_outline, color: Aya.gold), onPressed: () { _changeFontSize(0.1); setModalState(() {}); }),
                     ]),
                   ]),

@@ -94,7 +94,9 @@ extension SurahReaderUi on _SurahReaderScreenState {
             ),
           ),
           Text(
-            "${_currentSurah.englishNameTranslation} • ${_ayahList.isNotEmpty ? _ayahList.length : _currentSurah.numberOfAyahs} ${TranslationService.t('verses')}",
+            "${_currentSurah.englishNameTranslation} • "
+            "${TranslationService.isArabic ? toArabicDigits(_ayahList.isNotEmpty ? _ayahList.length : _currentSurah.numberOfAyahs) : (_ayahList.isNotEmpty ? _ayahList.length : _currentSurah.numberOfAyahs)} "
+            "${TranslationService.t('verses')}",
             style: TextStyle(
               fontSize: 11,
               // ignore: deprecated_member_use
@@ -181,7 +183,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        "${_currentSurah.number}:${ayah.numberInSurah}",
+                        localizeReference("${_currentSurah.number}:${ayah.numberInSurah}"),
                         style: TextStyle(
                           color: Aya.gold,
                           fontSize: 11,

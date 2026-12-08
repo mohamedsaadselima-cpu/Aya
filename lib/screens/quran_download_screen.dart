@@ -1130,7 +1130,9 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
     // Fetch dynamic reciters — dedup by server URL since the
     // same reciter may appear in multiple riwayat from the API.
     try {
-      final list = await RecitersCacheService.getAllReciters();
+      // Hafs only: this id becomes the reciter the reader plays, and the
+      // reader shows the Hafs text.
+      final list = await RecitersCacheService.getRecitersForRiwayah(1);
       final seenServers = <String>{};
       // Pre-populate with static reciter IDs so we don't duplicate them
       for (final r in availableReciters) {
