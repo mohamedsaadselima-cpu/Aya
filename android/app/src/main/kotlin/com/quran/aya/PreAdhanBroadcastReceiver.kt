@@ -21,6 +21,7 @@ class PreAdhanBroadcastReceiver : BroadcastReceiver() {
         val rawPrayerName = intent.getStringExtra("PRAYER_NAME") ?: "Prayer"
         val minutesBefore = intent.getIntExtra("MINUTES_BEFORE", 10)
         val alertMode = intent.getStringExtra("ALERT_MODE") ?: "vibrate"
+        val scheduledTimestamp = intent.getLongExtra("SCHEDULED_TIMESTAMP", 0L)
 
         val prefs = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
         val notifLang = prefs.getString("flutter.notification_lang", "follow_app") ?: "follow_app"
@@ -128,7 +129,21 @@ class PreAdhanBroadcastReceiver : BroadcastReceiver() {
             "ic_notification", "drawable", context.packageName
         )
 
-        val absMinutes = kotlin.math.abs(minutesBefore)
+        // The body has to describe the moment the reminder is shown, not the
+        // moment it was scheduled. An alarm the system delayed (an inexact alarm
+        // held by Doze) used to announce "15 minutes left" at the adhan itself.
+        val lateByMinutes = if (scheduledTimestamp > 0L) {
+            ((System.currentTimeMillis() - scheduledTimestamp) / 60000L).toInt()
+                .coerceAtLeast(0)
+        } else {
+            0
+        }
+        val remainingMinutes = if (minutesBefore >= 0) {
+            minutesBefore - lateByMinutes
+        } else {
+            minutesBefore
+        }
+        val absMinutes = kotlin.math.abs(remainingMinutes)
         val minutesStr = if (!isAr) {
             "$absMinutes minute${if (absMinutes == 1) "" else "s"}"
         } else {
@@ -151,12 +166,26 @@ class PreAdhanBroadcastReceiver : BroadcastReceiver() {
             }
             isJumuah -> {
                 val t = if (isAr) "🕌 صلاة الجمعة" else "🕌 Jumu'ah Prayer"
-                val b = if (isAr) "بقي $minutesStr على صلاة الجمعة، تهيأ للذهاب إلى المسجد" else "$minutesStr remaining until Jumu'ah prayer"
+                val b = if (remainingMinutes > 0) {
+                    if (isAr) "بقي $minutesStr على صلاة الجمعة، تهيأ للذهاب إلى المسجد"
+                    else "$minutesStr remaining until Jumu'ah prayer"
+                } else if (isAr) {
+                    "حان الآن موعد صلاة الجمعة (تأخر التنبيه)"
+                } else {
+                    "It is now time for Jumu'ah prayer (the reminder was late)"
+                }
                 Pair(t, b)
             }
             isEarly -> {
                 val t = if (isAr) "⏰ تنبيه مبكر للصلاة" else "⏰ Early Prayer Reminder"
-                val b = if (isAr) "بقي $minutesStr على أذان صلاة $prayerName" else "$minutesStr remaining until $prayerName Adhan"
+                val b = if (remainingMinutes > 0) {
+                    if (isAr) "بقي $minutesStr على أذان صلاة $prayerName"
+                    else "$minutesStr remaining until $prayerName Adhan"
+                } else if (isAr) {
+                    "حان الآن موعد أذان صلاة $prayerName (تأخر التنبيه)"
+                } else {
+                    "It is now time for $prayerName Adhan (the reminder was late)"
+                }
                 Pair(t, b)
             }
             isIqamah -> {
@@ -165,8 +194,21 @@ class PreAdhanBroadcastReceiver : BroadcastReceiver() {
                 Pair(t, b)
             }
             else -> {
-                val t = if (isAr) "اقترب موعد الأذان" else "Adhan is approaching"
-                val b = if (isAr) "بقي $minutesStr على أذان $prayerName" else "$minutesStr remaining until $prayerName Adhan"
+                val t = if (remainingMinutes > 0) {
+                    if (isAr) "اقترب موعد الأذان" else "Adhan is approaching"
+                } else if (isAr) {
+                    "حان الآن موعد أذان $prayerName"
+                } else {
+                    "It is now time for $prayerName Adhan"
+                }
+                val b = if (remainingMinutes > 0) {
+                    if (isAr) "بقي $minutesStr على أذان $prayerName"
+                    else "$minutesStr remaining until $prayerName Adhan"
+                } else if (isAr) {
+                    "تأخر التنبيه عن وقته"
+                } else {
+                    "This reminder arrived late"
+                }
                 Pair(t, b)
             }
         }

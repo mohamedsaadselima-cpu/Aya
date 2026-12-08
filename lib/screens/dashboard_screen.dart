@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/prayer_models.dart';
 import '../models/quran_models.dart';
 import 'settings/settings_screen.dart';
@@ -181,6 +182,7 @@ class _DashboardScreenState extends State<DashboardScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _refreshBookmarks();
+      _refreshExactAlarmState();
       if (_prayerData != null) {
         _calculateNextPrayer();
         _startCountdownTimer();
@@ -830,6 +832,13 @@ class _DashboardScreenState extends State<DashboardScreen>
                       TranslationService.isArabic
                           ? 'الأذان مجدول بدون دقة كاملة (إذن «المنبهات والتذكيرات» غير مفعّل)، فقد يتأخر بعض الدقائق.'
                           : 'Adhan is scheduled without exact timing ("Alarms & reminders" permission is off), so it may be a few minutes late.',
+                      action: TextButton(
+                        onPressed: _openExactAlarmSettings,
+                        child: Text(
+                          TranslationService.isArabic ? 'فعّلها' : 'Turn on',
+                          style: Aya.sans(11, weight: 500, color: Aya.gold),
+                        ),
+                      ),
                     ),
                   );
                 },
@@ -1191,6 +1200,33 @@ class _DashboardScreenState extends State<DashboardScreen>
       ),
       ),
     );
+  }
+
+  /// Sends the user to the system screen where "Alarms & reminders" is
+  /// granted. Below Android 12 the native side reports the permission as
+  /// granted and skips the settings intent, so this is never reachable there.
+  Future<void> _openExactAlarmSettings() async {
+    try {
+      const platform = MethodChannel('com.quran.aya/system');
+      await platform.invokeMethod('requestExactAlarmPermission');
+    } catch (_) {}
+  }
+
+  /// Re-reads the permission when the app comes back, so the notice goes away
+  /// the moment the user actually turned it on instead of on the next rebuild.
+  /// The native ExactAlarmPermissionReceiver re-arms the stored alarms on the
+  /// grant, and MainScaffold rebuilds the schedule on resume.
+  Future<void> _refreshExactAlarmState() async {
+    if (!NotificationService.adhanSchedulingInexact.value) return;
+    try {
+      const platform = MethodChannel('com.quran.aya/system');
+      final granted =
+          await platform.invokeMethod<bool>('checkExactAlarmPermission') ??
+              true;
+      if (granted && mounted) {
+        NotificationService.adhanSchedulingInexact.value = false;
+      }
+    } catch (_) {}
   }
 
   Widget _notice(String text, {Widget? action}) {
