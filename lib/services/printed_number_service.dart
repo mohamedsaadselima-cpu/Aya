@@ -25,6 +25,7 @@ class PrintedNumberService {
     'adabalmufrad',
     'bulughalmaram',
     'riyadussalihin',
+    'shamail',
   };
 
   /// Books whose cards show no number at all.
@@ -37,7 +38,6 @@ class PrintedNumberService {
 
   /// Books that keep the app's own number because no mapping exists yet.
   static const Set<String> unmappedBooks = {
-    'shamail',
     'mishkat',
     'ahmed',
   };
