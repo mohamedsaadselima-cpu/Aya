@@ -175,6 +175,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
     );
     _fontSizeMultiplier = widget.fontSizeMultiplier ??
         widget.storage.getDouble('setting_quran_font_size_multiplier', defaultValue: 1.0);
+    // A size saved before the floor existed is lifted to it on open.
+    if (_fontSizeMultiplier < Aya.mushafMinMultiplier) {
+      _fontSizeMultiplier = Aya.mushafMinMultiplier;
+    }
     if (widget.tajweedNotifier != null) {
       _tajweedNotifier.value = widget.tajweedNotifier!.value;
       widget.tajweedNotifier!.addListener(_onExternalTajweedChanged);
@@ -265,10 +269,14 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                     : 'Amiri'));
 
     final isQpc = fontFamily == Aya.mushafFamily;
+    final qpcSize = fontSize * Aya.mushafScale;
     return TextStyle(
       fontFamily: fontFamily,
       fontFamilyFallback: Aya.mushafFallback,
-      fontSize: isQpc ? fontSize * Aya.mushafScale : fontSize,
+      // Never under the floor: at smaller sizes the QPC marks run together.
+      fontSize: isQpc
+          ? (qpcSize < Aya.mushafMinSize ? Aya.mushafMinSize : qpcSize)
+          : fontSize,
       height: isQpc ? Aya.mushafLineHeight : height,
       color: color,
       fontWeight: fontWeight,
@@ -1209,7 +1217,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
             double scaleDiff = details.scale - 1.0;
             double adjustedScale = 1.0 + (scaleDiff * 2.5);
             _fontSizeMultiplier = (_baseFontSizeMultiplier * adjustedScale)
-                .clamp(0.5, 3.0);
+                .clamp(Aya.mushafMinMultiplier, 3.0);
           });
           widget.onFontSizeMultiplierChanged?.call(_fontSizeMultiplier);
         },

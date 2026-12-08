@@ -142,6 +142,44 @@ class AboutScreen extends StatelessWidget {
               ),
             ),
 
+            const SizedBox(height: 24),
+            _sectionHeader(theme, isArabic ? "المصادر" : "Sources"),
+            const SizedBox(height: 12),
+            Card(
+              color: theme.cardColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _sourceLine(
+                      theme,
+                      isArabic ? "النص القرآني" : "Quran text",
+                      isArabic
+                          ? "مجمع الملك فهد لطباعة المصحف الشريف"
+                          : "King Fahd Complex for the Printing of the Holy Quran",
+                    ),
+                    _sourceLine(
+                      theme,
+                      isArabic ? "الخط" : "Font",
+                      isArabic
+                          ? "خط مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC Hafs V30)، جميع الحقوق محفوظة"
+                          : "King Fahd Complex for the Printing of the Holy Quran (KFGQPC Hafs V30), all rights reserved",
+                    ),
+                    _sourceLine(
+                      theme,
+                      isArabic ? "الترجمة الإنجليزية" : "English translation",
+                      isArabic
+                          ? "صحيح إنترناشيونال (Sahih International)"
+                          : "Sahih International",
+                    ),
+                  ],
+                ),
+              ),
+            ),
             const SizedBox(height: 40),
             Text(
               isArabic
@@ -178,6 +216,34 @@ class AboutScreen extends StatelessWidget {
           fontWeight: FontWeight.bold,
           color: theme.textTheme.bodyLarge?.color,
         ),
+      ),
+    );
+  }
+
+  Widget _sourceLine(ThemeData theme, String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: Aya.goldMid,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.5,
+              color: theme.textTheme.bodyLarge?.color,
+            ),
+          ),
+        ],
       ),
     );
   }

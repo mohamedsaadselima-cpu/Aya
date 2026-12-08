@@ -487,7 +487,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
 
             spans.add(
               TextSpan(
-                text: " ﴿${ayah.numberInSurah}﴾ ",
+                text: " ﴿${toArabicDigits(ayah.numberInSurah)}﴾ ",
                 style: _getArabicTextStyle(
                   20,
                   color: Aya.gold,

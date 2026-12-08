@@ -542,7 +542,12 @@ class _QuranScreenState extends State<QuranScreen> {
                     fontFamily: isArabicSearch ? Aya.mushafFamily : null,
                     fontFamilyFallback:
                         isArabicSearch ? Aya.mushafFallback : null,
-                    fontSize: isArabicSearch ? 18 * Aya.mushafScale : 15,
+                    // Same floor as the reader: below it the marks run together.
+                    fontSize: isArabicSearch
+                        ? (18 * Aya.mushafScale < Aya.mushafMinSize
+                              ? Aya.mushafMinSize
+                              : 18 * Aya.mushafScale)
+                        : 15,
                     height: isArabicSearch ? Aya.mushafLineHeight : 1.6,
                     color: theme.textTheme.bodyLarge?.color,
                   ),

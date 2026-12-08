@@ -21,6 +21,14 @@ class Aya {
   static const double mushafScale = 0.97;
   static const double mushafLineHeight = 2.35;
 
+  /// The smallest an ayah may be drawn in the mushaf face. Below this the QPC
+  /// marks start to close up on each other, which is worse than a smaller page.
+  static const double mushafMinSize = 20;
+
+  /// The smallest reader scale that still reaches [mushafMinSize] at the
+  /// reader's 22px body text, so the size controls cannot go under the floor.
+  static const double mushafMinMultiplier = 0.95;
+
   Aya._();
 
   // ---------------------------------------------------------------- ground

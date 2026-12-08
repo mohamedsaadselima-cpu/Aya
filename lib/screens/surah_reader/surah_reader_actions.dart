@@ -362,7 +362,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
 
   void _changeFontSize(double delta) {
     updateState(() {
-      _fontSizeMultiplier = (_fontSizeMultiplier + delta).clamp(0.8, 1.8);
+      _fontSizeMultiplier = (_fontSizeMultiplier + delta).clamp(Aya.mushafMinMultiplier, 1.8);
     });
   }
 

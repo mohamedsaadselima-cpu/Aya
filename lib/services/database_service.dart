@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:path/path.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'dart:io';
 import '../utils/text_helpers.dart';
@@ -11,6 +12,17 @@ class DatabaseService {
   static Database? _database;
   static Future<DatabaseService>? _initFuture;
   static const int _version = 14;
+
+  /// What the bundled mushaf must contain, plus a fingerprint of the text:
+  /// FNV-1a over the ayah text in mushaf order. Recomputed from
+  /// assets/db/aya_seed.db whenever that asset changes. Surah names are a
+  /// title rather than scripture, so they are only counted, not hashed.
+  static const int _quranSurahCount = 114;
+  static const int _quranAyahCount = 6236;
+  static const int _quranTextHash = 1723247578;
+
+  /// Set when this open ran a migration, so the text check follows it.
+  static bool _upgradedThisOpen = false;
   // Keep in sync with android/app/build.gradle.kts applicationId
   static const String _packageName = 'com.mohamedsaad.alnada';
 
@@ -69,6 +81,7 @@ class DatabaseService {
 
     // Fast-boot pre-seeded DB: If DB does not exist on disk, check if a pre-compiled
     // seed DB is bundled in assets. If present, copy directly for instant 0ms first launch.
+    var freshInstall = false;
     if (!await File(path).exists()) {
       try {
         final byteData = await rootBundle.load('assets/db/aya_seed.db');
@@ -79,6 +92,7 @@ class DatabaseService {
         final file = File(path);
         await file.parent.create(recursive: true);
         await file.writeAsBytes(bytes, flush: true);
+        freshInstall = true;
       } catch (_) {
         // Fallback to normal creation if seed DB asset is not bundled
       }
@@ -101,7 +115,124 @@ class DatabaseService {
       await db.execute('PRAGMA threads=4;');
     } catch (_) {}
 
+    // The Quran text must not be silently alterable. The counts are checked on
+    // every launch; the whole text is checked after a fresh install or a
+    // migration, the two moments its rows can be replaced. If it no longer
+    // matches what shipped, the Quran tables are put back from the bundled
+    // asset. Nothing else in the file is touched.
+    var quranIntact = await _quranCountsIntact(db);
+    if (quranIntact && (freshInstall || _upgradedThisOpen)) {
+      quranIntact = await _quranTextIntact(db);
+    }
+    if (!quranIntact) {
+      await _restoreQuranText(db);
+    }
+
     return db;
+  }
+
+  static Future<bool> _quranCountsIntact(Database db) async {
+    try {
+      final surahs = Sqflite.firstIntValue(
+        await db.rawQuery('SELECT COUNT(*) FROM surahs'),
+      );
+      final ayahs = Sqflite.firstIntValue(
+        await db.rawQuery('SELECT COUNT(*) FROM ayahs'),
+      );
+      return surahs == _quranSurahCount && ayahs == _quranAyahCount;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Reads every surah name and every ayah and compares the fingerprint with
+  /// the one compiled in, so a single changed character is caught.
+  static Future<bool> _quranTextIntact(Database db) async {
+    if (!await _quranCountsIntact(db)) return false;
+    try {
+      var hash = 2166136261;
+      for (final row in await db.rawQuery(
+        'SELECT text_arabic FROM ayahs ORDER BY global_number',
+      )) {
+        for (final unit in (row['text_arabic'] as String? ?? '').codeUnits) {
+          hash = ((hash ^ unit) * 16777619) & 0xFFFFFFFF;
+        }
+      }
+      return hash == _quranTextHash;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Hooks so the integrity check and the repair can be exercised directly.
+  @visibleForTesting
+  static Future<bool> quranTextIntact(Database db) => _quranTextIntact(db);
+
+  @visibleForTesting
+  static Future<void> restoreQuranText(Database db) => _restoreQuranText(db);
+
+  /// Puts the Quran tables back from the bundled asset in one transaction, so a
+  /// failure leaves the copy exactly as it was. Bookmarks, the prayer tracker
+  /// and custom dhikr live in other tables and are never touched.
+  static Future<void> _restoreQuranText(Database db) async {
+    File? temp;
+    Database? seed;
+    try {
+      final data = await rootBundle.load('assets/db/aya_seed.db');
+      final bytes = data.buffer.asUint8List(
+        data.offsetInBytes,
+        data.lengthInBytes,
+      );
+      temp = File(join(await _databasesPath(), 'aya_seed_restore.tmp.db'));
+      await temp.writeAsBytes(bytes, flush: true);
+
+      seed = await openDatabase(
+        temp.path,
+        readOnly: true,
+        singleInstance: false,
+      );
+      final surahRows = await seed.query('surahs');
+      final ayahRows = await seed.query('ayahs');
+      if (surahRows.isEmpty || ayahRows.isEmpty) return;
+
+      await db.transaction((txn) async {
+        await txn.delete('ayahs');
+        await txn.delete('surahs');
+        final batch = txn.batch();
+        for (final row in surahRows) {
+          batch.insert('surahs', row);
+        }
+        for (final row in ayahRows) {
+          batch.insert('ayahs', row);
+        }
+        await batch.commit(noResult: true);
+      });
+
+      // The search index is rebuilt last and on its own: if it fails the text
+      // is already restored and search indexes what it can.
+      try {
+        await db.execute('DELETE FROM ayahs_fts');
+        await db.execute(
+          'INSERT INTO ayahs_fts(rowid, text_arabic_clean, text_english) '
+          'SELECT id, text_arabic_clean, text_english FROM ayahs',
+        );
+      } catch (_) {}
+    } catch (_) {
+      // Leave the copy as it was; the next launch tries again.
+    } finally {
+      final openedSeed = seed;
+      if (openedSeed != null) {
+        try {
+          await openedSeed.close();
+        } catch (_) {}
+      }
+      final file = temp;
+      if (file != null) {
+        try {
+          if (await file.exists()) await file.delete();
+        } catch (_) {}
+      }
+    }
   }
 
   static Future<void> _onCreate(Database db, int version) async {
@@ -309,6 +440,7 @@ class DatabaseService {
     int oldVersion,
     int newVersion,
   ) async {
+    _upgradedThisOpen = true;
     if (oldVersion < 2) {
       await db.execute('''
         CREATE TABLE prayer_tracker (

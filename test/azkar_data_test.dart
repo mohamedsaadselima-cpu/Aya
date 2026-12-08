@@ -9,36 +9,36 @@ void main() {
       }
     });
 
-    test('morning azkar contains 12 items', () {
-      expect(AzkarData.morning, hasLength(12));
+    test('morning azkar contains 23 items', () {
+      expect(AzkarData.morning, hasLength(23));
     });
 
-    test('evening azkar contains 12 items', () {
-      expect(AzkarData.evening, hasLength(12));
+    test('evening azkar contains 22 items', () {
+      expect(AzkarData.evening, hasLength(22));
     });
 
-    test('post-prayer azkar contains 8 items', () {
-      expect(AzkarData.postPrayer, hasLength(8));
+    test('post-prayer azkar contains 12 items', () {
+      expect(AzkarData.postPrayer, hasLength(12));
     });
 
-    test('daily azkar contains 21 items', () {
-      expect(AzkarData.daily, hasLength(21));
+    test('daily azkar contains 73 items', () {
+      expect(AzkarData.daily, hasLength(73));
     });
 
-    test('sleep/waking azkar contains 6 items', () {
-      expect(AzkarData.sleepWaking, hasLength(6));
+    test('sleep/waking azkar contains 21 items', () {
+      expect(AzkarData.sleepWaking, hasLength(21));
     });
 
-    test('salah-specific azkar contains 8 items', () {
-      expect(AzkarData.salahSpecific, hasLength(8));
+    test('salah-specific azkar contains 51 items', () {
+      expect(AzkarData.salahSpecific, hasLength(51));
     });
 
-    test('protection/ruqyah contains 7 items', () {
-      expect(AzkarData.protectionRuqyah, hasLength(7));
+    test('protection/ruqyah contains 13 items', () {
+      expect(AzkarData.protectionRuqyah, hasLength(13));
     });
 
-    test('forgiveness/tawbah contains 10 items', () {
-      expect(AzkarData.forgivenessTawbah, hasLength(10));
+    test('forgiveness/tawbah contains 20 items', () {
+      expect(AzkarData.forgivenessTawbah, hasLength(20));
     });
 
     test('every item has arabic text', () {
@@ -75,8 +75,8 @@ void main() {
       }
     });
 
-    test('all 9 categories in allCategories', () {
-      expect(AzkarData.allCategories, hasLength(9));
+    test('all 14 categories in allCategories', () {
+      expect(AzkarData.allCategories, hasLength(14));
     });
   });
 

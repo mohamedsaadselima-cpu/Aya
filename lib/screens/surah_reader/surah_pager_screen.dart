@@ -120,7 +120,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
 
   void _changeFontSize(double delta) {
     setState(() {
-      _fontSizeMultiplier = (_fontSizeMultiplier + delta).clamp(0.8, 1.8);
+      _fontSizeMultiplier = (_fontSizeMultiplier + delta).clamp(Aya.mushafMinMultiplier, 1.8);
     });
     widget.storage.setDouble('setting_quran_font_size_multiplier', _fontSizeMultiplier);
   }
