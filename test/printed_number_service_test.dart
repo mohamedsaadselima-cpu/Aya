@@ -117,7 +117,7 @@ void main() {
     );
     expect(
       PrintedNumberService.labelFor(
-          bookId: 'shamail', appNumber: 7, isArabic: false),
+          bookId: 'ahmed', appNumber: 7, isArabic: false),
       'Hadith 7',
     );
   });
