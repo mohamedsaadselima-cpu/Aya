@@ -31,7 +31,7 @@
 - **Advanced stop gestures** — flip phone face-down or press volume keys to silence
 
 ### Quran Reader
-- **10 Qira'at supported** — Hafs, Warsh, Qaloon, Shu'bah, Duri, Susi, Bazzi, Qunbul, Hisham, Ibn Dhakwan
+- **Hafs mushaf text bundled offline** — the King Fahd Complex Uthmani text, no network needed
 - **12 Hafs reciters with per-ayah timestamp sync** — bundled offline, no API needed
 - **Live reciter discovery** via mp3quran.net API v3, cached for 7 days
 - **Continuous mushaf mode** or ayah-by-ayah with synced audio scrolling
@@ -211,7 +211,7 @@ assets/
 ├── books/                            # 4 unabridged classical books: Qisas al-Anbiya & Raheeq (AR & EN, 1,823 p)
 ├── tafsir/                           # 10 pre-bundled Tafsir JSON books (8 AR + 2 EN)
 ├── timestamps/                       # 12 reciters × 114 surahs — per-ayah timing (5.7 MB)
-├── quran/                            # Quran text: Hafs + 10 Qira'at JSON
+├── quran/                            # Non-Hafs Qira'at JSON + Warsh tables (bundled, not offered)
 ├── hadith/                           # 26 bundled collections (AR + EN)
 ├── audio/adhan/                      # 14 adhan MP3 assets (raw/)
 ├── fonts/                            # Amiri, Inter, Outfit, Scheherazade New, Warsh, Qalun

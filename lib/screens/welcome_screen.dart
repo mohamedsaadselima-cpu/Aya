@@ -38,6 +38,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   bool _exactAlarmGranted = false;
   bool _notifGranted = false;
   bool _dndGranted = false;
+  bool _fullScreenIntentGranted = true;
   int _androidSdkVersion = 24;
 
   @override
@@ -88,12 +89,28 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       'checkExactAlarmPermission',
     ) ??
         false;
+    // Android 14+ decides this one per app: the store revokes it for apps it
+    // does not treat as alarm apps, and without it the adhan screen cannot open
+    // over the lock screen. A null answer means the platform has no such
+    // setting, which is every version before 14.
+    bool fsiOk = true;
+    if (_androidSdkVersion >= 34) {
+      try {
+        fsiOk = await _platform.invokeMethod<bool>(
+              'checkFullScreenIntentPermission',
+            ) ??
+            true;
+      } catch (_) {
+        fsiOk = true;
+      }
+    }
     if (mounted) {
       setState(() {
         _locationGranted = locOk;
         _notifGranted = notifOk;
         _dndGranted = dndOk;
         _exactAlarmGranted = exactAlarmOk;
+        _fullScreenIntentGranted = fsiOk;
       });
     }
   }
@@ -133,6 +150,14 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     } catch (_) {}
   }
 
+  Future<void> _requestFullScreenIntent() async {
+    try {
+      setState(() => _fullScreenIntentGranted = false);
+      await _platform.invokeMethod('requestFullScreenIntentPermission');
+      await _checkAllPermissions();
+    } catch (_) {}
+  }
+
   void _onProceedClick() {
     if (!_wantAdhan) {
       _finishOnboarding();
@@ -140,10 +165,12 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     }
 
     final alarmRequired = _androidSdkVersion >= 31;
+    final fsiRequired = _androidSdkVersion >= 34;
     final allGood =
         _locationGranted &&
         _notifGranted &&
-        (!alarmRequired || _exactAlarmGranted);
+        (!alarmRequired || _exactAlarmGranted) &&
+        (!fsiRequired || _fullScreenIntentGranted);
     if (allGood) {
       _finishOnboarding();
       return;
@@ -460,8 +487,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                       ? 'القرآن الكريم'
                       : 'Holy Quran',
                   description: TranslationService.isArabic
-                      ? 'تلاوة بـ ٨ قراءات موثقة وتفسير ميسر وتحفيظ آية بآية.'
-                      : 'Read with 8 Qira\'at, tafsir, and verse-by-verse memorization.',
+                      ? 'تلاوة برواية حفص وتفسير ميسر وتحفيظ آية بآية.'
+                      : 'Read with the Hafs reading, tafsir, and verse-by-verse memorization.',
                 ),
                 const SizedBox(height: 14),
                 _buildFeatureRow(
@@ -726,6 +753,20 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                             : "Required to launch adhan exactly on time in background",
                         isGranted: _exactAlarmGranted,
                         onRequest: _requestExactAlarm,
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    if (_androidSdkVersion >= 34) ...[
+                      _buildPermissionItem(
+                        icon: Icons.fullscreen_rounded,
+                        title: TranslationService.isArabic
+                            ? "شاشة الأذان فوق شاشة القفل"
+                            : "Adhan Screen Over Lock Screen",
+                        description: TranslationService.isArabic
+                            ? "بدونها يظهر الأذان كإشعار عادي ولا تظهر شاشة الأذان والقفل مغلق"
+                            : "Without it the adhan shows as a plain notification and its screen cannot open over the lock screen",
+                        isGranted: _fullScreenIntentGranted,
+                        onRequest: _requestFullScreenIntent,
                       ),
                       const SizedBox(height: 10),
                     ],

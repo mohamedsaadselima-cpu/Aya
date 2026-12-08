@@ -589,11 +589,11 @@ class NotificationService {
       } catch (e) {
         debugPrint('notification_service: $e');
       }
-      try {
-        await AdhanNativeController.instance.cancelAllAlarms();
-      } catch (e) {
-        debugPrint('notification_service: $e');
-      }
+      // Native alarms are deliberately not cancelled here. Each prayer has a
+      // fixed alarm slot (see prayerSlots below), so arming this run overwrites
+      // the alarm already in place, and whatever this run did not arm is
+      // cancelled after the loop. Cancelling up front is what left every
+      // not-yet-armed prayer with no alarm whenever the app died mid-rebuild.
 
       // Warn after the sweep, so the warning notification is not cancelled by it.
       if (!canSchedule) {
@@ -789,10 +789,26 @@ class NotificationService {
         }
       }
 
-      int id = 1;
+      // One fixed alarm slot per prayer, independent of which prayers are
+      // enabled. A disabled prayer must not shift the ids of the others, or a
+      // rebuild would arm Dhuhr under Fajr's id and leave Fajr's old alarm
+      // standing.
+      const Map<String, int> prayerSlots = <String, int>{
+        'Fajr': 1,
+        'Dhuhr': 2,
+        'Asr': 3,
+        'Maghrib': 4,
+        'Isha': 5,
+      };
+
+      // Every native alarm this run armed. Anything else still stored is stale
+      // and is cancelled after the loop, never before it.
+      final Set<int> armedIds = <int>{};
 
       for (final entry in prayersToSchedule.entries) {
         final name = entry.key;
+        final int id = prayerSlots[name] ?? 0;
+        if (id == 0) continue;
         final isAr = isNotificationArabic(storage);
         final localizedName = isAr ? _arabicPrayerName(name) : name;
 
@@ -828,6 +844,10 @@ class NotificationService {
 
           // === ADHAN — native AlarmManager → MediaPlayer + silent notification ===
           if (prayerAdhanMode != 'off') {
+            // Claimed before the call, not after it: if arming throws, the
+            // alarm left by the previous run has to survive the sweep at the
+            // end of this run.
+            armedIds.add(notificationId);
             try {
               final exact = await AdhanNativeController.instance
                   .schedulePrayerAlarm(
@@ -852,6 +872,7 @@ class NotificationService {
             );
             if (preAzanTime.isAfter(now)) {
               final preNotificationId = notificationId + 2000;
+              armedIds.add(preNotificationId);
               bool scheduledNatively = false;
 
               try {
@@ -947,6 +968,7 @@ class NotificationService {
             );
             if (earlyTime.isAfter(now)) {
               final earlyNotifId = notificationId + 2500;
+              armedIds.add(earlyNotifId);
               bool scheduledNatively = false;
 
               try {
@@ -1038,6 +1060,7 @@ class NotificationService {
               // 3100..3395: clear of the daily reminders (3000..3011) and of
               // the user's Islamic-event reminders (9100..9199).
               final iqamahNotifId = notificationId + 3100;
+              armedIds.add(iqamahNotifId);
               bool scheduledNatively = false;
 
               try {
@@ -1119,6 +1142,7 @@ class NotificationService {
                 Duration(minutes: jumuahMins),
               );
               if (jumuahTime.isAfter(now)) {
+                armedIds.add(notificationId + 4000);
                 try {
                   await AdhanNativeController.instance.schedulePreAdhanAlarm(
                     id: notificationId + 4000,
@@ -1233,6 +1257,7 @@ class NotificationService {
               if (targetAlertTime != null &&
                   targetAlertTime.isAfter(now) &&
                   alertLabel.isNotEmpty) {
+                armedIds.add(notificationId + 6000);
                 await AdhanNativeController.instance.schedulePreAdhanAlarm(
                   id: notificationId + 6000,
                   time: targetAlertTime,
@@ -1495,7 +1520,24 @@ class NotificationService {
             }
           }
         }
-        id++;
+      }
+
+      // Re-arm first, cancel second. Everything this run armed is already in
+      // place, so whatever is still stored and was not armed here is stale: a
+      // prayer the user just turned off, an alarm whose time has passed, a day
+      // beyond the horizon. Sweeping here means an interruption at any point
+      // leaves the previous alarm standing instead of leaving a prayer with
+      // none.
+      try {
+        final stored = await AdhanNativeController.instance
+            .getScheduledAlarms();
+        for (final alarm in stored) {
+          final storedId = (alarm['id'] as num?)?.toInt();
+          if (storedId == null || armedIds.contains(storedId)) continue;
+          await AdhanNativeController.instance.cancelAlarm(id: storedId);
+        }
+      } catch (e) {
+        debugPrint('notification_service: stale alarm sweep failed: $e');
       }
 
       if (anyInexact) {

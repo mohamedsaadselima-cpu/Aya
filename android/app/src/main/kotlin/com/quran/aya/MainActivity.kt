@@ -15,6 +15,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.MethodChannel.Result
 import android.app.PendingIntent
+import java.util.TimeZone
 
 class MainActivity : FlutterActivity() {
     companion object {
@@ -501,6 +502,13 @@ class MainActivity : FlutterActivity() {
             putBoolean("alarm_${id}_is_pre_adhan", isPreAdhan)
             putInt("alarm_${id}_minutes_before", minutesBefore)
             putString("alarm_${id}_alert_mode", alertMode)
+            // The zone offset in effect while this alarm is being armed, so
+            // BootReceiver can move the whole schedule by the same amount when
+            // the offset changes (DST, travel) instead of dropping it.
+            putLong(
+                BootReceiver.KEY_UTC_OFFSET,
+                TimeZone.getDefault().getOffset(System.currentTimeMillis()).toLong()
+            )
             apply()
         }
     }

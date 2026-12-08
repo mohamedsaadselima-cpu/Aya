@@ -8,7 +8,7 @@ Aya is a comprehensive, offline-first Islamic companion app built with Flutter. 
 • Flip-to-silence and volume-key stop gestures
 
 <b>Quran Reader</b>
-• 10 Qira'at supported — Hafs, Warsh, Qaloon, Shu'bah, Duri, Susi, Bazzi, Qunbul, Hisham, Ibn Dhakwan
+• Hafs mushaf text bundled offline — the King Fahd Complex Uthmani text
 • 12 reciters with per-ayah timestamp sync — bundled offline
 • 6 tafsir editions — Al-Muyassar, Al-Jalalayn, Al-Qurtubi, Ibn Abbas, Al-Waseet, Al-Baghawi
 • Continuous mushaf mode or ayah-by-ayah reading
