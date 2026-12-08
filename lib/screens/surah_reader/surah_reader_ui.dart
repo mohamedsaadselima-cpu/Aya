@@ -206,7 +206,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                           onPressed: () {
                             _showTafseerDialog(ayah);
                           },
-                          tooltip: 'Read Tafseer',
+                          tooltip: TranslationService.t('read_tafseer'),
                         ),
                         IconButton(
                           icon: Icon(
@@ -219,7 +219,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                           onPressed: () {
                             _bookmarkAyah(ayah.numberInSurah);
                           },
-                          tooltip: 'Bookmark this Verse',
+                          tooltip: TranslationService.t('bookmark_verse'),
                         ),
                         IconButton(
                           icon:
@@ -248,7 +248,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                               ayahIndex: _ayahList.indexOf(ayah),
                             );
                           },
-                          tooltip: 'Play Verse Audio',
+                          tooltip: TranslationService.t('play_verse_audio'),
                         ),
                       ],
                     ),

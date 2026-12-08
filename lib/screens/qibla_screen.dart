@@ -525,7 +525,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                         onChanged: _updateManualHeading,
                       ),
                       Text(
-                        "Swipe/Drag the compass or use the slider to rotate.",
+                        TranslationService.t('drag_compass'),
                         style: TextStyle(
                           fontSize: 11,
                           color:
@@ -539,7 +539,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                         child: Text(
-                          "Point the top of your device in the direction of the mosque.",
+                          TranslationService.t('qibla_align_device'),
                           style: TextStyle(
                             fontSize: 11,
                             color:
