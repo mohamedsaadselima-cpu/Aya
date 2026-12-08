@@ -14,16 +14,22 @@ and indexed that copy. FTS5 now indexes the text itself as external content,
 which measured 46% smaller over the twelve books.
 
     python3 tools/generate_hadith_databases.py
+    python3 tools/generate_hadith_databases.py --check
 
 Output: assets/hadith_db/<book>.db plus manifest.json, which records the row
-count and the sha256 of the source JSON for every book. The build runs this
-script and the manifest is what the app and the build check against, so a book
-whose JSON changed without regenerating cannot ship stale.
+count and the sha256 of the source JSON for every book.
+
+--check builds everything a second time into a scratch directory and compares
+it byte for byte with what is already there. The release workflow runs both, so
+a build fails, rather than warns, when a database is not reproducible from the
+assets in the tree or when a book's JSON changed without its database being
+rebuilt.
 """
 
 import hashlib
 import json
 import os
+import shutil
 import sqlite3
 import sys
 
@@ -129,6 +135,44 @@ def build(path: str, out_path: str) -> dict:
     }
 
 
+def _sha256(path: str) -> str:
+    with open(path, "rb") as handle:
+        return hashlib.sha256(handle.read()).hexdigest()
+
+
+def check() -> int:
+    """Rebuild into a scratch directory and compare with what is on disk."""
+    global OUT
+    real = OUT
+    scratch = OUT + ".check"
+    if os.path.isdir(scratch):
+        shutil.rmtree(scratch)
+    OUT = scratch
+    try:
+        if main() != 0:
+            print("check: the generator failed on a second run")
+            return 1
+    finally:
+        OUT = real
+    problems = []
+    names = sorted(set(os.listdir(real)) | set(os.listdir(scratch)))
+    for name in names:
+        one, two = os.path.join(real, name), os.path.join(scratch, name)
+        if not (os.path.isfile(one) and os.path.isfile(two)):
+            problems.append(f"{name}: present in only one of the two runs")
+            continue
+        if _sha256(one) != _sha256(two):
+            problems.append(f"{name}: rebuilt file differs from the one on disk")
+    shutil.rmtree(scratch)
+    if problems:
+        for problem in problems:
+            print("check: " + problem)
+        print(f"check: {len(problems)} problem(s); the databases are not reproducible")
+        return 1
+    print(f"check: {len(names)} files rebuilt identically")
+    return 0
+
+
 def main() -> int:
     os.makedirs(OUT, exist_ok=True)
     books = []
@@ -163,4 +207,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if "--check" in sys.argv[1:]:
+        sys.exit(check())
     sys.exit(main())

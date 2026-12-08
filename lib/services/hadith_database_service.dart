@@ -66,38 +66,51 @@ class HadithDatabaseService {
     final temp = File(p.join(p.dirname(_db.path), 'seed_$dbBookId.tmp.db'));
     await temp.writeAsBytes(bytes, flush: true);
     try {
-      await _db.execute('ATTACH DATABASE ? AS seed', [temp.path]);
-      try {
-        await _db.transaction((txn) async {
-          await txn.insert(
-            'hadith_books',
-            {
-              'book_id': dbBookId,
-              'lang': lang,
-              'downloaded_at': DateTime.now().millisecondsSinceEpoch,
-            },
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
-          await txn.delete('hadiths',
-              where: 'book_id = ?', whereArgs: [dbBookId]);
-          await txn.rawInsert(
-            'INSERT INTO hadiths (book_id, hadith_number, arabic, english, grades) '
-            'SELECT book_id, hadith_number, arabic, english, grades '
-            'FROM seed.hadiths WHERE book_id = ?',
-            [dbBookId],
-          );
-          // The index is external content over hadiths, so it is rebuilt after
-          // the rows land rather than written row by row.
-          await txn
-              .execute("INSERT INTO hadiths_fts(hadiths_fts) VALUES('rebuild')");
-        });
-      } finally {
-        await _db.execute('DETACH DATABASE seed');
-      }
+      await mergePrebuiltBook(_db, temp.path, bookId, lang);
     } finally {
       if (await temp.exists()) {
         await temp.delete();
       }
+    }
+  }
+
+  /// Merges one prebuilt book database into [db].
+  ///
+  /// Split out from [seedPrebuiltBook] so a test can run exactly this SQL
+  /// against a throwaway database and a small fixture book.
+  static Future<void> mergePrebuiltBook(
+    Database db,
+    String sourcePath,
+    String bookId,
+    String lang,
+  ) async {
+    final dbBookId = '${lang}_$bookId';
+    await db.execute('ATTACH DATABASE ? AS seed', [sourcePath]);
+    try {
+      await db.transaction((txn) async {
+        await txn.insert(
+          'hadith_books',
+          {
+            'book_id': dbBookId,
+            'lang': lang,
+            'downloaded_at': DateTime.now().millisecondsSinceEpoch,
+          },
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+        await txn.delete('hadiths', where: 'book_id = ?', whereArgs: [dbBookId]);
+        await txn.rawInsert(
+          'INSERT INTO hadiths (book_id, hadith_number, arabic, english, grades) '
+          'SELECT book_id, hadith_number, arabic, english, grades '
+          'FROM seed.hadiths WHERE book_id = ?',
+          [dbBookId],
+        );
+        // The index is external content over hadiths, so it is rebuilt after
+        // the rows land rather than written row by row.
+        await txn
+            .execute("INSERT INTO hadiths_fts(hadiths_fts) VALUES('rebuild')");
+      });
+    } finally {
+      await db.execute('DETACH DATABASE seed');
     }
   }
 
