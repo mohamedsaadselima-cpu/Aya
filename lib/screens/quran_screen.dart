@@ -542,8 +542,8 @@ class _QuranScreenState extends State<QuranScreen> {
                     fontFamily: isArabicSearch ? Aya.mushafFamily : null,
                     fontFamilyFallback:
                         isArabicSearch ? Aya.mushafFallback : null,
-                    fontSize: isArabicSearch ? 18 : 15,
-                    height: 1.6,
+                    fontSize: isArabicSearch ? 18 * Aya.mushafScale : 15,
+                    height: isArabicSearch ? Aya.mushafLineHeight : 1.6,
                     color: theme.textTheme.bodyLarge?.color,
                   ),
                   highlightColor: Aya.gold,

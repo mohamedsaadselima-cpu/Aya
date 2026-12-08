@@ -11,6 +11,9 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    # A separate app that lives inside this repo; its test imports
+    # package:nasr_paint, which this project does not have.
+    - nasr_app/**
 
 linter:
   rules:

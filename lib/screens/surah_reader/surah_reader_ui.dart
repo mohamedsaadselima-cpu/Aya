@@ -376,9 +376,9 @@ extension SurahReaderUi on _SurahReaderScreenState {
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(vertical: 20),
                     child: Text(
-                      "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ",
+                      _basmalahText,
                       style: _getArabicTextStyle(
-                        30,
+                        22 * _fontSizeMultiplier,
                         color: Aya.gold,
                       ),
                     ),

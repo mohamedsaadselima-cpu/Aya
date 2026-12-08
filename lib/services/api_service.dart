@@ -79,6 +79,20 @@ class ApiService {
     return data.map((e) => Surah.fromJson(e)).toList();
   }
 
+  /// The basmalah exactly as the bundled mushaf prints it: Hafs
+  /// Al-Fatihah carries it as its unnumbered first ayah, so the reader's
+  /// header line is read from there instead of a second copy in the tree.
+  static String? _basmalahText;
+
+  static Future<String> fetchBasmalahText() async {
+    final cached = _basmalahText;
+    if (cached != null) return cached;
+    final list = await fetchSurahDetails(1);
+    final text = list.isEmpty ? '' : list.first.text.trim();
+    if (text.isNotEmpty) _basmalahText = text;
+    return text;
+  }
+
   static Future<List<Ayah>> fetchSurahDetails(
     int surahNumber, {
     String tafsirEdition = 'ar.muyassar',

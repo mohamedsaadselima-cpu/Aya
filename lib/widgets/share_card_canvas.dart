@@ -201,8 +201,8 @@ class ShareCardCanvas extends StatelessWidget {
         return TextStyle(
           fontFamily: Aya.mushafFamily,
           fontFamilyFallback: Aya.mushafFallback,
-          fontSize: 44 * s,
-          height: 1.9,
+          fontSize: 44 * s * Aya.mushafScale,
+          height: Aya.mushafLineHeight,
           fontWeight: FontWeight.w700,
           color: style.text,
         );

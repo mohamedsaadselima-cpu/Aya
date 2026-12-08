@@ -152,6 +152,16 @@ extension SurahReaderData on _SurahReaderScreenState {
         _ayahList = list;
         _isLoading = false;
       });
+      if (_quranScriptType == 'hafs') {
+        try {
+          final basmalah = await ApiService.fetchBasmalahText();
+          if (basmalah.isNotEmpty) {
+            updateState(() => _basmalahText = basmalah);
+          }
+        } catch (_) {
+          // Keep the bundled copy rather than drawing a blank header.
+        }
+      }
       // Compute hizb/juz range once after load (fix #5).
       _computeHizbRangeText();
       // Discard recognizers from the previous surah so they are rebuilt

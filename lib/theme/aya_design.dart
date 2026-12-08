@@ -14,6 +14,13 @@ class Aya {
   static const String mushafFamily = 'KFGQPC Hafs';
   static const List<String> mushafFallback = <String>['Amiri', 'NotoSansArabic'];
 
+  /// The QPC Hafs face sits a little smaller with looser lines than Amiri:
+  /// at Amiri's size its marks crowd the line above. Every place that draws an
+  /// ayah in [mushafFamily] takes these two numbers, so the reader, the share
+  /// card and the Quran search cannot drift apart.
+  static const double mushafScale = 0.97;
+  static const double mushafLineHeight = 2.35;
+
   Aya._();
 
   // ---------------------------------------------------------------- ground

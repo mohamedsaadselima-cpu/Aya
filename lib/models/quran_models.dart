@@ -527,6 +527,13 @@ class Ayah {
     r'[\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF]',
   );
 
+  /// The basmalah as the bundled mushaf prints it, taken from the first
+  /// ayah of Al-Fatihah. The reader draws it above the first ayah of every
+  /// surah but 1 and 9; keeping one copy here stops the header drifting
+  /// from the text in the database.
+  static const String basmalahText =
+      'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
+
   static bool startsWithBasmalah(String text) {
     final t = text.replaceAll(_leadingBidiBom, '');
     const bismillahNoTashkeel = "بسم الله الرحمن الرحيم";

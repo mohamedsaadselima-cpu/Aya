@@ -85,6 +85,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
       'translation'; // 'translation', 'arabic_only', 'tafseer', 'continuous'
   String _translationEdition = 'en.sahih';
   String _quranScriptType = 'hafs';
+
+  /// The basmalah line above the first ayah; filled from the database on load.
+  String _basmalahText = Ayah.basmalahText;
   bool _isBookmarked = false;
   int? _bookmarkedAyahNumber;
   int? _lastScrolledAyah;
@@ -261,14 +264,12 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                     ? Aya.mushafFamily
                     : 'Amiri'));
 
-    // The Complex face sits a little smaller with looser lines than Amiri;
-    // at Amiri's size its marks crowd the line above.
     final isQpc = fontFamily == Aya.mushafFamily;
     return TextStyle(
       fontFamily: fontFamily,
       fontFamilyFallback: Aya.mushafFallback,
-      fontSize: isQpc ? fontSize * 0.97 : fontSize,
-      height: isQpc ? 2.35 : height,
+      fontSize: isQpc ? fontSize * Aya.mushafScale : fontSize,
+      height: isQpc ? Aya.mushafLineHeight : height,
       color: color,
       fontWeight: fontWeight,
       backgroundColor: backgroundColor,
@@ -1452,9 +1453,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                                           alignment: Alignment.center,
                                                           padding: const EdgeInsets.symmetric(vertical: 24),
                                                           child: Text(
-                                                            "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ",
+                                                            _basmalahText,
                                                             style: _getArabicTextStyle(
-                                                              30,
+                                                              22 * _fontSizeMultiplier,
                                                               color: Aya.gold,
                                                             ),
                                                           ),

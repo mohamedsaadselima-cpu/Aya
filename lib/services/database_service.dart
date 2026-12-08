@@ -573,7 +573,14 @@ class DatabaseService {
       // The bundled seed carries the mushaf text; an installed copy kept the
       // text it was created with. Re-sync the ayah text and its mushaf
       // position columns so an upgraded copy matches a fresh install.
-      await _resyncAyahTextFromSeed(db);
+      //
+      // A failure here must never cost the reader the whole database: the copy
+      // keeps the text it already has and the app opens normally.
+      try {
+        await _resyncAyahTextFromSeed(db);
+      } catch (_) {
+        // Keep the existing text rather than failing to open.
+      }
     }
   }
 
@@ -632,11 +639,15 @@ class DatabaseService {
       }
       await batch.commit(noResult: true);
 
-      await db.execute('DELETE FROM ayahs_fts');
-      await db.execute(
-        'INSERT INTO ayahs_fts(rowid, text_arabic_clean, text_english) '
-        'SELECT id, text_arabic_clean, text_english FROM ayahs',
-      );
+      // The search index is rebuilt last and on its own: if it fails the
+      // mushaf text is already in place and search simply indexes what it can.
+      try {
+        await db.execute('DELETE FROM ayahs_fts');
+        await db.execute(
+          'INSERT INTO ayahs_fts(rowid, text_arabic_clean, text_english) '
+          'SELECT id, text_arabic_clean, text_english FROM ayahs',
+        );
+      } catch (_) {}
     } catch (_) {
       // Startup must not depend on the re-sync: on failure the copy keeps the
       // text it already had, which is what this migration is meant to replace.
