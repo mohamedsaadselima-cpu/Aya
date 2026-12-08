@@ -5,6 +5,7 @@ import '../services/azkar_data.dart';
 import '../services/translation_service.dart';
 import '../theme/aya_design.dart';
 import '../widgets/share_guide_card.dart';
+import 'fiqh/wudu_teaching_screen.dart';
 import '../utils/arabic_reference.dart';
 
 /// How the prayer is performed, step by step.
@@ -103,6 +104,23 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
             _isArabic ? "كيفية الصلاة" : "How to pray",
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
+          actions: [
+            // The guide is where a beginner starts, and the teaching path is
+            // how a beginner learns, so wudu is reachable from here as well as
+            // from the fiqh screen.
+            IconButton(
+              icon: const Icon(Icons.water_drop_outlined),
+              tooltip: _isArabic ? "الوضوء خطوة بخطوة" : "Wudu step by step",
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => WuduTeachingScreen(isEnglish: !_isArabic),
+                  ),
+                );
+              },
+            ),
+          ],
         ),
         body: SafeArea(
           // A plain scroll view rather than a lazy list: every step is built at
