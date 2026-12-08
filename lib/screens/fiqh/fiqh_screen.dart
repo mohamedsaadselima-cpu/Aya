@@ -8,6 +8,7 @@ import '../../services/storage_service.dart';
 import '../../services/translation_service.dart';
 import '../full_book_reader_screen.dart';
 import 'fiqh_topic_detail_screen.dart';
+import 'salah_coach_screen.dart';
 import 'sujood_sahw_wizard_screen.dart';
 import 'wudu_teaching_screen.dart';
 import 'zakat_calculator_screen.dart';
@@ -1017,7 +1018,91 @@ class _FiqhScreenState extends State<FiqhScreen> {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
       children: [
         _buildTeachingCard(theme, isArabic),
+        const SizedBox(height: 18),
+        _buildPrayerCoachCard(theme, isArabic),
       ],
+    );
+  }
+
+  /// The prayer itself, one step per screen. The scrolling guide it replaces
+  /// is still reachable from the coach's own done state.
+  Widget _buildPrayerCoachCard(ThemeData theme, bool isArabic) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: const Key('fiqh-prayer-coach'),
+        borderRadius: BorderRadius.circular(16),
+        onTap: () {
+          HapticFeedback.lightImpact();
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => SalahCoachScreen(isEnglish: _isEnglish),
+            ),
+          );
+        },
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: theme.dividerColor.withValues(alpha: 0.6),
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Aya.gold.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Aya.gold.withValues(alpha: 0.5)),
+                ),
+                child: const Icon(
+                  Icons.accessibility_new,
+                  color: Aya.gold,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isArabic
+                          ? 'الصلوات الخمس خطوة بخطوة'
+                          : 'The five prayers, step by step',
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      isArabic
+                          ? 'خطوة واحدة في كل شاشة، ومعها مصدرها'
+                          : 'One step per screen, each with its source',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Aya.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                isArabic ? Icons.chevron_left : Icons.chevron_right,
+                color: Aya.textTertiary,
+                size: 20,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

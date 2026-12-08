@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:aya_app/screens/fiqh/fiqh_screen.dart';
+import 'package:aya_app/screens/fiqh/salah_coach_screen.dart';
 import 'package:aya_app/services/storage_service.dart';
 import 'package:aya_app/services/translation_service.dart';
 import 'package:aya_app/theme/aya_theme.dart';
@@ -181,5 +182,22 @@ void main() {
         );
       });
     }
+
+    testWidgets('the تعلّم tab opens the prayer coach ($language)',
+        (tester) async {
+      final overflows = await pumpScreen(tester, language: language);
+
+      final card = find.byKey(const Key('fiqh-prayer-coach'));
+      expect(card, findsOneWidget,
+          reason: 'the teaching tab carries the prayer card');
+
+      await tester.tap(card);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+
+      expect(find.byType(SalahCoachScreen), findsOneWidget,
+          reason: 'the prayer card opens the coach, not the old guide');
+      expect(overflows, isEmpty, reason: 'the coach opens clean at 320dp');
+    });
   }
 }
