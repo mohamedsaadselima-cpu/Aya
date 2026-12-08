@@ -4141,7 +4141,10 @@ class SalahStep {
 }
 
 class NamesOfAllahData {
-  // 99 Beautiful Names established in the Qur'an and Sahih Sunnah (al-Asma' al-Husna).
+  // The ninety-nine names. The number is the one the Prophet ﷺ gave in
+  // al-Bukhari and Muslim; this particular list follows the narration of
+  // al-Tirmidhi (3507), which he graded hasan, and its names are gathered
+  // from the Qur'an and the Sunnah.
   static final List<NameOfAllah> names = [
     NameOfAllah(number: 1, arabic: "اللَّهُ", transliteration: "Allah", translation: "The One True God deserving all worship"),
     NameOfAllah(number: 2, arabic: "الرَّحْمَٰن", transliteration: "Ar-Rahman", translation: "The Entirely Merciful"),
