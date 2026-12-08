@@ -1724,6 +1724,9 @@ class NotificationService {
 
     // 3. Today's Verse Reminder
     if (storage.getBool('todays_verse_reminder', defaultValue: true)) {
+      // The verse text comes from the mushaf database, so make sure it is
+      // loaded before the bodies are built.
+      await QuranVersesData.hydrateArabic();
       final isArabic = isAr;
       for (int i = 0; i < 7; i++) {
         final scheduledTime = DateTime(
@@ -1738,6 +1741,7 @@ class NotificationService {
 
         final index = (now.day + i) % QuranVersesData.verses.length;
         final verseObj = QuranVersesData.verses[index];
+        if (verseObj.arabic.isEmpty) continue;
         final verseBody = verseObj.getDisplayString(isArabic);
 
         final AndroidNotificationDetails verseAndroidDetails =

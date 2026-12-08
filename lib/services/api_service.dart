@@ -79,18 +79,52 @@ class ApiService {
     return data.map((e) => Surah.fromJson(e)).toList();
   }
 
+  /// Arabic text of an ayah exactly as the mushaf prints it, read from the
+  /// bundled database and cached per surah. The daily verse card, the
+  /// home-screen widget and the daily verse notification all take their text
+  /// from here, so the app keeps one copy of the Quran text.
+  static final Map<int, Map<int, String>> _surahTextCache = {};
+
+  static Future<Map<int, String>> _surahText(int surahNumber) async {
+    final cached = _surahTextCache[surahNumber];
+    if (cached != null) return cached;
+    final db = await DatabaseService.getInstance();
+    final rows = await db.getAyahsForSurah(surahNumber);
+    final map = <int, String>{
+      for (final row in rows)
+        (row['ayah_number'] as int? ?? 0):
+            (row['text_arabic'] as String? ?? '').trim(),
+    };
+    _surahTextCache[surahNumber] = map;
+    return map;
+  }
+
+  static Future<String> fetchAyahText(int surahNumber, int ayahNumber) async {
+    final map = await _surahText(surahNumber);
+    return map[ayahNumber] ?? '';
+  }
+
+  static final Map<int, String> _surahNameCache = {};
+
+  /// The surah's Arabic name from the mushaf database, for the reference line
+  /// under a verse.
+  static Future<String> fetchSurahName(int surahNumber) async {
+    final cached = _surahNameCache[surahNumber];
+    if (cached != null) return cached;
+    final db = await DatabaseService.getInstance();
+    for (final row in await db.getSurahs()) {
+      _surahNameCache[row['number'] as int? ?? 0] =
+          (row['name'] as String? ?? '').trim();
+    }
+    return _surahNameCache[surahNumber] ?? '';
+  }
+
   /// The basmalah exactly as the bundled mushaf prints it: Hafs
   /// Al-Fatihah carries it as its unnumbered first ayah, so the reader's
   /// header line is read from there instead of a second copy in the tree.
-  static String? _basmalahText;
-
   static Future<String> fetchBasmalahText() async {
-    final cached = _basmalahText;
-    if (cached != null) return cached;
-    final list = await fetchSurahDetails(1);
-    final text = list.isEmpty ? '' : list.first.text.trim();
-    if (text.isNotEmpty) _basmalahText = text;
-    return text;
+    final text = await fetchAyahText(1, 1);
+    return text.isEmpty ? Ayah.basmalahText : text;
   }
 
   static Future<List<Ayah>> fetchSurahDetails(

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../models/prayer_models.dart';
+import '../models/quran_models.dart';
 import 'settings/settings_screen.dart';
 import 'azkar_screen.dart';
 import 'quran_screen.dart';
@@ -74,36 +75,19 @@ class _DashboardScreenState extends State<DashboardScreen>
     _bookmarksFuture = widget.storage.getBookmarks();
   }
 
-  static const List<Map<String, String>> _versePresets = [
-    {
-      'text':
-          'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ',
-      'ref': 'سورة البقرة: ٢٥٥',
-    },
-    {'text': 'إِنَّ مَعَ الْعُسْرِ يُسْرًا', 'ref': 'سورة الشرح: ٦'},
-    {
-      'text': 'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ',
-      'ref': 'سورة الرعد: ٢٨',
-    },
-    {'text': 'وَقُلْ رَبِّ زِدْنِي عِلْمًا', 'ref': 'سورة طه: ١١٤'},
-    {
-      'text':
-          'إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ ۚ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا',
-      'ref': 'سورة الأحزاب: ٥٦',
-    },
-    {
-      'text': 'وَقَالَ رَبُّكُمُ ادْعُونِي أَسْتَجِبْ لَكُمْ',
-      'ref': 'سورة غافر: ٦٠',
-    },
-    {
-      'text': 'وَاصْبِرْ لِحُكْمِ رَبِّكَ فَإِنَّكَ بِأَعْيُنِنَا',
-      'ref': 'سورة الطور: ٤٨',
-    },
-    {
-      'text':
-          'وَمَنْ يَتَّقِ اللَّهَ يَجْعَلْ لَهُ مَخْرَجًا وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ',
-      'ref': 'سورة الطلاق: ٢-٣',
-    },
+  /// The verses the home-screen widget rotates through, as surah, ayah and
+  /// optionally the last ayah of a two-ayah passage. The text itself is read
+  /// from the mushaf database when the widget is written, so the widget can
+  /// never carry a second spelling of the Quran.
+  static const List<List<int>> _versePresets = [
+    [2, 255],
+    [94, 6],
+    [13, 28],
+    [20, 114],
+    [33, 56],
+    [40, 60],
+    [52, 48],
+    [65, 2, 3],
   ];
 
   static const List<String> _dhikrPresets = [
@@ -147,6 +131,9 @@ class _DashboardScreenState extends State<DashboardScreen>
     final randIndex =
         (DateTime.now().microsecondsSinceEpoch) % QuranVersesData.verses.length;
     _randomVerse = QuranVersesData.verses[randIndex];
+    QuranVersesData.hydrateArabic().then((_) {
+      if (mounted) setState(() {});
+    });
     _refreshBookmarks();
     _loadPrayerTimes();
     _startCountdownTimer();
@@ -483,18 +470,39 @@ class _DashboardScreenState extends State<DashboardScreen>
         .difference(DateTime(DateTime.now().year, 1, 1))
         .inDays;
 
-    final verseIdx = dayOfYear % _versePresets.length;
     final dhikrIdx = dayOfYear % _dhikrPresets.length;
     final hadithIdx = dayOfYear % _hadithPresets.length;
 
-    await setStringIfChanged(
-      'widget_verse_text',
-      _versePresets[verseIdx]['text']!,
-    );
-    await setStringIfChanged(
-      'widget_verse_ref',
-      _versePresets[verseIdx]['ref']!,
-    );
+    // Every verse the widget can show comes from the mushaf database, the same
+    // string the reader draws. A preset that cannot be read is skipped rather
+    // than replaced with a second spelling.
+    final verseEntries = <Map<String, String>>[];
+    for (final preset in _versePresets) {
+      final first = preset[1];
+      final last = preset.length > 2 ? preset[2] : first;
+      final parts = <String>[];
+      for (var ayah = first; ayah <= last; ayah++) {
+        final text = await ApiService.fetchAyahText(preset[0], ayah);
+        if (text.isEmpty) {
+          parts.clear();
+          break;
+        }
+        parts.add(text);
+      }
+      if (parts.isEmpty) continue;
+      final range = last > first
+          ? '${AyaNum.of(first)}-${AyaNum.of(last)}'
+          : AyaNum.of(first);
+      verseEntries.add({
+        't': parts.join(' '),
+        'r': '${Ayah.withoutDiacritics(await ApiService.fetchSurahName(preset[0]))}: $range',
+      });
+    }
+    if (verseEntries.isNotEmpty) {
+      final entry = verseEntries[dayOfYear % verseEntries.length];
+      await setStringIfChanged('widget_verse_text', entry['t']!);
+      await setStringIfChanged('widget_verse_ref', entry['r']!);
+    }
     await setStringIfChanged('widget_dhikr_text', _dhikrPresets[dhikrIdx]);
     await setStringIfChanged(
       'widget_hadith_text',
@@ -508,12 +516,9 @@ class _DashboardScreenState extends State<DashboardScreen>
     // Hourly rotation happens on the widget side: the native providers pick
     // from these lists with the clock, so the content keeps rotating every hour
     // even when the app has not been opened.
-    await setStringIfChanged(
-      'widget_verse_list',
-      jsonEncode([
-        for (final v in _versePresets) {'t': v['text'], 'r': v['ref']},
-      ]),
-    );
+    if (verseEntries.isNotEmpty) {
+      await setStringIfChanged('widget_verse_list', jsonEncode(verseEntries));
+    }
     await setStringIfChanged(
       'widget_hadith_list',
       jsonEncode([
@@ -1172,7 +1177,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           Text(
             verse.arabic,
             textAlign: TextAlign.center,
-            style: Aya.ayah,
+            style: Aya.ayahMushaf,
           ),
           const SizedBox(height: 12),
           Align(

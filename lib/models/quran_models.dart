@@ -534,6 +534,11 @@ class Ayah {
   static const String basmalahText =
       'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
 
+  /// The same string without its diacritics, for reference lines set in small
+  /// type where the marks only crowd the glyphs.
+  static String withoutDiacritics(String text) =>
+      text.replaceAll(_allDiacritics, '').trim();
+
   static bool startsWithBasmalah(String text) {
     final t = text.replaceAll(_leadingBidiBom, '');
     const bismillahNoTashkeel = "بسم الله الرحمن الرحيم";

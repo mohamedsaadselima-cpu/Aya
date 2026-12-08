@@ -25,12 +25,19 @@ class AyaVerseWidgetProvider : AppWidgetProvider() {
                 val isDark = WidgetUtils.getSafeBoolean(prefs, "widget_is_dark", true)
                 val appName = if (isArabic) "الندى" else "Al Nada"
 
-                var text = WidgetUtils.getSafeString(prefs, "widget_verse_text", "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ")
-                var ref = WidgetUtils.getSafeString(prefs, "widget_verse_ref", "سورة الرعد: ٢٨")
+                var text = WidgetUtils.getSafeString(prefs, "widget_verse_text", "")
+                var ref = WidgetUtils.getSafeString(prefs, "widget_verse_ref", "")
                 // Rotate with the clock: a new ayah every hour.
                 WidgetUtils.hourlyEntry(prefs, "widget_verse_list")?.let { o ->
                     text = o.optString("t", text)
                     ref = o.optString("r", ref)
+                }
+                // The ayah itself always comes from the app's mushaf database, so
+                // there is no fallback verse here. Before the app has written the
+                // widget once, point at it rather than inventing Quran text.
+                if (text.isBlank()) {
+                    text = if (isArabic) "افتح الندى لعرض آية اليوم" else "Open Al Nada for today's verse"
+                    ref = ""
                 }
 
                 val bgRes = if (isDark) R.drawable.widget_background_dark else R.drawable.widget_background_light
