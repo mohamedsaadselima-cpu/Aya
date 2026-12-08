@@ -4,8 +4,32 @@ on:
   workflow_dispatch:
 
 jobs:
+  # ── Step 0: Analyze gate — nothing bumps or builds with analyzer errors ──
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.4'
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Warnings and infos do not fail the gate; an error does.
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
   # ── Step 1: Bump version FIRST so builds use the new number ──────────
   bump:
+    needs: analyze
     runs-on: ubuntu-latest
     permissions:
       contents: write
