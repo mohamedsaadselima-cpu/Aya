@@ -15,6 +15,19 @@ final _marks = RegExp(r'\p{Mn}', unicode: true);
 
 String _lettersOnly(String text) => text.replaceAll(_marks, '');
 
+/// Every place a verse or a dhikr can leave the app.
+const _sharingFiles = <String>[
+  'lib/screens/surah_reader/surah_reader_actions.dart',
+  'lib/screens/azkar_screen.dart',
+];
+
+/// Calls that hand text out without the tanwin helper, each with the reason it
+/// is safe to leave raw. Keyed by `path|the call line as written`, so a
+/// reformat or a new call cannot quietly inherit an entry: it has to be added
+/// again, on purpose.
+const _rawCallAllowlist = <String, String>{};
+
+
 void main() {
   setUpAll(sqfliteFfiInit);
 
@@ -102,27 +115,37 @@ void main() {
     expect(_openTanwin.hasMatch(written.single), isFalse);
   });
 
-  test('nothing in the reader sends a verse off the app without the helper',
-      () {
-    // A refactor that inlines Clipboard.setData or ShareParams with the raw
-    // ayah text would slip past the corpus test, so the statements that leave
-    // the app are checked here.
-    final source = File('lib/screens/surah_reader/surah_reader_actions.dart')
-        .readAsStringSync();
+  test('every clipboard and share call is covered by the tanwin helper', () {
+    // A proximity rule, deliberately dumb: the helper has to be named within
+    // twelve lines of the call, which is the span in which every one of these
+    // calls builds its argument. Nothing is parsed and no data flow is
+    // inferred, so the rule cannot be talked out of a call it does not
+    // understand. A call that genuinely must hand out raw text goes in
+    // _rawCallAllowlist with its reason, and the failure below then names it by
+    // file and line instead of guessing.
     final offenders = <String>[];
-    for (final statement in source.split(';')) {
-      final carriesVerse =
-          statement.contains('ayah.text') || statement.contains('a.text');
-      final leavesApp = statement.contains('Clipboard.setData') ||
-          statement.contains('ShareParams(');
-      if (!carriesVerse || !leavesApp) continue;
-      if (statement.contains('normaliseQuranicMarksForSharing') ||
-          statement.contains('copyAyahToClipboard')) {
-        continue;
+    for (final path in _sharingFiles) {
+      final lines = File(path).readAsLinesSync();
+      for (var i = 0; i < lines.length; i++) {
+        final line = lines[i];
+        final isCall =
+            line.contains('Clipboard.setData') || line.contains('ShareParams(');
+        if (!isCall) continue;
+        final from = i - 12 < 0 ? 0 : i - 12;
+        final to = i + 13 > lines.length ? lines.length : i + 13;
+        final window = lines.sublist(from, to).join('\n');
+        final covered = window.contains('normaliseQuranicMarksForSharing') ||
+            window.contains('copyAyahToClipboard');
+        if (covered) continue;
+        if (_rawCallAllowlist.containsKey('$path|${line.trim()}')) continue;
+        offenders.add('$path:${i + 1}  ${line.trim()}');
       }
-      offenders.add(statement.trim().split('\n').first);
     }
-    expect(offenders, isEmpty,
-        reason: 'these statements hand a verse to another app unnormalised');
+    expect(
+      offenders,
+      isEmpty,
+      reason: 'these calls hand text out without the tanwin helper:\n'
+          '${offenders.join('\n')}',
+    );
   });
 }

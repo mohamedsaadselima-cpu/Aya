@@ -6,6 +6,7 @@ import '../services/azkar_data.dart';
 import '../services/storage_service.dart';
 import '../services/translation_service.dart';
 import '../utils/arabic_reference.dart';
+import '../utils/quran_share_text.dart';
 import '../widgets/share_card_dialog.dart';
 import 'salah_guide_screen.dart';
 import '../theme/aya_design.dart';
@@ -458,7 +459,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                   Navigator.pop(ctx);
                   SharePlus.instance.share(
                     ShareParams(
-                      text: '${item.arabic}\n\n— ${isAr ? "أذكاري" : "My Azkar"} • Al Nada App',
+                      text: '${normaliseQuranicMarksForSharing(item.arabic)}\n\n— ${isAr ? "أذكاري" : "My Azkar"} • Al Nada App',
                     ),
                   );
                 },
@@ -468,7 +469,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 title: Text(isAr ? "نسخ" : "Copy Text"),
                 onTap: () {
                   Navigator.pop(ctx);
-                  Clipboard.setData(ClipboardData(text: item.arabic));
+                  copyAyahToClipboard(item.arabic);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
@@ -533,7 +534,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                   Navigator.pop(ctx);
                   SharePlus.instance.share(
                     ShareParams(
-                      text: '${item.arabic}\n\n${item.translation}\n\n— ${item.reference} • Al Nada App',
+                      text: '${normaliseQuranicMarksForSharing(item.arabic)}\n\n${item.translation}\n\n— ${item.reference} • Al Nada App',
                     ),
                   );
                 },
@@ -543,7 +544,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 title: Text(isAr ? "نسخ" : "Copy Text"),
                 onTap: () {
                   Navigator.pop(ctx);
-                  Clipboard.setData(ClipboardData(text: item.arabic));
+                  copyAyahToClipboard(item.arabic);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
