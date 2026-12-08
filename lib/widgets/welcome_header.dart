@@ -59,11 +59,31 @@ class WelcomeHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Text(
-            _randomVerse.getDisplayString(TranslationService.isArabic),
-            style: TextStyle(
-              color: Aya.textPrimary.withValues(alpha: 0.7),
-              fontSize: 14,
+          // The verse is scripture: the one face allowed to draw it, with its
+          // floor. The reference under it is not, and stays in the sans face.
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: _randomVerse.arabic,
+                  style: Aya.ayahStyle(
+                    14,
+                    color: Aya.textPrimary.withValues(alpha: 0.85),
+                  ),
+                ),
+                TextSpan(
+                  text: TranslationService.isArabic
+                      ? '\n\n— سورة ${_randomVerse.surahNameAr} '
+                            '(${_randomVerse.surahNumber}:${_randomVerse.ayahNumber})'
+                      : '\n\n${_randomVerse.translation}\n— Surah '
+                            '${_randomVerse.surahNameEn} '
+                            '(${_randomVerse.surahNumber}:${_randomVerse.ayahNumber})',
+                  style: TextStyle(
+                    color: Aya.textPrimary.withValues(alpha: 0.7),
+                    fontSize: 13,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
