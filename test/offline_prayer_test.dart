@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:adhan/adhan.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:aya_app/services/offline_prayer_service.dart';
@@ -478,6 +479,44 @@ void main() {
         calPlus1.first['date']['hijri']['day'],
         isNot(cal0.first['date']['hijri']['day']),
       );
+    });
+    test('Dhuhr drops the library +1 minute wherever a method carries it',
+        () async {
+      SharedPreferences.setMockInitialValues({});
+      // Egyptian, Muslim World League, ISNA, Karachi and Singapore all ship a
+      // +1 dhuhr method adjustment that the official tables do not apply.
+      for (final method in [1, 2, 3, 5, 11]) {
+        final params = await OfflinePrayerService.resolveCalculationParameters(
+          method: method,
+          school: 0,
+        );
+        expect(params.methodAdjustments.dhuhr, 0, reason: 'method $method');
+      }
+      // The larger adjustments of the other methods are deliberate.
+      final dubai = await OfflinePrayerService.resolveCalculationParameters(
+        method: 8,
+        school: 0,
+      );
+      expect(dubai.methodAdjustments.dhuhr, 3);
+    });
+
+    test('Egyptian Dhuhr is one minute earlier than the raw library', () async {
+      SharedPreferences.setMockInitialValues({});
+      final coordinates = Coordinates(30.0444, 31.2357);
+      final date = DateTime(2026, 4, 15);
+      final params = await OfflinePrayerService.resolveCalculationParameters(
+        method: 5,
+        school: 0,
+        latitude: coordinates.latitude,
+        longitude: coordinates.longitude,
+      );
+      final ours = PrayerTimes(coordinates, DateComponents.from(date), params);
+      final raw = PrayerTimes(
+        coordinates,
+        DateComponents.from(date),
+        CalculationMethod.egyptian.getParameters(),
+      );
+      expect(ours.dhuhr.difference(raw.dhuhr).inMinutes, -1);
     });
   });
 }

@@ -141,6 +141,17 @@ class OfflinePrayerService {
       }
     }
 
+    // The adhan library ships a +1 minute dhuhr method adjustment on the
+    // Egyptian, Muslim World League, ISNA, Karachi and Singapore methods. The
+    // official tables those methods are drawn from do not apply it, so Dhuhr
+    // came out one minute late on 429 of 460 city-days against the Egyptian
+    // General Authority of Survey table, and never early. Drop that single
+    // minute wherever a method carries it. The larger per-prayer adjustments of
+    // the other methods (Dubai, Turkey, Moon Sighting) are deliberate and stay.
+    if (params.methodAdjustments.dhuhr == 1) {
+      params.methodAdjustments.dhuhr = 0;
+    }
+
     params.madhab = school == 1 ? Madhab.hanafi : Madhab.shafi;
     params.adjustments = manualAdjustments;
     if (params.method != CalculationMethod.umm_al_qura &&
