@@ -196,7 +196,7 @@ extension SurahReaderData on _SurahReaderScreenState {
   /// Normalizes Arabic consonantal skeleton for cross-Riwayah verse alignment.
   static String _normConsonants(String s) {
     return s
-        .replaceAll(RegExp(r'[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\ufeff]'), '')
+        .replaceAll(RegExp(r'[\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF\u0640\ufeff]'), '')
         .replaceAll(RegExp(r'[أإآٱؤئء]'), 'ا')
         .replaceAll('ة', 'ه')
         .replaceAll('ى', 'ي')
@@ -210,6 +210,26 @@ extension SurahReaderData on _SurahReaderScreenState {
     int surahNumber,
   ) {
     if (targetList.isEmpty || hafsList.isEmpty) return;
+
+    // Warsh Al-Fatihah has seven ayat like Hafs, but its ayah 1 is "Al-Hamd"
+    // because the basmalah is unnumbered, and it splits Hafs 1:7 across its
+    // ayat 6 and 7. Copying by index would shift every translation in the
+    // surah by one, so map this surah explicitly instead of guessing.
+    if (surahNumber == 1 &&
+        targetList.length == 7 &&
+        hafsList.length == 7 &&
+        !Ayah.startsWithBasmalah(targetList.first.text)) {
+      // Warsh 1-6 -> Hafs 1:2-1:7, Warsh 7 -> Hafs 1:7 (both halves of the
+      // last ayah carry that ayah's translation).
+      const hafsIndexForWarshAyah = <int>[1, 2, 3, 4, 5, 6, 6];
+      for (var i = 0; i < targetList.length; i++) {
+        final source = hafsList[hafsIndexForWarshAyah[i]];
+        targetList[i].translation = source.translation;
+        targetList[i].tafseer = source.tafseer;
+      }
+      return;
+    }
+
     if (targetList.length == hafsList.length) {
       for (int i = 0; i < targetList.length; i++) {
         targetList[i].translation = hafsList[i].translation;
@@ -278,6 +298,35 @@ extension SurahReaderData on _SurahReaderScreenState {
       }
       if (matchedIndices.isEmpty) {
         matchedIndices.add(hRanges.length - 1);
+      }
+
+      // Assign a translation only when the located Hafs window really
+      // contains this whole Warsh ayah. Where the two mushafs number their
+      // ayat differently a partial hit means the text was found somewhere
+      // else, and a translation taken from the wrong ayah is worse than no
+      // translation at all.
+      //
+      // The real fix is a Warsh to Hafs ayah correspondence table for the 50
+      // surahs whose ayah counts differ. That is data work, still to be done;
+      // until then a missing translation here is expected and safe.
+      if (wt.isNotEmpty) {
+        var windowEnd = 0;
+        for (final k in matchedIndices) {
+          if (hRanges[k].$2 > windowEnd) windowEnd = hRanges[k].$2;
+        }
+        final int start = idx < 0
+            ? 0
+            : (idx > fullHafs.length ? fullHafs.length : idx);
+        final int end = windowEnd > fullHafs.length
+            ? fullHafs.length
+            : windowEnd;
+        final String window = end > start
+            ? fullHafs.substring(start, end)
+            : '';
+        if (!window.contains(wt)) {
+          tPos += wt.length;
+          continue;
+        }
       }
 
       final transParts = <String>[];

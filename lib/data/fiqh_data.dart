@@ -535,41 +535,67 @@ class FiqhData {
       categoryId: 'salah',
       titleAr: 'صفة صلاة الجنازة وأدعيتها',
       titleEn: 'Funeral Prayer (Salat al-Janazah) & Supplications',
-      summaryAr: 'شرح التكبيرات الأربع وأدعية الميت المأثورة عن رسول الله ﷺ',
-      summaryEn: 'Step-by-step 4 Takbeers and authentic prophetic supplications for the deceased',
-      readTimeMinutes: 4,
+      summaryAr:
+          'الترتيب الصحيح للتكبيرات الأربع، وما يقال في كل تكبيرة، والأدعية الثابتة، وموضع السلام',
+      summaryEn:
+          'The order of the four takbirs, what is said in each, the established duas, and where the taslim falls',
+      readTimeMinutes: 5,
       keywords: ['جنازة', 'صلاة الجنازة', 'تكبيرات', 'دعاء الميت', 'janazah', 'funeral', 'takbeer'],
       sections: [
         FiqhSection(
           titleAr: 'كيفية صلاة الجنازة خطوة بخطوة',
           titleEn: 'Step-by-Step Method of Janazah Prayer',
-          contentAr: 'صلاة الجنازة فرض كفاية، ليس فيها ركوع ولا سجود، وتقام بأربع تكبيرات قائماً:',
-          contentEn: 'Salat al-Janazah is a communal obligation without Ruku\' or Sujood, performed standing with 4 Takbeers:',
+          contentAr:
+              'صلاة الجنازة فرض كفاية، تصلى قائماً، وليس فيها ركوع ولا سجود: أربع تكبيرات يفصل بينها بذكر، ثم تسليمة واحدة. والأربع ثابتة في حديث جابر أن النبي ﷺ صلى على النجاشي «فَكَبَّرَ أَرْبَعًا» (Al-Bukhari 1334)، وفي حديث أبي هريرة مثله (Muslim 951). وترتيب الذكر بين التكبيرات من حديث أبي أمامة: «السُّنَّةُ فِي الصَّلَاةِ عَلَى الْجَنَازَةِ أَنْ يَقْرَأَ فِي التَّكْبِيرَةِ الْأُولَى بِأُمِّ الْقُرْآنِ مُخَافَتَةً ثُمَّ يُكَبِّرَ ثَلَاثًا وَالتَّسْلِيمُ عِنْدَ الْآخِرَةِ» (An-Nasa\'i 1989، صححه دار السلام).',
+          contentEn:
+              'Salat al-Janazah is a communal obligation, prayed standing, with no bowing or prostration: four takbirs with a remembrance between them, then one taslim. The four are established by Jabir\'s report that the Prophet ﷺ prayed over the Negus and «said four takbirs» (Al-Bukhari 1334), and by Abu Hurayra\'s report of the same (Muslim 951). The order of what is said between them comes from Abu Umama: «The sunnah in the funeral prayer is to recite Umm al-Quran quietly in the first takbir, then say three takbirs, and the taslim at the last» (An-Nasa\'i 1989, graded Sahih by Darussalam).',
           bulletPointsAr: [
-            'التكبيرة الأولى: يكبر رافعاً يديه، ثم يستعيذ ويبسمل ويقرأ سورة الفاتحة سراً (ويستحب قراءة سورة قصيرة معها).',
-            'التكبيرة الثانية: يكبر ثم يصلي على النبي ﷺ بالصلاة الإبراهيمية (كما في التشهد الأخير).',
-            'التكبيرة الثالثة: يكبر ثم يدعو للميت بالدعاء المأثور بإخلاص وتضرع.',
-            'التكبيرة الرابعة: يكبر ثم يقف قليلاً ويدعو لعموم المسلمين، ثم يسلم تسليمة واحدة عن يمينه (أو تسليمتين).',
+            'التكبيرة الأولى: تكبيرة الإحرام، ثم الفاتحة سراً. وقرأها ابن عباس على جنازة وقال: «لِيَعْلَمُوا أَنَّهَا سُنَّةٌ» (Al-Bukhari 1335).',
+            'التكبيرة الثانية: ثم الصلاة على النبي ﷺ بالصلاة الإبراهيمية (Al-Bukhari 3370؛ Muslim 406). وموضعها بعد الثانية هو عمل المذاهب الأربعة، وليس فيه حديث صحيح صريح يحدد موضعها.',
+            'التكبيرة الثالثة: ثم الدعاء للميت، وهو موضع الدعاء في الصلاة (Muslim 963، باب الدعاء للميت في الصلاة).',
+            'التكبيرة الرابعة: ثم سكتة قصيرة يدعى فيها للميت وللمسلمين، ثم تسليمة واحدة عن اليمين (An-Nasa\'i 1989). والسكتة بعد الرابعة رواها ابن ماجه 1503 وفي إسنادها ضعف، فهي مستحبة عند كثير من أهل العلم وليست واجبة.',
           ],
           bulletPointsEn: [
-            '1st Takbeer: Say Allahu Akbar, seek refuge with Allah, recite Bismillah and Surah Al-Fatihah silently.',
-            '2nd Takbeer: Say Allahu Akbar and send blessings on Prophet Muhammad ﷺ (Al-Salah Al-Ibrahimiyyah).',
-            '3rd Takbeer: Say Allahu Akbar and sincerely supplicate for the deceased.',
-            '4th Takbeer: Say Allahu Akbar, pause briefly praying for all Muslims, then make Tasleem to the right.',
+            '1st takbir: the opening takbir, then al-Fatiha quietly. Ibn Abbas recited it over a funeral and said: «so that they know it is a sunnah» (Al-Bukhari 1335).',
+            '2nd takbir: the Ibrahimiyya blessings on the Prophet (Al-Bukhari 3370; Muslim 406). Placing them after the second is the practice of the four schools; no explicit sahih hadith fixes that place.',
+            '3rd takbir: the dua for the deceased, which is where the supplication belongs in this prayer (Muslim 963, the chapter on supplicating for the deceased in the prayer).',
+            '4th takbir: a short pause with dua for the deceased and for the Muslims, then one taslim to the right (An-Nasa\'i 1989). The pause after the fourth is reported in Ibn Majah 1503 with a weak chain, so it is recommended with many scholars and not obligatory.',
           ],
         ),
         FiqhSection(
           titleAr: 'أدعية الجنازة المأثورة',
-          titleEn: 'Authentic Supplications for the Deceased',
-          contentAr: 'من أجمع الأدعية النبوية في التكبيرة الثالثة:',
-          contentEn: 'The most comprehensive authentic prophetic du\'a for the third Takbeer:',
+          titleEn: 'Established Supplications for the Deceased',
+          contentAr:
+              'ومن أجمع ما رواه الصحابة من دعائه ﷺ في التكبيرة الثالثة، وهو الذي حفظه عوف بن مالك:',
+          contentEn:
+              'One of the fullest supplications the Companions preserved from the Prophet ﷺ for the third takbir, as Auf b. Malik heard it:',
           bulletPointsAr: [
-            '«اللَّهُمَّ اغْفِرْ له وَارْحَمْهُ، وَعَافِهِ وَاعْفُ عنْه، وَأَكْرِمْ نُزُلَهُ، وَوَسِّعْ مُدْخَلَهُ، وَاغْسِلْهُ بالمَاءِ وَالثَّلْجِ وَالْبَرَدِ، وَنَقِّهِ مِنَ الخَطَايَا كما نَقَّيْتَ الثَّوْبَ الأبْيَضَ مِنَ الدَّنَسِ، وَأَبْدِلْهُ دَاراً خَيْراً مِن دَارِهِ، وَأَهْلاً خَيْراً مِن أَهْلِهِ، وَأَدْخِلْهُ الجَنَّةَ وَأَعِذْهُ مِن عَذَابِ القَبْرِ، وَمِنْ عَذَابِ النَّارِ».',
-            'إذا كان الميت صغيراً (طفلاً لم يبلغ): «اللهم اجعله فرطاً وذخراً لوالديه، وشفيعاً مجاباً، اللهم ثقّل به موازينهما وأعظم به أجورهما».',
+            '«اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ، وَعَافِهِ وَاعْفُ عَنْهُ، وَأَكْرِمْ نُزُلَهُ، وَوَسِّعْ مُدْخَلَهُ، وَاغْسِلْهُ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ، وَنَقِّهِ مِنَ الْخَطَايَا كَمَا نَقَّيْتَ الثَّوْبَ الْأَبْيَضَ مِنَ الدَّنَسِ، وَأَبْدِلْهُ دَارًا خَيْرًا مِنْ دَارِهِ، وَأَهْلًا خَيْرًا مِنْ أَهْلِهِ، وَأَدْخِلْهُ الْجَنَّةَ، وَأَعِذْهُ مِنْ عَذَابِ الْقَبْرِ وَمِنْ عَذَابِ النَّارِ» (Muslim 963).',
+            'وإذا كان الميت أنثى فالضمير مؤنث: «اغفر لها وارحمها وعافها واعف عنها...» وإلى آخر الدعاء نفسه، وهو دعاء واحد يغيّر فيه الضمير فقط (Muslim 963).',
+            'ومن الثابت أيضاً: «اللَّهُمَّ اغْفِرْ لِحَيِّنَا وَمَيِّتِنَا، وَشَاهِدِنَا وَغَائِبِنَا، وَصَغِيرِنَا وَكَبِيرِنَا، وَذَكَرِنَا وَأُنْثَانَا» (Abu Dawud 3201، صححه الألباني؛ At-Tirmidhi 1024، صححه دار السلام).',
           ],
           bulletPointsEn: [
-            '"Allahumma ighfir lahu war-hamhu, wa \'afihi wa\'fu \'anhu, wa akrim nuzulahu, wa wassi\' mudkhalahu, waghsilhu bil-ma\'i wath-thalji wal-barad, wa naqqihi minal-khataya kama naqqaytat-thawbal-abyada minad-danas..."',
-            'For a child: "Allahumma ij\'alhu faratan wa dhukhran li-walidayhi wa shafi\'an mujaba..."',
+            '«O Allah, forgive him and have mercy on him, grant him peace and pardon him, honour his place and make his resting place wide; wash him with water, snow and hail; cleanse him of faults as a white garment is cleansed of dirt; give him a home better than his home and a family better than his family; admit him to the Garden and protect him from the torment of the grave and the torment of the Fire» (Muslim 963).',
+            'For a woman the pronouns are feminine: «forgive her, have mercy on her, grant her peace and pardon her...» through the same dua (Muslim 963).',
+            'Also established: «O Allah, forgive our living and our dead, those present and those absent, our young and our old, our males and our females» (Abu Dawud 3201, graded Sahih by al-Albani; At-Tirmidhi 1024, graded Sahih by Darussalam).',
+          ],
+        ),
+        FiqhSection(
+          titleAr: 'إذا كان الميت طفلاً',
+          titleEn: 'If the Deceased Is a Child',
+          contentAr:
+              'إذا مات طفل لم يبلغ، فالدعاء له يكون بالعصمة من عذاب القبر وبالشفاعة لوالديه، لا بالمغفرة، لأنه لم يعمل خطيئة. وأثبت ما ورد في ذلك أثر أبي هريرة رضي الله عنه.',
+          contentEn:
+              'When a small child dies, the dua asks protection from the torment of the grave and intercession for his parents rather than forgiveness, because he never committed a sin. The most firmly established text on this is the report from Abu Hurayra.',
+          bulletPointsAr: [
+            'أثر أبي هريرة رضي الله عنه: سمع سعيد بن المسيب يقول: «صَلَّيْتُ وَرَاءَ أَبِي هُرَيْرَةَ عَلَى صَبِيٍّ لَمْ يَعْمَلْ خَطِيئَةً قَطُّ، فَسَمِعْتُهُ يَقُولُ: اللَّهُمَّ أَعِذْهُ مِنْ عَذَابِ الْقَبْرِ» (الموطأ، كتاب الجنائز؛ وعبد الرزاق في المصنف 6814؛ والبيهقي في السنن الكبرى 6875). وهو موقوف على أبي هريرة، لا مرفوع إلى النبي ﷺ، وصحح إسناده شعيب الأرناؤوط في تخريج شرح السنة 5/357.',
+            'ويزاد له: «اللهم اجعله فرطاً وذخراً لوالديه، وشفيعاً مجاباً، اللهم ثقل به موازينهما وأعظم به أجورهما، وألحقه بصالح المؤمنين، واجعله في كفالة إبراهيم، وقه برحمتك عذاب الجحيم» — ذكرها الفقهاء، ومنهم ابن قدامة في المغني 3/416، وهي صيغة جمعوها من معاني عدة آثار، وليست حديثاً مرفوعاً، فلا تنسب إلى النبي ﷺ.',
+            'والصلاة على الطفل كالصلاة على غيره في التكبيرات الأربع، ويجوز أن يدعى له بالدعاء العام: «اللهم اغفر لحينا وميتنا، وشاهدنا وغائبنا، وصغيرنا وكبيرنا» (Abu Dawud 3201، صححه الألباني).',
+          ],
+          bulletPointsEn: [
+            'The report from Abu Hurayra: Sa\'id b. al-Musayyab said, «I prayed behind Abu Hurayra over a child who had never committed a sin, and I heard him say: O Allah, protect him from the torment of the grave» (al-Muwatta, Book of Funerals; Abd al-Razzaq, al-Musannaf 6814; al-Bayhaqi, al-Sunan al-Kubra 6875). It is mawquf on Abu Hurayra, not raised to the Prophet ﷺ; Shu\'ayb al-Arna\'ut graded its chain sahih in Takhrij Sharh al-Sunna 5/357.',
+            'Jurists added to it: «O Allah, make him a forerunner and a treasure for his parents, an answered intercessor; make him weigh heavily in their scales and magnify their reward; join him to the righteous believers; place him in the care of Ibrahim; save him by Your mercy from the torment of Hell» — mentioned by jurists including Ibn Qudamah, al-Mughni 3/416. It is a wording they assembled from the meanings of several reports, not a hadith from the Prophet ﷺ, so it is not attributed to him.',
+            'The prayer over a child is like the prayer over anyone else in its four takbirs, and the general dua may be said for him: «O Allah, forgive our living and our dead, those present and those absent, our young and our old» (Abu Dawud 3201, graded Sahih by al-Albani).',
           ],
         ),
       ],
@@ -579,6 +605,18 @@ class FiqhData {
           textAr: '«مَن صَلَّى علَى جَنَازَةٍ فَلَهُ قِيرَاطٌ، وَمَن تَبِعَهَا حتَّى تُدْفَنَ كانَ له قِيرَاطَانِ، أصْغَرُهُما مِثْلُ أُحُدٍ»',
           textEn: '"Whoever offers the funeral prayer receives one Qirat of reward, and whoever follows it until burial receives two Qirats, the smaller of which is like Mount Uhud."',
           reference: 'صحيح البخاري ومسلم',
+        ),
+        FiqhEvidence(
+          type: 'hadith',
+          textAr: '«أَنَّ النَّبِيَّ ﷺ صَلَّى عَلَى أَصْحَمَةَ النَّجَاشِيِّ فَكَبَّرَ أَرْبَعًا»',
+          textEn: '"The Prophet ﷺ prayed over As-hama the Negus and said four takbirs."',
+          reference: 'Al-Bukhari 1334؛ Muslim 951',
+        ),
+        FiqhEvidence(
+          type: 'hadith',
+          textAr: '«السُّنَّةُ فِي الصَّلَاةِ عَلَى الْجَنَازَةِ أَنْ يَقْرَأَ فِي التَّكْبِيرَةِ الْأُولَى بِأُمِّ الْقُرْآنِ مُخَافَتَةً ثُمَّ يُكَبِّرَ ثَلَاثًا وَالتَّسْلِيمُ عِنْدَ الْآخِرَةِ»',
+          textEn: '"The sunnah in the funeral prayer is to recite Umm al-Quran quietly in the first takbir, then say three takbirs, and the taslim at the last."',
+          reference: "An-Nasa'i 1989 (Sahih - Darussalam)",
         ),
       ],
       faqs: [],

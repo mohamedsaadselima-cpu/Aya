@@ -506,8 +506,16 @@ class _QuranScreenState extends State<QuranScreen> {
         final String englishName = match['surah_englishName'] ?? '';
         final int numberInSurah = match['ayah_number'] ?? 0;
         final bool isArabicSearch = _isArabic(_searchController.text);
+        // The stored text can carry the basmala at the head of ayah 1. The
+        // reader strips it before drawing, so a hit must strip it too rather
+        // than present the basmala as part of the ayah.
+        final String storedArabic = (match['text_arabic'] ?? '') as String;
         final String rawText = isArabicSearch
-            ? (match['text_arabic'] ?? '')
+            ? Ayah.cleanBasmalah(
+                storedArabic,
+                numberInSurah,
+                (match['global_number'] as int?) ?? 0,
+              )
             : (match['text_english'] ?? '');
         final String? snippet = isArabicSearch
             ? null
@@ -531,7 +539,9 @@ class _QuranScreenState extends State<QuranScreen> {
                 children: parseMarkedSpans(
                   displayText,
                   baseStyle: TextStyle(
-                    fontFamily: isArabicSearch ? 'Amiri' : null,
+                    fontFamily: isArabicSearch ? Aya.mushafFamily : null,
+                    fontFamilyFallback:
+                        isArabicSearch ? Aya.mushafFallback : null,
                     fontSize: isArabicSearch ? 18 : 15,
                     height: 1.6,
                     color: theme.textTheme.bodyLarge?.color,

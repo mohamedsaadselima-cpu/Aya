@@ -79,6 +79,10 @@ extension SettingsAppearanceSection on _SettingsScreenState {
                   label: isAr ? 'خط المصحف' : 'Quran Font',
                   items: [
                     DropdownMenuItem(
+                      value: 'font-qpc-hafs',
+                      child: Text(isAr ? "مصحف المدينة" : "KFGQPC Hafs Font"),
+                    ),
+                    DropdownMenuItem(
                       value: 'font-scheherazade',
                       child: Text(isAr ? "خط شهرزاد" : "Scheherazade Font"),
                     ),

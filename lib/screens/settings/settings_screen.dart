@@ -53,7 +53,7 @@ class _SettingsScreenState extends State<SettingsScreen>
     with WidgetsBindingObserver {
   static const _platform = MethodChannel('com.quran.aya/system');
 
-  String _quranFont = 'font-amiri';
+  String _quranFont = 'font-qpc-hafs';
 
   // Add calculation settings
   int _calcMethod = 0;
@@ -95,7 +95,7 @@ class _SettingsScreenState extends State<SettingsScreen>
     WidgetsBinding.instance.addObserver(this);
     _quranFont = widget.storage.getString(
       'quran_font',
-      defaultValue: 'font-amiri',
+      defaultValue: 'font-qpc-hafs',
     );
 
     _calcMethod = widget.storage.getInt('calc_method', defaultValue: 0);

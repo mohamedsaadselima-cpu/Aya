@@ -526,6 +526,20 @@ extension SurahReaderActions on _SurahReaderScreenState {
     });
   }
 
+  /// A contiguous run reads as a range; a selection with gaps is listed, so a
+  /// copied or shared block never claims ayat the reader did not pick.
+  String _selectionRefLabel(List<int> sorted) {
+    if (sorted.isEmpty) return '';
+    var contiguous = true;
+    for (var i = 1; i < sorted.length; i++) {
+      if (sorted[i] != sorted[i - 1] + 1) {
+        contiguous = false;
+        break;
+      }
+    }
+    return contiguous ? '${sorted.first}-${sorted.last}' : sorted.join('، ');
+  }
+
   void _copySelectedAyahsText() {
     if (_selectedAyahs.isEmpty) return;
     final sorted = _selectedAyahs.toList()..sort();
@@ -533,7 +547,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
         .where((a) => sorted.contains(a.numberInSurah))
         .map((a) => "${a.text} ﴿${a.numberInSurah}﴾")
         .join("\n");
-    final ref = "${_currentSurah.name} (${sorted.first}-${sorted.last})";
+    final ref = "${_currentSurah.name} (${_selectionRefLabel(sorted)})";
     Clipboard.setData(ClipboardData(text: "$selectedTextList\n\n— $ref"));
     _clearAyahSelection();
     ScaffoldMessenger.of(context).showSnackBar(
@@ -581,7 +595,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                       .where((a) => sorted.contains(a.numberInSurah))
                       .map((a) => "${a.text} ﴿${a.numberInSurah}﴾")
                       .join("\n");
-                  final ref = "${_currentSurah.name} (${sorted.first}-${sorted.last})";
+                  final ref = "${_currentSurah.name} (${_selectionRefLabel(sorted)})";
                   SharePlus.instance.share(
                     ShareParams(text: "$selectedTextList\n\n— $ref • Al Nada"),
                   );

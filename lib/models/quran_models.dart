@@ -523,7 +523,9 @@ class Ayah {
   static final RegExp _leadingBidiBom = RegExp(
     r'^[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff\s]+',
   );
-  static final RegExp _allDiacritics = RegExp(r'[\u064B-\u065F\u0670\u06D6-\u06ED]');
+  static final RegExp _allDiacritics = RegExp(
+    r'[\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF]',
+  );
 
   static bool startsWithBasmalah(String text) {
     final t = text.replaceAll(_leadingBidiBom, '');

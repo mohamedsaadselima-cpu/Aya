@@ -22,7 +22,7 @@ class ShareAyahDialog extends StatefulWidget {
     this.ayahs,
     required this.surahName,
     required this.surahNumber,
-    this.fontFamily = 'Amiri',
+    this.fontFamily = Aya.mushafFamily,
   });
 
   @override
@@ -57,8 +57,25 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
     if (_ayahList.length <= 1) {
       return '${widget.surahName} • ${isAr ? 'آية' : 'Ayah'} $firstNum';
     } else {
-      return '${widget.surahName} • ${isAr ? 'الآيات' : 'Ayahs'} ${_ayahList.first.numberInSurah}-${_ayahList.last.numberInSurah}';
+      final numbers = _ayahList.map((a) => a.numberInSurah).toList()..sort();
+      return '${widget.surahName} • ${isAr ? 'الآيات' : 'Ayahs'} ${_rangeLabel(numbers, isAr ? '، ' : ', ')}';
     }
+  }
+
+  /// A contiguous run reads as a range; a selection with gaps is listed, so the
+  /// card never claims ayat that are not on it.
+  static String _rangeLabel(List<int> numbers, String separator) {
+    if (numbers.isEmpty) return '';
+    var contiguous = true;
+    for (var i = 1; i < numbers.length; i++) {
+      if (numbers[i] != numbers[i - 1] + 1) {
+        contiguous = false;
+        break;
+      }
+    }
+    return contiguous
+        ? '${numbers.first}-${numbers.last}'
+        : numbers.join(separator);
   }
 
   String get _formattedTranslationText {

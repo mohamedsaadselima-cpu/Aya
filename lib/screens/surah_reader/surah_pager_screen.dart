@@ -396,7 +396,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
     );
     String storedFont = widget.storage.getString(
       'quran_font',
-      defaultValue: 'font-amiri',
+      defaultValue: 'font-qpc-hafs',
     );
     bool loadingReciters = false;
     List<dynamic> dynamicReciters = List.from(_dynamicReciters);
@@ -618,13 +618,18 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                       width: 170,
                       child: DropdownButton<String>(
                         isExpanded: true,
-                        value: ['font-amiri', 'font-scheherazade'].contains(storedFont)
+                        value: ['font-amiri', 'font-scheherazade', 'font-qpc-hafs']
+                                .contains(storedFont)
                             ? storedFont
-                            : 'font-amiri',
+                            : 'font-qpc-hafs',
                         dropdownColor: theme.cardColor,
                         underline: const SizedBox(),
                         icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
                         items: [
+                          DropdownMenuItem(
+                            value: 'font-qpc-hafs',
+                            child: Text(TranslationService.isArabic ? 'مصحف المدينة' : 'KFGQPC Hafs'),
+                          ),
                           DropdownMenuItem(
                             value: 'font-scheherazade',
                             child: Text(TranslationService.isArabic ? 'خط شهرزاد' : 'Scheherazade'),

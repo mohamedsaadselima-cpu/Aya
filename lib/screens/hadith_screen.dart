@@ -16,6 +16,7 @@ import '../widgets/share_card_dialog.dart';
 
 import '../models/hadith_models.dart';
 import '../theme/aya_design.dart';
+import '../utils/grade_text.dart';
 
 part 'hadith_screen_ui.dart';
 
@@ -229,7 +230,7 @@ class _HadithScreenState extends State<HadithScreen> {
           k,
           (v as List<dynamic>)
               .map((e) => (e as String?)?.trim() ?? '')
-              .map((s) => s.isEmpty ? null : s)
+              .map((s) => isNoGrade(s) ? null : s)
               .toList(),
         ),
       );
@@ -244,7 +245,12 @@ class _HadithScreenState extends State<HadithScreen> {
 
     if (isSahihCollection) {
       for (var h in hadiths) {
-        final existing = List<dynamic>.from(h['grades'] ?? []);
+        final existing = List<dynamic>.from(h['grades'] ?? [])
+            .where((g) {
+              final gStr = g is Map ? g['grade']?.toString() : g?.toString();
+              return !isNoGrade(gStr);
+            })
+            .toList();
         if (existing.isEmpty) {
           h['grades'] = [
             {'grade': isAr ? 'صحيح' : 'Sahih'},
@@ -261,10 +267,19 @@ class _HadithScreenState extends State<HadithScreen> {
       final num = numRaw is int
           ? numRaw
           : (int.tryParse(numRaw?.toString() ?? '') ?? 0);
-      final existing = List<dynamic>.from(h['grades'] ?? []);
+      final existing = List<dynamic>.from(h['grades'] ?? [])
+          .where((g) {
+            final gStr = g is Map ? g['grade']?.toString() : g?.toString();
+            return !isNoGrade(gStr);
+          })
+          .toList();
 
+      // True when the upstream file has a placeholder here rather than a
+      // grade: no badge is drawn for such a record at all.
+      var placeholder = false;
       if (bookGrades != null && num > 0 && num <= bookGrades.length) {
         final grade = bookGrades[num - 1];
+        if (isNoGrade(grade)) placeholder = true;
         if (grade != null && grade.trim().isNotEmpty) {
           final alreadyExists = existing.any((g) {
             final gStr = g is Map ? g['grade']?.toString() : g.toString();
@@ -276,7 +291,10 @@ class _HadithScreenState extends State<HadithScreen> {
         }
       }
 
-      if (existing.isEmpty) {
+      if (existing.isEmpty && placeholder) {
+        h['_noGrade'] = true;
+      }
+      if (existing.isEmpty && !placeholder) {
         existing.add({
           'grade': isAr ? 'غير مخرّج' : 'Ungraded',
         });
@@ -906,20 +924,49 @@ class _HadithScreenState extends State<HadithScreen> {
                                               spacing: 4,
                                               runSpacing: 4,
                                               children: () {
-                                                final grades =
+                                                final raw =
                                                     List<dynamic>.from(
                                                       h['grades'] ?? [],
                                                     );
                                                 final effectiveBookId =
                                                     h['_bookId'] ??
                                                         _selectedBook.id;
+                                                // "None" is the upstream
+                                                // placeholder for no grade: it
+                                                // draws no badge at all.
+                                                final grades = raw
+                                                    .where((g) {
+                                                      final s = g is Map
+                                                          ? g['grade']
+                                                                ?.toString()
+                                                          : g?.toString();
+                                                      return !isNoGrade(s);
+                                                    })
+                                                    .toList();
+                                                if (raw.isNotEmpty &&
+                                                    grades.isEmpty) {
+                                                  return const <Widget>[];
+                                                }
+                                                if (grades.isEmpty &&
+                                                    h['_noGrade'] == true) {
+                                                  return const <Widget>[];
+                                                }
                                                 if (grades.isEmpty) {
-                                                  final isSahihCol = effectiveBookId == 'bukhari' ||
-                                                      effectiveBookId == 'muslim';
+                                                  final isSahihCol =
+                                                      effectiveBookId ==
+                                                          'bukhari' ||
+                                                      effectiveBookId ==
+                                                          'muslim';
                                                   grades.add({
-                                                    'grade': TranslationService.isArabic
-                                                        ? (isSahihCol ? 'صحيح' : 'غير مخرّج')
-                                                        : (isSahihCol ? 'Sahih' : 'Ungraded'),
+                                                    'grade':
+                                                        TranslationService
+                                                            .isArabic
+                                                        ? (isSahihCol
+                                                              ? 'صحيح'
+                                                              : 'غير مخرّج')
+                                                        : (isSahihCol
+                                                              ? 'Sahih'
+                                                              : 'Ungraded'),
                                                   });
                                                 }
                                                 return grades.map<Widget>((
@@ -929,49 +976,11 @@ class _HadithScreenState extends State<HadithScreen> {
                                                       g['grade']
                                                           ?.toString() ??
                                                       '';
-                                                  final isSahih =
-                                                      gradeStr
-                                                          .toLowerCase()
-                                                          .contains(
-                                                            'sahih',
-                                                          ) ||
-                                                      gradeStr.contains(
-                                                        'صحيح',
-                                                      );
-                                                  final isHasan =
-                                                      gradeStr
-                                                          .toLowerCase()
-                                                          .contains(
-                                                            'hasan',
-                                                          ) ||
-                                                      gradeStr.contains(
-                                                        'حسن',
-                                                      ) ||
-                                                      gradeStr.contains(
-                                                        'مقبول',
-                                                      );
-                                                  final isDaif =
-                                                      gradeStr
-                                                          .toLowerCase()
-                                                          .contains(
-                                                            'daif',
-                                                          ) ||
-                                                      gradeStr.contains(
-                                                        'ضعيف',
-                                                      ) ||
-                                                      gradeStr.contains(
-                                                        'منكر',
-                                                      ) ||
-                                                      gradeStr.contains(
-                                                        'موضوع',
-                                                      );
-                                                  final color = isSahih
-                                                      ? Aya.gold
-                                                      : (isHasan
-                                                          ? Aya.gold
-                                                          : (isDaif
-                                                              ? Aya.danger
-                                                              : Aya.gold));
+                                                  final color =
+                                                      gradeFamily(gradeStr) ==
+                                                              GradeFamily.daif
+                                                          ? Aya.danger
+                                                          : Aya.gold;
 
                                                     return Container(
                                                       padding:

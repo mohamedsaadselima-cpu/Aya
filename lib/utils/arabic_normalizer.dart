@@ -21,7 +21,7 @@ String stripTashkeel(String input) {
   );
   result = result.replaceAll('\u0649\u0670', 'ي');
   result = result.replaceAll('\u0670', 'ا');
-  result = result.replaceAll(RegExp(r'[\u064B-\u065F\u06D6-\u06ED]'), '');
+  result = result.replaceAll(RegExp(r'[\u064B-\u065F\u06D6-\u06ED\u08D3-\u08FF]'), '');
   result = result
       .replaceAll(RegExp(r'[أإآٱ]'), 'ا')
       .replaceAll('ؤ', 'و')

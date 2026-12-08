@@ -104,6 +104,9 @@ flutter:
     - assets/LICENSE
 
   fonts:
+    - family: KFGQPC Hafs
+      fonts:
+        - asset: assets/fonts/KFGQPC-Hafs-V30.ttf
     - family: Amiri
       fonts:
         - asset: assets/fonts/Amiri-Regular.ttf

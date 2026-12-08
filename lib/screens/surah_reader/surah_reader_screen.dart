@@ -113,7 +113,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
 
   // ── Cached computed values ──────────────────────────────────
   /// Cached selected Quran font — read once from storage, never per-ayah.
-  String _selectedFont = 'font-amiri';
+  String _selectedFont = 'font-qpc-hafs';
   /// Cached Hizb/Juz range string for AppBar — recomputed only on ayah load.
   String _hizbRangeText = '';
 
@@ -184,7 +184,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
     // Cache font once — avoids repeated SharedPrefs reads per-ayah (fix #4).
     _selectedFont = widget.storage.getString(
       'quran_font',
-      defaultValue: 'font-amiri',
+      defaultValue: 'font-qpc-hafs',
     );
     _translationEdition = widget.translationEdition ??
         widget.storage.getString(
@@ -255,12 +255,20 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
     final customFont = widget.storage.getString('quran_arabic_font', defaultValue: '');
     final fontFamily = customFont.isNotEmpty
         ? customFont
-        : (_selectedFont == 'font-scheherazade' ? 'Scheherazade New' : 'Amiri');
+        : (_selectedFont == 'font-scheherazade'
+              ? 'Scheherazade New'
+              : (_selectedFont == 'font-qpc-hafs'
+                    ? Aya.mushafFamily
+                    : 'Amiri'));
 
+    // The Complex face sits a little smaller with looser lines than Amiri;
+    // at Amiri's size its marks crowd the line above.
+    final isQpc = fontFamily == Aya.mushafFamily;
     return TextStyle(
       fontFamily: fontFamily,
-      fontSize: fontSize,
-      height: height,
+      fontFamilyFallback: Aya.mushafFallback,
+      fontSize: isQpc ? fontSize * 0.97 : fontSize,
+      height: isQpc ? 2.35 : height,
       color: color,
       fontWeight: fontWeight,
       backgroundColor: backgroundColor,
@@ -272,18 +280,35 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
   String _getHizbRangeText() => _hizbRangeText;
 
   void _computeHizbRangeText() {
+    // Only the Hafs path carries a per-ayah hizb. The other scripts have juz
+    // in their data but no hizb, and a hizb taken from the surah would be
+    // wrong for almost every ayah, so the line shows the juz alone.
+    // The real fix is per-ayah hizb data for those scripts, which is missing.
+    final bool hizbKnown = _quranScriptType == 'hafs';
     if (_ayahList.isEmpty) {
-      _hizbRangeText =
-          "${TranslationService.t('juz')} ${_currentSurah.startingJuz} • "
-          "${TranslationService.t('hizb')} ${_currentSurah.startingHizb}";
+      final String juzText =
+          "${TranslationService.t('juz')} ${_currentSurah.startingJuz}";
+      _hizbRangeText = hizbKnown
+          ? "$juzText • ${TranslationService.t('hizb')} ${_currentSurah.startingHizb}"
+          : juzText;
       return;
     }
     final uniqueJuz = _ayahList.map((e) => e.juz).toSet().toList()..sort();
-    final uniqueHizb = _ayahList.map((e) => e.hizb).toSet().toList()..sort();
+    final uniqueHizb = (hizbKnown
+            ? _ayahList.map((e) => e.hizb)
+            : _ayahList.map((e) => e.hizb).where((h) => h > 0))
+        .toSet()
+        .toList()
+      ..sort();
 
     final String juzText = uniqueJuz.length == 1
         ? "${TranslationService.t('juz')} ${uniqueJuz.first}"
         : "${TranslationService.t('juz')} ${uniqueJuz.first}-${uniqueJuz.last}";
+
+    if (uniqueHizb.isEmpty) {
+      _hizbRangeText = juzText;
+      return;
+    }
 
     final String hizbText = uniqueHizb.length == 1
         ? "${TranslationService.t('hizb')} ${uniqueHizb.first}"
@@ -657,11 +682,12 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                 width: 170,
                                 child: DropdownButton<String>(
                                   isExpanded: true,
-                                  value: widget.storage.getString('quran_arabic_font', defaultValue: 'Amiri'),
+                                  value: widget.storage.getString('quran_arabic_font', defaultValue: Aya.mushafFamily),
                                   dropdownColor: theme.cardColor,
                                   underline: const SizedBox(),
                                   icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
                                   items: const [
+                                    DropdownMenuItem(value: Aya.mushafFamily, child: Text('مصحف المدينة (KFGQPC)')),
                                     DropdownMenuItem(value: 'Amiri', child: Text('Amiri (أميري)')),
                                     DropdownMenuItem(value: 'Scheherazade New', child: Text('Scheherazade (شهرزاد)')),
                                     DropdownMenuItem(value: 'Warsh', child: Text('Warsh (ورش)')),
@@ -1426,11 +1452,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                                           alignment: Alignment.center,
                                                           padding: const EdgeInsets.symmetric(vertical: 24),
                                                           child: Text(
-                                                            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+                                                            "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ",
                                                             style: _getArabicTextStyle(
                                                               30,
                                                               color: Aya.gold,
-                                                              fontWeight: FontWeight.bold,
                                                             ),
                                                           ),
                                                         );

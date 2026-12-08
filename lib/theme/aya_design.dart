@@ -7,6 +7,13 @@ import 'package:flutter/material.dart';
 /// constants instead of inventing colours, sizes or radii, so a change to the
 /// look is a change in this one file.
 class Aya {
+  /// The mushaf face: the King Fahd Complex QPC Hafs font, which is the face
+  /// the Complex's own Quran text is drawn in. [mushafFallback] carries the
+  /// faces the reader falls back to if it is missing, so an ayah is never
+  /// drawn as empty boxes.
+  static const String mushafFamily = 'KFGQPC Hafs';
+  static const List<String> mushafFallback = <String>['Amiri', 'NotoSansArabic'];
+
   Aya._();
 
   // ---------------------------------------------------------------- ground

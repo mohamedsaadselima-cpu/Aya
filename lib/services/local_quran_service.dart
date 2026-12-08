@@ -62,7 +62,12 @@ class LocalQuranService {
           text: text,
           translation: '',
           juz: (row['jozz'] as int?) ?? Surah.startingJuzFor(surahNumber),
-          hizb: Surah.startingHizbFor(surahNumber),
+          // This text carries a juz per ayah but no hizb, and a surah-wide
+          // starting hizb would print the same number for every ayah. Leave
+          // it at 0 so the reader shows the juz it does know instead of a
+          // hizb it cannot know. Real per-ayah hizb data for this script is
+          // missing.
+          hizb: 0,
         ),
       );
     }

@@ -93,3 +93,18 @@ String cleanTranslationText(String text) {
       .trim();
 }
 
+
+/// Invisible characters that are not part of the mushaf: the byte-order mark
+/// and the zero-width space, non-joiner and joiner. The upstream Quran text
+/// carries a byte-order mark at the head of 1:1 and a few stray zero-width
+/// characters elsewhere, and they would otherwise be drawn as a leading gap or
+/// counted as an extra character. Stripped on the way to the screen only; the
+/// stored text is never rewritten.
+String cleanAyahText(String text) {
+  if (text.isEmpty) return text;
+  return text
+      .replaceAll('\uFEFF', '')
+      .replaceAll('\u200B', '')
+      .replaceAll('\u200C', '')
+      .replaceAll('\u200D', '');
+}

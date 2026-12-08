@@ -95,7 +95,8 @@ class TajweedService {
   static bool _isCombiningMark(int codeUnit) {
     return (codeUnit >= 0x064B && codeUnit <= 0x065F) ||
         codeUnit == 0x0670 ||
-        (codeUnit >= 0x06D6 && codeUnit <= 0x06ED);
+        (codeUnit >= 0x06D6 && codeUnit <= 0x06ED) ||
+        (codeUnit >= 0x08D3 && codeUnit <= 0x08FF);
   }
 
   /// Splits text into grapheme clusters `[baseChar + attached combining marks]`.

@@ -199,7 +199,8 @@ class ShareCardCanvas extends StatelessWidget {
     switch (role) {
       case ShareLineRole.quote:
         return TextStyle(
-          fontFamily: 'Amiri',
+          fontFamily: Aya.mushafFamily,
+          fontFamilyFallback: Aya.mushafFallback,
           fontSize: 44 * s,
           height: 1.9,
           fontWeight: FontWeight.w700,

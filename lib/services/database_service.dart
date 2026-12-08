@@ -10,7 +10,7 @@ class DatabaseService {
   static DatabaseService? _instance;
   static Database? _database;
   static Future<DatabaseService>? _initFuture;
-  static const int _version = 13;
+  static const int _version = 14;
   // Keep in sync with android/app/build.gradle.kts applicationId
   static const String _packageName = 'com.mohamedsaad.alnada';
 
@@ -568,12 +568,113 @@ class DatabaseService {
         );
       } catch (_) {}
     }
+
+    if (oldVersion < 14) {
+      // The bundled seed carries the mushaf text; an installed copy kept the
+      // text it was created with. Re-sync the ayah text and its mushaf
+      // position columns so an upgraded copy matches a fresh install.
+      await _resyncAyahTextFromSeed(db);
+    }
+  }
+
+  /// Replaces the stored ayah text and page/juz/hizb columns with the ones in
+  /// the bundled seed database, then rebuilds the search index.
+  ///
+  /// This runs inside [onUpgrade], where the destination database is already
+  /// open and inside a transaction. SQLite refuses ATTACH inside a transaction,
+  /// so the seed is read through its own read-only connection to a temporary
+  /// copy of the asset instead.
+  static Future<void> _resyncAyahTextFromSeed(Database db) async {
+    File? temp;
+    Database? seed;
+    try {
+      final data = await rootBundle.load('assets/db/aya_seed.db');
+      final bytes = data.buffer.asUint8List(
+        data.offsetInBytes,
+        data.lengthInBytes,
+      );
+      temp = File(join(await _databasesPath(), 'aya_seed_resync.tmp.db'));
+      await temp.writeAsBytes(bytes, flush: true);
+
+      seed = await openDatabase(
+        temp.path,
+        readOnly: true,
+        singleInstance: false,
+      );
+      final rows = await seed.query(
+        'ayahs',
+        columns: [
+          'surah_number',
+          'ayah_number',
+          'text_arabic',
+          'text_arabic_clean',
+          'page',
+          'juz',
+          'hizb',
+        ],
+      );
+      if (rows.isEmpty) return;
+
+      final batch = db.batch();
+      for (final r in rows) {
+        batch.update(
+          'ayahs',
+          {
+            'text_arabic': r['text_arabic'],
+            'text_arabic_clean': r['text_arabic_clean'],
+            'page': r['page'],
+            'juz': r['juz'],
+            'hizb': r['hizb'],
+          },
+          where: 'surah_number = ? AND ayah_number = ?',
+          whereArgs: [r['surah_number'], r['ayah_number']],
+        );
+      }
+      await batch.commit(noResult: true);
+
+      await db.execute('DELETE FROM ayahs_fts');
+      await db.execute(
+        'INSERT INTO ayahs_fts(rowid, text_arabic_clean, text_english) '
+        'SELECT id, text_arabic_clean, text_english FROM ayahs',
+      );
+    } catch (_) {
+      // Startup must not depend on the re-sync: on failure the copy keeps the
+      // text it already had, which is what this migration is meant to replace.
+    } finally {
+      final openedSeed = seed;
+      if (openedSeed != null) {
+        try {
+          await openedSeed.close();
+        } catch (_) {}
+      }
+      final file = temp;
+      if (file != null) {
+        try {
+          if (await file.exists()) await file.delete();
+        } catch (_) {}
+      }
+    }
   }
 
   // ── Quran Data ─────────────────────────────────────────────
   Future<List<Map<String, dynamic>>> getSurahs() async {
     final db = _database!;
     return await db.query('surahs', orderBy: 'number ASC');
+  }
+
+  /// Strips the invisible characters that are not part of the mushaf from
+  /// every row on its way to the screen. See [cleanAyahText].
+  static List<Map<String, dynamic>> _cleanAyahRows(
+    List<Map<String, dynamic>> rows,
+  ) {
+    for (final r in rows) {
+      final t = r['text_arabic'];
+      if (t is String && t.isNotEmpty) {
+        final cleaned = cleanAyahText(t);
+        if (!identical(cleaned, t)) r['text_arabic'] = cleaned;
+      }
+    }
+    return rows;
   }
 
   Future<List<Map<String, dynamic>>> getAyahsForSurah(
@@ -588,13 +689,14 @@ class DatabaseService {
             'text_arabic', 'text_arabic_clean', 'text_english',
             'juz', 'hizb', 'page',
           ];
-    return await db.query(
+    final rows = await db.query(
       'ayahs',
       columns: columns,
       where: 'surah_number = ?',
       whereArgs: [surahNumber],
       orderBy: 'ayah_number ASC',
     );
+    return _cleanAyahRows(rows.cast<Map<String, dynamic>>());
   }
 
   /// Fetch only tafsir text for a surah — used for lazy loading.
@@ -652,7 +754,9 @@ class DatabaseService {
         ''',
         ['"$queryClean"'],
       );
-      if (ftsResults.isNotEmpty) return ftsResults;
+      if (ftsResults.isNotEmpty) {
+        return _cleanAyahRows(ftsResults.cast<Map<String, dynamic>>());
+      }
     } catch (_) {}
 
     // 2. Fallback: LIKE scan
@@ -671,7 +775,7 @@ class DatabaseService {
       [searchPattern, searchPattern],
     );
 
-    return results;
+    return _cleanAyahRows(results.cast<Map<String, dynamic>>());
   }
 
   // ── Bookmarks ──────────────────────────────────────────────
