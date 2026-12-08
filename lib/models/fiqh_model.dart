@@ -40,6 +40,12 @@ class FiqhSection {
   final List<String> bulletPointsAr;
   final List<String> bulletPointsEn;
 
+  /// The book and page the section rests on, shown as the last line of the
+  /// card so a reader can check the ruling himself. Empty when the section
+  /// has no single source to name.
+  final String sourceAr;
+  final String sourceEn;
+
   const FiqhSection({
     required this.titleAr,
     required this.titleEn,
@@ -47,10 +53,13 @@ class FiqhSection {
     required this.contentEn,
     this.bulletPointsAr = const [],
     this.bulletPointsEn = const [],
+    this.sourceAr = '',
+    this.sourceEn = '',
   });
 
   String getTitle(bool isArabic) => isArabic ? titleAr : titleEn;
   String getContent(bool isArabic) => isArabic ? contentAr : contentEn;
+  String getSource(bool isArabic) => isArabic ? sourceAr : sourceEn;
   List<String> getBulletPoints(bool isArabic) =>
       isArabic ? bulletPointsAr : bulletPointsEn;
 }

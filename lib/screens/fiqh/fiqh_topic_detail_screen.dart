@@ -45,7 +45,8 @@ class _FiqhTopicDetailScreenState extends State<FiqhTopicDetailScreen> {
       final sTitle = s.getTitle(isArabic);
       final sContent = s.getContent(isArabic);
       final points = s.getBulletPoints(isArabic).map((p) => '• $p').join('\n');
-      return '$sTitle\n$sContent\n$points';
+      final source = s.getSource(isArabic);
+      return '$sTitle\n$sContent\n$points${source.isEmpty ? '' : '\n$source'}';
     }).join('\n\n');
 
     final text = '''
@@ -282,6 +283,18 @@ $sectionsText
                     ),
                   ],
                 ),
+              ),
+            ),
+          ],
+          if (section.getSource(isArabic).isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              section.getSource(isArabic),
+              style: TextStyle(
+                fontSize: 12,
+                height: 1.5,
+                fontWeight: FontWeight.w600,
+                color: Aya.textSecondary,
               ),
             ),
           ],
