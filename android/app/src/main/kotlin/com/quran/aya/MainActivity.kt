@@ -105,14 +105,15 @@ class MainActivity : FlutterActivity() {
                     val timestamp = call.argument<Long>("timestamp")
                     val id = call.argument<Int>("id")
                     if (timestamp != null && id != null) {
-                        scheduleExactAlarm(
+                        val exact = scheduleExactAlarm(
                             timestamp = timestamp,
                             id = id,
                             mp3ResName = call.argument<String>("mp3ResName") ?: "",
                             prayerName = call.argument<String>("prayerName") ?: "Prayer",
                             enableVibration = call.argument<Boolean>("enableVibration") ?: true,
                         )
-                        result.success(true)
+                        // false means Android only accepted an inexact alarm
+                        result.success(exact)
                     } else {
                         result.error("INVALID_ARGS", "Missing timestamp or id", null)
                     }
@@ -124,14 +125,14 @@ class MainActivity : FlutterActivity() {
                     val minutesBefore = call.argument<Int>("minutesBefore") ?: 10
                     val alertMode = call.argument<String>("alertMode") ?: "vibrate"
                     if (timestamp != null && id != null) {
-                        schedulePreAdhanAlarm(
+                        val exact = schedulePreAdhanAlarm(
                             timestamp = timestamp,
                             id = id,
                             prayerName = prayerName,
                             minutesBefore = minutesBefore,
                             alertMode = alertMode,
                         )
-                        result.success(true)
+                        result.success(exact)
                     } else {
                         result.error("INVALID_ARGS", "Missing timestamp or id", null)
                     }
@@ -270,8 +271,31 @@ class MainActivity : FlutterActivity() {
                     startActivityForResult(intent, PICK_FILE_REQUEST)
                 }
                 "stopAdhan" -> {
-                    AdhanBroadcastReceiver.activeStop?.invoke()
+                    AdhanBroadcastReceiver.stopAll()
                     result.success(true)
+                }
+                "getAlarmManagerState" -> {
+                    // What Android itself holds for this app. The app's own
+                    // preferences say what it meant to schedule; only this says
+                    // whether the alarm survived.
+                    val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                    val next = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        alarmManager.nextAlarmClock
+                    } else {
+                        null
+                    }
+                    result.success(
+                        mapOf(
+                            "nextAlarmClock" to (next?.triggerTime ?: 0L),
+                            "nextAlarmClockPackage" to (next?.showIntent?.creatorPackage ?: ""),
+                            "canScheduleExact" to
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                    alarmManager.canScheduleExactAlarms()
+                                } else {
+                                    true
+                                },
+                        )
+                    )
                 }
                 "getTimeZoneName" -> {
                     result.success(java.util.TimeZone.getDefault().id)
@@ -324,13 +348,16 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    /// Returns true when the alarm is an exact alarm clock, false when Android
+    /// only accepted the inexact fallback. The Dart side shows the "adhan may be
+    /// late" warning from this, instead of assuming every schedule succeeded.
     private fun scheduleExactAlarm(
         timestamp: Long,
         id: Int,
         mp3ResName: String,
         prayerName: String,
         enableVibration: Boolean,
-    ) {
+    ): Boolean {
         val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(this, AdhanBroadcastReceiver::class.java).apply {
             putExtra("ALARM_ID", id)
@@ -355,23 +382,29 @@ class MainActivity : FlutterActivity() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        try {
+        return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 val clockInfo = AlarmManager.AlarmClockInfo(timestamp, showIntent)
                 alarmManager.setAlarmClock(clockInfo, pendingIntent)
             } else {
                 alarmManager.setExact(AlarmManager.RTC_WAKEUP, timestamp, pendingIntent)
             }
+            true
         } catch (e: SecurityException) {
             // Exact alarms are denied ("Alarms & reminders" off). Fall back to an
             // inexact alarm instead of leaving the adhan unscheduled.
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                alarmManager.setAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP, timestamp, pendingIntent
-                )
-            } else {
-                alarmManager.set(AlarmManager.RTC_WAKEUP, timestamp, pendingIntent)
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    alarmManager.setAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP, timestamp, pendingIntent
+                    )
+                } else {
+                    alarmManager.set(AlarmManager.RTC_WAKEUP, timestamp, pendingIntent)
+                }
+            } catch (inner: Exception) {
+                android.util.Log.e("MainActivity", "Adhan alarm $id not armed: ${inner.message}", inner)
             }
+            false
         }
     }
 
@@ -381,7 +414,7 @@ class MainActivity : FlutterActivity() {
         prayerName: String,
         minutesBefore: Int,
         alertMode: String,
-    ) {
+    ): Boolean {
         val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(this, PreAdhanBroadcastReceiver::class.java).apply {
             putExtra("ALARM_ID", id)
@@ -397,7 +430,7 @@ class MainActivity : FlutterActivity() {
 
         saveAlarmInfo(id, timestamp, "", prayerName, alertMode != "silent", isPreAdhan = true, minutesBefore = minutesBefore, alertMode = alertMode)
 
-        try {
+        return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 alarmManager.setExactAndAllowWhileIdle(
                     AlarmManager.RTC_WAKEUP, timestamp, pendingIntent
@@ -405,12 +438,18 @@ class MainActivity : FlutterActivity() {
             } else {
                 alarmManager.setExact(AlarmManager.RTC_WAKEUP, timestamp, pendingIntent)
             }
-        } catch (_: SecurityException) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                alarmManager.setAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP, timestamp, pendingIntent
-                )
+            true
+        } catch (e: SecurityException) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    alarmManager.setAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP, timestamp, pendingIntent
+                    )
+                }
+            } catch (inner: Exception) {
+                android.util.Log.e("MainActivity", "Pre-adhan alarm $id not armed: ${inner.message}", inner)
             }
+            false
         }
     }
 

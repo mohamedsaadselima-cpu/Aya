@@ -171,6 +171,15 @@ class _AzkarScreenState extends State<AzkarScreen>
     widget.storage.setString(_readNamesKey, jsonEncode(_readNames.toList()));
   }
 
+  /// Same affordance as the azkar tabs: one tap puts the counter back to zero.
+  void _resetReadNames() {
+    setState(() {
+      _readNames.clear();
+    });
+    _saveReadNames();
+    HapticFeedback.mediumImpact();
+  }
+
   void _toggleNameRead(int number) {
     setState(() {
       if (!_readNames.remove(number)) {
@@ -766,7 +775,8 @@ class _AzkarScreenState extends State<AzkarScreen>
                 _azkarTab(
                   index: 6,
                   label: TranslationService.isArabic ? "أسماء الله" : "Allah's Names",
-                  badge: '99',
+                  badge:
+                      '${_readNames.length}/${NamesOfAllahData.names.length}',
                 ),
                 _azkarTab(
                   index: 7,
@@ -830,7 +840,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 _buildSalahTab(theme),
                 _buildAzkarList(AzkarData.daily, theme),
                 _buildAzkarList(AzkarData.sleepWaking, theme),
-                _buildNamesOfAllahGrid(theme),
+                _buildNamesTab(theme),
                 _buildAzkarList(AzkarData.forgivenessTawbah, theme),
                 _buildAzkarList(AzkarData.calamityDistress, theme),
                 _buildAzkarList(AzkarData.protectionRuqyah, theme),
@@ -1238,6 +1248,35 @@ class _AzkarScreenState extends State<AzkarScreen>
             },
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildNamesTab(ThemeData theme) {
+    return Column(
+      children: [
+        // Tab Actions (Reset button), matching the azkar tabs.
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton.icon(
+                onPressed: _resetReadNames,
+                icon: const Icon(Icons.restore, size: 16, color: Aya.gold),
+                label: Text(
+                  TranslationService.t('reset_counts'),
+                  style: const TextStyle(
+                    color: Aya.gold,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(child: _buildNamesOfAllahGrid(theme)),
       ],
     );
   }

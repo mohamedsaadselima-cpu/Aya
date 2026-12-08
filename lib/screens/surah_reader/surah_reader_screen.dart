@@ -79,7 +79,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
 
   List<Ayah> _ayahList = [];
   bool _isLoading = true;
-  int _slideDirection = 1;
   double _fontSizeMultiplier = 1.0;
   double _baseFontSizeMultiplier = 1.0;
   String _readingMode =
@@ -1192,29 +1191,13 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
           );
           widget.onFontSizeMultiplierChanged?.call(_fontSizeMultiplier);
         },
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 350),
-          switchInCurve: Curves.easeOutCubic,
-          switchOutCurve: Curves.easeOutCubic,
-          transitionBuilder: (Widget child, Animation<double> animation) {
-            final offsetAnimation = Tween<Offset>(
-              begin: Offset(_slideDirection * 0.3, 0.0),
-              end: Offset.zero,
-            ).animate(CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOutCubic,
-            ));
-            return SlideTransition(
-              position: offsetAnimation,
-              child: FadeTransition(
-                opacity: CurvedAnimation(
-                  parent: animation,
-                  curve: Curves.easeOutCubic,
-                ),
-                child: child,
-              ),
-            );
-          },
+        // The body is deliberately not wrapped in an AnimatedSwitcher.
+        // It used to be, and that is what made opening or changing a surah
+        // flash: the whole page (loading spinner included) cross-faded from
+        // opacity 0 while sliding in from 30% of its width, so for 350 ms the
+        // page underneath showed through the gaps and the ayah text moved.
+        // The pager already moves whole pages between surahs, so this page
+        // stays opaque and appears at once.
           child: _isLoading
               ? const Center(
                   key: ValueKey('loading'),
@@ -1535,7 +1518,6 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                     ),
                   ],
                 ),
-        ),
       ),
     );
   }

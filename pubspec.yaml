@@ -101,6 +101,7 @@ flutter:
     - assets/fonts/
     - assets/db/
     - assets/books/
+    - assets/LICENSE
 
   fonts:
     - family: Amiri

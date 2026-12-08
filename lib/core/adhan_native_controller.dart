@@ -7,6 +7,9 @@ class AdhanNativeController {
 
   final MethodChannel _channel = const MethodChannel('com.adhan.app/alarm');
 
+  /// Returns true only when the alarm is armed as an exact alarm. False means
+  /// Android armed it with the inexact fallback, or nothing was armed at all,
+  /// so the caller can tell the user the adhan may be late.
   Future<bool> schedulePrayerAlarm({
     required int id,
     required DateTime time,
@@ -15,20 +18,24 @@ class AdhanNativeController {
     bool enableVibration = true,
   }) async {
     try {
-      await _channel.invokeMethod('scheduleExactAlarm', {
-        'id': id,
-        'timestamp': time.millisecondsSinceEpoch,
-        'mp3ResName': mp3ResName,
-        'prayerName': prayerName,
-        'enableVibration': enableVibration,
-      });
-      return true;
+      final bool? exact = await _channel.invokeMethod<bool>(
+        'scheduleExactAlarm',
+        {
+          'id': id,
+          'timestamp': time.millisecondsSinceEpoch,
+          'mp3ResName': mp3ResName,
+          'prayerName': prayerName,
+          'enableVibration': enableVibration,
+        },
+      );
+      return exact ?? false;
     } on PlatformException catch (e) {
       debugPrint("Failed to schedule native alarm: '${e.message}'.");
       return false;
     }
   }
 
+  /// Same contract as [schedulePrayerAlarm]: true means exact.
   Future<bool> schedulePreAdhanAlarm({
     required int id,
     required DateTime time,
@@ -37,14 +44,17 @@ class AdhanNativeController {
     String alertMode = 'vibrate',
   }) async {
     try {
-      await _channel.invokeMethod('schedulePreAdhanAlarm', {
-        'id': id,
-        'timestamp': time.millisecondsSinceEpoch,
-        'prayerName': prayerName,
-        'minutesBefore': minutesBefore,
-        'alertMode': alertMode,
-      });
-      return true;
+      final bool? exact = await _channel.invokeMethod<bool>(
+        'schedulePreAdhanAlarm',
+        {
+          'id': id,
+          'timestamp': time.millisecondsSinceEpoch,
+          'prayerName': prayerName,
+          'minutesBefore': minutesBefore,
+          'alertMode': alertMode,
+        },
+      );
+      return exact ?? false;
     } on PlatformException catch (e) {
       debugPrint("Failed to schedule pre-adhan native alarm: '${e.message}'.");
       return false;
@@ -81,6 +91,21 @@ class AdhanNativeController {
       debugPrint("Failed to get scheduled alarms: '${e.message}'.");
     }
     return [];
+  }
+
+  /// What Android itself reports about this app's alarms. [nextAlarmClock] is
+  /// 0 when the system holds no alarm clock for the app, which is how a
+  /// dropped schedule shows up.
+  Future<Map<String, dynamic>> getAlarmManagerState() async {
+    try {
+      final res = await _channel.invokeMapMethod<String, dynamic>(
+        'getAlarmManagerState',
+      );
+      if (res != null) return res;
+    } on PlatformException catch (e) {
+      debugPrint("Failed to read AlarmManager state: '${e.message}'.");
+    }
+    return <String, dynamic>{};
   }
 
   Future<bool> requestOemAutostart() async {

@@ -51,7 +51,9 @@ void notificationTapBackground(
   } else if (notificationResponse.actionId == 'action_stop_adhan') {
     try {
       const MethodChannel('com.quran.aya/system').invokeMethod('stopAdhan');
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('notification_service: $e');
+    }
   }
 }
 
@@ -166,7 +168,9 @@ class NotificationService {
   static void stopActiveAdhan() {
     try {
       const MethodChannel('com.quran.aya/system').invokeMethod('stopAdhan');
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('notification_service: $e');
+    }
   }
 
   Future<void> scheduleHijriEventReminder({
@@ -295,7 +299,9 @@ class NotificationService {
             break;
           }
         }
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('notification_service: $e');
+      }
       tz.setLocalLocation(tz.getLocation(fallbackName));
     }
 
@@ -438,7 +444,9 @@ class NotificationService {
     try {
       final storage = await StorageService.getInstance();
       await scheduleDailyReminders(storage);
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('notification_service: $e');
+    }
   }
 
   Future<bool> checkPermissions() async {
@@ -515,16 +523,22 @@ class NotificationService {
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         notificationDetails: details,
       );
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('notification_service: $e');
+    }
   }
 
   Future<void> cancelAllNotifications() async {
     try {
       await _notificationsPlugin.cancelAll();
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('notification_service: $e');
+    }
     try {
       await AdhanNativeController.instance.cancelAllAlarms();
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('notification_service: $e');
+    }
   }
 
   Future<void> schedulePrayerAlarms(
@@ -572,10 +586,14 @@ class NotificationService {
               )
               .map((r) => _notificationsPlugin.cancel(id: r.id)),
         );
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('notification_service: $e');
+      }
       try {
         await AdhanNativeController.instance.cancelAllAlarms();
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('notification_service: $e');
+      }
 
       // Warn after the sweep, so the warning notification is not cancelled by it.
       if (!canSchedule) {
@@ -608,6 +626,9 @@ class NotificationService {
       // Only flag the fallback when at least one prayer is actually scheduled.
       adhanSchedulingInexact.value =
           !canSchedule && prayersToSchedule.isNotEmpty;
+      // Set again after the loop when the native side reports that a specific
+      // alarm had to be armed inexactly.
+      var anyInexact = false;
 
       final now = DateTime.now();
 
@@ -808,14 +829,20 @@ class NotificationService {
           // === ADHAN — native AlarmManager → MediaPlayer + silent notification ===
           if (prayerAdhanMode != 'off') {
             try {
-              await AdhanNativeController.instance.schedulePrayerAlarm(
-                id: notificationId,
-                time: scheduledDate,
-                mp3ResName: getAdhanSound(name),
-                prayerName: localizedName,
-                enableVibration: prayerAdhanMode != 'silent',
+              final exact = await AdhanNativeController.instance
+                  .schedulePrayerAlarm(
+                    id: notificationId,
+                    time: scheduledDate,
+                    mp3ResName: getAdhanSound(name),
+                    prayerName: localizedName,
+                    enableVibration: prayerAdhanMode != 'silent',
+                  );
+              if (!exact) anyInexact = true;
+            } catch (e) {
+              debugPrint(
+                'notification_service: adhan $notificationId was not scheduled: $e',
               );
-            } catch (_) {}
+            }
           }
 
           // === PRE-ADHAN NOTIFICATION (Native AlarmManager with Flutter backup) ===
@@ -836,7 +863,9 @@ class NotificationService {
                   alertMode: preAdhanAlertMode,
                 );
                 scheduledNatively = true;
-              } catch (_) {}
+              } catch (e) {
+                debugPrint('notification_service: $e');
+              }
 
               if (!scheduledNatively) {
                 final tzPreDateTime = tz.TZDateTime.from(preAzanTime, tz.local);
@@ -886,7 +915,9 @@ class NotificationService {
                     androidScheduleMode: exactMode,
                     payload: 'prayer_times',
                   );
-                } catch (_) {}
+                } catch (e) {
+                  debugPrint('notification_service: $e');
+                }
               }
             }
           }
@@ -927,7 +958,9 @@ class NotificationService {
                   alertMode: earlyMode,
                 );
                 scheduledNatively = true;
-              } catch (_) {}
+              } catch (e) {
+                debugPrint('notification_service: $e');
+              }
 
               if (!scheduledNatively) {
                 final tzEarlyDateTime = tz.TZDateTime.from(earlyTime, tz.local);
@@ -976,7 +1009,9 @@ class NotificationService {
                     androidScheduleMode: exactMode,
                     payload: 'prayer_times',
                   );
-                } catch (_) {}
+                } catch (e) {
+                  debugPrint('notification_service: $e');
+                }
               }
             }
           }
@@ -1000,7 +1035,9 @@ class NotificationService {
           if (iqamahEnabled && iqamahMins > 0 && iqamahMode != 'off') {
             final iqamahTime = scheduledDate.add(Duration(minutes: iqamahMins));
             if (iqamahTime.isAfter(now)) {
-              final iqamahNotifId = notificationId + 2800;
+              // 3100..3395: clear of the daily reminders (3000..3011) and of
+              // the user's Islamic-event reminders (9100..9199).
+              final iqamahNotifId = notificationId + 3100;
               bool scheduledNatively = false;
 
               try {
@@ -1012,7 +1049,9 @@ class NotificationService {
                   alertMode: iqamahMode,
                 );
                 scheduledNatively = true;
-              } catch (_) {}
+              } catch (e) {
+                debugPrint('notification_service: $e');
+              }
 
               if (!scheduledNatively) {
                 final tzIqamahDateTime = tz.TZDateTime.from(
@@ -1058,7 +1097,9 @@ class NotificationService {
                     androidScheduleMode: exactMode,
                     payload: 'prayer_times',
                   );
-                } catch (_) {}
+                } catch (e) {
+                  debugPrint('notification_service: $e');
+                }
               }
             }
           }
@@ -1086,7 +1127,9 @@ class NotificationService {
                     minutesBefore: jumuahMins,
                     alertMode: preAdhanAlertMode,
                   );
-                } catch (_) {}
+                } catch (e) {
+                  debugPrint('notification_service: $e');
+                }
               }
             }
           }
@@ -1198,7 +1241,9 @@ class NotificationService {
                   alertMode: preAdhanAlertMode,
                 );
               }
-            } catch (_) {}
+            } catch (e) {
+              debugPrint('notification_service: $e');
+            }
           }
 
           // === RAMADAN: IMSAK & IFTAR ===
@@ -1279,7 +1324,9 @@ class NotificationService {
                     androidScheduleMode: exactMode,
                     payload: 'prayer_times',
                   );
-                } catch (_) {}
+                } catch (e) {
+                  debugPrint('notification_service: $e');
+                }
               }
             }
 
@@ -1329,7 +1376,9 @@ class NotificationService {
                     androidScheduleMode: exactMode,
                     payload: 'prayer_times',
                   );
-                } catch (_) {}
+                } catch (e) {
+                  debugPrint('notification_service: $e');
+                }
               }
             }
 
@@ -1362,7 +1411,9 @@ class NotificationService {
                     androidScheduleMode: exactMode,
                     payload: 'prayer_times',
                   );
-                } catch (_) {}
+                } catch (e) {
+                  debugPrint('notification_service: $e');
+                }
               }
             }
           }
@@ -1438,11 +1489,17 @@ class NotificationService {
                   androidScheduleMode: exactMode,
                   payload: 'tracker:$dateStr:$prevPrayerKey',
                 );
-              } catch (_) {}
+              } catch (e) {
+                debugPrint('notification_service: $e');
+              }
             }
           }
         }
         id++;
+      }
+
+      if (anyInexact) {
+        adhanSchedulingInexact.value = true;
       }
 
       // === ISLAMIC EVENTS REMINDERS ===
@@ -1490,12 +1547,16 @@ class NotificationService {
           androidScheduleMode: exactMode,
           payload: 'prayer_times',
         );
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('notification_service: $e');
+      }
       try {
         await OfflinePrayerService.syncHomeWidgets(
           isArabic: TranslationService.isArabic,
         );
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('notification_service: $e');
+      }
     } finally {
       _isScheduling = false;
       if (_pendingReschedule &&
@@ -1785,7 +1846,9 @@ class NotificationService {
             targetDt = candidate;
             break;
           }
-        } catch (_) {}
+        } catch (e) {
+          debugPrint('notification_service: $e');
+        }
       }
       if (targetDt == null) {
         eventId++;
@@ -1816,7 +1879,9 @@ class NotificationService {
             payload: 'islamic_event',
           ),
         );
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('notification_service: $e');
+      }
       eventId++;
     }
   }

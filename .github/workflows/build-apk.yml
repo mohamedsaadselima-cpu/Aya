@@ -212,3 +212,67 @@ jobs:
             apks/*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ── Step 5: Google Play App Bundle (.aab) ────────────────────────────
+  # A first Play release has to be an .aab, not an APK. The APK jobs above
+  # stay for direct downloads; this one produces the Play upload.
+  play-bundle:
+    needs: bump
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.4'
+          channel: 'stable'
+          cache: true
+
+      - name: Set up signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > android/upload-keystore.jks
+          cat > android/key.properties << EOF
+          storePassword=${STORE_PASSWORD}
+          keyPassword=${KEY_PASSWORD}
+          keyAlias=${KEY_ALIAS}
+          storeFile=upload-keystore.jks
+          EOF
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Play App Bundle
+        run: flutter build appbundle --flavor play --release --obfuscate --split-debug-info=build/debug-info --dart-define=GOOGLE_PLAY=true
+
+      - name: Rename App Bundle
+        run: |
+          VER="${{ needs.bump.outputs.new_version }}"
+          mkdir -p release_aab
+          cp build/app/outputs/bundle/playRelease/app-play-release.aab \
+             release_aab/AlNada-v${VER}-googleplay.aab
+          ls -la release_aab
+
+      - name: Upload App Bundle
+        uses: actions/upload-artifact@v6
+        with:
+          name: google-play-aab
+          path: release_aab/

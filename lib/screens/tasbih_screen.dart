@@ -398,12 +398,20 @@ class _TasbihScreenState extends State<TasbihScreen>
   void _showTargetReachedNotification() {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
+        // The dhikr name is often Latin, so it sits on its own line. Inside the
+        // Arabic sentence the bidi run put the punctuation in front of it.
         content: Text(
           TranslationService.isArabic
-              ? 'تم الوصول للهدف $_target لـ $_currentDhikrName!'
-              : 'Target of $_target reached for $_currentDhikrName!',
+              ? 'تم الوصول للهدف $_target\n$_currentDhikrName'
+              : 'Target of $_target reached for $_currentDhikrName',
+          style: const TextStyle(color: Aya.textPrimary),
         ),
-        backgroundColor: Aya.gold,
+        backgroundColor: Color.alphaBlend(Aya.cardFill, Aya.ground),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Aya.radiusRow),
+          side: const BorderSide(color: Aya.hairline, width: 1),
+        ),
+        behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
       ),
     );

@@ -27,6 +27,10 @@ import android.util.Log
 
 class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
 
+    /// The alarm this receiver instance is handling. The accelerometer callback
+    /// has no access to the intent, and more than one adhan can be live.
+    private var currentAlarmId: Int = 0
+
     @SuppressLint("MissingPermission")
     override fun onReceive(context: Context, intent: Intent) {
         val alarmId = intent.getIntExtra("ALARM_ID", 0)
@@ -101,22 +105,8 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
             notifManager.createNotificationChannel(channel)
         }
 
-        // ── Missed Prayer Check (If delayed by >5 minutes in deep sleep) ─────
         val now = System.currentTimeMillis()
-        if (scheduledTimestamp > 0 && now - scheduledTimestamp > 5 * 60 * 1000) {
-            val iconRes = context.resources.getIdentifier("ic_notification", "drawable", context.packageName)
-            val missedTitle = if (isAr) "⚠️ فاتك وقت صلاة $prayerName" else "⚠️ Missed $prayerName prayer time"
-            val missedText = if (isAr) "تأخر التنبيه بسبب وضع توفير الطاقة" else "Alert delayed due to battery saver"
-            val missedNotif = NotificationCompat.Builder(context, channelId)
-                .setSmallIcon(if (iconRes != 0) iconRes else android.R.drawable.ic_popup_reminder)
-                .setContentTitle(missedTitle)
-                .setContentText(missedText)
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setAutoCancel(true)
-                .build()
-            notifManager.notify(alarmId + 8000, missedNotif)
-            return
-        }
+        val deferCount = intent.getIntExtra("ADHAN_DEFER_COUNT", 0)
 
         // ── Never ring while the phone is in a call ──────────────────────────
         // AudioManager.mode is the in-call signal that needs no permission on
@@ -131,7 +121,6 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
             audioMode == AudioManager.MODE_RINGTONE
 
         if (inCall) {
-            val deferCount = intent.getIntExtra("ADHAN_DEFER_COUNT", 0)
             val heldIcon = context.resources.getIdentifier(
                 "ic_notification", "drawable", context.packageName
             )
@@ -200,6 +189,32 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
             return
         }
 
+        // ── Post-call path ───────────────────────────────────────────────────
+        // An adhan that was held for a call only plays when the prayer time was
+        // less than 7 minutes ago. Later than that the user gets the
+        // missed-prayer notification instead of a late adhan. Outside a call
+        // there is no cutoff: a late adhan still plays, it is never swallowed.
+        if (deferCount > 0 && scheduledTimestamp > 0 &&
+            now - scheduledTimestamp > 7 * 60 * 1000
+        ) {
+            val missedIcon = context.resources.getIdentifier(
+                "ic_notification", "drawable", context.packageName
+            )
+            val missedNotif = NotificationCompat.Builder(context, channelId)
+                .setSmallIcon(
+                    if (missedIcon != 0) missedIcon else android.R.drawable.ic_popup_reminder
+                )
+                .setContentTitle(
+                    if (isAr) "فاتتك صلاة $prayerName" else "You missed $prayerName"
+                )
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .build()
+            notifManager.notify(alarmId + 8000, missedNotif)
+            return
+        }
+
+        currentAlarmId = alarmId
         val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
         val wakeLock = powerManager.newWakeLock(
             PowerManager.PARTIAL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
@@ -425,10 +440,7 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
         fun stop() {
             if (isStopped) return
             isStopped = true
-            Companion.activeStop = null
-            if (Companion.activeAlarmId == alarmId) {
-                Companion.activeAlarmId = null
-            }
+            Companion.unregisterStop(alarmId)
 
             try {
                 sensorManager?.unregisterListener(this)
@@ -472,60 +484,8 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
             mediaSession?.isActive = true
         }
 
-        // ── MediaPlayer ─────────────────────────────────────────────
-        try {
-            val mp = MediaPlayer().apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .setLegacyStreamType(AudioManager.STREAM_ALARM)
-                        .build()
-                )
-                val afd = context.resources.openRawResourceFd(resId)
-                if (afd != null) {
-                    setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-                    afd.close()
-                    prepare()
-                }
-            }
-            player = mp
-        } catch (e: Exception) {
-            Log.e("AdhanBroadcastReceiver", "Error creating MediaPlayer: ${e.message}", e)
-            if (wakeLock.isHeld) wakeLock.release()
-            return
-        }
-
-        Companion.activeAlarmId = alarmId
-        Companion.activeStop = ::stop
-
-        player?.setOnCompletionListener {
-            stop()
-        }
-        player?.setOnErrorListener { mp, _, _ ->
-            stop()
-            true
-        }
-
         // ── Volume Ramp-Up (20% -> 100% over 5 seconds) ───────────────
         val rampUpEnabled = prefs.getBoolean("flutter.volume_ramp_up", true)
-        if (rampUpEnabled) {
-            player?.setVolume(0.2f, 0.2f)
-            val handler = android.os.Handler(android.os.Looper.getMainLooper())
-            val steps = 8
-            val interval = 5000L / steps
-            for (i in 1..steps) {
-                handler.postDelayed({
-                    try {
-                        val p = player
-                        if (p != null && p.isPlaying) {
-                            val vol = 0.2f + (0.8f * i / steps)
-                            p.setVolume(vol, vol)
-                        }
-                    } catch (_: Exception) {}
-                }, interval * i)
-            }
-        }
 
         // ── Takbeer-only / Beep max duration handling ────────────────────
         val effectiveMaxDurationMs = when {
@@ -540,7 +500,68 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
             }, effectiveMaxDurationMs.toLong())
         }
 
-        player?.start()
+        // ── MediaPlayer ─────────────────────────────────────────────
+        // prepareAsync, never prepare: a synchronous prepare inside onReceive
+        // blocks the broadcast thread and is the classic ANR shape on a loaded
+        // device. Playback starts from the prepared callback.
+        try {
+            val mp = MediaPlayer().apply {
+                setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .setLegacyStreamType(AudioManager.STREAM_ALARM)
+                        .build()
+                )
+                val afd = context.resources.openRawResourceFd(resId)
+                if (afd != null) {
+                    setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                    afd.close()
+                }
+                setOnPreparedListener { prepared ->
+                    try {
+                        if (rampUpEnabled) prepared.setVolume(0.2f, 0.2f)
+                        prepared.start()
+                        if (rampUpEnabled) {
+                            val handler = android.os.Handler(android.os.Looper.getMainLooper())
+                            val steps = 8
+                            val interval = 5000L / steps
+                            for (i in 1..steps) {
+                                handler.postDelayed({
+                                    try {
+                                        if (prepared.isPlaying) {
+                                            val vol = 0.2f + (0.8f * i / steps)
+                                            prepared.setVolume(vol, vol)
+                                        }
+                                    } catch (e: Exception) {
+                                        Log.e(
+                                            "AdhanBroadcastReceiver",
+                                            "Volume ramp step failed: ${e.message}"
+                                        )
+                                    }
+                                }, interval * i)
+                            }
+                        }
+                    } catch (e: Exception) {
+                        Log.e("AdhanBroadcastReceiver", "Error starting adhan: ${e.message}", e)
+                        stop()
+                    }
+                }
+                setOnCompletionListener { stop() }
+                setOnErrorListener { _, _, _ ->
+                    stop()
+                    true
+                }
+                prepareAsync()
+            }
+            player = mp
+        } catch (e: Exception) {
+            Log.e("AdhanBroadcastReceiver", "Error creating MediaPlayer: ${e.message}", e)
+            if (wakeLock.isHeld) wakeLock.release()
+            return
+        }
+
+        Companion.registerStop(alarmId, ::stop)
     }
 
     override fun onSensorChanged(event: SensorEvent?) {
@@ -554,7 +575,7 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
             val z = event.values[2]
             // Require transition from upright/face-up (lastZ >= 0) to face-down (z < -8.5f)
             if (z < -8.5f && Companion.lastZ >= 0f) {
-                Companion.activeStop?.invoke()
+                Companion.stopById(currentAlarmId)
             }
             Companion.lastZ = z
         }
@@ -563,21 +584,41 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
     companion object {
-        var activeStop: (() -> Unit)? = null
-        var activeAlarmId: Int? = null
+        /// One stop handle per running adhan. A single static slot meant a
+        /// second adhan overwrote the first, and the first then played on with
+        /// nothing able to stop it.
+        private val activeStops = java.util.concurrent.ConcurrentHashMap<Int, () -> Unit>()
+
         var lastZ: Float = 0f
         var alarmStartTime: Long = 0L
 
-        fun stop(context: Context? = null) {
-            val idToCancel = activeAlarmId
-            activeStop?.invoke()
-            activeStop = null
-            activeAlarmId = null
-            if (idToCancel != null && context != null) {
+        fun registerStop(id: Int, stop: () -> Unit) {
+            activeStops[id] = stop
+        }
+
+        fun unregisterStop(id: Int) {
+            activeStops.remove(id)
+        }
+
+        fun stopById(id: Int) {
+            activeStops[id]?.invoke()
+        }
+
+        /// Every live adhan, for the notification's stop action and the app.
+        fun stopAll() {
+            val stops = activeStops.values.toList()
+            activeStops.clear()
+            for (stop in stops) {
                 try {
-                    NotificationManagerCompat.from(context).cancel(idToCancel)
-                } catch (_: Exception) {}
+                    stop()
+                } catch (e: Exception) {
+                    Log.e("AdhanBroadcastReceiver", "Stop failed: ${e.message}", e)
+                }
             }
+        }
+
+        fun stop(context: Context? = null) {
+            stopAll()
         }
     }
 }

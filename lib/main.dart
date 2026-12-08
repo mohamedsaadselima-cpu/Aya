@@ -1,5 +1,7 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:dorar_hadith_flutter/dorar_hadith_flutter.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -14,6 +16,17 @@ import 'screens/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // The upstream project's MIT notice travels with the app here, on the
+  // licences page, instead of as a visible credit on the About screen.
+  LicenseRegistry.addLicense(() async* {
+    final license = await rootBundle.loadString('assets/LICENSE');
+    yield LicenseEntryWithLineBreaks(<String>[
+      'aya_app',
+      'Aya (upstream project, MIT)',
+    ], license);
+  });
+
   final supportDir = await getApplicationSupportDirectory();
   final dbDir = Directory('${supportDir.path}/dorar_databases');
   if (!dbDir.existsSync()) {
@@ -97,11 +110,22 @@ class _AyaAppState extends State<AyaApp> {
             GlobalCupertinoLocalizations.delegate,
           ],
           builder: (context, child) {
-            return Directionality(
-              textDirection: TranslationService.isArabic
-                  ? TextDirection.rtl
-                  : TextDirection.ltr,
-              child: child ?? const SizedBox.shrink(),
+            // One clamp for the whole app: the layouts are built for the
+            // system font size, not for the 2.0x some devices offer.
+            final media = MediaQuery.of(context);
+            return MediaQuery(
+              data: media.copyWith(
+                textScaler: media.textScaler.clamp(
+                  minScaleFactor: 0.85,
+                  maxScaleFactor: 1.5,
+                ),
+              ),
+              child: Directionality(
+                textDirection: TranslationService.isArabic
+                    ? TextDirection.rtl
+                    : TextDirection.ltr,
+                child: child ?? const SizedBox.shrink(),
+              ),
             );
           },
           home: SplashScreen(

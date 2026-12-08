@@ -152,19 +152,6 @@ class AboutScreen extends StatelessWidget {
                 fontSize: 13,
               ),
             ),
-            const SizedBox(height: 6),
-            // MIT requires the copyright notice to travel with the app, so it
-            // stays even though the repository link is gone.
-            Text(
-              isArabic
-                  ? "مبني على مشروع Aya مفتوح المصدر، رخصة MIT © ٢٠٢٦ Cancellls"
-                  : "Built on the open-source Aya project, MIT License © 2026 Cancellls",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Aya.textSecondary,
-                fontSize: 12,
-              ),
-            ),
             const SizedBox(height: 8),
             Text(
               "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",

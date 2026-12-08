@@ -32,7 +32,7 @@ extension SettingsAboutSection on _SettingsScreenState {
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(
-                  isAr ? "معلومات الإصدار وتفاصيل الحقوق والتطوير" : "App version, licenses, and development credits",
+                  isAr ? "معلومات الإصدار والتطوير" : "App version and development credits",
                   style: const TextStyle(fontSize: 12),
                 ),
                 trailing: const Icon(Icons.chevron_right),
@@ -42,6 +42,25 @@ extension SettingsAboutSection on _SettingsScreenState {
                     MaterialPageRoute(builder: (context) => const AboutScreen()),
                   );
                 },
+              ),
+              ListTile(
+                leading: Icon(Icons.description_outlined, color: primary),
+                title: Text(
+                  isAr ? "التراخيص مفتوحة المصدر" : "Open-source licences",
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: Text(
+                  isAr
+                      ? "نصوص تراخيص التطبيق والمكتبات المستخدمة"
+                      : "Licence texts for the app and the libraries it uses",
+                  style: const TextStyle(fontSize: 12),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => showLicensePage(
+                  context: context,
+                  applicationName: isAr ? 'الندى' : 'Al Nada',
+                  applicationVersion: appVersion,
+                ),
               ),
             ],
           ),

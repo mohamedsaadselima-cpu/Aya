@@ -6,6 +6,7 @@ import '../services/storage_service.dart';
 import '../services/translation_service.dart';
 import '../services/notification_service.dart';
 import '../services/api_service.dart';
+import '../services/offline_prayer_service.dart';
 import '../services/audio_manager.dart';
 import '../models/prayer_models.dart';
 import '../widgets/audio_player_overlay.dart';
@@ -148,6 +149,14 @@ class _MainScaffoldState extends State<MainScaffold>
     if (state == AppLifecycleState.resumed) {
       _checkAlarmPermissionChange();
       _loadLastBookmark();
+      // A time zone change, a DST switch or an alarm the system dropped is
+      // repaired the next time the app comes to the foreground. Ten minutes
+      // keeps a quick app switch from rebuilding the whole schedule.
+      final last = _lastReschedule;
+      if (last == null || DateTime.now().difference(last).inMinutes >= 10) {
+        _lastReschedule = DateTime.now();
+        unawaited(_rescheduleAllAlarms());
+      }
     }
   }
 
@@ -162,20 +171,35 @@ class _MainScaffoldState extends State<MainScaffold>
     }
   }
 
+  DateTime? _lastReschedule;
+
+  /// Rebuilds the adhan schedule from the offline calculator, so it works with
+  /// no network. BootReceiver drops the stale alarms on a time zone or clock
+  /// change and asks the user to open the app; this is the other half of that.
   Future<void> _rescheduleAllAlarms() async {
     try {
       final loc = widget.storage.getLocation();
       final method = widget.storage.getInt('calc_method', defaultValue: 0);
       final school = widget.storage.getInt('asr_method', defaultValue: 0);
 
-      final PrayerTimeData data = await ApiService.fetchPrayerTimes(
+      final PrayerTimeData data = await OfflinePrayerService.getPrayerTimes(
         latitude: loc['latitude'] ?? 30.0444,
         longitude: loc['longitude'] ?? 31.2357,
         method: method,
         school: school,
+        customFajr: widget.storage.getDouble(
+          'custom_fajr_angle',
+          defaultValue: 18.0,
+        ),
+        customIsha: widget.storage.getDouble(
+          'custom_isha_angle',
+          defaultValue: 17.0,
+        ),
       );
       await NotificationService().schedulePrayerAlarms(data, widget.storage);
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('main_scaffold: adhan reschedule failed: $e');
+    }
   }
 
   Future<void> _loadLastBookmark() async {

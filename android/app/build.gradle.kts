@@ -88,10 +88,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = if (hasReleaseSigning)
-                signingConfigs.getByName("release")
-            else
-                signingConfigs.getByName("debug")
+            // Never the debug config: the guard below refuses to build a
+            // release without the upload key.
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 
@@ -106,6 +105,25 @@ android {
             exclude(group = "com.google.android.play")
             exclude(group = "com.google.android.play.core")
         }
+    }
+}
+
+// A release build without the upload key used to fall back to the debug signing
+// config. Google Play rejects a debug-signed bundle only at upload time, after
+// the build has been archived and handed over. Fail here instead, before
+// anything is produced.
+gradle.taskGraph.whenReady {
+    val buildingRelease = allTasks.any {
+        (it.name.startsWith("assemble") || it.name.startsWith("bundle")) &&
+            it.name.contains("Release")
+    }
+    if (buildingRelease && !hasReleaseSigning) {
+        throw org.gradle.api.GradleException(
+            "Release signing is not configured: android/key.properties is missing or " +
+                "incomplete, or the keystore it points at does not exist. A release " +
+                "build would be debug-signed and rejected by Google Play. Set storeFile, " +
+                "storePassword, keyAlias and keyPassword in android/key.properties."
+        )
     }
 }
 
