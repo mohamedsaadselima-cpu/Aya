@@ -277,6 +277,24 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
 
         notifManager.notify(alarmId, notif)
 
+        // Hold the process in the foreground for the length of this adhan. The
+        // audio still runs from this receiver; the service exists so Android
+        // treats the process as foreground instead of a background receiver
+        // that Doze, an OEM killer or the low-memory killer may take away
+        // mid-recitation. Best effort: if it cannot start, the adhan plays as
+        // it always did.
+        if (isSoundWanted) {
+            AdhanPlaybackService.start(
+                context,
+                alarmId,
+                channelId,
+                notifTitle,
+                notifText,
+                prayerName,
+                maxDurationMs
+            )
+        }
+
         // The full-screen intent above is the supported way to raise the adhan
         // screen. startActivity from a background receiver has been blocked
         // since Android 10; when the system refuses the full-screen intent the
@@ -476,6 +494,7 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
             } catch (_: Exception) {}
 
             notifManager.cancel(alarmId)
+            AdhanPlaybackService.stop(context)
             if (wakeLock.isHeld) wakeLock.release()
             triggerPostAdhanActions()
         }

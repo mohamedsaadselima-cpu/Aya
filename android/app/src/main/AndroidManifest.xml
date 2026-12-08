@@ -155,6 +155,12 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- Keeps the process in the foreground while the adhan plays -->
+        <service
+            android:name=".AdhanPlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
         <!-- Exact Alarm Permission Change Receiver -->
         <receiver android:name=".ExactAlarmPermissionReceiver" android:exported="true">
             <intent-filter>
