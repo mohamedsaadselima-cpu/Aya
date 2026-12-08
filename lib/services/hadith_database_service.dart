@@ -66,25 +66,39 @@ class HadithDatabaseService {
       );
       await txn.delete('hadiths', where: 'book_id = ?', whereArgs: [dbBookId]);
 
-      final batch = txn.batch();
-      for (var h in hadiths) {
-        final text = h['text'] ?? h['hadithText'] ?? h['arabic'] ?? h['body'] ?? '';
-        final number = h['hadithnumber'] ?? h['hadithNumber'] ?? h['number'] ?? 0;
-        batch.insert('hadiths', {
-          'book_id': dbBookId,
-          'hadith_number': number,
-          'arabic': lang == 'ara' ? text : '',
-          'english': lang == 'eng' ? text : '',
-          'search_arabic': lang == 'ara'
-              ? stripTashkeel(text.toString()).toLowerCase()
-              : '',
-          'search_english': lang == 'eng'
-              ? text.toString().toLowerCase()
-              : '',
-          'grades': jsonEncode(h['grades'] ?? []),
-        });
+      // Insert in chunks. One batch holding every hadith of a large book keeps
+      // a second full copy of the corpus alive, because each row map carries the
+      // text plus its stripped search copy, and that copy is what pushes a
+      // low-memory device into an OOM kill on first open. The chunks commit
+      // inside this same transaction, so the write is still all or nothing.
+      const int chunkSize = 500;
+      for (var start = 0; start < hadiths.length; start += chunkSize) {
+        final int end = (start + chunkSize < hadiths.length)
+            ? start + chunkSize
+            : hadiths.length;
+        final batch = txn.batch();
+        for (var i = start; i < end; i++) {
+          final h = hadiths[i];
+          final text =
+              h['text'] ?? h['hadithText'] ?? h['arabic'] ?? h['body'] ?? '';
+          final number =
+              h['hadithnumber'] ?? h['hadithNumber'] ?? h['number'] ?? 0;
+          batch.insert('hadiths', {
+            'book_id': dbBookId,
+            'hadith_number': number,
+            'arabic': lang == 'ara' ? text : '',
+            'english': lang == 'eng' ? text : '',
+            'search_arabic': lang == 'ara'
+                ? stripTashkeel(text.toString()).toLowerCase()
+                : '',
+            'search_english': lang == 'eng'
+                ? text.toString().toLowerCase()
+                : '',
+            'grades': jsonEncode(h['grades'] ?? []),
+          });
+        }
+        await batch.commit(noResult: true);
       }
-      await batch.commit(noResult: true);
       // Populate FTS5 index with explicit rowid = hadiths.id
       await txn.execute(
         'INSERT INTO hadiths_fts(rowid, search_arabic, search_english) '
