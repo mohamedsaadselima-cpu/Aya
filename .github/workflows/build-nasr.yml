@@ -9,8 +9,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     defaults:
       run:
         working-directory: nasr_app
@@ -53,17 +51,3 @@ jobs:
           name: nasr-paint-apk
           path: nasr_app/release_apks/*.apk
 
-      - name: Publish release with the APK
-        uses: softprops/action-gh-release@v2.1.0
-        with:
-          tag_name: nasr-v1.0.${{ github.run_number }}
-          name: النصر - نسخة 1.0.${{ github.run_number }}
-          body: |
-            تطبيق حجز مواعيد النصر لدهان وحماية السيارات (نسخة تجريبية محلية).
-
-            - كل البيانات على الموبايل، مفيش سيرفر ولا حسابات.
-            - الدخول للوحة المحل: ضغطة طويلة على شعار النصر في أول الشاشة.
-            - الأسعار في الشاشة تقديرية (بعد المعاينة).
-          files: nasr_app/release_apks/*.apk
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
