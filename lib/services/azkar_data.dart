@@ -3344,19 +3344,34 @@ class AzkarData {
       group: "during",
       title: "التشهد",
       titleEn: "Tashahhud",
-      note: "اجلس للتشهد واقرأه. ثم صلِّ على النبي ﷺ بعده.",
-      noteEn: "Sit for the tashahhud, recite it, then send blessings on the Prophet.",
-      diff: "السبابة: الشافعية يرفعونها عند قول (إلا الله) ويبقونها إلى السلام. والحنفية يرفعونها عند (لا إله إلا الله) ثم يقبضونها. والحنابلة يشيرون بها عند الدعاء.",
+      note: "اجلس للتشهد واقرأه. فإن كان التشهد الأخير فصلِّ على النبي ﷺ بعده، وإن كان الأول فقم إلى الركعة التالية.",
+      noteEn: "Sit for the tashahhud and recite it. If this is the final tashahhud, send blessings on the Prophet after it; if it is the first, stand for the next rak'ah.",
+      diff: "السبابة: الشافعية يرفعونها عند قول (إلا الله) ويبقونها إلى السلام. والحنفية يرفعونها عند (لا إله إلا الله) ثم يقبضونها. والحنابلة يشيرون بها عند الدعاء. والتشهد الأول في الثلاثية والرباعية يُتبَع بالقيام إلى الثالثة، والأخير يُتبَع بالصلاة على النبي ﷺ والدعاء قبل السلام.",
       diffEn:
-          "The index finger: the Shafi'is raise it at \"except Allah\" and keep it to the salam, the Hanafis at \"there is no god but Allah\" then close the hand, the Hanbalis point with it during the dua.",
+          "The index finger: the Shafi'is raise it at \"except Allah\" and keep it to the salam, the Hanafis at \"there is no god but Allah\" then close the hand, the Hanbalis point with it during the dua. The first tashahhud in a three- or four-rak'ah prayer is followed by standing for the third, and the final one by the blessings on the Prophet and the dua before the salam.",
       items: [byId('ss7')],
+    ),
+    SalahStep(
+      group: "during",
+      title: "القيام إلى الثالثة والرابعة",
+      titleEn: "Standing for the third and fourth rak'ah",
+      note:
+          "إن كانت الصلاة ثلاثاً أو أربعاً فانهض من التشهد الأول قائماً وأنت تقول: الله أكبر. ثم اقرأ الفاتحة وحدها، ثم اركع واسجد كما في الركعة الأولى. فإن كانت المغرب فاجلس بعد الثالثة للتشهد الأخير، وإن كانت رباعية فانهض من الثالثة إلى الرابعة بلا تشهد بينهما ثم اجلس للتشهد الأخير.",
+      noteEn:
+          "If the prayer is three or four rak'ahs, rise from the first tashahhud saying Allahu akbar, then recite al-Fatiha alone, then bow and prostrate as in the first rak'ah. In Maghrib, sit after the third for the final tashahhud; in a four-rak'ah prayer, rise from the third to the fourth with no tashahhud between them, then sit for the final tashahhud.",
+      body:
+          "قراءة الفاتحة ركن في كل ركعة، والزيادة عليها سنة، ولهذا يقرأ أكثر العلماء الفاتحة وحدها في الثالثة والرابعة (الفقه الميسر ص ٧٣، ٧٦). والتشهد الأول واجب يُجبر بسجود السهو، والتشهد الأخير ركن (ص ٧٤-٧٦). والتكبير عند النهوض ثابت في الصحيحين: كان النبي ﷺ يكبر في كل خفض ورفع، ويكبر حين يقوم من الثنتين بعد الجلوس.",
+      bodyEn:
+          "Al-Fatiha is a pillar in every rak'ah and a surah after it is a sunnah, which is why most scholars recite al-Fatiha alone in the third and fourth (Al-Fiqh al-Muyassar pp. 73, 76). The first tashahhud is an obligation repaired by the prostration of forgetfulness, and the final one is a pillar (pp. 74-76). The takbir on rising is established in the two Sahihs: the Prophet ﷺ said the takbir at every lowering and rising, and he said it when rising from the second rak'ah after the sitting.",
+      source: "Al-Bukhari 787; Al-Bukhari 789; Muslim 392; At-Tirmidhi 253",
+      items: [],
     ),
     SalahStep(
       group: "during",
       title: "الصلاة على النبي",
       titleEn: "Blessings on the Prophet",
-      note: "تقال بعد التشهد. وأوكدها في التشهد الأخير قبل الدعاء.",
-      noteEn: "Said after the tashahhud, and most emphasised in the final one before the dua.",
+      note: "تقال في التشهد الأخير بعد التشهد، ثم تدعو قبل السلام.",
+      noteEn: "Said in the final tashahhud, after it, then you make dua before the salam.",
       items: [byId('ss8')],
     ),
     SalahStep(
