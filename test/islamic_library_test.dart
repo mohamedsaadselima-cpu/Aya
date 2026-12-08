@@ -239,14 +239,6 @@ void main() {
       expect(searchResults.first.pageNum, greaterThan(0));
     });
 
-    test('loads and parses full English Al-Fiqh Al-Muyassar book (439 pages)', () async {
-      final book = await IslamicBookService.loadBook('fiqh_muyassar_en');
-      expect(book.bookId, equals('fiqh_muyassar_en'));
-      expect(book.titleEn, contains('Al-Fiqh Al-Muyassar'));
-      expect(book.totalPages, equals(439));
-      expect(book.allPages.length, equals(439));
-      expect(book.allPages.first.text.toLowerCase(), contains('jurisprudence'));
-    });
   });
 
   group('Al-Fiqh Al-Muyassar Chapters Tests', () {

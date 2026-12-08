@@ -53,10 +53,9 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
   @override
   void initState() {
     super.initState();
-    // Only the Fiqh book still ships an English edition; the two Darussalam
-    // translations (Stories of the Prophets, The Sealed Nectar) were removed.
-    _isEnglish = _hasEnglishEdition &&
-        widget.storage.getBool('book_reader_is_english', defaultValue: !TranslationService.isArabic);
+    // No book ships an English edition any more: the two Darussalam
+    // translations went first and the Fiqh al-Muyassar one after them.
+    _isEnglish = false;
     _fontSize = widget.storage.getDouble(
       'book_reader_font_size',
       defaultValue: 18.0,
@@ -77,8 +76,6 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
     _pageController = PageController(initialPage: 0);
     _loadBook();
   }
-
-  bool get _hasEnglishEdition => widget.bookKey == 'fiqh_muyassar';
 
   /// «قصص الأنبياء (ابن كثير)» → («قصص الأنبياء», «ابن كثير»).
   ///
@@ -153,16 +150,6 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
         _isLoading = false;
       });
     }
-  }
-
-  void _toggleLanguage() {
-    if (!_hasEnglishEdition) return;
-    setState(() {
-      _isEnglish = !_isEnglish;
-      _isLoading = true;
-    });
-    widget.storage.setBool('book_reader_is_english', _isEnglish);
-    _loadBook();
   }
 
   void _toggleFullBookMode() {
@@ -421,27 +408,6 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
           ],
         ),
         actions: [
-          if (_hasEnglishEdition)
-          IconButton(
-            icon: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-              decoration: BoxDecoration(
-                color: Aya.cardFill.withAlpha(30),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Aya.cardFill.withAlpha(120)),
-              ),
-              child: Text(
-                _isEnglish ? 'EN' : 'عربي',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: Aya.panelTop,
-                ),
-              ),
-            ),
-            tooltip: _isEnglish ? 'Switch to Arabic (عربي)' : 'Switch to English (EN)',
-            onPressed: _toggleLanguage,
-          ),
           IconButton(
             icon: Icon(
               isBookmarked ? Icons.bookmark : Icons.bookmark_border,

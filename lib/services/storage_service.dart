@@ -31,6 +31,7 @@ class StorageService {
       _prefs = await SharedPreferences.getInstance();
       await _lockAyahFont();
       await _dropEnglishHadithBookmarks();
+      await _dropEnglishFiqhEdition();
       _instance!.prayer = PrayerPreferences(_prefs!);
       try {
         _db = await DatabaseService.getInstance();
@@ -84,6 +85,23 @@ class StorageService {
       await _prefs!.setStringList('hadith_bookmarks', kept);
     }
     await _prefs!.setBool('eng_hadith_bookmarks_purged_v1', true);
+  }
+
+  /// The English Fiqh al-Muyassar bundle is gone: the book ships in Arabic
+  /// only now. Clear the reader's language choice and the progress saved under
+  /// the English keys once, so a reader who had it selected does not open a
+  /// book that is no longer there.
+  static Future<void> _dropEnglishFiqhEdition() async {
+    if (_prefs!.getBool('fiqh_en_removed_v1') ?? false) return;
+    if (_prefs!.getBool('book_reader_is_english') ?? false) {
+      await _prefs!.setBool('book_reader_is_english', false);
+    }
+    for (final key in _prefs!.getKeys().toList()) {
+      if (key.contains('fiqh_muyassar_en')) {
+        await _prefs!.remove(key);
+      }
+    }
+    await _prefs!.setBool('fiqh_en_removed_v1', true);
   }
 
   static Future<void> _migrateIfNeeded() async {
