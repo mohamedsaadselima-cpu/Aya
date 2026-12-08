@@ -59,11 +59,6 @@ void main() {
         await rootBundle.loadString('assets/timestamps/ar.saoodshuraym/1.json'),
       ) as Map<String, dynamic>;
       expect(shuraim['audio_url'], contains('saud_ash-shuraym'));
-
-      final minshawiMuj = jsonDecode(
-        await rootBundle.loadString('assets/timestamps/ar.minshawimujawwad/1.json'),
-      ) as Map<String, dynamic>;
-      expect(minshawiMuj['audio_url'], contains('quran/minshawi_mujawwad/001.mp3'));
     });
 
     test('getCanonicalReciterId preserves already-canonical IDs unchanged', () {

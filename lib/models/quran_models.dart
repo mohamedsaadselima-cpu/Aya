@@ -508,6 +508,10 @@ class Ayah {
   String translation;
   final int juz;
   final int hizb;
+
+  /// Rub' al-hizb (1-240). Only the scripts that ship a hizb table carry it;
+  /// it is 0 where the division is unknown.
+  final int quarter;
   String tafseer;
 
   Ayah({
@@ -517,6 +521,7 @@ class Ayah {
     required this.translation,
     required this.juz,
     required this.hizb,
+    this.quarter = 0,
     this.tafseer = '',
   });
 

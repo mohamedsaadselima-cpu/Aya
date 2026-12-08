@@ -281,11 +281,13 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
   String _getHizbRangeText() => _hizbRangeText;
 
   void _computeHizbRangeText() {
-    // Only the Hafs path carries a per-ayah hizb. The other scripts have juz
-    // in their data but no hizb, and a hizb taken from the surah would be
-    // wrong for almost every ayah, so the line shows the juz alone.
-    // The real fix is per-ayah hizb data for those scripts, which is missing.
-    final bool hizbKnown = _quranScriptType == 'hafs';
+    // Hafs carries a per-ayah hizb from the database and Warsh now carries
+    // one from the bundled hizb/quarter table, so both can show it. The other
+    // Qira'at still have juz in their data but no hizb, and a hizb taken from
+    // the surah would be wrong for almost every ayah, so they keep showing the
+    // juz alone until they get a table of their own.
+    final bool hizbKnown =
+        _quranScriptType == 'hafs' || _ayahList.any((e) => e.hizb > 0);
     if (_ayahList.isEmpty) {
       final String juzText =
           "${TranslationService.t('juz')} ${_currentSurah.startingJuz}";

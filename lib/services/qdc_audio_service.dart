@@ -7,6 +7,15 @@ import 'package:path_provider/path_provider.dart';
 class QdcAudioService {
   // Map of AlQuran.cloud / Mp3Quran string IDs to QDC integer IDs.
   // Verified against https://api.qurancdn.com/api/qdc/audio/reciters
+  //
+  // ar.minshawimujawwad is deliberately absent. Its bundled timings were
+  // derived from the Quran.com mujawwad audio, but that file is no longer
+  // served and the file this app plays
+  // (download.quranicaudio.com/quran/minshawi_mujawwad/) is a different
+  // recording: surah 1 runs 177s against the timings' 131s, surah 3 11,113s
+  // against 10,359s. With no QDC id the reciter plays ayah by ayah from the
+  // everyayah files it already uses, which keeps the highlighted ayah true
+  // instead of lighting up the wrong one.
   static final Map<String, int> _qdcReciterMap = {
     'ar.alafasy': 7,
     'ar.abdulbasitmurattal': 2,
@@ -21,7 +30,6 @@ class QdcAudioService {
     'ar.husary': 6,
     'ar.husarymuallim': 12,
     'ar.minshawi': 9,
-    'ar.minshawimujawwad': 8,
     'ar.saoodshuraym': 10,
     'ar.alqasim': 11,
   };

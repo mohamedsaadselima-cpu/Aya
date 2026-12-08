@@ -146,7 +146,15 @@ extension SurahReaderData on _SurahReaderScreenState {
           tafsirEdition: tafsirEdition,
           translationEdition: translationEdition,
         );
-        _alignTranslationsFromHafs(list, dbList, _currentSurah.number);
+        final hafsRanges = _quranScriptType == 'warsh'
+            ? await LocalQuranService.getWarshHafsRanges(_currentSurah.number)
+            : null;
+        _alignTranslationsFromHafs(
+          list,
+          dbList,
+          _currentSurah.number,
+          hafsRanges: hafsRanges,
+        );
       }
       updateState(() {
         _ayahList = list;
@@ -214,12 +222,24 @@ extension SurahReaderData on _SurahReaderScreenState {
   }
 
   /// Aligns Hafs translations and tafsirs onto Qira'ah verses even where verse numbering differs (e.g. Warsh).
+  ///
+  /// [hafsRanges] is the bundled Warsh correspondence table for this surah:
+  /// entry `warshAyah - 1` holds the Hafs ayah or `[start, end]` range that
+  /// carries the same text. When it is present the table decides every ayah
+  /// and the heuristic below is skipped entirely, because the heuristic only
+  /// guesses and the table does not.
   static void _alignTranslationsFromHafs(
     List<Ayah> targetList,
     List<Ayah> hafsList,
-    int surahNumber,
-  ) {
+    int surahNumber, {
+    List<List<int>>? hafsRanges,
+  }) {
     if (targetList.isEmpty || hafsList.isEmpty) return;
+
+    if (hafsRanges != null) {
+      _alignFromTable(targetList, hafsList, hafsRanges);
+      return;
+    }
 
     // Warsh Al-Fatihah has seven ayat like Hafs, but its ayah 1 is "Al-Hamd"
     // because the basmalah is unnumbered, and it splits Hafs 1:7 across its
@@ -316,9 +336,10 @@ extension SurahReaderData on _SurahReaderScreenState {
       // else, and a translation taken from the wrong ayah is worse than no
       // translation at all.
       //
-      // The real fix is a Warsh to Hafs ayah correspondence table for the 50
-      // surahs whose ayah counts differ. That is data work, still to be done;
-      // until then a missing translation here is expected and safe.
+      // Warsh no longer reaches this path: it has a correspondence table (see
+      // [_alignFromTable]), so the guess below is only ever used for the other
+      // Qira'at, which have no table yet. A missing translation there is
+      // expected and safe.
       if (wt.isNotEmpty) {
         var windowEnd = 0;
         for (final k in matchedIndices) {
@@ -350,6 +371,39 @@ extension SurahReaderData on _SurahReaderScreenState {
       targetList[i].translation = transParts.join(' ');
       targetList[i].tafseer = tafsirParts.join('\n\n');
       tPos += wt.isEmpty ? 1 : wt.length;
+    }
+  }
+
+  /// Copies translation and tafsir from the Hafs ayat that carry the same text,
+  /// using the bundled Warsh correspondence table.
+  ///
+  /// An ayah the table does not cover keeps an empty translation: a blank is
+  /// safe, a translation taken from a different ayah is not.
+  static void _alignFromTable(
+    List<Ayah> targetList,
+    List<Ayah> hafsList,
+    List<List<int>> hafsRanges,
+  ) {
+    for (var i = 0; i < targetList.length; i++) {
+      final warshAyah = targetList[i].numberInSurah;
+      if (warshAyah < 1 || warshAyah > hafsRanges.length) continue;
+      final range = hafsRanges[warshAyah - 1];
+      if (range.isEmpty) continue;
+      final first = range.first;
+      final last = range.length > 1 ? range.last : range.first;
+      if (first < 1 || last > hafsList.length) continue;
+
+      final transParts = <String>[];
+      final tafsirParts = <String>[];
+      for (var h = first; h <= last; h++) {
+        final source = hafsList[h - 1];
+        final tr = source.translation.trim();
+        if (tr.isNotEmpty && !transParts.contains(tr)) transParts.add(tr);
+        final tf = source.tafseer.trim();
+        if (tf.isNotEmpty && !tafsirParts.contains(tf)) tafsirParts.add(tf);
+      }
+      targetList[i].translation = transParts.join(' ');
+      targetList[i].tafseer = tafsirParts.join('\n\n');
     }
   }
 }
