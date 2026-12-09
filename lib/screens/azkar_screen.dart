@@ -140,12 +140,16 @@ class _AzkarScreenState extends State<AzkarScreen>
     final raw = widget.storage.getString('my_azkar_json', defaultValue: '[]');
     try {
       final List<dynamic> decoded = jsonDecode(raw);
-      _myAzkar = decoded.map((e) => AzkarItem(
-        id: e['id'] as String,
-        arabic: e['arabic'] as String,
-        count: e['count'] as int? ?? 1,
-        reference: e['reference'] as String? ?? '',
-      )).toList();
+      _myAzkar = decoded
+          .map(
+            (e) => AzkarItem(
+              id: e['id'] as String,
+              arabic: e['arabic'] as String,
+              count: e['count'] as int? ?? 1,
+              reference: e['reference'] as String? ?? '',
+            ),
+          )
+          .toList();
     } catch (_) {
       _myAzkar = [];
     }
@@ -194,12 +198,16 @@ class _AzkarScreenState extends State<AzkarScreen>
   }
 
   void _saveMyAzkar() {
-    final data = _myAzkar.map((e) => {
-      'id': e.id,
-      'arabic': e.arabic,
-      'count': e.count,
-      'reference': e.reference,
-    }).toList();
+    final data = _myAzkar
+        .map(
+          (e) => {
+            'id': e.id,
+            'arabic': e.arabic,
+            'count': e.count,
+            'reference': e.reference,
+          },
+        )
+        .toList();
     widget.storage.setString('my_azkar_json', jsonEncode(data));
   }
 
@@ -236,21 +244,20 @@ class _AzkarScreenState extends State<AzkarScreen>
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text("إلغاء"),
-          ),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text("إلغاء")),
           ElevatedButton(
             onPressed: () {
               if (arabicCtrl.text.trim().isEmpty) return;
               final id = 'my_${DateTime.now().millisecondsSinceEpoch}';
               setState(() {
-                _myAzkar.add(AzkarItem(
-                  id: id,
-                  arabic: arabicCtrl.text.trim(),
-                  count: int.tryParse(countCtrl.text) ?? 1,
-                  reference: '',
-                ));
+                _myAzkar.add(
+                  AzkarItem(
+                    id: id,
+                    arabic: arabicCtrl.text.trim(),
+                    count: int.tryParse(countCtrl.text) ?? 1,
+                    reference: '',
+                  ),
+                );
               });
               _saveMyAzkar();
               Navigator.pop(ctx);
@@ -269,10 +276,7 @@ class _AzkarScreenState extends State<AzkarScreen>
         title: Text("حذف الذكر"),
         content: Text("هل أنت متأكد من حذف هذا الذكر؟"),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text("إلغاء"),
-          ),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text("إلغاء")),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Aya.danger),
             onPressed: () {
@@ -326,10 +330,7 @@ class _AzkarScreenState extends State<AzkarScreen>
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text("إلغاء"),
-          ),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text("إلغاء")),
           ElevatedButton(
             onPressed: () {
               if (arabicCtrl.text.trim().isEmpty) return;
@@ -411,7 +412,8 @@ class _AzkarScreenState extends State<AzkarScreen>
                   Navigator.pop(ctx);
                   SharePlus.instance.share(
                     ShareParams(
-                      text: '${normaliseQuranicMarksForSharing(item.arabic)}\n\n— ${"أذكاري"} • Al Nada App',
+                      text:
+                          '${normaliseQuranicMarksForSharing(item.arabic)}\n\n— ${"أذكاري"} • Al Nada App',
                     ),
                   );
                 },
@@ -424,9 +426,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                   copyAyahToClipboard(item.arabic);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(
-                        'تم نسخ الذكر',
-                      ),
+                      content: Text('تم نسخ الذكر'),
                       duration: const Duration(seconds: 1),
                     ),
                   );
@@ -485,7 +485,8 @@ class _AzkarScreenState extends State<AzkarScreen>
                   Navigator.pop(ctx);
                   SharePlus.instance.share(
                     ShareParams(
-                      text: '${normaliseQuranicMarksForSharing(item.arabic)}\n\n— ${item.reference} • Al Nada App',
+                      text:
+                          '${normaliseQuranicMarksForSharing(item.arabic)}\n\n— ${item.reference} • Al Nada App',
                     ),
                   );
                 },
@@ -498,9 +499,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                   copyAyahToClipboard(item.arabic);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(
-                        'تم نسخ الذكر',
-                      ),
+                      content: Text('تم نسخ الذكر'),
                       duration: const Duration(seconds: 1),
                     ),
                   );
@@ -512,7 +511,6 @@ class _AzkarScreenState extends State<AzkarScreen>
       },
     );
   }
-
 
   /// The prayer whose window the reader is in, from the times already on the
   /// device. Silence is fine: without a location the after-prayer counter
@@ -527,10 +525,14 @@ class _AzkarScreenState extends State<AzkarScreen>
         longitude: lon,
         method: widget.storage.getInt('calc_method', defaultValue: 0),
         school: widget.storage.getInt('asr_method', defaultValue: 0),
-        customFajr:
-            widget.storage.getDouble('custom_fajr_angle', defaultValue: 18.0),
-        customIsha:
-            widget.storage.getDouble('custom_isha_angle', defaultValue: 18.0),
+        customFajr: widget.storage.getDouble(
+          'custom_fajr_angle',
+          defaultValue: 18.0,
+        ),
+        customIsha: widget.storage.getDouble(
+          'custom_isha_angle',
+          defaultValue: 18.0,
+        ),
       );
       final name = _prayerNameNow(data, DateTime.now());
       if (mounted && name != null) setState(() => _prayerWindowName = name);
@@ -564,12 +566,12 @@ class _AzkarScreenState extends State<AzkarScreen>
   }
 
   String _counterToken(AzkarCounter counter) => azkarPeriodToken(
-        counter.period,
-        DateTime.now(),
-        prayerName: counter.period == AzkarPeriod.prayer
-            ? (_prayerWindowName ?? '')
-            : null,
-      );
+    counter.period,
+    DateTime.now(),
+    prayerName: counter.period == AzkarPeriod.prayer
+        ? (_prayerWindowName ?? '')
+        : null,
+  );
 
   /// What the card says once the counter is done: the period it was actually
   /// completed in, which the store remembered, never the section on screen.
@@ -595,6 +597,40 @@ class _AzkarScreenState extends State<AzkarScreen>
     );
   }
 
+  /// The width every counter button on this screen uses, from the widest label
+  /// the counter can actually show.
+  double _counterControlWidth(AzkarCounter counter, ThemeData theme) {
+    final style = theme.textTheme.labelLarge;
+    final scaler = MediaQuery.textScalerOf(context);
+    double widest = 0;
+    void measure(String text) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: TextDirection.rtl,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      if (painter.width > widest) widest = painter.width;
+      painter.dispose();
+    }
+
+    measure('تم');
+    for (var n = 0; n <= counter.targets.first; n++) {
+      measure('$n متبقي');
+    }
+    // A single counter carries no sub-counter names, so this list can be
+    // empty; only the named ones are measured.
+    for (
+      var i = 0;
+      i < counter.labels.length && i < counter.targets.length;
+      i++
+    ) {
+      measure('${counter.labels[i]} ${counter.targets[i]}');
+    }
+    // The button's own horizontal padding, plus a pixel for rounding.
+    return widest + 21;
+  }
+
   /// The control for a period counter: one button for the daily and the
   /// morning and evening hundreds, three for the after-prayer closing.
   Widget _countedControl(AzkarCounter counter, String token, ThemeData theme) {
@@ -606,6 +642,13 @@ class _AzkarScreenState extends State<AzkarScreen>
         ? 'تمّ بعد صلاة ${_prayerWindowName ?? ''}'.trim()
         : counter.completion;
 
+    // One box for every card. The control used to size itself to its own text,
+    // so a card reading «متبقي 4» was wider than the same card reading «تم» or
+    // «+1» and the cards' controls did not line up down the list. The wide
+    // «متبقي N» form is the reference: every label this counter can show is
+    // measured and the widest sets the width, so nothing is cut and no font,
+    // count or digit changes.
+    final boxWidth = _counterControlWidth(counter, theme);
     Widget button(int index) {
       final isLast = left[index] <= 0;
       final label = counter.targets.length > 1
@@ -614,15 +657,15 @@ class _AzkarScreenState extends State<AzkarScreen>
       return ElevatedButton(
         style: ElevatedButton.styleFrom(
           backgroundColor: isLast ? Aya.goldMid : Aya.gold,
-          foregroundColor:
-              isLast ? theme.textTheme.bodyLarge?.color : Aya.ground,
+          foregroundColor: isLast
+              ? theme.textTheme.bodyLarge?.color
+              : Aya.ground,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          minimumSize: const Size(0, 30),
+          minimumSize: Size(boxWidth, 30),
+          maximumSize: Size(boxWidth, 30),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed: done
             ? null
@@ -654,12 +697,9 @@ class _AzkarScreenState extends State<AzkarScreen>
       alignment: WrapAlignment.end,
       spacing: 4,
       runSpacing: 4,
-      children: [
-        for (var i = 0; i < counter.targets.length; i++) button(i),
-      ],
+      children: [for (var i = 0; i < counter.targets.length; i++) button(i)],
     );
   }
-
 
   /// One card can carry more than one surah in a single string; the mu'awwidhat
   /// does. Nothing in the text changes here: it is cut at each basmala, so the
@@ -696,7 +736,11 @@ class _AzkarScreenState extends State<AzkarScreen>
 
   Widget _scriptureBody(String text, ThemeData theme, {List<int?>? numbers}) {
     final runs = splitScriptureRuns(text);
-    const style = TextStyle(fontSize: 22, height: 1.8, fontWeight: FontWeight.bold);
+    const style = TextStyle(
+      fontSize: 22,
+      height: 1.8,
+      fontWeight: FontWeight.bold,
+    );
     if (runs.length < 2) {
       return AyaScriptureText(text: text, style: style, numbers: numbers);
     }
@@ -706,10 +750,7 @@ class _AzkarScreenState extends State<AzkarScreen>
         children.add(
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Divider(
-              height: 1,
-              color: Aya.gold.withValues(alpha: 0.35),
-            ),
+            child: Divider(height: 1, color: Aya.gold.withValues(alpha: 0.35)),
           ),
         );
       }
@@ -807,6 +848,7 @@ class _AzkarScreenState extends State<AzkarScreen>
   Widget _azkarTab({
     required int index,
     required String label,
+
     /// The tab's own progress line, or null for a tab that shows no count.
     String? badge,
     bool withAddIcon = false,
@@ -819,11 +861,7 @@ class _AzkarScreenState extends State<AzkarScreen>
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.add_circle,
-                  size: 14,
-                  color: Aya.gold,
-                ),
+                const Icon(Icons.add_circle, size: 14, color: Aya.gold),
                 const SizedBox(width: 3),
                 Text(label),
               ],
@@ -862,133 +900,130 @@ class _AzkarScreenState extends State<AzkarScreen>
       child: SafeArea(
         bottom: false,
         child: Column(
-        children: [
-          // Category Tabs. The first row on the screen: the SafeArea above
-          // takes the notch, so nothing here draws under the clock.
-          Container(
-            key: const Key('azkar-toolbar'),
-            height: 56,
-            margin: const EdgeInsets.only(top: 4),
-            child: TabBar(
-              controller: _tabController,
-              indicatorColor: Aya.gold,
-              labelColor: Aya.gold,
-              unselectedLabelColor: Aya.textTertiary,
-              isScrollable: true,
-              physics: const BouncingScrollPhysics(),
-              tabs: [
-                _azkarTab(
-                  index: 0,
-                  label: 'الصباح',
-                  badge: _getTabProgress(AzkarData.morning),
-                ),
-                _azkarTab(
-                  index: 1,
-                  label: 'المساء',
-                  badge: _getTabProgress(AzkarData.evening),
-                ),
-                _azkarTab(
-                  index: 2,
-                  label: 'بعد الصلاة',
-                  badge: _getTabProgress(AzkarData.postPrayer),
-                ),
-                _azkarTab(
-                  index: 3,
-                  label: "الصلاة",
-                  badge: _getTabProgress(AzkarData.salahSpecific),
-                ),
-                _azkarTab(
-                  index: 4,
-                  label: 'أدعية يومية',
-                  badge: _getTabProgress(AzkarData.daily),
-                ),
-                _azkarTab(
-                  index: 5,
-                  label: "النوم والاستيقاظ",
-                  badge: _getTabProgress(AzkarData.sleepWaking),
-                ),
-                // No count on this tab. How many names a list holds is a
-                // claim of its own, and this page does not make it.
-                _azkarTab(
-                  index: 6,
-                  label: "أسماء الله",
-                ),
-                _azkarTab(
-                  index: 7,
-                  label: "التوبة والاستغفار",
-                  badge: _getTabProgress(AzkarData.forgivenessTawbah),
-                ),
-                _azkarTab(
-                  index: 8,
-                  label: "الهم والكرب",
-                  badge: _getTabProgress(AzkarData.calamityDistress),
-                ),
-                _azkarTab(
-                  index: 9,
-                  label: "الرقية والحفظ",
-                  badge: _getTabProgress(AzkarData.protectionRuqyah),
-                ),
-                _azkarTab(
-                  index: 10,
-                  label: "المرض والعيادة",
-                  badge: _getTabProgress(AzkarData.illnessVisiting),
-                ),
-                _azkarTab(
-                  index: 11,
-                  label: "المطر والاستسقاء",
-                  badge: _getTabProgress(AzkarData.rainIstisqa),
-                ),
-                _azkarTab(
-                  index: 12,
-                  label: "الدعاء للمتوفين",
-                  badge: '${AzkarData.parentsDuas.length}',
-                ),
-                _azkarTab(
-                  index: 13,
-                  label: "المقابر",
-                  badge: '${AzkarData.maqabir.length}',
-                ),
-                _azkarTab(
-                  index: 14,
-                  label: "أدعية رمضان",
-                  badge: '${AzkarData.ramadanDuas.length}',
-                ),
-                _azkarTab(
-                  index: 15,
-                  label: "أذكاري",
-                  badge: '${_myAzkar.length}',
-                  withAddIcon: true,
-                ),
-              ],
+          children: [
+            // Category Tabs. The first row on the screen: the SafeArea above
+            // takes the notch, so nothing here draws under the clock.
+            Container(
+              key: const Key('azkar-toolbar'),
+              height: 56,
+              margin: const EdgeInsets.only(top: 4),
+              child: TabBar(
+                controller: _tabController,
+                indicatorColor: Aya.gold,
+                labelColor: Aya.gold,
+                unselectedLabelColor: Aya.textTertiary,
+                isScrollable: true,
+                physics: const BouncingScrollPhysics(),
+                tabs: [
+                  _azkarTab(
+                    index: 0,
+                    label: 'الصباح',
+                    badge: _getTabProgress(AzkarData.morning),
+                  ),
+                  _azkarTab(
+                    index: 1,
+                    label: 'المساء',
+                    badge: _getTabProgress(AzkarData.evening),
+                  ),
+                  _azkarTab(
+                    index: 2,
+                    label: 'بعد الصلاة',
+                    badge: _getTabProgress(AzkarData.postPrayer),
+                  ),
+                  _azkarTab(
+                    index: 3,
+                    label: "الصلاة",
+                    badge: _getTabProgress(AzkarData.salahSpecific),
+                  ),
+                  _azkarTab(
+                    index: 4,
+                    label: 'أدعية يومية',
+                    badge: _getTabProgress(AzkarData.daily),
+                  ),
+                  _azkarTab(
+                    index: 5,
+                    label: "النوم والاستيقاظ",
+                    badge: _getTabProgress(AzkarData.sleepWaking),
+                  ),
+                  // No count on this tab. How many names a list holds is a
+                  // claim of its own, and this page does not make it.
+                  _azkarTab(index: 6, label: "أسماء الله"),
+                  _azkarTab(
+                    index: 7,
+                    label: "التوبة والاستغفار",
+                    badge: _getTabProgress(AzkarData.forgivenessTawbah),
+                  ),
+                  _azkarTab(
+                    index: 8,
+                    label: "الهم والكرب",
+                    badge: _getTabProgress(AzkarData.calamityDistress),
+                  ),
+                  _azkarTab(
+                    index: 9,
+                    label: "الرقية والحفظ",
+                    badge: _getTabProgress(AzkarData.protectionRuqyah),
+                  ),
+                  _azkarTab(
+                    index: 10,
+                    label: "المرض والعيادة",
+                    badge: _getTabProgress(AzkarData.illnessVisiting),
+                  ),
+                  _azkarTab(
+                    index: 11,
+                    label: "المطر والاستسقاء",
+                    badge: _getTabProgress(AzkarData.rainIstisqa),
+                  ),
+                  _azkarTab(
+                    index: 12,
+                    label: "الدعاء للمتوفين",
+                    badge: '${AzkarData.parentsDuas.length}',
+                  ),
+                  _azkarTab(
+                    index: 13,
+                    label: "المقابر",
+                    badge: '${AzkarData.maqabir.length}',
+                  ),
+                  _azkarTab(
+                    index: 14,
+                    label: "أدعية رمضان",
+                    badge: '${AzkarData.ramadanDuas.length}',
+                  ),
+                  _azkarTab(
+                    index: 15,
+                    label: "أذكاري",
+                    badge: '${_myAzkar.length}',
+                    withAddIcon: true,
+                  ),
+                ],
+              ),
             ),
-          ),
 
-          // Tab views
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              physics: const BouncingScrollPhysics(),
-              children: [
-                _buildAzkarList(AzkarData.morning, theme),
-                _buildAzkarList(AzkarData.evening, theme),
-                _buildAzkarList(AzkarData.postPrayer, theme),
-                _buildSalahTab(theme),
-                _buildAzkarList(AzkarData.daily, theme),
-                _buildAzkarList(AzkarData.sleepWaking, theme),
-                _buildNamesTab(theme),
-                _buildAzkarList(AzkarData.forgivenessTawbah, theme),
-                _buildAzkarList(AzkarData.calamityDistress, theme),
-                _buildAzkarList(AzkarData.protectionRuqyah, theme),
-                _buildAzkarList(AzkarData.illnessVisiting, theme),
-                _buildAzkarList(AzkarData.rainIstisqa, theme),
-                _buildAzkarList(AzkarData.parentsDuas, theme),
-                _buildAzkarList(AzkarData.maqabir, theme),
-                _buildAzkarList(AzkarData.ramadanDuas, theme),
-                _buildMyAzkarList(theme),
-              ],
+            // Tab views
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                physics: const BouncingScrollPhysics(),
+                children: [
+                  _buildAzkarList(AzkarData.morning, theme),
+                  _buildAzkarList(AzkarData.evening, theme),
+                  _buildAzkarList(AzkarData.postPrayer, theme),
+                  _buildSalahTab(theme),
+                  _buildAzkarList(AzkarData.daily, theme),
+                  _buildAzkarList(AzkarData.sleepWaking, theme),
+                  _buildNamesTab(theme),
+                  _buildAzkarList(AzkarData.forgivenessTawbah, theme),
+                  _buildAzkarList(AzkarData.calamityDistress, theme),
+                  _buildAzkarList(AzkarData.protectionRuqyah, theme),
+                  _buildAzkarList(AzkarData.illnessVisiting, theme),
+                  _buildAzkarList(AzkarData.rainIstisqa, theme),
+                  _buildAzkarList(AzkarData.parentsDuas, theme),
+                  _buildAzkarList(AzkarData.maqabir, theme),
+                  _buildAzkarList(AzkarData.ramadanDuas, theme),
+                  _buildMyAzkarList(theme),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
         ),
       ),
     );
@@ -1004,9 +1039,7 @@ class _AzkarScreenState extends State<AzkarScreen>
             child: ElevatedButton(
               onPressed: () {
                 Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const SalahGuideScreen(),
-                  ),
+                  MaterialPageRoute(builder: (_) => const SalahGuideScreen()),
                 );
               },
               style: ElevatedButton.styleFrom(
@@ -1190,7 +1223,6 @@ class _AzkarScreenState extends State<AzkarScreen>
     );
   }
 
-
   /// The count pill on a card. A card with no note prints no count at all,
   /// so nothing on screen reads as a claim about the source when there is
   /// only the absence of a note.
@@ -1221,11 +1253,7 @@ class _AzkarScreenState extends State<AzkarScreen>
             children: [
               TextButton.icon(
                 onPressed: () => _resetAzkarTab(list),
-                icon: const Icon(
-                  Icons.restore,
-                  size: 16,
-                  color: Aya.gold,
-                ),
+                icon: const Icon(Icons.restore, size: 16, color: Aya.gold),
                 label: Text(
                   'تصفير',
                   style: const TextStyle(
@@ -1247,8 +1275,9 @@ class _AzkarScreenState extends State<AzkarScreen>
             itemBuilder: (context, index) {
               final item = list[index];
               final counterId = azkarCounterForItem[item.id];
-              final counter =
-                  counterId == null ? null : azkarCounters[counterId];
+              final counter = counterId == null
+                  ? null
+                  : azkarCounters[counterId];
               final token = counter == null ? '' : _counterToken(counter);
               // The number a card asks for comes from its note. A note that
               // states none leaves the card with a plain tap counter and no
@@ -1316,39 +1345,39 @@ class _AzkarScreenState extends State<AzkarScreen>
                             // Interactive decrement counter
                             else
                               ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: isDone
-                                    ? Aya.goldMid
-                                    : Aya.gold,
-                                foregroundColor: isDone
-                                    ? Theme.of(context).textTheme.bodyLarge?.color
-                                    : Aya.ground,
-                                elevation: 0,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: isDone
+                                      ? Aya.goldMid
+                                      : Aya.gold,
+                                  foregroundColor: isDone
+                                      ? Theme.of(
+                                          context,
+                                        ).textTheme.bodyLarge?.color
+                                      : Aya.ground,
+                                  elevation: 0,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
                                 ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
+                                icon: Icon(
+                                  isDone ? Icons.check : Icons.fingerprint,
+                                  size: 14,
                                 ),
-                              ),
-                              icon: Icon(
-                                isDone ? Icons.check : Icons.fingerprint,
-                                size: 14,
-                              ),
-                              label: Text(
-                                isDone
-                                    ? 'تم'
-                                    : "$currentCount ${'متبقي'}",
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
+                                label: Text(
+                                  isDone ? 'تم' : "$currentCount ${'متبقي'}",
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
+                                onPressed: isDone
+                                    ? null
+                                    : () => _decrementCount(item.id, stated),
                               ),
-                              onPressed: isDone
-                                  ? null
-                                  : () => _decrementCount(item.id, stated),
-                            ),
                             if (_countChipLabel(item, counter) != null)
                               Container(
                                 padding: const EdgeInsets.symmetric(
@@ -1400,9 +1429,8 @@ class _AzkarScreenState extends State<AzkarScreen>
                           "${'المصدر'}: ${localizeReference(item.reference)}",
                           style: TextStyle(
                             fontSize: 10,
-                            color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 
-                              0.4,
-                            ),
+                            color: theme.textTheme.bodyMedium?.color
+                                ?.withValues(alpha: 0.4),
                           ),
                         ),
                         if (counter != null)
@@ -1542,19 +1570,32 @@ class _AzkarScreenState extends State<AzkarScreen>
                     setState(() => _myAzkar.clear());
                     _saveMyAzkar();
                   },
-                  icon: const Icon(Icons.delete_sweep, size: 16, color: Aya.danger),
+                  icon: const Icon(
+                    Icons.delete_sweep,
+                    size: 16,
+                    color: Aya.danger,
+                  ),
                   label: Text(
                     "مسح الكل",
-                    style: const TextStyle(color: Aya.danger, fontSize: 12, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      color: Aya.danger,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 )
-              else const SizedBox.shrink(),
+              else
+                const SizedBox.shrink(),
               TextButton.icon(
                 onPressed: _addMyAzkar,
                 icon: const Icon(Icons.add_circle, size: 16, color: Aya.gold),
                 label: Text(
                   "أضف ذكر",
-                  style: const TextStyle(color: Aya.gold, fontSize: 12, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: Aya.gold,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
@@ -1566,7 +1607,11 @@ class _AzkarScreenState extends State<AzkarScreen>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.bookmark_add_outlined, size: 64, color: Aya.textSecondary),
+                  Icon(
+                    Icons.bookmark_add_outlined,
+                    size: 64,
+                    color: Aya.textSecondary,
+                  ),
                   const SizedBox(height: 16),
                   Text(
                     "لا يوجد أذكار مخصصة",
@@ -1615,7 +1660,9 @@ class _AzkarScreenState extends State<AzkarScreen>
                                       ? Aya.goldMid
                                       : Aya.gold,
                                   foregroundColor: isDone
-                                      ? Theme.of(context).textTheme.bodyLarge?.color
+                                      ? Theme.of(
+                                          context,
+                                        ).textTheme.bodyLarge?.color
                                       : Aya.ground,
                                   elevation: 0,
                                   padding: const EdgeInsets.symmetric(
@@ -1631,9 +1678,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                                   size: 14,
                                 ),
                                 label: Text(
-                                  isDone
-                                      ? 'تم'
-                                      : "$currentCount ${'متبقي'}",
+                                  isDone ? 'تم' : "$currentCount ${'متبقي'}",
                                   style: const TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
@@ -1641,7 +1686,8 @@ class _AzkarScreenState extends State<AzkarScreen>
                                 ),
                                 onPressed: isDone
                                     ? null
-                                    : () => _decrementCount(item.id, item.count),
+                                    : () =>
+                                          _decrementCount(item.id, item.count),
                               ),
                               Container(
                                 padding: const EdgeInsets.symmetric(
