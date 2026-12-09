@@ -272,6 +272,8 @@ class FiqhData {
             'Entering Islam for a new Muslim.',
             'Death (washing a deceased Muslim is a communal duty, except a martyr slain in battle).',
           ],
+          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٢٨-٢٩.',
+          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 28-29.',
         ),
         FiqhSection(
           titleAr: 'كيفية الغسل: المجزئ والكامل',
@@ -286,6 +288,8 @@ class FiqhData {
             'Sufficient (Minimal): Sincere intention, followed by washing the entire body once with water including mouth, nose, and wetting the roots of hair.',
             'Complete (Sunnah): Intention, washing hands 3 times, washing private parts, performing complete Wudu, pouring water 3 times over head rubbing hair roots, then washing entire body starting with right side then left.',
           ],
+          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٢٩-٣١.',
+          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 29-31.',
         ),
       ],
       evidences: [
