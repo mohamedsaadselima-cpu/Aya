@@ -10,6 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:aya_app/data/fiqh_chapters_data.dart';
 import 'package:aya_app/screens/fiqh/fiqh_screen.dart';
 import 'package:aya_app/screens/fiqh/salah_coach_screen.dart';
+import 'package:aya_app/screens/fiqh/wudu_teaching_screen.dart';
+import 'package:aya_app/services/azkar_data.dart';
 import 'package:aya_app/services/storage_service.dart';
 import 'package:aya_app/services/translation_service.dart';
 import 'package:aya_app/theme/aya_theme.dart';
@@ -205,21 +207,95 @@ void main() {
               'data actually holds');
     });
 
-    testWidgets('the تعلّم tab opens the prayer coach ($language)',
+    // Every card on the learn tab opens the walkthrough it names, and the
+    // counter on that walkthrough is the length of that card's own list. At
+    // 320dp the cards have to be scrolled to, which is also how a person on a
+    // small phone reaches them.
+    testWidgets('every تعلّم card opens its own walkthrough ($language)',
         (tester) async {
+      final isArabic = language == 'ar';
       final overflows = await pumpScreen(tester, language: language);
 
-      final card = find.byKey(const Key('fiqh-prayer-coach'));
-      expect(card, findsOneWidget,
-          reason: 'the teaching tab carries the prayer card');
+      String digits(String value) {
+        if (!isArabic) return value;
+        const western = '0123456789';
+        const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+        final buffer = StringBuffer();
+        for (final char in value.split('')) {
+          final position = western.indexOf(char);
+          buffer.write(position >= 0 ? arabicDigits[position] : char);
+        }
+        return buffer.toString();
+      }
 
-      await tester.tap(card);
+      const groups = ['janazah', 'istikhara', 'qiyam', 'nawafil', 'kusuf'];
+
+      // The seven cards the tab shows: the wudu teaching card, the fard
+      // walkthrough, and one per non-fard prayer the data holds.
+      final coachCards = <(String, List<SalahStep>, String)>[
+        (
+          'fiqh-prayer-coach',
+          AzkarData.salahSteps,
+          isArabic ? 'كيفية الصلاة' : 'How to pray'
+        ),
+        for (final group in groups)
+          (
+            'fiqh-prayer-coach-$group',
+            AzkarData.salahStepsIn(group),
+            isArabic
+                ? AzkarData.salahStepsIn(group).first.title
+                : AzkarData.salahStepsIn(group).first.titleEn
+          ),
+      ];
+
+      expect(coachCards.length, 6,
+          reason: 'six of the seven cards open the coach');
+      for (final (key, steps, _) in coachCards) {
+        expect(steps, isNotEmpty, reason: '$key has its own steps');
+      }
+
+      Future<void> reveal(String key) async {
+        final card = find.byKey(Key(key));
+        await tester.dragUntilVisible(
+          card,
+          find.byType(ListView).first,
+          const Offset(0, -160),
+        );
+        await tester.pumpAndSettle();
+        expect(card, findsOneWidget, reason: '$key is on the tab');
+      }
+
+      // Card one: the wudu teaching screen, its own walkthrough.
+      await reveal('fiqh-wudu-teaching');
+      await tester.tap(find.byKey(const Key('fiqh-wudu-teaching')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 700));
+      expect(find.byType(WuduTeachingScreen), findsOneWidget,
+          reason: 'the wudu card opens the wudu walkthrough');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
 
-      expect(find.byType(SalahCoachScreen), findsOneWidget,
-          reason: 'the prayer card opens the coach, not the old guide');
-      expect(overflows, isEmpty, reason: 'the coach opens clean at 320dp');
+      // Cards two to seven: the coach, on that card's own prayer.
+      for (final (key, steps, title) in coachCards) {
+        await reveal(key);
+        await tester.tap(find.byKey(Key(key)));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 700));
+
+        expect(find.byType(SalahCoachScreen), findsOneWidget,
+            reason: '$key opens the coach');
+        expect(
+            find.descendant(of: find.byType(AppBar), matching: find.text(title)),
+            findsOneWidget,
+            reason: '$key opens the walkthrough named "$title"');
+        expect(find.text(digits('1 / ${steps.length}')), findsOneWidget,
+            reason: '$key must count its own ${steps.length} steps');
+
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+      }
+
+      expect(overflows, isEmpty, reason: 'no card overflows at 320dp');
     });
   }
 }
