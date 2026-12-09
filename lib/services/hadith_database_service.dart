@@ -1,6 +1,5 @@
-import 'dart:convert';
 import 'dart:io';
-import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
@@ -8,15 +7,20 @@ import 'package:sqflite/sqflite.dart';
 
 import '../utils/text_helpers.dart';
 
-/// Parse raw hadith JSON in a background isolate to keep the UI smooth.
-/// Called via [HadithDatabaseService.parseHadithJson].
-List<Map<String, dynamic>> _parseHadithJson(String jsonString) {
-  final data = jsonDecode(jsonString) as Map<String, dynamic>;
-  List<dynamic> raw = data['hadiths'] ?? [];
-  if (raw.isEmpty && data['hadith'] != null) {
-    raw = data['hadith'] as List<dynamic>;
-  }
-  return raw.cast<Map<String, dynamic>>();
+/// Raised when a book could not be opened from its prebuilt database.
+///
+/// The screen shows this as its error with a Retry button, so it is never
+/// swallowed into an empty book.
+class HadithSeedFailure implements Exception {
+  final String bookId;
+  final int attempts;
+  final Object? cause;
+
+  const HadithSeedFailure(this.bookId, this.attempts, this.cause);
+
+  @override
+  String toString() =>
+      'HadithSeedFailure($bookId after $attempts attempt(s)): $cause';
 }
 
 /// Hadith-specific database operations.
@@ -25,14 +29,6 @@ class HadithDatabaseService {
   final Database _db;
 
   HadithDatabaseService(this._db);
-
-  /// Parse a raw hadith JSON string in a background isolate.
-  /// Use this before calling [insertHadithBook] to keep the UI smooth.
-  static Future<List<Map<String, dynamic>>> parseHadithJson(
-    String jsonString,
-  ) async {
-    return Isolate.run(() => _parseHadithJson(jsonString));
-  }
 
   Future<bool> isHadithBookDownloaded(String bookId, String lang) async {
     final dbBookId = '${lang}_$bookId';
@@ -56,6 +52,10 @@ class HadithDatabaseService {
   /// tools/generate_hadith_databases.py, so opening a book is a file copy plus
   /// one INSERT ... SELECT, not a decode of 25 MB of JSON into 26,363 maps on a
   /// heap that a low-memory phone caps at 128 MB.
+  ///
+  /// Throws [HadithSeedFailure] when the merge fails twice. There is no JSON
+  /// fallback: a fallback opens the book with a quiet degrade instead of
+  /// telling the reader it failed.
   Future<void> seedPrebuiltBook(String bookId, String lang) async {
     final dbBookId = '${lang}_$bookId';
     final data = await rootBundle.load('assets/hadith_db/$dbBookId.db');
@@ -63,79 +63,37 @@ class HadithDatabaseService {
       data.offsetInBytes,
       data.lengthInBytes,
     );
-    final temp = File(p.join(p.dirname(_db.path), 'seed_$dbBookId.tmp.db'));
-    await temp.writeAsBytes(bytes, flush: true);
-    try {
-      await mergePrebuiltBook(_db, temp.path, bookId, lang);
-    } finally {
-      if (await temp.exists()) {
-        await temp.delete();
-      }
-    }
+    await seedFromPrebuiltBytes(_db, bytes, bookId, lang);
   }
 
-  /// The old seeding path, kept as a fallback.
+  /// Merges prebuilt bytes into [db], retrying once before giving up.
   ///
-  /// Runs only when a book's prebuilt database is missing or its merge throws,
-  /// so a book that fails to seed still opens with the text it would have had
-  /// before rather than looking deleted. This is the memory-heavy path, which
-  /// is why it is no longer the default: the JSON is decoded into a list of
-  /// every hadith before any of it is written.
-  Future<void> seedFromJsonBook(
-    String bookId,
-    String lang,
-    String jsonString,
-  ) =>
-      mergeJsonBook(_db, jsonString, bookId, lang);
-
-  /// Writes one book from its JSON into [db], in chunks.
-  ///
-  /// Split out from [seedFromJsonBook] so a test can run it against a throwaway
-  /// database and check the fallback really seeds the book.
-  static Future<void> mergeJsonBook(
+  /// Split out from [seedPrebuiltBook] so a test can hand it a corrupt file and
+  /// check the retry and the failure without a bundle.
+  static Future<void> seedFromPrebuiltBytes(
     Database db,
-    String jsonString,
+    Uint8List bytes,
     String bookId,
-    String lang,
-  ) async {
-    final hadiths = await parseHadithJson(jsonString);
+    String lang, {
+    int attempts = 2,
+  }) async {
     final dbBookId = '${lang}_$bookId';
-    await db.transaction((txn) async {
-      await txn.insert(
-        'hadith_books',
-        {
-          'book_id': dbBookId,
-          'lang': lang,
-          'downloaded_at': DateTime.now().millisecondsSinceEpoch,
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
-      await txn.delete('hadiths', where: 'book_id = ?', whereArgs: [dbBookId]);
-      const int chunkSize = 500;
-      for (var start = 0; start < hadiths.length; start += chunkSize) {
-        final int end = (start + chunkSize < hadiths.length)
-            ? start + chunkSize
-            : hadiths.length;
-        final batch = txn.batch();
-        for (var i = start; i < end; i++) {
-          final h = hadiths[i];
-          final text =
-              h['text'] ?? h['hadithText'] ?? h['arabic'] ?? h['body'] ?? '';
-          final number =
-              h['hadithnumber'] ?? h['hadithNumber'] ?? h['number'] ?? 0;
-          batch.insert('hadiths', {
-            'book_id': dbBookId,
-            'hadith_number': number,
-            'arabic': lang == 'ara' ? text : '',
-            'english': lang == 'eng' ? text : '',
-            'grades': jsonEncode(h['grades'] ?? []),
-          });
+    Object? lastError;
+    for (var attempt = 1; attempt <= attempts; attempt++) {
+      final temp = File(p.join(p.dirname(db.path), 'seed_$dbBookId.tmp.db'));
+      try {
+        await temp.writeAsBytes(bytes, flush: true);
+        await mergePrebuiltBook(db, temp.path, bookId, lang);
+        return;
+      } catch (e) {
+        lastError = e;
+      } finally {
+        if (await temp.exists()) {
+          await temp.delete();
         }
-        await batch.commit(noResult: true);
       }
-      await txn
-          .execute("INSERT INTO hadiths_fts(hadiths_fts) VALUES('rebuild')");
-    });
+    }
+    throw HadithSeedFailure(dbBookId, attempts, lastError);
   }
 
   /// Merges one prebuilt book database into [db].
@@ -152,6 +110,15 @@ class HadithDatabaseService {
     await db.execute('ATTACH DATABASE ? AS seed', [sourcePath]);
     try {
       await db.transaction((txn) async {
+        // Verify against the source before writing: a prebuilt file that does
+        // not hold this book must fail here rather than open an empty book.
+        final expected = Sqflite.firstIntValue(await txn.rawQuery(
+          'SELECT COUNT(*) FROM seed.hadiths WHERE book_id = ?',
+          [dbBookId],
+        )) ?? 0;
+        if (expected == 0) {
+          throw StateError('the prebuilt file has no hadiths for $dbBookId');
+        }
         await txn.insert(
           'hadith_books',
           {
@@ -168,6 +135,16 @@ class HadithDatabaseService {
           'FROM seed.hadiths WHERE book_id = ?',
           [dbBookId],
         );
+        // Verify after the merge too: a partial copy is a book with hadiths
+        // missing, which reads as data loss to the person reading it.
+        final landed = Sqflite.firstIntValue(await txn.rawQuery(
+          'SELECT COUNT(*) FROM hadiths WHERE book_id = ?',
+          [dbBookId],
+        )) ?? 0;
+        if (landed != expected) {
+          throw StateError(
+              'merged $landed of $expected hadiths for $dbBookId');
+        }
         // The index is external content over hadiths, so it is rebuilt after
         // the rows land rather than written row by row.
         await txn

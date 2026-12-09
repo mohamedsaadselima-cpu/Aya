@@ -20,6 +20,15 @@ import '../utils/grade_text.dart';
 
 part 'hadith_screen_ui.dart';
 
+
+/// The message the hadith screen shows when a book cannot be opened.
+///
+/// Kept as a function so a test asserts the words rather than the words living
+/// only inside the widget tree.
+String hadithBookOpenErrorMessage({required bool arabic}) => arabic
+    ? "تعذّر فتح هذا الكتاب. اضغط إعادة المحاولة."
+    : "Could not open this book. Tap Retry to try again.";
+
 class HadithScreen extends StatefulWidget {
   final StorageService storage;
   final String? initialBookId;
@@ -128,20 +137,11 @@ class _HadithScreenState extends State<HadithScreen> {
         await db.hadith.seedPrebuiltBook(bookId, _displayLang);
         isDownloaded = true;
       } catch (e) {
-        // A book that cannot be seeded from its prebuilt database must not open
-        // empty, so the old JSON path runs for this one book. It costs the
-        // memory the prebuilt path was introduced to save, and a book that
-        // looks deleted costs more.
-        debugPrint('Prebuilt hadith database for $bookId failed ($e); '
-            'seeding from the bundled JSON instead');
-        try {
-          final jsonString = await DefaultAssetBundle.of(context)
-              .loadString('assets/hadith/$_displayLang-$bookId.json');
-          await db.hadith.seedFromJsonBook(bookId, _displayLang, jsonString);
-          isDownloaded = true;
-        } catch (fallbackError) {
-          debugPrint('Failed to seed bundled hadith: $fallbackError');
-        }
+        // No JSON fallback. A fallback opens the book with a quiet degrade and
+        // hides the failure; the error below with its Retry button is the
+        // honest answer instead.
+        debugPrint(
+            'Prebuilt hadith database for $bookId could not be opened: $e');
       }
     }
 
@@ -157,9 +157,7 @@ class _HadithScreenState extends State<HadithScreen> {
     // mobile data.
     if (mounted) {
       setState(() {
-        _error = TranslationService.isArabic
-            ? "فشل في تحميل الأحاديث الشريفة."
-            : "Failed to load Hadiths.";
+        _error = hadithBookOpenErrorMessage(arabic: TranslationService.isArabic);
         _isLoading = false;
       });
     }
