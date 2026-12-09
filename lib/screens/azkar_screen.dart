@@ -1186,7 +1186,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                                         : counter != null &&
                                                 counter.targets.length > 1
                                             ? counter.targets.join(' + ')
-                                            : "قرأت ${item.count} مرات",
+                                            : "العدد ${item.count}",
                                     style: const TextStyle(
                                       color: Aya.textSecondary,
                                       fontSize: 10,
@@ -1493,7 +1493,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
-                                  "${'قرأت'} ${item.count} ${'مرات'}",
+                                  "العدد ${item.count}",
                                   style: const TextStyle(
                                     color: Aya.gold,
                                     fontSize: 10,
