@@ -27,6 +27,9 @@ class AzkarItem {
 
   /// The occasion the Prophet ﷺ said it. Only the Ramadan duas carry it.
   String get occasion => AzkarNotes.byId[id]?.occasion ?? '';
+
+  /// A free note under the labelled line, empty for most cards.
+  String get noteLine => AzkarNotes.byId[id]?.line ?? '';
 }
 
 /// One short explanation shown under a dhikr: when it is said and how many
@@ -36,7 +39,16 @@ class AzkarNote {
   final String howMany;
   final String occasion;
 
-  const AzkarNote(this.when, this.howMany, {this.occasion = ''});
+  /// A sentence the labelled parts cannot carry: a variant wording, or how a
+  /// card that joins narrations was assembled. Shown on its own line.
+  final String line;
+
+  const AzkarNote(
+    this.when,
+    this.howMany, {
+    this.occasion = '',
+    this.line = '',
+  });
 }
 
 /// The explanation line for every built-in dhikr, keyed by [AzkarItem.id].
@@ -128,7 +140,7 @@ class AzkarNotes {
     'ss36': AzkarNote('دُعَــــــــاءُ السُّــــــجُودِ', 'بلا عدد محدد'),
     'ss37': AzkarNote('دُعَــــــــاءُ السُّــــــجُودِ', 'بلا عدد محدد'),
     'ss14': AzkarNote('دُعَــــاءُ الْجلْسَةِ بَيْنَ السَّجْدَتَيْنِ', 'مرتين'),
-    'ss38': AzkarNote('دُعَــــاءُ الْجلْسَةِ بَيْنَ السَّجْدَتَيْنِ', 'بلا عدد محدد'),
+    'ss38': AzkarNote('دُعَــــاءُ الْجلْسَةِ بَيْنَ السَّجْدَتَيْنِ', 'بلا عدد محدد', line: 'جمع بين روايات أبي داود 850 والترمذي 284 والحاكم 1042، ولا توجد رواية واحدة فيها السبع فقرات'),
     'ss39': AzkarNote('دُعَــاءُ سُـــجُودِ التِّـــــلاَوَةِ', 'بلا عدد محدد'),
     'ss40': AzkarNote('دُعَــاءُ سُـــجُودِ التِّـــــلاَوَةِ', 'بلا عدد محدد'),
     'ss7': AzkarNote('التَّشَـــــــــــــــهُّدُ', 'مرة واحدة'),
@@ -336,7 +348,7 @@ class AzkarNotes {
     'pd11': AzkarNote('الدُّعَـــاءُ لِلْفَرَطِ فِي الصَّلاَةِ عَلَيْهِ', 'بلا عدد محدد'),
     'pd12': AzkarNote('الدُّعَـــاءُ لِلْفَرَطِ فِي الصَّلاَةِ عَلَيْهِ', 'بلا عدد محدد'),
     'pd13': AzkarNote('دُعَــــــــاءُ التَّعْـــــــزِيَةِ', 'بلا عدد محدد'),
-    'mq1': AzkarNote('الدُّعَــاءُ عِنْدَ إِدْخَالِ الـميِّـتِ الْقَبْرَ', 'بلا عدد محدد'),
+    'mq1': AzkarNote('الدُّعَــاءُ عِنْدَ إِدْخَالِ الـميِّـتِ الْقَبْرَ', 'بلا عدد محدد', line: 'وفي رواية: على ملة رسول الله'),
     'mq2': AzkarNote('الدُّعَــاءُ بَعْـــدَ دَفْنِ الـمَيِّــتِ', 'بلا عدد محدد'),
     'pd8': AzkarNote('دُعَـــــاءُ زِيَـــــارَةِ الْقُــــــبُورِ', 'بلا عدد محدد'),
     'rd1': AzkarNote('دُعَــــاءُ رُؤيَــةِ الهِــــلاَلِ', 'بلا عدد محدد'),

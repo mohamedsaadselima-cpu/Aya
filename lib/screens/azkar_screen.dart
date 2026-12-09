@@ -1049,7 +1049,9 @@ class _AzkarScreenState extends State<AzkarScreen>
     if (item.occasion.isNotEmpty) {
       parts.add('${'المناسبة'}: ${item.occasion}');
     }
-    if (parts.isEmpty) return const SizedBox.shrink();
+    if (parts.isEmpty && item.noteLine.isEmpty) {
+      return const SizedBox.shrink();
+    }
 
     final accent = theme.brightness == Brightness.dark
         ? Aya.goldMid
@@ -1072,16 +1074,37 @@ class _AzkarScreenState extends State<AzkarScreen>
           ),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
-              parts.join(' · '),
-              textDirection: TextDirection.rtl,
-              textAlign: TextAlign.right,
-              style: TextStyle(
-                fontSize: 11.5,
-                height: 1.6,
-                fontWeight: FontWeight.w500,
-                color: accent,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (parts.isNotEmpty)
+                  Text(
+                    parts.join(' · '),
+                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.right,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      height: 1.6,
+                      fontWeight: FontWeight.w500,
+                      color: accent,
+                    ),
+                  ),
+                if (item.noteLine.isNotEmpty)
+                  Padding(
+                    padding: EdgeInsets.only(top: parts.isEmpty ? 0 : 4),
+                    child: Text(
+                      item.noteLine,
+                      textDirection: TextDirection.rtl,
+                      textAlign: TextAlign.right,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        height: 1.6,
+                        fontWeight: FontWeight.w400,
+                        color: accent.withValues(alpha: 0.85),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         ],
