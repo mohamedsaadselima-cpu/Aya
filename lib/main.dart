@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:dorar_hadith_flutter/dorar_hadith_flutter.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'services/storage_service.dart';
 import 'services/translation_service.dart';
@@ -27,17 +26,6 @@ void main() async {
       'Aya (upstream project, MIT)',
     ], license);
   });
-
-  final supportDir = await getApplicationSupportDirectory();
-  final dbDir = Directory('${supportDir.path}/dorar_databases');
-  if (!dbDir.existsSync()) {
-    dbDir.createSync(recursive: true);
-  }
-
-  // Workaround for dorar_hadith package bug where CacheDatabase tries to use Directory.current
-  Directory.current = dbDir.path;
-
-  await DorarHadithFlutter.ensureInitialized(databaseDirectory: dbDir);
 
   // Migrate huge caches from SharedPreferences to Files to fix startup memory lag
   await ApiService.migrateCacheToFiles();

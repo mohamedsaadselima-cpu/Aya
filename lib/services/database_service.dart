@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'dart:io';
 import '../models/offline_surahs.dart';
 import '../utils/text_helpers.dart';
-import 'hadith_database_service.dart';
 
 class DatabaseService {
   static DatabaseService? _instance;
@@ -38,11 +37,6 @@ class DatabaseService {
   // Keep in sync with android/app/build.gradle.kts applicationId
   static const String _packageName = 'com.mohamedsaad.alnada';
 
-  HadithDatabaseService? _hadith;
-
-  /// Hadith-specific operations. Available after [getInstance].
-  HadithDatabaseService get hadith => _hadith!;
-
   DatabaseService._();
 
   static Future<DatabaseService> getInstance() {
@@ -58,7 +52,6 @@ class DatabaseService {
   static Future<DatabaseService> _createInstance() async {
     final instance = DatabaseService._();
     final db = await _initDatabase();
-    instance._hadith = HadithDatabaseService(db);
     _database = db;
     _instance = instance;
     return instance;
@@ -406,37 +399,7 @@ class DatabaseService {
       'CREATE INDEX IF NOT EXISTS idx_monthly_date ON monthly_prayer_cache(year, month)',
     );
 
-    // Hadith books table
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS hadith_books (
-        book_id TEXT PRIMARY KEY,
-        lang TEXT NOT NULL,
-        downloaded_at INTEGER NOT NULL
-      )
-    ''');
-
-    // Hadiths table
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS hadiths (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        book_id TEXT NOT NULL,
-        hadith_number INTEGER,
-        arabic TEXT NOT NULL,
-        english TEXT NOT NULL,
-        grades TEXT NOT NULL,
-        FOREIGN KEY(book_id) REFERENCES hadith_books(book_id)
-      )
-    ''');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_hadiths_book ON hadiths(book_id)');
-
     // ── FTS5 full-text search (guaranteed by bundled SQLite via FFI) ──
-    await db.execute('''
-      CREATE VIRTUAL TABLE IF NOT EXISTS hadiths_fts USING fts5(
-        arabic, english,
-        content='hadiths', content_rowid='id',
-        tokenize='unicode61 remove_diacritics 2'
-      )
-    ''');
     await db.execute('''
       CREATE VIRTUAL TABLE IF NOT EXISTS ayahs_fts USING fts5(
         text_arabic_clean, text_english,
@@ -459,15 +422,6 @@ class DatabaseService {
     await db.execute(
       'CREATE INDEX IF NOT EXISTS idx_prayer_tracker_date ON prayer_tracker(date)',
     );
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS hadith_translations (
-        text_hash TEXT PRIMARY KEY,
-        source_text TEXT NOT NULL,
-        translated_text TEXT NOT NULL,
-        target_lang TEXT NOT NULL,
-        created_at INTEGER NOT NULL
-      )
-    ''');
   }
 
   static Future<void> _onUpgrade(
@@ -553,83 +507,6 @@ class DatabaseService {
       } catch (e) {
         // v4 upgrade error — non-critical
       }
-    }
-
-    if (oldVersion < 5) {
-      try {
-        await db.execute('''
-          CREATE TABLE hadith_books (
-            book_id TEXT PRIMARY KEY,
-            lang TEXT NOT NULL,
-            downloaded_at INTEGER NOT NULL
-          )
-        ''');
-
-        await db.execute('''
-          CREATE TABLE hadiths (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            book_id TEXT NOT NULL,
-            hadith_number INTEGER,
-            arabic TEXT NOT NULL,
-            english TEXT NOT NULL,
-            search_arabic TEXT NOT NULL,
-            search_english TEXT NOT NULL,
-            grades TEXT NOT NULL,
-            FOREIGN KEY(book_id) REFERENCES hadith_books(book_id)
-          )
-        ''');
-        await db.execute('CREATE INDEX idx_hadiths_book ON hadiths(book_id)');
-      } catch (_) {
-        // Ignore if v5 tables already exist
-      }
-    }
-
-    if (oldVersion < 6) {
-      try {
-        await db.execute('''
-          CREATE TABLE IF NOT EXISTS hadith_translations (
-            text_hash TEXT PRIMARY KEY,
-            source_text TEXT NOT NULL,
-            translated_text TEXT NOT NULL,
-            target_lang TEXT NOT NULL,
-            created_at INTEGER NOT NULL
-          )
-        ''');
-        await db.execute('''
-          DELETE FROM hadith_books WHERE book_id NOT IN (
-            SELECT DISTINCT book_id FROM hadiths
-          )
-        ''');
-      } catch (_) {
-        // Ignore best-effort v6 cleanup
-      }
-    }
-
-    if (oldVersion < 7) {
-      try {
-        await db.execute(
-          "DELETE FROM hadiths WHERE book_id IN ('ara_muslim', 'eng_muslim')",
-        );
-        await db.execute(
-          "DELETE FROM hadith_books WHERE book_id IN ('ara_muslim', 'eng_muslim')",
-        );
-      } catch (_) {
-        // Ignore best-effort v7 cleanup
-      }
-    }
-
-    if (oldVersion < 8) {
-      await db.execute('''
-        CREATE VIRTUAL TABLE IF NOT EXISTS hadiths_fts USING fts5(
-          search_arabic, search_english,
-          tokenize='unicode61 remove_diacritics 2'
-        )
-      ''');
-      await db.execute('DELETE FROM hadiths_fts');
-      await db.execute(
-        'INSERT INTO hadiths_fts(rowid, search_arabic, search_english) '
-        'SELECT id, search_arabic, search_english FROM hadiths',
-      );
     }
 
     if (oldVersion < 9) {
@@ -724,31 +601,6 @@ class DatabaseService {
           );
         }
       } catch (_) {}
-
-      // Rebuild hadiths_fts with explicit rowid mapping to prevent stale FTS drift.
-      try {
-        await db.execute('DELETE FROM hadiths_fts');
-        await db.execute(
-          'INSERT INTO hadiths_fts(rowid, search_arabic, search_english) '
-          'SELECT id, search_arabic, search_english FROM hadiths',
-        );
-      } catch (_) {}
-    }
-
-    if (oldVersion < 15) {
-      // The English hadith bundles are no longer shipped: the screen is Arabic
-      // only and no eng- asset exists. Drop what earlier builds stored, so the
-      // books table cannot list a book that will not open and the search index
-      // keeps no rows pointing at a hadith that is gone.
-      try {
-        await db.execute("DELETE FROM hadiths WHERE book_id GLOB 'eng_*'");
-        await db.execute("DELETE FROM hadith_books WHERE book_id GLOB 'eng_*'");
-        await db.execute(
-          'DELETE FROM hadiths_fts WHERE rowid NOT IN (SELECT id FROM hadiths)',
-        );
-      } catch (_) {
-        // Best effort: a copy that cannot be cleaned still opens and reads.
-      }
     }
 
     if (oldVersion < 14) {
@@ -770,49 +622,6 @@ class DatabaseService {
         await _resyncAyahTextFromSeed(db);
       } catch (_) {
         // Keep the existing text rather than failing to open.
-      }
-    }
-
-    if (oldVersion < 16) {
-      // Hadith books ship as prebuilt databases now (tools/generate_hadith_databases.py),
-      // with the search text indexed in place instead of copied into two more
-      // columns. An older copy is dropped rather than converted: the rows are
-      // rebuilt from the bundled database the next time a book is opened, and
-      // the app has never shipped to a store, so there is no user database in
-      // the world whose contents only exist here. A failure leaves the old
-      // tables alone and the book reseeds itself on open.
-      try {
-        await db.execute('DROP TABLE IF EXISTS hadiths_fts');
-        await db.execute('DROP TABLE IF EXISTS hadiths');
-        await db.execute('DROP TABLE IF EXISTS hadith_books');
-        await db.execute('''
-          CREATE TABLE hadith_books (
-            book_id TEXT PRIMARY KEY,
-            lang TEXT NOT NULL,
-            downloaded_at INTEGER NOT NULL
-          )
-        ''');
-        await db.execute('''
-          CREATE TABLE hadiths (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            book_id TEXT NOT NULL,
-            hadith_number INTEGER,
-            arabic TEXT NOT NULL,
-            english TEXT NOT NULL,
-            grades TEXT NOT NULL,
-            FOREIGN KEY(book_id) REFERENCES hadith_books(book_id)
-          )
-        ''');
-        await db.execute('CREATE INDEX IF NOT EXISTS idx_hadiths_book ON hadiths(book_id)');
-        await db.execute('''
-          CREATE VIRTUAL TABLE hadiths_fts USING fts5(
-            arabic, english,
-            content='hadiths', content_rowid='id',
-            tokenize='unicode61 remove_diacritics 2'
-          )
-        ''');
-      } catch (_) {
-        // The book screen reseeds from the bundled database on open.
       }
     }
 

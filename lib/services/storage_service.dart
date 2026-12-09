@@ -30,7 +30,7 @@ class StorageService {
       _instance = StorageService._();
       _prefs = await SharedPreferences.getInstance();
       await _lockAyahFont();
-      await _dropEnglishHadithBookmarks();
+      await _dropHadithBookmarks();
       await _dropEnglishFiqhEdition();
       _instance!.prayer = PrayerPreferences(_prefs!);
       try {
@@ -65,26 +65,16 @@ class StorageService {
     await _prefs!.setBool('ayah_font_locked_v1', true);
   }
 
-  /// Hadith bookmarks saved by builds that still shipped the English books are
-  /// dead now: those bundles are gone and the screen is Arabic only. Remove
-  /// them once, so the bookmarks screen does not offer a hadith that can never
-  /// open. Anything that cannot be parsed is kept, exactly as before.
-  static Future<void> _dropEnglishHadithBookmarks() async {
-    if (_prefs!.getBool('eng_hadith_bookmarks_purged_v1') ?? false) return;
-    final stored = _prefs!.getStringList('hadith_bookmarks') ?? const <String>[];
-    final kept = stored.where((entry) {
-      try {
-        final decoded = jsonDecode(entry) as Map<String, dynamic>;
-        final bookId = decoded['bookId']?.toString() ?? '';
-        return !bookId.startsWith('eng_');
-      } catch (_) {
-        return true;
-      }
-    }).toList();
-    if (kept.length != stored.length) {
-      await _prefs!.setStringList('hadith_bookmarks', kept);
+  /// Hadith bookmarks are dead now: the hadith section is gone, so a saved
+  /// hadith can never open. Remove the stored list once, so a reader who saved
+  /// hadiths before the section was removed does not keep a list that leads
+  /// nowhere. Quran bookmarks are untouched.
+  static Future<void> _dropHadithBookmarks() async {
+    if (_prefs!.getBool('hadith_bookmarks_purged_v1') ?? false) return;
+    if (_prefs!.containsKey('hadith_bookmarks')) {
+      await _prefs!.remove('hadith_bookmarks');
     }
-    await _prefs!.setBool('eng_hadith_bookmarks_purged_v1', true);
+    await _prefs!.setBool('hadith_bookmarks_purged_v1', true);
   }
 
   /// The English Fiqh al-Muyassar bundle is gone: the book ships in Arabic

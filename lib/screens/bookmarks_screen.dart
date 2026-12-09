@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../services/storage_service.dart';
 import '../services/translation_service.dart';
@@ -6,6 +5,11 @@ import '../services/api_service.dart';
 import 'surah_reader/surah_pager_screen.dart';
 import '../theme/aya_design.dart';
 
+/// The reader's Quran bookmarks.
+///
+/// The hadith tab that used to sit beside this list is gone with the hadith
+/// section: a saved hadith can no longer be opened, so the stored list is
+/// dropped once in [StorageService] and never shown.
 class BookmarksScreen extends StatefulWidget {
   final StorageService storage;
 
@@ -17,7 +21,6 @@ class BookmarksScreen extends StatefulWidget {
 
 class _BookmarksScreenState extends State<BookmarksScreen> {
   List<Map<String, dynamic>> _quranBookmarks = [];
-  List<Map<String, dynamic>> _hadithBookmarks = [];
   bool _isLoading = true;
 
   @override
@@ -26,35 +29,12 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
     _loadBookmarks();
   }
 
-  static String _hadithKey(Map<String, dynamic> b) {
-    final bookId = b['bookId']?.toString() ?? '';
-    final number = b['number']?.toString() ?? '';
-    if (bookId.isNotEmpty && number.isNotEmpty) return '$bookId:$number';
-    return jsonEncode(b);
-  }
-
   Future<void> _loadBookmarks() async {
     final quran = await widget.storage.getBookmarks();
-    final List<String> hadithStrings =
-        widget.storage.getStringList('hadith_bookmarks') ?? [];
-
-    final seenKeys = <String>{};
-    final hadith = <Map<String, dynamic>>[];
-    for (final str in hadithStrings) {
-      try {
-        final decoded = jsonDecode(str) as Map<String, dynamic>;
-        if (decoded.isEmpty) continue;
-        final key = _hadithKey(decoded);
-        if (seenKeys.add(key)) {
-          hadith.add(decoded);
-        }
-      } catch (_) {}
-    }
 
     if (mounted) {
       setState(() {
         _quranBookmarks = quran;
-        _hadithBookmarks = hadith;
         _isLoading = false;
       });
     }
@@ -62,22 +42,6 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
 
   void _removeQuranBookmark(int surahNum, int ayahNum) async {
     await widget.storage.removeBookmark(surahNum, ayahNumber: ayahNum);
-    await _loadBookmarks();
-  }
-
-  void _removeHadithBookmark(Map<String, dynamic> b) async {
-    final List<String> current =
-        List<String>.from(widget.storage.getStringList('hadith_bookmarks') ?? []);
-    final targetKey = _hadithKey(b);
-    current.removeWhere((str) {
-      try {
-        final decoded = jsonDecode(str) as Map<String, dynamic>;
-        return _hadithKey(decoded) == targetKey;
-      } catch (_) {
-        return false;
-      }
-    });
-    await widget.storage.setStringList('hadith_bookmarks', current);
     await _loadBookmarks();
   }
 
@@ -100,18 +64,6 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
         await _loadBookmarks();
       }
     } catch (_) {}
-  }
-
-  void _navigateToHadithBookmark(Map<String, dynamic> b) {
-    final bookId = b['bookId']?.toString() ?? '';
-    final number = b['number'];
-    final hadithNum = number is int ? number : int.tryParse(number.toString());
-
-    Navigator.pop(context, {
-      'tab': 2,
-      'bookId': bookId.isNotEmpty ? bookId : null,
-      'hadithNumber': hadithNum,
-    });
   }
 
   Widget _buildQuranList(ThemeData theme) {
@@ -164,136 +116,21 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
     );
   }
 
-  Widget _buildHadithList(ThemeData theme) {
-    if (_hadithBookmarks.isEmpty) {
-      return Center(
-        child: Text(
-          TranslationService.isArabic
-              ? "لا توجد علامات مرجعية"
-              : "No Hadith bookmarks",
-          style: TextStyle(color: theme.textTheme.bodyMedium?.color),
-        ),
-      );
-    }
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: _hadithBookmarks.length,
-      itemBuilder: (context, index) {
-        final b = _hadithBookmarks[index];
-        final book = b['book'] ?? '';
-        final number = b['number'] ?? 1;
-        final text = b['text'] ?? '';
-
-        return Card(
-          margin: const EdgeInsets.only(bottom: 12),
-          color: theme.cardColor,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: () => _navigateToHadithBookmark(b),
-            child: Padding(
-              padding: const EdgeInsets.all(12.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          TranslationService.isArabic
-                              ? '${b['bookAr'] ?? book} · ${TranslationService.isArabic ? 'حديث' : 'Hadith'} $number'
-                              : '$book · Hadith $number',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: theme.colorScheme.primary,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(
-                          Icons.delete_outline,
-                          color: Aya.danger,
-                          size: 20,
-                        ),
-                        onPressed: () => _removeHadithBookmark(b),
-                        constraints: const BoxConstraints(),
-                        padding: EdgeInsets.zero,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    text,
-                    style: TextStyle(
-                      color: theme.textTheme.bodyMedium?.color,
-                      fontSize: 15,
-                    ),
-                    maxLines: 4,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.open_in_new,
-                        size: 12,
-                        color: theme.colorScheme.primary.withValues(alpha: 0.6),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        TranslationService.isArabic
-                            ? 'اضغط للانتقال للحديث'
-                            : 'Tap to go to hadith',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: theme.colorScheme.primary.withValues(alpha: 0.6),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            TranslationService.isArabic ? "العلامات المرجعية" : "Bookmarks",
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-          backgroundColor: theme.appBarTheme.backgroundColor,
-          elevation: 0,
-          bottom: TabBar(
-            indicatorColor: Aya.gold,
-            labelColor: Aya.gold,
-            unselectedLabelColor: Aya.textTertiary,
-            tabs: [
-              Tab(
-                text: TranslationService.isArabic ? "القرآن الكريم" : "Quran",
-              ),
-              Tab(
-                text: TranslationService.isArabic ? "الحديث الشريف" : "Hadith",
-              ),
-            ],
-          ),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          TranslationService.isArabic ? "العلامات المرجعية" : "Bookmarks",
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        body: _isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : TabBarView(
-                children: [_buildQuranList(theme), _buildHadithList(theme)],
-              ),
+        backgroundColor: theme.appBarTheme.backgroundColor,
+        elevation: 0,
       ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _buildQuranList(theme),
     );
   }
 }

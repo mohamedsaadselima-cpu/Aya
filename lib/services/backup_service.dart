@@ -9,7 +9,6 @@ import '../services/database_service.dart';
 /// Backup & restore bookmarks, settings, azkar, and prayer tracker data.
 class BackupService {
   static const _excludedSettingsKeys = {
-    'hadith_bookmarks',
     'quran_bookmarks',
     'my_azkar_json',
     'custom_dhikrs',
@@ -45,7 +44,6 @@ class BackupService {
     final db = await DatabaseService.getInstance();
     final prefs = StorageService.prefs;
 
-    final bookmarks = _readStringListTolerant(prefs.get('hadith_bookmarks'));
     final quranBookmarks = _readStringListTolerant(prefs.get('quran_bookmarks'));
     final sqliteBookmarks = await db.getBookmarks();
     final sqliteCustomDhikrs = await db.getCustomDhikrs();
@@ -83,7 +81,6 @@ class BackupService {
     return {
       'version': 2,
       'exported_at': DateTime.now().toIso8601String(),
-      'bookmarks': bookmarks,
       'quran_bookmarks': quranBookmarks,
       'sqlite_bookmarks': sqliteBookmarks,
       'sqlite_custom_dhikrs': sqliteCustomDhikrs,
@@ -108,7 +105,6 @@ class BackupService {
     final version = data['version'];
     if (version != null && version is! int) _badField('version', version);
 
-    final bookmarks = _readStringListTolerant(data['bookmarks']);
     final quranBookmarks = _readStringListTolerant(data['quran_bookmarks']);
 
     final rawSqliteBookmarks = data['sqlite_bookmarks'] ?? const [];
@@ -200,7 +196,6 @@ class BackupService {
     }
 
     return _BackupPlan(
-      bookmarks: bookmarks,
       quranBookmarks: quranBookmarks,
       sqliteBookmarks: sqliteBookmarks,
       customDhikrs: customDhikrs,
@@ -220,7 +215,6 @@ class BackupService {
     // 2. Snapshot every preference this restore can touch, so a failure can
     //    put the old values back instead of leaving a half-applied restore.
     final touchedKeys = <String>{
-      'hadith_bookmarks',
       'quran_bookmarks',
       'my_azkar_json',
       'custom_dhikrs',
@@ -282,15 +276,6 @@ class BackupService {
       if (plan.tracker.isNotEmpty) imported++;
 
       // 4. Preferences, written only after the database committed.
-      if (plan.bookmarks.isNotEmpty) {
-        // A backup taken before the English books were dropped can still carry
-        // bookmarks for them, and those hadith can never open now.
-        await storage.setStringList(
-          'hadith_bookmarks',
-          plan.bookmarks.where((e) => !_isEnglishHadithBookmark(e)).toList(),
-        );
-        imported++;
-      }
       if (plan.quranBookmarks.isNotEmpty) {
         await storage.setStringList('quran_bookmarks', plan.quranBookmarks);
         imported++;
@@ -389,22 +374,9 @@ class BackupService {
       return null;
     }
   }
-
-  /// True for a saved hadith bookmark that points at one of the removed
-  /// English books. Unparseable entries are kept: they were kept before.
-  static bool _isEnglishHadithBookmark(String entry) {
-    try {
-      final decoded = jsonDecode(entry) as Map<String, dynamic>;
-      final bookId = decoded['bookId']?.toString() ?? '';
-      return bookId.startsWith('eng_');
-    } catch (_) {
-      return false;
-    }
-  }
 }
 
 class _BackupPlan {
-  final List<String> bookmarks;
   final List<String> quranBookmarks;
   final List<Map<String, Object?>> sqliteBookmarks;
   final List<Map<String, Object?>> customDhikrs;
@@ -414,7 +386,6 @@ class _BackupPlan {
   final String myAzkarJson;
 
   const _BackupPlan({
-    required this.bookmarks,
     required this.quranBookmarks,
     required this.sqliteBookmarks,
     required this.customDhikrs,

@@ -7,7 +7,6 @@ import 'about_screen.dart';
 import 'azkar_screen.dart';
 import 'bookmarks_screen.dart';
 import 'fiqh/fiqh_screen.dart';
-import 'hadith_screen.dart';
 import 'prophets_stories_screen.dart';
 import 'prayer_tracker_screen.dart';
 import 'qibla_screen.dart';
@@ -69,15 +68,6 @@ class MoreScreen extends StatelessWidget {
                 ),
                 AyaRow(
                   flat: true,
-                  icon: Icons.auto_stories_outlined,
-                  title: ar ? 'الحديث الشريف' : 'Hadith',
-                  onTap: () => _push(
-                    context,
-                    HadithScreen(storage: storage),
-                  ),
-                ),
-                AyaRow(
-                  flat: true,
                   icon: Icons.auto_awesome_outlined,
                   title: ar ? 'الأذكار والأدعية' : 'Azkar and duas',
                   onTap: () => _push(
@@ -89,44 +79,10 @@ class MoreScreen extends StatelessWidget {
                   flat: true,
                   icon: Icons.bookmark_border,
                   title: ar ? 'العلامات المرجعية' : 'Bookmarks',
-                  onTap: () async {
-                    final navigator = Navigator.of(context);
-                    final result = await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            BookmarksScreen(storage: storage),
-                      ),
-                    );
-                    if (result is! Map) return;
-                    final tab = result['tab'];
-                    if (tab == 2) {
-                      navigator.push(
-                        MaterialPageRoute(
-                          builder: (context) => HadithScreen(
-                            storage: storage,
-                            initialHadithNumber:
-                                result['hadithNumber'] as int?,
-                            initialBookId: result['bookId'] as String?,
-                          ),
-                        ),
-                      );
-                    } else if (tab == 1) {
-                      navigator.push(
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              Scaffold(backgroundColor: Aya.ground, body: QuranScreen(storage: storage)),
-                        ),
-                      );
-                    } else if (tab == 4) {
-                      navigator.push(
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              Scaffold(backgroundColor: Aya.ground, body: AzkarScreen(storage: storage)),
-                        ),
-                      );
-                    }
-                  },
+                  onTap: () => _push(
+                    context,
+                    BookmarksScreen(storage: storage),
+                  ),
                 ),
                 AyaRow(
                   flat: true,

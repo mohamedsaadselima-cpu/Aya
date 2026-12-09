@@ -43,8 +43,6 @@ class _MainScaffoldState extends State<MainScaffold>
   /// first build in the same frames as the home screen.
   final Set<int> _builtTabs = <int>{0};
 
-  int? _hadithInitialNumber;
-  String? _hadithInitialBookId;
   DateTime? _lastPressedAt;
   StreamSubscription<String?>? _notificationSubscription;
 

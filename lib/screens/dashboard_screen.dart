@@ -102,29 +102,6 @@ class _DashboardScreenState extends State<DashboardScreen>
     'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',
   ];
 
-  static const List<Map<String, String>> _hadithPresets = [
-    {
-      'text': 'إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى',
-      'ref': 'رواه البخاري ومسلم',
-    },
-    {'text': 'الطهور شطر الإيمان، والحمد لله تملأ الميزان', 'ref': 'رواه مسلم'},
-    {
-      'text': 'اتق الله حيثما كنت، وأتبع السيئة الحسنة تمحها',
-      'ref': 'رواه الترمذي',
-    },
-    {'text': 'يسروا ولا تعسروا، وبشروا ولا تنفروا', 'ref': 'رواه البخاري'},
-    {
-      'text': 'من سلك طريقًا يلتمس فيه علمًا، سهل الله له به طريقًا إلى الجنة',
-      'ref': 'رواه مسلم',
-    },
-    {'text': 'الدين النصيحة', 'ref': 'رواه مسلم'},
-    {
-      'text': 'من كان يؤمن بالله واليوم الآخر فليقل خيرًا أو ليصمت',
-      'ref': 'رواه البخاري ومسلم',
-    },
-    {'text': 'تبسمك في وجه أخيك لك صدقة', 'ref': 'رواه الترمذي'},
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -473,7 +450,6 @@ class _DashboardScreenState extends State<DashboardScreen>
         .inDays;
 
     final dhikrIdx = dayOfYear % _dhikrPresets.length;
-    final hadithIdx = dayOfYear % _hadithPresets.length;
 
     // Every verse the widget can show comes from the mushaf database, the same
     // string the reader draws. A preset that cannot be read is skipped rather
@@ -506,14 +482,6 @@ class _DashboardScreenState extends State<DashboardScreen>
       await setStringIfChanged('widget_verse_ref', entry['r']!);
     }
     await setStringIfChanged('widget_dhikr_text', _dhikrPresets[dhikrIdx]);
-    await setStringIfChanged(
-      'widget_hadith_text',
-      _hadithPresets[hadithIdx]['text']!,
-    );
-    await setStringIfChanged(
-      'widget_hadith_ref',
-      _hadithPresets[hadithIdx]['ref']!,
-    );
 
     // Hourly rotation happens on the widget side: the native providers pick
     // from these lists with the clock, so the content keeps rotating every hour
@@ -521,12 +489,6 @@ class _DashboardScreenState extends State<DashboardScreen>
     if (verseEntries.isNotEmpty) {
       await setStringIfChanged('widget_verse_list', jsonEncode(verseEntries));
     }
-    await setStringIfChanged(
-      'widget_hadith_list',
-      jsonEncode([
-        for (final h in _hadithPresets) {'t': h['text'], 'r': h['ref']},
-      ]),
-    );
     await setStringIfChanged('widget_dhikr_list', jsonEncode(_dhikrPresets));
 
     // Hijri date (_prayerData.hijriDate already includes day, month name, and year)

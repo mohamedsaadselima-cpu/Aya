@@ -49,10 +49,6 @@ jobs:
 
       # The suite is about 25 seconds warm. The ceiling exists so a future
       # hang fails the gate quickly instead of stalling a release.
-      - name: Build the prebuilt hadith databases
-        run: |
-          python3 tools/generate_hadith_databases.py
-          python3 tools/generate_hadith_databases.py --check
       - name: Run tests
         timeout-minutes: 10
         run: flutter test
@@ -147,10 +143,6 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Build the prebuilt hadith databases
-        run: |
-          python3 tools/generate_hadith_databases.py
-          python3 tools/generate_hadith_databases.py --check
       - name: Build Google Play APKs
         run: flutter build apk --flavor play --release --split-per-abi --obfuscate --split-debug-info=build/debug-info --dart-define=GOOGLE_PLAY=true
 
@@ -224,10 +216,6 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Build the prebuilt hadith databases
-        run: |
-          python3 tools/generate_hadith_databases.py
-          python3 tools/generate_hadith_databases.py --check
       - name: Build F-Droid APKs
         run: flutter build apk --flavor fdroid --release --split-per-abi --obfuscate --split-debug-info=build/debug-info
 

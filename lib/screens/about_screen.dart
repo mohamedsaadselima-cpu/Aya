@@ -62,8 +62,8 @@ class AboutScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(20),
                 child: Text(
                   isArabic
-                      ? "تم تطوير هذا التطبيق كصدقة جارية، ليرافقك في رحلتك الإيمانية مع القرآن الكريم والأحاديث النبوية والأذكار اليومية ومواقيت الصلاة."
-                      : "This application is developed as a continuous charity (Sadaqah Jariyah), to accompany you on your spiritual journey with the Holy Quran, prophetic hadith, daily supplications, and prayer times.",
+                      ? "تم تطوير هذا التطبيق كصدقة جارية، ليرافقك في رحلتك الإيمانية مع القرآن الكريم والأذكار اليومية ومواقيت الصلاة."
+                      : "This application is developed as a continuous charity (Sadaqah Jariyah), to accompany you on your spiritual journey with the Holy Quran, daily supplications, and prayer times.",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 16,
@@ -80,8 +80,8 @@ class AboutScreen extends StatelessWidget {
               theme,
               Icons.wifi_off,
               isArabic
-                  ? "يعمل بالكامل بدون إنترنت — قرآن، حديث، أذكار، مواقيت، أذان"
-                  : "100% Offline-First — Quran, Hadith, Azkar, Prayer Times, Adhan",
+                  ? "يعمل بالكامل بدون إنترنت — قرآن، أذكار، مواقيت، أذان"
+                  : "100% Offline-First — Quran, Azkar, Prayer Times, Adhan",
             ),
             _featureCard(
               theme,
@@ -92,10 +92,10 @@ class AboutScreen extends StatelessWidget {
             ),
             _featureCard(
               theme,
-              Icons.library_books,
+              Icons.history_edu,
               isArabic
-                  ? "١٣ كتاب حديث مع التخريج والشرح"
-                  : "13 Hadith books with grading and explanation",
+                  ? "السيرة النبوية وقصص الأنبياء"
+                  : "The Prophet's biography and the stories of the prophets",
             ),
             _featureCard(
               theme,

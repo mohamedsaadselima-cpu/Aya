@@ -493,24 +493,13 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 const SizedBox(height: 14),
                 _buildFeatureRow(
                   theme: theme,
-                  icon: Icons.library_books,
+                  icon: Icons.history_edu,
                   title: TranslationService.isArabic
-                      ? '١٣ كتاب حديث مع الشرح'
-                      : '13 Hadith Books + Sharh',
+                      ? 'السيرة وقصص الأنبياء'
+                      : "Sirah & Prophets' Stories",
                   description: TranslationService.isArabic
-                      ? 'كل كتب الحديث الستة والمزيد مع التخريج والشرح دون اتصال.'
-                      : 'All 6 major collections + 7 more. Offline grading & classical explanations.',
-                ),
-                const SizedBox(height: 14),
-                _buildFeatureRow(
-                  theme: theme,
-                  icon: Icons.search_rounded,
-                  title: TranslationService.isArabic
-                      ? 'البحث في كل كتب الحديث'
-                      : 'Cross-Book Hadith Search',
-                  description: TranslationService.isArabic
-                      ? 'ابحث في ٧٥ ألف حديث دفعة واحدة بدون تشكيل.'
-                      : 'Search 75K+ hadiths across all books at once — no tashkeel needed.',
+                      ? 'سيرة النبي ﷺ وقصص الأنبياء كاملة، تعمل دون اتصال.'
+                      : "The Prophet's biography and the stories of the prophets, offline.",
                 ),
                 const SizedBox(height: 14),
                 _buildFeatureRow(
@@ -542,8 +531,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                       ? 'بدون اتصال بالإنترنت'
                       : '100% Offline-First',
                   description: TranslationService.isArabic
-                      ? 'كل شيء يعمل بدون إنترنت: قرآن، حديث، أذكار، مواقيت، أذان.'
-                      : 'Everything works offline: Quran, Hadith, Azkar, Prayer Times, Adhan.',
+                      ? 'كل شيء يعمل بدون إنترنت: قرآن، أذكار، مواقيت، أذان.'
+                      : 'Everything works offline: Quran, Azkar, Prayer Times, Adhan.',
                 ),
               ],
             ),

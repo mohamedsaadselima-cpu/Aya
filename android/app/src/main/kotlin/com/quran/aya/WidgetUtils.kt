@@ -48,7 +48,6 @@ object WidgetUtils {
                 AyaWidgetProvider::class.java,
                 AyaVerseWidgetProvider::class.java,
                 AyaDhikrWidgetProvider::class.java,
-                AyaHadithWidgetProvider::class.java,
                 AyaTasbihWidgetProvider::class.java,
                 AyaHijriWidgetProvider::class.java,
                 AyaNextPrayerWidgetProvider::class.java,
