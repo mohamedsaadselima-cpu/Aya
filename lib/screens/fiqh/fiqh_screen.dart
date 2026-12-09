@@ -121,7 +121,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
 
     if (_selectedChapterCategory != 'الكل' && _selectedChapterCategory != 'الكل') {
       list = list.where((c) {
-        return c.categoryEn == _selectedChapterCategory;
+        return c.categoryAr == _selectedChapterCategory;
       }).toList();
     }
 
@@ -210,7 +210,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
   Widget _buildChaptersTab(ThemeData theme, bool isArabic) {
     final chapters = _filteredChapters;
     final categories =
-        FiqhChaptersData.categoriesEn;
+        FiqhChaptersData.categoriesAr;
 
     return CustomScrollView(
       slivers: [
@@ -504,7 +504,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          chapter.categoryEn,
+                          chapter.categoryAr,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -530,27 +530,31 @@ class _FiqhScreenState extends State<FiqhScreen> {
               ),
               const SizedBox(height: 10),
 
-              // Title
+              // Title, in the screen's language. This card used to lead with
+              // the English name and put the Arabic under it, on an Arabic
+              // screen. The English now appears only when the UI is English.
               Text(
-                chapter.titleEn,
+                isArabic ? chapter.titleAr : chapter.titleEn,
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                chapter.titleAr,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Aya.textSecondary,
+              if (!isArabic) ...[
+                const SizedBox(height: 2),
+                Text(
+                  chapter.titleAr,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Aya.textSecondary,
+                  ),
                 ),
-              ),
+              ],
               const SizedBox(height: 6),
 
               // Summary
               Text(
-                chapter.summaryEn,
+                isArabic ? chapter.summaryAr : chapter.summaryEn,
                 style: TextStyle(
                   fontSize: 13,
                   color: Aya.textSecondary,
@@ -1061,7 +1065,10 @@ class _FiqhScreenState extends State<FiqhScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      titleEn,
+                      // The card's own name, in the screen's language. It read
+                      // titleEn unconditionally, so the Arabic screen showed
+                      // «How to pray» above an Arabic subtitle.
+                      isArabic ? title : titleEn,
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
