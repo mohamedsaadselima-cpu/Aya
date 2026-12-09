@@ -9,6 +9,7 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:intl/intl.dart';
 import '../models/prayer_models.dart';
+import 'azkar_data.dart';
 import 'storage_service.dart';
 import 'offline_prayer_service.dart';
 import 'quran_verses.dart';
@@ -1609,6 +1610,85 @@ class NotificationService {
   }
 
   String _arabicPrayerName(String englishName) => arabicPrayerName(englishName);
+
+  /// Four a day, one from each time-of-day section the app already carries:
+  /// الصباح، أدعية يومية، المساء، النوم والاستيقاظ. Off until the reader turns it
+  /// on. The body is the dhikr itself, in full, exactly as the verified content
+  /// holds it, and its source is on the card the notification opens.
+  static const int dhikrReminderIdBase = 4100;
+  static const int _dhikrDays = 7;
+
+  /// The four times, all inside the reader's waking hours: nothing between
+  /// 22:00 and 07:00.
+  static const List<(int, int)> dhikrSlotTimes = <(int, int)>[
+    (7, 30),
+    (12, 30),
+    (16, 30),
+    (20, 30),
+  ];
+
+  /// Where a section's rotation stands after [occurrences] more notifications.
+  /// A section hands its items out in order and starts again only when the
+  /// list is used up, so the same dhikr never comes round early.
+  static int dhikrCursorAfter(int cursor, int occurrences) => cursor + occurrences;
+
+  Future<void> scheduleDhikrReminders(StorageService storage) async {
+    for (var i = 0; i < _dhikrDays * 4; i++) {
+      await _notificationsPlugin.cancel(id: dhikrReminderIdBase + i);
+    }
+    if (!storage.getBool('dhikr_notifications', defaultValue: false)) return;
+
+    final slots = <({int hour, int minute, int tab, String key, String label, List<AzkarItem> items})>[
+      (hour: 7, minute: 30, tab: 0, key: 'morning', label: 'أذكار الصباح', items: AzkarData.morning),
+      (hour: 12, minute: 30, tab: 4, key: 'daily', label: 'أدعية يومية', items: AzkarData.daily),
+      (hour: 16, minute: 30, tab: 1, key: 'evening', label: 'أذكار المساء', items: AzkarData.evening),
+      (hour: 20, minute: 30, tab: 5, key: 'sleep', label: 'أذكار النوم', items: AzkarData.sleepWaking),
+    ];
+
+    final now = DateTime.now();
+    var id = dhikrReminderIdBase;
+    for (final slot in slots) {
+      // Rotation: a section hands out its items in order, remembering where it
+      // stopped, so nothing repeats until the section's list is used up.
+      var cursor = storage.getInt('dhikr_cursor_${slot.key}', defaultValue: 0);
+      if (slot.items.isEmpty) continue;
+      for (var day = 0; day < _dhikrDays; day++) {
+        final when = DateTime(now.year, now.month, now.day, slot.hour, slot.minute)
+            .add(Duration(days: day));
+        if (!when.isAfter(now)) continue;
+        final item = slot.items[cursor % slot.items.length];
+        cursor++;
+        final body = item.arabic.trim();
+        final details = NotificationDetails(
+          android: AndroidNotificationDetails(
+            'dhikr_reminders_channel_id',
+            'Dhikr Reminders',
+            channelDescription: 'A dhikr from the app four times a day',
+            importance: Importance.high,
+            priority: Priority.high,
+            icon: 'ic_notification',
+            color: Aya.goldDim,
+            styleInformation: BigTextStyleInformation(body),
+          ),
+          iOS: const DarwinNotificationDetails(presentAlert: true, presentSound: true),
+        );
+        try {
+          await _notificationsPlugin.zonedSchedule(
+            id: id++,
+            title: slot.label,
+            body: body,
+            scheduledDate: tz.TZDateTime.from(when, tz.local),
+            notificationDetails: details,
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+            payload: 'dhikr:${slot.tab}:${item.id}',
+          );
+        } catch (_) {
+          // A device that refuses this one keeps the rest of the day's dhikr.
+        }
+      }
+      await storage.setInt('dhikr_cursor_${slot.key}', cursor);
+    }
+  }
 
   Future<void> scheduleDailyReminders(StorageService storage) async {
     // Cancel previous notifications

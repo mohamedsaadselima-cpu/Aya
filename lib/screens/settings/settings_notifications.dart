@@ -11,6 +11,16 @@ extension SettingsNotificationsSection on _SettingsScreenState {
     } catch (_) {}
   }
 
+  Future<void> _toggleDhikrNotifications(bool val) async {
+    updateState(() {
+      _dhikrNotifications = val;
+    });
+    await widget.storage.setBool('dhikr_notifications', val);
+    try {
+      await NotificationService().scheduleDhikrReminders(widget.storage);
+    } catch (_) {}
+  }
+
   Future<void> _toggleEveningAzkarReminder(bool val) async {
     updateState(() {
       _eveningAzkarReminder = val;
@@ -270,6 +280,23 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                   activeColor: primary,
                   value: _morningAzkarReminder,
                   onChanged: _toggleMorningAzkarReminder,
+                ),
+                Divider(
+                  height: 1,
+                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
+                ),
+                SwitchListTile(
+                  secondary: Icon(Icons.notifications_active_outlined, color: primary),
+                  title: Text(
+                    "ذكر في الإشعارات",
+                  ),
+                  subtitle: Text(
+                    "أربع مرات في اليوم، ذكر كامل من أذكار التطبيق",
+                    style: TextStyle(fontSize: 11, color: Aya.textSecondary),
+                  ),
+                  activeColor: primary,
+                  value: _dhikrNotifications,
+                  onChanged: _toggleDhikrNotifications,
                 ),
                 Divider(
                   height: 1,

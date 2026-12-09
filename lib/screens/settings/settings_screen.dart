@@ -75,6 +75,7 @@ class _SettingsScreenState extends State<SettingsScreen>
   bool _keepScreenAwake = false;
 
   bool _morningAzkarReminder = true;
+  bool _dhikrNotifications = false;
   bool _eveningAzkarReminder = true;
   bool _todaysVerseReminder = true;
   bool _islamicEventsEnabled = true;
@@ -132,6 +133,10 @@ class _SettingsScreenState extends State<SettingsScreen>
     _morningAzkarReminder = widget.storage.getBool(
       'morning_azkar_reminder',
       defaultValue: true,
+    );
+    _dhikrNotifications = widget.storage.getBool(
+      'dhikr_notifications',
+      defaultValue: false,
     );
     _eveningAzkarReminder = widget.storage.getBool(
       'evening_azkar_reminder',

@@ -65,6 +65,12 @@ class _MainScaffoldState extends State<MainScaffold>
             _openAzkar(0);
           } else if (payload == 'azkar_evening') {
             _openAzkar(1);
+          } else if (payload.startsWith('dhikr:')) {
+            // A dhikr notification opens the section the dhikr came from, so
+            // the source is on the card in front of the reader.
+            final parts = payload.split(':');
+            final tab = parts.length >= 2 ? int.tryParse(parts[1]) : null;
+            _openAzkar(tab ?? 0);
           } else if (payload.startsWith('quran_verse')) {
 
             final parts = payload.split(':');
@@ -77,6 +83,12 @@ class _MainScaffoldState extends State<MainScaffold>
             }
           }
         });
+
+    // Keep the next seven days of dhikr reminders stocked; the rotation cursor
+    // lives in storage so the same dhikr does not come round early.
+    unawaited(
+      NotificationService().scheduleDhikrReminders(widget.storage).catchError((_) {}),
+    );
 
     _fetchLocationOnOpen();
   }
