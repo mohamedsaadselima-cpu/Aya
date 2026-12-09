@@ -57,13 +57,6 @@ const Map<String, AzkarCounter> azkarCounters = <String, AzkarCounter>{
     targets: <int>[100],
     completion: 'تمّ في أذكار المساء',
   ),
-  'pain_two_stage': AzkarCounter(
-    id: 'pain_two_stage',
-    period: AzkarPeriod.daily,
-    targets: <int>[3, 7],
-    labels: <String>['بسم الله', 'التعوذ'],
-    completion: 'تمّ',
-  ),
   'after_prayer': AzkarCounter(
     id: 'after_prayer',
     period: AzkarPeriod.prayer,
@@ -84,13 +77,12 @@ const Map<String, String> azkarCounterForItem = <String, String>{
   'm17': 'subhan_morning',
   'e17': 'subhan_evening',
   'p5': 'after_prayer',
-  'iv7': 'pain_two_stage',
 };
 
 /// Cards that state a merit rather than ask for a practice. They carry no
 /// counter, so they are not work the reader owes and they stay out of the
 /// tab's progress count.
-const Set<String> azkarMeritItems = <String>{'ft7', 'ft8'};
+const Set<String> azkarMeritItems = <String>{'ft7', 'ft8', 'ft12'};
 
 /// The period a counter is counting in right now, as an opaque token. When the
 /// token changes, the counter starts again: a new day for the daily, morning
