@@ -624,7 +624,8 @@ class _AzkarScreenState extends State<AzkarScreen>
   Widget _azkarTab({
     required int index,
     required String label,
-    required String badge,
+    /// The tab's own progress line, or null for a tab that shows no count.
+    String? badge,
     bool withAddIcon = false,
   }) {
     return Tab(
@@ -646,17 +647,19 @@ class _AzkarScreenState extends State<AzkarScreen>
             )
           else
             Text(label),
-          const SizedBox(height: 2),
-          Text(
-            badge,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              color: _tabController.index == index
-                  ? Aya.gold
-                  : Aya.textTertiary,
+          if (badge != null && badge.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              badge,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                color: _tabController.index == index
+                    ? Aya.gold
+                    : Aya.textTertiary,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -774,11 +777,11 @@ class _AzkarScreenState extends State<AzkarScreen>
                   label: TranslationService.isArabic ? "النوم والاستيقاظ" : "Sleep & Waking",
                   badge: _getTabProgress(AzkarData.sleepWaking),
                 ),
+                // No count on this tab. How many names a list holds is a
+                // claim of its own, and this page does not make it.
                 _azkarTab(
                   index: 6,
                   label: TranslationService.isArabic ? "أسماء الله" : "Allah's Names",
-                  badge:
-                      '${_readNames.length}/${NamesOfAllahData.names.length}',
                 ),
                 _azkarTab(
                   index: 7,
