@@ -9,6 +9,7 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:intl/intl.dart';
 import '../models/prayer_models.dart';
+import 'azkar_counters.dart';
 import 'azkar_data.dart';
 import 'storage_service.dart';
 import 'offline_prayer_service.dart';
@@ -235,8 +236,9 @@ class NotificationService {
   /// True while adhan alarms are scheduled with inexact timing because the
   /// "Alarms & reminders" permission is missing. The dashboard watches this to
   /// show a quiet status line instead of degrading silently.
-  static final ValueNotifier<bool> adhanSchedulingInexact =
-      ValueNotifier<bool>(false);
+  static final ValueNotifier<bool> adhanSchedulingInexact = ValueNotifier<bool>(
+    false,
+  );
 
   /// How many days ahead the adhan and pre-adhan alarms are scheduled, so the
   /// adhan keeps firing even if the app is not opened for weeks.
@@ -524,7 +526,8 @@ class NotificationService {
       await plugin.zonedSchedule(
         id: 9901,
         title: 'مطلوب إذن المنبهات الدقيقة',
-        body: 'بدون هذا الإذن، قد يتأخر الأذان بعض الدقائق عن موعده. امنحه من الإعدادات.',
+        body:
+            'بدون هذا الإذن، قد يتأخر الأذان بعض الدقائق عن موعده. امنحه من الإعدادات.',
         scheduledDate: tz.TZDateTime.now(
           tz.local,
         ).add(const Duration(seconds: 2)),
@@ -583,7 +586,8 @@ class NotificationService {
       // Cancel pending prayer notifications while preserving daily reminder IDs
       // (3000..3010) and user-created Islamic-event reminders (9100..9199).
       try {
-        final pending = await _notificationsPlugin.pendingNotificationRequests();
+        final pending = await _notificationsPlugin
+            .pendingNotificationRequests();
         await Future.wait(
           pending
               .where(
@@ -660,9 +664,7 @@ class NotificationService {
               'pre_adhan_ela_salati',
             );
           case 'cut1':
-            return const RawResourceAndroidNotificationSound(
-              'pre_adhan_cut1',
-            );
+            return const RawResourceAndroidNotificationSound('pre_adhan_cut1');
           case 'system':
             return null;
           case 'chime':
@@ -712,10 +714,7 @@ class NotificationService {
       /// kept apart from the per-prayer mode so that turning it back off
       /// restores the reciter the reader had chosen, and it is off unless the
       /// reader turned it on.
-      final adhanSilent = storage.getBool(
-        'adhan_silent',
-        defaultValue: false,
-      );
+      final adhanSilent = storage.getBool('adhan_silent', defaultValue: false);
 
       String getAdhanSound(String prayerName) {
         if (adhanSilent) return '';
@@ -954,7 +953,8 @@ class NotificationService {
                   await _notificationsPlugin.zonedSchedule(
                     id: preNotificationId,
                     title: 'اقترب موعد الأذان',
-                    body: 'بقي $preAdhanMins $preMinUnit على أذان $localizedName.',
+                    body:
+                        'بقي $preAdhanMins $preMinUnit على أذان $localizedName.',
                     scheduledDate: tzPreDateTime,
                     notificationDetails: preDetails,
                     androidScheduleMode: exactMode,
@@ -1039,7 +1039,8 @@ class NotificationService {
                   await _notificationsPlugin.zonedSchedule(
                     id: earlyNotifId,
                     title: '⏰ تنبيه مبكر للصلاة',
-                    body: 'بقي $earlyMins $earlyMinUnit على أذان صلاة $localizedName.',
+                    body:
+                        'بقي $earlyMins $earlyMinUnit على أذان صلاة $localizedName.',
                     scheduledDate: tzEarlyDateTime,
                     notificationDetails: NotificationDetails(
                       android: earlyAndroidDetails,
@@ -1242,7 +1243,8 @@ class NotificationService {
                   targetAlertTime = maghribDt.subtract(
                     const Duration(minutes: 30),
                   );
-                  alertLabel = '⚠️ ينتهي وقت صلاة العصر المستحب (اصفرار الشمس) قريباً';
+                  alertLabel =
+                      '⚠️ ينتهي وقت صلاة العصر المستحب (اصفرار الشمس) قريباً';
                   break;
                 case 'maghrib':
                   targetAlertTime = ishaDt.subtract(
@@ -1304,11 +1306,9 @@ class NotificationService {
               final imsakTime = scheduledDate.subtract(
                 Duration(minutes: imsakOffset),
               );
-              final fajrAdhanWillPlay =
-                  alertFajr && prayerAdhanMode == 'sound';
+              final fajrAdhanWillPlay = alertFajr && prayerAdhanMode == 'sound';
               // If offset == 0 and Fajr Adhan already fires, keep Imsak silent so two sounds never overlap.
-              final shouldPlayChime =
-                  !(imsakOffset == 0 && fajrAdhanWillPlay);
+              final shouldPlayChime = !(imsakOffset == 0 && fajrAdhanWillPlay);
               if (imsakTime.isAfter(now)) {
                 final tzImsakTime = tz.TZDateTime.from(imsakTime, tz.local);
                 try {
@@ -1412,7 +1412,10 @@ class NotificationService {
                 const Duration(minutes: 15),
               );
               if (taraweehTime.isAfter(now)) {
-                final tzTaraweehTime = tz.TZDateTime.from(taraweehTime, tz.local);
+                final tzTaraweehTime = tz.TZDateTime.from(
+                  taraweehTime,
+                  tz.local,
+                );
                 try {
                   await _notificationsPlugin.zonedSchedule(
                     id: notificationId + 7500,
@@ -1561,7 +1564,9 @@ class NotificationService {
         );
         await _notificationsPlugin.zonedSchedule(
           id: 3011,
-          title: renewAr ? 'افتح آية لتجديد مواعيد الأذان' : 'Open Aya to renew adhan times',
+          title: renewAr
+              ? 'افتح آية لتجديد مواعيد الأذان'
+              : 'Open Aya to renew adhan times',
           body: renewAr
               ? 'مواعيد الأذان المجدولة هتخلص قريب. افتح التطبيق مرة واحدة عشان تتجدد.'
               : 'Your scheduled adhan times run out soon. Open the app once to renew them.',
@@ -1589,9 +1594,7 @@ class NotificationService {
         debugPrint('notification_service: $e');
       }
       try {
-        await OfflinePrayerService.syncHomeWidgets(
-          isArabic: true,
-        );
+        await OfflinePrayerService.syncHomeWidgets(isArabic: true);
       } catch (e) {
         debugPrint('notification_service: $e');
       }
@@ -1647,8 +1650,16 @@ class NotificationService {
   static const int dhikrReminderIdBase = 4100;
   static const int _dhikrDays = 7;
 
-  /// The four times, all inside the reader's waking hours: nothing between
-  /// 22:00 and 07:00.
+  /// The most a day can hold. Eight is one every two waking hours, which is as
+  /// often as a reminder can be a reminder and not a nuisance; the reader picks
+  /// anything from one to eight and four is what he gets until he says
+  /// otherwise.
+  static const int dhikrPerDayMax = 8;
+  static const int dhikrPerDayDefault = 4;
+
+  /// The four times the app has always used, kept for four a day so turning the
+  /// feature on in an older build and in this one puts the reminders in the same
+  /// places.
   static const List<(int, int)> dhikrSlotTimes = <(int, int)>[
     (7, 30),
     (12, 30),
@@ -1772,8 +1783,13 @@ class NotificationService {
           : storage.getString('widget_prayer_fajr');
       final hm = parseTimeToHourMinute(fajrStr);
       DateTime scheduledTime = hm != null
-          ? DateTime(now.year, now.month, now.day, hm.$1, hm.$2)
-              .add(const Duration(minutes: 15))
+          ? DateTime(
+              now.year,
+              now.month,
+              now.day,
+              hm.$1,
+              hm.$2,
+            ).add(const Duration(minutes: 15))
           : DateTime(now.year, now.month, now.day, 7, 0);
       final tzDateTime = _nextOccurrence(scheduledTime);
       try {
@@ -1809,8 +1825,13 @@ class NotificationService {
           : storage.getString('widget_prayer_maghrib');
       final hm = parseTimeToHourMinute(maghribStr);
       DateTime scheduledTime = hm != null
-          ? DateTime(now.year, now.month, now.day, hm.$1, hm.$2)
-              .add(const Duration(minutes: 15))
+          ? DateTime(
+              now.year,
+              now.month,
+              now.day,
+              hm.$1,
+              hm.$2,
+            ).add(const Duration(minutes: 15))
           : DateTime(now.year, now.month, now.day, 17, 0);
       final tzDateTime = _nextOccurrence(scheduledTime);
       try {

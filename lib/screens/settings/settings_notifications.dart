@@ -1,6 +1,130 @@
 part of 'settings_screen.dart';
 
 extension SettingsNotificationsSection on _SettingsScreenState {
+  /// How many dhikr a day the reader asked for, four until he says otherwise.
+  int get _dhikrPerDay {
+    final stored = widget.storage.getInt(
+      'dhikr_per_day',
+      defaultValue: NotificationService.dhikrPerDayDefault,
+    );
+    return stored.clamp(1, NotificationService.dhikrPerDayMax);
+  }
+
+  /// «أربع مرات في اليوم» reads right for four; the count has to agree with the
+  /// number for every value the reader can pick.
+  String _dhikrPerDayLabel(int n) {
+    if (n == 1) return 'مرة واحدة في اليوم';
+    if (n == 2) return 'مرتان في اليوم';
+    if (n >= 3 && n <= 10) return '$n مرات في اليوم';
+    return '$n مرة في اليوم';
+  }
+
+  /// The number is picked inside the row rather than typed on the list, in the
+  /// app's own colours.
+  Future<void> _pickDhikrPerDay() async {
+    var chosen = _dhikrPerDay;
+    final theme = Theme.of(context);
+    final result = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: Aya.cardFill,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'عدد الأذكار في اليوم',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: Aya.gold,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'بتتوزع على اليوم من الصبح للمساء، والذكر ما بيتكررش في نفس اليوم.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: theme.textTheme.bodyMedium?.color?.withValues(
+                      alpha: 0.7,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton.filledTonal(
+                      key: const ValueKey('dhikr_per_day_minus'),
+                      onPressed: chosen > 1
+                          ? () => setSheetState(() => chosen--)
+                          : null,
+                      icon: const Icon(Icons.remove),
+                    ),
+                    SizedBox(
+                      width: 76,
+                      child: Text(
+                        '$chosen',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.bold,
+                          color: Aya.gold,
+                        ),
+                      ),
+                    ),
+                    IconButton.filledTonal(
+                      key: const ValueKey('dhikr_per_day_plus'),
+                      onPressed: chosen < NotificationService.dhikrPerDayMax
+                          ? () => setSheetState(() => chosen++)
+                          : null,
+                      icon: const Icon(Icons.add),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _dhikrPerDayLabel(chosen),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: theme.textTheme.bodyMedium?.color?.withValues(
+                      alpha: 0.8,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    key: const ValueKey('dhikr_per_day_save'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Aya.gold,
+                      foregroundColor: Aya.ground,
+                    ),
+                    onPressed: () => Navigator.of(sheetContext).pop(chosen),
+                    child: const Text('حفظ'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (result == null || result == _dhikrPerDay) return;
+    await widget.storage.setInt('dhikr_per_day', result);
+    updateState(() {});
+    try {
+      await NotificationService().scheduleDhikrReminders(widget.storage);
+    } catch (_) {}
+  }
+
   Future<void> _toggleMorningAzkarReminder(bool val) async {
     updateState(() {
       _morningAzkarReminder = val;
@@ -291,13 +415,51 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                     "ذكر في الإشعارات",
                   ),
                   subtitle: Text(
-                    "أربع مرات في اليوم، ذكر كامل من أذكار التطبيق",
+                    "${_dhikrPerDayLabel(_dhikrPerDay)}، ذكر كامل من أذكار التطبيق",
                     style: TextStyle(fontSize: 11, color: Aya.textSecondary),
                   ),
                   activeColor: primary,
                   value: _dhikrNotifications,
                   onChanged: _toggleDhikrNotifications,
                 ),
+                if (_dhikrNotifications)
+                  ListTile(
+                    key: const ValueKey('dhikr_per_day_row'),
+                    contentPadding: const EdgeInsetsDirectional.only(
+                      start: 56,
+                      end: 16,
+                    ),
+                    dense: true,
+                    leading: Icon(
+                      Icons.tune_rounded,
+                      size: 18,
+                      color: primary,
+                    ),
+                    title: Text(
+                      'عدد الأذكار في اليوم',
+                      style: const TextStyle(fontSize: 13),
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '$_dhikrPerDay',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: primary,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.chevron_left,
+                          size: 18,
+                          color: Aya.textSecondary,
+                        ),
+                      ],
+                    ),
+                    onTap: _pickDhikrPerDay,
+                  ),
                 Divider(
                   height: 1,
                   color: Theme.of(context).dividerColor.withValues(alpha: 0.1),

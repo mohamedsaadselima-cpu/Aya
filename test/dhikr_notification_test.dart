@@ -8,12 +8,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:aya_app/services/azkar_counters.dart';
 import 'package:aya_app/services/azkar_data.dart';
 import 'package:aya_app/services/notification_service.dart';
 import 'package:aya_app/services/storage_service.dart';
 
 /// What the dhikr notification actually carries: the dhikr text whole, made to
-/// be read where it lands, and nothing counting next to it.
+/// be read where it lands, in the app's own gold and icon, with the number the
+/// app's own card states and no progress figure of its own.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -43,12 +45,13 @@ void main() {
         .setMockMethodCallHandler(notificationsChannel, null);
   });
 
-  test('the dhikr is sent whole, public, at the top, with no count', () async {
+  Future<StorageService> storageWith({int? perDay}) async {
     StorageService.resetForTesting();
     SharedPreferences.setMockInitialValues({
       'db_migrated_v1': true,
       'quran_files_migrated_v1': true,
       'dhikr_notifications': true,
+      if (perDay != null) 'dhikr_per_day': perDay,
     });
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
@@ -58,21 +61,24 @@ void main() {
       await databaseFactoryFfi.deleteDatabase('${dir.path}/aya_app.db');
       await dir.delete(recursive: true);
     });
-    final storage = await StorageService.getInstance();
+    return StorageService.getInstance();
+  }
 
+  final known = <String>{
+    for (final section in [
+      AzkarData.morning,
+      AzkarData.daily,
+      AzkarData.evening,
+      AzkarData.sleepWaking,
+    ])
+      for (final item in section) item.arabic.trim(),
+  };
+
+  test('the dhikr is sent whole, public, at the top of the shade', () async {
+    final storage = await storageWith();
     scheduled.clear();
     await NotificationService().scheduleDhikrReminders(storage);
     expect(scheduled, isNotEmpty, reason: 'the reminders must be scheduled');
-
-    final known = <String>{
-      for (final section in [
-        AzkarData.morning,
-        AzkarData.daily,
-        AzkarData.evening,
-        AzkarData.sleepWaking,
-      ])
-        for (final item in section) item.arabic.trim(),
-    };
 
     for (final call in scheduled) {
       final body = call['body'] as String? ?? '';
