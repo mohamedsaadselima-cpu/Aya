@@ -35,7 +35,7 @@ const List<Surah> allOfflineSurahs = [
   ),
   Surah(
     number: 5,
-    name: "سُورَةُ المَائـِدَةِ",
+    name: "سُورَةُ المَائِدَةِ",
     englishName: "Al-Maaida",
     englishNameTranslation: "The Table",
     numberOfAyahs: 120,
