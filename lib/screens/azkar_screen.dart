@@ -29,7 +29,6 @@ class _AzkarScreenState extends State<AzkarScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final Map<String, int> _countsCache = {};
-  bool _showTransliteration = true;
   List<AzkarItem> _myAzkar = [];
 
   /// The soft yellow-green a dhikr or a name of Allah takes once it is done.
@@ -49,10 +48,6 @@ class _AzkarScreenState extends State<AzkarScreen>
   @override
   void initState() {
     super.initState();
-    _showTransliteration = widget.storage.getBool(
-      'azkar_show_transliteration',
-      defaultValue: !TranslationService.isArabic,
-    );
     _tabController = TabController(
       length: 16,
       vsync: this,
@@ -135,7 +130,6 @@ class _AzkarScreenState extends State<AzkarScreen>
       _myAzkar = decoded.map((e) => AzkarItem(
         id: e['id'] as String,
         arabic: e['arabic'] as String,
-        transliteration: e['transliteration'] as String? ?? '',
         count: e['count'] as int? ?? 1,
         reference: e['reference'] as String? ?? '',
       )).toList();
@@ -190,7 +184,6 @@ class _AzkarScreenState extends State<AzkarScreen>
     final data = _myAzkar.map((e) => {
       'id': e.id,
       'arabic': e.arabic,
-      'transliteration': e.transliteration,
       'count': e.count,
       'reference': e.reference,
     }).toList();
@@ -199,7 +192,6 @@ class _AzkarScreenState extends State<AzkarScreen>
 
   void _addMyAzkar() {
     final arabicCtrl = TextEditingController();
-    final translitCtrl = TextEditingController();
     final countCtrl = TextEditingController(text: '1');
     showDialog(
       context: context,
@@ -217,14 +209,6 @@ class _AzkarScreenState extends State<AzkarScreen>
                   border: const OutlineInputBorder(),
                 ),
                 maxLines: 3,
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: translitCtrl,
-                decoration: InputDecoration(
-                  labelText: TranslationService.isArabic ? "النطق (اختياري)" : "Transliteration (optional)",
-                  border: const OutlineInputBorder(),
-                ),
               ),
               const SizedBox(height: 8),
               TextField(
@@ -251,7 +235,6 @@ class _AzkarScreenState extends State<AzkarScreen>
                 _myAzkar.add(AzkarItem(
                   id: id,
                   arabic: arabicCtrl.text.trim(),
-                  transliteration: translitCtrl.text.trim(),
                   count: int.tryParse(countCtrl.text) ?? 1,
                   reference: '',
                 ));
@@ -300,7 +283,6 @@ class _AzkarScreenState extends State<AzkarScreen>
     final item = _myAzkar[index];
 
     final arabicCtrl = TextEditingController(text: item.arabic);
-    final translitCtrl = TextEditingController(text: item.transliteration);
     final countCtrl = TextEditingController(text: item.count.toString());
 
     showDialog(
@@ -317,16 +299,6 @@ class _AzkarScreenState extends State<AzkarScreen>
                 textDirection: TextDirection.rtl,
                 decoration: InputDecoration(
                   labelText: TranslationService.isArabic ? "نص الذكر" : "Arabic Text",
-                  border: const OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: translitCtrl,
-                decoration: InputDecoration(
-                  labelText: TranslationService.isArabic
-                      ? "النطق اللاتيني (اختياري)"
-                      : "Transliteration (Optional)",
                   border: const OutlineInputBorder(),
                 ),
               ),
@@ -354,7 +326,6 @@ class _AzkarScreenState extends State<AzkarScreen>
                 _myAzkar[index] = AzkarItem(
                   id: item.id,
                   arabic: arabicCtrl.text.trim(),
-                  transliteration: translitCtrl.text.trim(),
                   count: int.tryParse(countCtrl.text) ?? item.count,
                   reference: localizeReference(item.reference),
                 );
@@ -649,45 +620,10 @@ class _AzkarScreenState extends State<AzkarScreen>
         bottom: false,
         child: Column(
         children: [
-          // Language Option Chips
-          Padding(
-            key: const Key('azkar-toolbar'),
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16.0,
-              vertical: 8.0,
-            ),
-            child: Row(
-              children: [
-                FilterChip(
-                  label: Text(
-                    TranslationService.isArabic
-                        ? "النطق اللاتيني"
-                        : "Transliteration",
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: _showTransliteration
-                          ? Aya.ground
-                          : (Theme.of(context).textTheme.bodyMedium?.color ??
-                                    Aya.textPrimary)
-                                .withValues(alpha: 0.7),
-                    ),
-                  ),
-                  selected: _showTransliteration,
-                  selectedColor: Aya.gold,
-                  checkmarkColor: Aya.ground,
-                  onSelected: (val) {
-                    setState(() {
-                      _showTransliteration = val;
-                    });
-                    widget.storage.setBool('azkar_show_transliteration', val);
-                  },
-                ),
-              ],
-            ),
-          ),
-          // Category Tabs
+          // Category Tabs. The first row on the screen: the SafeArea above
+          // takes the notch, so nothing here draws under the clock.
           Container(
+            key: const Key('azkar-toolbar'),
             height: 56,
             margin: const EdgeInsets.only(top: 4),
             child: TabBar(
@@ -1151,29 +1087,6 @@ class _AzkarScreenState extends State<AzkarScreen>
                         ),
                         _buildExplainLine(item, theme),
                         const SizedBox(height: 16),
-                        if (_showTransliteration &&
-                            item.transliteration.isNotEmpty) ...[
-                          Divider(
-                            color: Theme.of(
-                              context,
-                            ).dividerColor.withValues(alpha: 0.1),
-                          ),
-                          const SizedBox(height: 8),
-                        ],
-                        // Transliteration (Italicized)
-                        if (_showTransliteration &&
-                            item.transliteration.isNotEmpty) ...[
-                          Text(
-                            item.transliteration,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontStyle: FontStyle.italic,
-                              color: Aya.textSecondary,
-                              height: 1.4,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                        ],
                         // Reference citation
                         Text(
                           "${TranslationService.isArabic ? 'المصدر' : 'Source'}: ${localizeReference(item.reference)}",
@@ -1298,19 +1211,6 @@ class _AzkarScreenState extends State<AzkarScreen>
                       ),
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  if (_showTransliteration)
-                    Text(
-                      item.transliteration,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontStyle: FontStyle.italic,
-                        color: theme.textTheme.bodyMedium?.color?.withValues(
-                          alpha: 0.6,
-                        ),
-                      ),
-                    ),
                   const Spacer(),
                 ],
               ),
@@ -1473,27 +1373,6 @@ class _AzkarScreenState extends State<AzkarScreen>
                             ),
                           ),
                           const SizedBox(height: 16),
-
-                          if (_showTransliteration && item.transliteration.isNotEmpty) ...[
-                            Divider(
-                              color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
-                            ),
-                            const SizedBox(height: 8),
-                          ],
-
-                          // Transliteration
-                          if (_showTransliteration && item.transliteration.isNotEmpty) ...[
-                            Text(
-                              item.transliteration,
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontStyle: FontStyle.italic,
-                                color: Aya.textSecondary,
-                                height: 1.4,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                          ],
 
                           // Source Citation
                           Text(

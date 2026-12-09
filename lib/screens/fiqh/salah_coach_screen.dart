@@ -299,18 +299,6 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
               ),
             ),
           ),
-          if (!_isArabic && item.transliteration.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              item.transliteration,
-              style: const TextStyle(
-                fontSize: 12,
-                fontStyle: FontStyle.italic,
-                height: 1.4,
-                color: Aya.textSecondary,
-              ),
-            ),
-          ],
           if (item.reference.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(

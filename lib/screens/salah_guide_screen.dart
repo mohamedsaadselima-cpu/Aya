@@ -568,18 +568,6 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
               ),
             ),
           ),
-          if (!_isArabic && item.transliteration.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              item.transliteration,
-              style: TextStyle(
-                fontSize: 12,
-                fontStyle: FontStyle.italic,
-                height: 1.4,
-                color: muted,
-              ),
-            ),
-          ],
           const SizedBox(height: 8),
           Text(
             "${_isArabic ? 'المصدر' : 'Source'}: ${localizeReference(item.reference)}",

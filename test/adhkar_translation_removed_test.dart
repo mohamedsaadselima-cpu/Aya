@@ -27,11 +27,13 @@ void main() {
   });
 
   group('the data carries no translation', () {
-    test('azkar_data.dart has no translation field or value', () {
+    test('azkar_data.dart has no translation or transliteration field', () {
       final source = File('lib/services/azkar_data.dart').readAsStringSync();
       expect(source.contains('translation'), isFalse,
           reason: 'the field is deleted from AzkarItem and NameOfAllah, not '
               'left unused');
+      expect(source.contains('transliteration'), isFalse,
+          reason: 'the Latin transliteration is deleted the same way');
     });
 
     test('every dhikr still carries its Arabic and its reference', () {
@@ -49,6 +51,7 @@ void main() {
       final source = File('lib/screens/tasbih_screen.dart').readAsStringSync();
       expect(source.contains("'translation'"), isFalse);
       expect(source.contains('_translationText'), isFalse);
+      expect(source.contains('transliteration'), isFalse);
     });
   });
 
@@ -83,8 +86,15 @@ void main() {
       expect(texts.any((d) => d.contains('There is no deity but He')), isFalse);
       expect(texts.any((d) => d.contains('Glory be to Allah')), isFalse);
 
-      // Nothing writes the dead key back.
+      expect(find.text('النطق اللاتيني'), findsNothing,
+          reason: 'the transliteration toggle is gone too');
+      expect(find.text('Transliteration'), findsNothing);
+
+      // Nothing writes the dead keys back.
       expect(storage.getBool('azkar_show_translation', defaultValue: false),
+          isFalse);
+      expect(
+          storage.getBool('azkar_show_transliteration', defaultValue: false),
           isFalse);
     });
 

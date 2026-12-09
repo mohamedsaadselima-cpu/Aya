@@ -91,10 +91,9 @@ void main() {
       }
     });
 
-    test('every name has its Arabic and its transliteration', () {
+    test('every name carries its Arabic', () {
       for (final name in NamesOfAllahData.names) {
         expect(name.arabic, isNotEmpty);
-        expect(name.transliteration, isNotEmpty);
       }
     });
   });
