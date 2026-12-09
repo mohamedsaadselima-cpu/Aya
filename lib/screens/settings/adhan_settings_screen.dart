@@ -1606,6 +1606,8 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
   }
 
   Widget _buildGlobalOptions(bool isAr, Color primaryColor, ThemeData theme) {
+    final bool adhanSilent =
+        _storage?.getBool('adhan_silent', defaultValue: false) ?? false;
     final bool volumeRamp =
         _storage?.getBool('volume_ramp_up', defaultValue: true) ?? true;
     final bool postDua =
@@ -1629,6 +1631,25 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
       ),
       child: Column(
         children: [
+          SwitchListTile(
+            key: const ValueKey('adhan_silent_switch'),
+            activeColor: primaryColor,
+            title: Text(
+              'أذان بدون صوت',
+            ),
+            subtitle: Text(
+              'يصل الإشعار باسم الصلاة وتظهر شاشة الأذان، من غير صوت',
+            ),
+            value: adhanSilent,
+            onChanged: (val) async {
+              await _storage?.setBool('adhan_silent', val);
+              setState(() {});
+              // The alarms already armed carry the sound they were armed with,
+              // so a change here has to reach them, not just the next run.
+              _debouncedReschedule();
+            },
+          ),
+          const Divider(height: 1),
           SwitchListTile(
             activeColor: primaryColor,
             title: Text(

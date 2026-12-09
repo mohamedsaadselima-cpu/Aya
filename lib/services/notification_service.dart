@@ -706,7 +706,19 @@ class NotificationService {
         );
       }
 
+      /// The reader's "adhan without sound" switch. It silences the adhan
+      /// itself and nothing else: the alarm is still armed, the notification
+      /// still names the prayer, and the adhan screen still comes up. It is
+      /// kept apart from the per-prayer mode so that turning it back off
+      /// restores the reciter the reader had chosen, and it is off unless the
+      /// reader turned it on.
+      final adhanSilent = storage.getBool(
+        'adhan_silent',
+        defaultValue: false,
+      );
+
       String getAdhanSound(String prayerName) {
+        if (adhanSilent) return '';
         final mode = getPrayerAdhanMode(prayerName);
         if (mode == 'silent' || mode == 'vibrate' || mode == 'off') return '';
         if (mode == 'beep') return 'prayer_reminder_call';
@@ -1676,13 +1688,20 @@ class NotificationService {
         final item = slot.items[cursor % slot.items.length];
         cursor++;
         final body = item.arabic.trim();
+        // The dhikr is the whole point of this notification, so it is written
+        // to be read where it lands: public, which is what lets the text show
+        // on a locked screen instead of the "contents hidden" placeholder the
+        // default private visibility produces, and at the top of the shade.
+        // No number is attached to it: no target, no remainder, no progress.
         final details = NotificationDetails(
           android: AndroidNotificationDetails(
             'dhikr_reminders_channel_id',
             'Dhikr Reminders',
             channelDescription: 'A dhikr from the app four times a day',
-            importance: Importance.high,
-            priority: Priority.high,
+            importance: Importance.max,
+            priority: Priority.max,
+            visibility: NotificationVisibility.public,
+            category: AndroidNotificationCategory.reminder,
             icon: 'ic_notification',
             color: Aya.goldDim,
             styleInformation: BigTextStyleInformation(body),
