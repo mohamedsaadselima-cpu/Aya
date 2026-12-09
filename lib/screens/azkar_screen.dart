@@ -657,6 +657,77 @@ class _AzkarScreenState extends State<AzkarScreen>
     );
   }
 
+
+  /// One card can carry more than one surah in a single string; the mu'awwidhat
+  /// does. Nothing in the text changes here: it is cut at each basmala, so the
+  /// three read as three runs instead of one block.
+  static const String _basmalaStripped = 'بسم الله الرحمن الرحيم';
+
+  static List<String> splitScriptureRuns(String text) {
+    final marks = RegExp(r'[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]');
+    final chars = <String>[];
+    final origin = <int>[];
+    for (var i = 0; i < text.length; i++) {
+      final ch = text[i];
+      if (marks.hasMatch(ch)) continue;
+      chars.add(ch == '\u0671' ? 'ا' : ch);
+      origin.add(i);
+    }
+    final stripped = chars.join();
+    final starts = <int>[];
+    var from = 0;
+    while (true) {
+      final found = stripped.indexOf(_basmalaStripped, from);
+      if (found < 0) break;
+      starts.add(origin[found]);
+      from = found + 1;
+    }
+    if (starts.length < 2) return <String>[text];
+    final runs = <String>[];
+    for (var i = 0; i < starts.length; i++) {
+      final end = i + 1 < starts.length ? starts[i + 1] : text.length;
+      runs.add(text.substring(starts[i], end).trim());
+    }
+    return runs;
+  }
+
+  Widget _scriptureBody(String text, ThemeData theme) {
+    final runs = splitScriptureRuns(text);
+    const style = TextStyle(fontSize: 22, height: 1.8, fontWeight: FontWeight.bold);
+    if (runs.length < 2) {
+      return Text(
+        text,
+        textDirection: TextDirection.rtl,
+        style: Aya.scripture(text, style),
+      );
+    }
+    final children = <Widget>[];
+    for (var i = 0; i < runs.length; i++) {
+      if (i > 0) {
+        children.add(
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Divider(
+              height: 1,
+              color: Aya.gold.withValues(alpha: 0.35),
+            ),
+          ),
+        );
+      }
+      children.add(
+        Text(
+          runs[i],
+          textDirection: TextDirection.rtl,
+          style: Aya.scripture(runs[i], style),
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
+  }
+
   void _decrementCount(String id, int originalMax) {
     final current = _countsCache[id] ?? originalMax;
     if (current > 0) {
@@ -1254,18 +1325,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                         // Arabic text (Right Aligned)
                         Align(
                           alignment: Alignment.centerRight,
-                          child: Text(
-                            item.arabic,
-                            textDirection: TextDirection.rtl,
-                            style: Aya.scripture(
-                              item.arabic,
-                              const TextStyle(
-                                fontSize: 22,
-                                height: 1.8,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
+                          child: _scriptureBody(item.arabic, theme),
                         ),
                         _buildExplainLine(item, theme),
                         const SizedBox(height: 16),
