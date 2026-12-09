@@ -158,6 +158,29 @@ class MainActivity : FlutterActivity() {
                     openOemAutoStartSettings()
                     result.success(true)
                 }
+                "getAlarmManagerState" -> {
+                    // What Android itself holds for this app. The app's own
+                    // preferences say what it meant to schedule; only this says
+                    // whether the alarm survived.
+                    val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                    val next = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        alarmManager.nextAlarmClock
+                    } else {
+                        null
+                    }
+                    result.success(
+                        mapOf(
+                            "nextAlarmClock" to (next?.triggerTime ?: 0L),
+                            "nextAlarmClockPackage" to (next?.showIntent?.creatorPackage ?: ""),
+                            "canScheduleExact" to
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                    alarmManager.canScheduleExactAlarms()
+                                } else {
+                                    true
+                                },
+                        )
+                    )
+                }
                 else -> result.notImplemented()
             }
         }
@@ -274,29 +297,6 @@ class MainActivity : FlutterActivity() {
                 "stopAdhan" -> {
                     AdhanBroadcastReceiver.stopAll()
                     result.success(true)
-                }
-                "getAlarmManagerState" -> {
-                    // What Android itself holds for this app. The app's own
-                    // preferences say what it meant to schedule; only this says
-                    // whether the alarm survived.
-                    val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-                    val next = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                        alarmManager.nextAlarmClock
-                    } else {
-                        null
-                    }
-                    result.success(
-                        mapOf(
-                            "nextAlarmClock" to (next?.triggerTime ?: 0L),
-                            "nextAlarmClockPackage" to (next?.showIntent?.creatorPackage ?: ""),
-                            "canScheduleExact" to
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                                    alarmManager.canScheduleExactAlarms()
-                                } else {
-                                    true
-                                },
-                        )
-                    )
                 }
                 "getTimeZoneName" -> {
                     result.success(java.util.TimeZone.getDefault().id)

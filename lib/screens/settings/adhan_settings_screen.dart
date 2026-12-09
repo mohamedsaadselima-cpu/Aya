@@ -20,6 +20,14 @@ class AdhanSettingsScreen extends StatefulWidget {
 class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
   StorageService? _storage;
   bool _loading = true;
+
+  /// Why the screen could not open its data, when it could not.
+  ///
+  /// This screen used to clear [_loading] at the end of one happy path and
+  /// nowhere else, so anything that threw while it was loading, or a native
+  /// call that never answered, left it on the spinner forever with nothing
+  /// said. A failure now ends the spinner and says what failed.
+  String? _loadError;
   String? _previewingReciter;
   String? _previewingTone;
   Timer? _debounceRescheduleTimer;
@@ -87,21 +95,43 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
   }
 
   Future<void> _initStorage() async {
-    _storage = await StorageService.getInstance();
-    await _loadHealthStatus();
-    if (mounted) {
-      setState(() {
-        _loading = false;
-      });
+    try {
+      _storage = await StorageService.getInstance();
+      await _loadHealthStatus();
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _loadError = null;
+        });
+      }
+    } catch (e) {
+      debugPrint('adhan settings: could not load: $e');
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _loadError = e.toString();
+        });
+      }
     }
   }
 
   Future<void> _loadHealthStatus() async {
-    final health = await AlarmHealthService.checkHealth();
-    if (mounted) {
-      setState(() {
-        _healthStatus = health;
-      });
+    try {
+      final health = await AlarmHealthService.checkHealth();
+      if (mounted) {
+        setState(() {
+          _healthStatus = health;
+        });
+      }
+    } catch (e) {
+      // A health read that fails is not a reason to lose the settings: the
+      // alarms are read-only here. Say so on the card and let the rest render.
+      debugPrint('adhan settings: health check failed: $e');
+      if (mounted) {
+        setState(() {
+          _healthStatus = {'unavailable': true};
+        });
+      }
     }
   }
 
@@ -348,6 +378,8 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
+          : _loadError != null
+          ? _buildLoadFailure(theme)
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -770,7 +802,113 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
     );
   }
 
+  /// What the reader sees when the screen cannot open its own data, instead of
+  /// a spinner that never ends.
+  Widget _buildLoadFailure(ThemeData theme) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.error_outline_rounded, color: Aya.danger, size: 44),
+            const SizedBox(height: 14),
+            const Text(
+              'تعذر فتح إعدادات الأذان',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'الإعدادات المحفوظة ما اتغيرتش. جرّب تفتحها تاني.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                color: theme.textTheme.bodyMedium?.color?.withValues(
+                  alpha: 0.75,
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            FilledButton(
+              key: const ValueKey('adhan_settings_retry'),
+              onPressed: () {
+                setState(() {
+                  _loading = true;
+                  _loadError = null;
+                });
+                _initStorage();
+              },
+              child: const Text('إعادة المحاولة'),
+            ),
+            const SizedBox(height: 10),
+            SelectableText(
+              _loadError ?? '',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 11,
+                color: theme.textTheme.bodyMedium?.color?.withValues(
+                  alpha: 0.5,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildHealthCard(bool isAr, Color primaryColor, ThemeData theme) {
+    // The health read failed. Saying "0 scheduled" would be a false statement
+    // about the reader's alarms, so this says what is true instead: unknown.
+    if (_healthStatus['unavailable'] == true) {
+      return Card(
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: Aya.hairline),
+        ),
+        color: Aya.cardFill.withValues(alpha: 0.08),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.help_outline_rounded,
+                color: Aya.textSecondary,
+                size: 30,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'تعذر قراءة حالة التنبيهات',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'الإعدادات تحت شغلك زي ما هي، والمشكلة في قراءة الحالة بس.',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: theme.textTheme.bodyMedium?.color?.withValues(
+                          alpha: 0.75,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     final bool isHealthy = _healthStatus['isHealthy'] as bool? ?? false;
     final int active = _healthStatus['active'] as int? ?? 0;
 
