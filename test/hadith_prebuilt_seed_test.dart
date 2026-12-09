@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:aya_app/screens/hadith_screen.dart';
 import 'package:aya_app/services/hadith_database_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -161,42 +163,60 @@ void main() {
         reason: 'the index should hold one row per hadith, not one per merge');
   });
 
-  test('a broken prebuilt file falls back to the JSON and still seeds the book',
-      () async {
-    final broken = p.join(dir.path, 'broken.db');
-    File(broken).writeAsStringSync('this is not a database');
+  test('a corrupt prebuilt file is retried once and then reported', () async {
+    final broken = Uint8List.fromList(utf8.encode('this is not a database'));
 
     await expectLater(
-      HadithDatabaseService.mergePrebuiltBook(app, broken, 'test', 'ara'),
-      throwsA(anything),
-      reason: 'a corrupt prebuilt file must fail loudly enough to reach the '
-          'fallback, not seed a half book',
+      HadithDatabaseService.seedFromPrebuiltBytes(app, broken, 'test', 'ara'),
+      throwsA(isA<HadithSeedFailure>()
+          .having((f) => f.attempts, 'attempts', 2)
+          .having((f) => f.bookId, 'bookId', _book)),
+      reason: 'the merge is retried once and the failure reaches the screen '
+          'instead of opening an empty book',
     );
-    final afterFailure = Sqflite.firstIntValue(await app.rawQuery(
+    final rows = Sqflite.firstIntValue(await app.rawQuery(
         'SELECT COUNT(*) FROM hadiths WHERE book_id = ?', [_book]));
-    expect(afterFailure, 0, reason: 'the failed merge must roll back');
+    expect(rows, 0, reason: 'a failed seed must leave no half book behind');
+  });
 
-    // The fallback the book screen runs in that case: the bundled JSON.
-    final json = jsonEncode({
-      'hadiths': [
-        for (final (number, arabic, english) in _hadiths)
-          {'hadithnumber': number, 'text': arabic, 'english': english},
-      ],
+  test('a prebuilt file without this book is refused, not opened empty',
+      () async {
+    final wrong = p.join(dir.path, 'wrong.db');
+    final other = await databaseFactoryFfi.openDatabase(wrong);
+    for (final statement in _prebuiltSchema) {
+      await other.execute(statement);
+    }
+    await other.insert('hadith_books', {
+      'book_id': 'ara_other',
+      'lang': 'ara',
+      'downloaded_at': 0,
     });
-    await HadithDatabaseService.mergeJsonBook(app, json, 'test', 'ara');
+    await other.insert('hadiths', {
+      'book_id': 'ara_other',
+      'hadith_number': 1,
+      'arabic': 'نص',
+      'english': 'text',
+      'grades': '[]',
+    });
+    await other.close();
 
-    final rows = await app.query('hadiths',
-        where: 'book_id = ?', whereArgs: [_book], orderBy: 'hadith_number');
-    expect(rows.length, _hadiths.length);
-    expect(rows.first['arabic'], _hadiths.first.$2);
-
-    final hits = await app.rawQuery(
-      'SELECT h.hadith_number FROM hadiths h '
-      'JOIN hadiths_fts f ON h.id = f.rowid '
-      'WHERE hadiths_fts MATCH ? ORDER BY h.hadith_number',
-      ['النصيحة'],
+    await expectLater(
+      HadithDatabaseService.mergePrebuiltBook(app, wrong, 'test', 'ara'),
+      throwsA(anything),
+      reason: 'zero rows for this book means the file is wrong, and an empty '
+          'book reads as data loss',
     );
-    expect(hits.map((r) => r['hadith_number']).toList(), [2],
-        reason: 'the fallback must leave a working search index too');
+    final rows = Sqflite.firstIntValue(await app.rawQuery(
+        'SELECT COUNT(*) FROM hadiths WHERE book_id = ?', [_book]));
+    expect(rows, 0);
+  });
+
+  test('the error the screen shows names the failure and the retry', () {
+    final english = hadithBookOpenErrorMessage(arabic: false);
+    final arabic = hadithBookOpenErrorMessage(arabic: true);
+    expect(english.toLowerCase(), contains('could not open'));
+    expect(english.toLowerCase(), contains('retry'));
+    expect(arabic, contains('فتح'));
+    expect(arabic, contains('إعادة المحاولة'));
   });
 }
