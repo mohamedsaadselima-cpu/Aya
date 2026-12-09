@@ -21,9 +21,6 @@ class DatabaseService {
   static const int _quranAyahCount = 6236;
   static const int _quranTextHash = 1723247578;
 
-  /// Set when this open ran a migration, so the text check follows it.
-  static bool _upgradedThisOpen = false;
-
   /// True only while the database being opened was created moments ago by
   /// copying the bundled seed.
   ///
@@ -95,7 +92,6 @@ class DatabaseService {
 
     // Fast-boot pre-seeded DB: If DB does not exist on disk, check if a pre-compiled
     // seed DB is bundled in assets. If present, copy directly for instant 0ms first launch.
-    var freshInstall = false;
     if (!await File(path).exists()) {
       try {
         final byteData = await rootBundle.load('assets/db/aya_seed.db');
@@ -106,7 +102,6 @@ class DatabaseService {
         final file = File(path);
         await file.parent.create(recursive: true);
         await file.writeAsBytes(bytes, flush: true);
-        freshInstall = true;
         // The file is now byte-identical to the asset, so a migration that only
         // re-applies the asset's own text has nothing left to do.
         _seededFromBundledDb = true;
@@ -132,15 +127,14 @@ class DatabaseService {
       await db.execute('PRAGMA threads=4;');
     } catch (_) {}
 
-    // The Quran text must not be silently alterable. The counts are checked on
-    // every launch; the whole text is checked after a fresh install or a
-    // migration, the two moments its rows can be replaced. If it no longer
+    // The Quran text must not be silently alterable, so the fingerprint of the
+    // whole text runs on every launch, not only on a fresh install or a
+    // migration: an installed copy whose text changed under it is caught on the
+    // next launch rather than at the next version bump. The row counts are
+    // checked first inside it, because they are cheap. If the text no longer
     // matches what shipped, the Quran tables are put back from the bundled
     // asset. Nothing else in the file is touched.
-    var quranIntact = await _quranCountsIntact(db);
-    if (quranIntact && (freshInstall || _upgradedThisOpen)) {
-      quranIntact = await _quranTextIntact(db);
-    }
+    var quranIntact = await _quranTextIntact(db);
     if (!quranIntact) {
       await _restoreQuranText(db);
     }
@@ -180,6 +174,11 @@ class DatabaseService {
       return false;
     }
   }
+
+  /// The fingerprint the shipped mushaf must match, for the test that recomputes
+  /// it from assets/db/aya_seed.db.
+  @visibleForTesting
+  static int get quranTextHash => _quranTextHash;
 
   /// Hooks so the integrity check and the repair can be exercised directly.
   @visibleForTesting
@@ -456,7 +455,6 @@ class DatabaseService {
     int oldVersion,
     int newVersion,
   ) async {
-    _upgradedThisOpen = true;
     if (oldVersion < 2) {
       await db.execute('''
         CREATE TABLE prayer_tracker (
