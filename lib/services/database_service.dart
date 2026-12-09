@@ -632,6 +632,19 @@ class DatabaseService {
       // fingerprint are the same before and after.
       try {
         await _refreshSurahNames(db);
+        // A bookmark carries its own copy of the surah name, written when the
+        // reader saved it, so a stored copy would keep the old spelling while
+        // the reader header shows the new one. Refresh it from the table the
+        // name now lives in. Idempotent, and it touches no other column.
+        await db.execute('''
+          UPDATE bookmarks
+          SET surah_name = (
+            SELECT name FROM surahs WHERE number = bookmarks.surah_number
+          )
+          WHERE EXISTS (
+            SELECT 1 FROM surahs WHERE number = bookmarks.surah_number
+          )
+        ''');
       } catch (_) {
         // A name is a title: a copy that cannot be rewritten still opens.
       }
