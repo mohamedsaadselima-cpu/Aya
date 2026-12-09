@@ -411,8 +411,11 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
     final allAdhansMode = _getAllAdhansCurrentMode();
     final allPreMode = _getAllPreAdhansCurrentMode();
     final currentSoundTone =
-        _storage?.getString('notification_sound_tone', defaultValue: 'chime') ??
-        'chime';
+        _storage?.getString(
+          'notification_sound_tone',
+          defaultValue: 'cut1',
+        ) ??
+        'cut1';
 
     return Card(
       elevation: 0,
@@ -612,6 +615,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                     child: DropdownButton<String>(
                       value:
                           [
+                            'cut1',
                             'chime',
                             'call',
                             'takbeer',
@@ -619,8 +623,15 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                             'system',
                           ].contains(currentSoundTone)
                           ? currentSoundTone
-                          : 'chime',
+                          : 'cut1',
                       items: [
+                        DropdownMenuItem(
+                          value: 'cut1',
+                          child: Text(
+                            'مقطع من الأذان',
+                            style: const TextStyle(fontSize: 12.5),
+                          ),
+                        ),
                         DropdownMenuItem(
                           value: 'chime',
                           child: Text(

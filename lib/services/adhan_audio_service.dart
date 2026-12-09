@@ -80,6 +80,9 @@ class AdhanAudioService {
       case 'salati':
         assetPath = 'audio/adhan/pre_adhan_ela_salati.mp3';
         break;
+      case 'cut1':
+        assetPath = 'audio/adhan/pre_adhan_cut1.mp3';
+        break;
       case 'call':
       case 'chime':
       default:

@@ -371,6 +371,17 @@ class NotificationService {
       );
       await androidPlugin.createNotificationChannel(
         const AndroidNotificationChannel(
+          'pre_adhan_tone_cut1_v1',
+          'Pre-Adhan Short Adhan Alerts',
+          description: 'The short adhan cut chosen for reminders before prayer',
+          importance: Importance.max,
+          enableVibration: true,
+          audioAttributesUsage: AudioAttributesUsage.alarm,
+          sound: RawResourceAndroidNotificationSound('pre_adhan_cut1'),
+        ),
+      );
+      await androidPlugin.createNotificationChannel(
+        const AndroidNotificationChannel(
           'pre_adhan_system_channel_v1',
           'Pre-Adhan System Sound Alerts',
           description: 'Standard system tone reminders before prayer time',
@@ -631,7 +642,7 @@ class NotificationService {
 
       final soundTone = storage.getString(
         'notification_sound_tone',
-        defaultValue: 'chime',
+        defaultValue: 'cut1',
       );
 
       AndroidNotificationSound? getNotificationSound() {
@@ -647,6 +658,10 @@ class NotificationService {
           case 'salati':
             return const RawResourceAndroidNotificationSound(
               'pre_adhan_ela_salati',
+            );
+          case 'cut1':
+            return const RawResourceAndroidNotificationSound(
+              'pre_adhan_cut1',
             );
           case 'system':
             return null;
@@ -667,6 +682,8 @@ class NotificationService {
             return 'pre_adhan_tone_takbeer_v1';
           case 'salati':
             return 'pre_adhan_tone_salati_v1';
+          case 'cut1':
+            return 'pre_adhan_tone_cut1_v1';
           case 'system':
             return 'pre_adhan_system_channel_v1';
           case 'chime':
