@@ -113,4 +113,138 @@ void main() {
       expect(specifics['maxProgress'] ?? 0, 0);
     }
   });
+
+  test('a dhikr lands in the app\'s own shape, with no number it invents',
+      () async {
+    // Eight a day, so a day's reminders reach a dhikr the app counts.
+    final storage = await storageWith(perDay: 8);
+    scheduled.clear();
+    await NotificationService().scheduleDhikrReminders(storage);
+    expect(scheduled, isNotEmpty);
+
+    // What the app's own card states for a dhikr, which is the only number a
+    // notification may repeat: none at all for an uncounted dhikr, and none
+    // for a counter made of several parts.
+    String? statedFor(String body) {
+      for (final item in [
+        ...AzkarData.morning,
+        ...AzkarData.daily,
+        ...AzkarData.evening,
+        ...AzkarData.sleepWaking,
+      ]) {
+        if (item.arabic.trim() != body) continue;
+        final counterId = azkarCounterForItem[item.id];
+        final counter = counterId == null ? null : azkarCounters[counterId];
+        if (counter == null || counter.targets.length != 1) return null;
+        return NotificationService.dhikrCountLine(counter.targets.first);
+      }
+      return null;
+    }
+
+    var counted = 0;
+    for (final call in scheduled) {
+      final specifics = call['platformSpecifics'] as Map<Object?, Object?>?;
+      expect(specifics, isNotNull);
+      expect(
+        specifics!['icon'],
+        'ic_notification',
+        reason: 'the app\'s own notification icon',
+      );
+      expect(
+        specifics['largeIcon'],
+        'ic_notification_large',
+        reason: 'the same large icon the prayer notifications carry',
+      );
+      final style = specifics['styleInformation'] as Map<Object?, Object?>;
+      expect(
+        style['contentTitle'],
+        call['title'],
+        reason: 'the expanded view keeps the section name above the dhikr',
+      );
+      final expected = statedFor(call['body'] as String? ?? '');
+      expect(
+        specifics['subText'],
+        expected,
+        reason: 'the header may only repeat the number the card states',
+      );
+      expect(
+        style['summaryText'],
+        expected,
+        reason: 'the footer must say what the header says',
+      );
+      if (expected != null) counted++;
+    }
+    expect(
+      counted,
+      greaterThan(0),
+      reason: 'a counted dhikr should appear among a day of reminders',
+    );
+  });
+
+  test('four a day by default, spread across the day, never twice', () async {
+    final storage = await storageWith();
+    scheduled.clear();
+    await NotificationService().scheduleDhikrReminders(storage);
+
+    // Seven days of four, less the slots that have already passed today.
+    expect(scheduled.length, inInclusiveRange(4 * 6, 4 * 7));
+
+    final byDay = <String, List<String>>{};
+    for (final call in scheduled) {
+      final when = DateTime.parse(call['scheduledDateTime'] as String);
+      final key = '${when.year}-${when.month}-${when.day}';
+      byDay.putIfAbsent(key, () => <String>[]).add(call['body'] as String? ?? '');
+      expect(
+        when.hour,
+        inInclusiveRange(7, 20),
+        reason: 'no dhikr lands in the night',
+      );
+    }
+    for (final entry in byDay.entries) {
+      expect(entry.value.length, lessThanOrEqualTo(4));
+      expect(
+        entry.value.toSet().length,
+        entry.value.length,
+        reason: 'the same dhikr must not repeat inside one day',
+      );
+    }
+  });
+
+  test('the reader\'s number replaces the four, and still spreads', () async {
+    for (final n in [1, 2, 6, 8]) {
+      final storage = await storageWith(perDay: n);
+      scheduled.clear();
+      await NotificationService().scheduleDhikrReminders(storage);
+      expect(
+        scheduled.length,
+        inInclusiveRange(n * 6, n * 7),
+        reason: '$n a day should be scheduled $n times a day',
+      );
+      final perDayCount = <String, int>{};
+      for (final call in scheduled) {
+        final when = DateTime.parse(call['scheduledDateTime'] as String);
+        final key = '${when.year}-${when.month}-${when.day}';
+        perDayCount[key] = (perDayCount[key] ?? 0) + 1;
+      }
+      for (final count in perDayCount.values) {
+        expect(count, lessThanOrEqualTo(n));
+      }
+    }
+  });
+
+  test('the times stay inside the day and in order', () {
+    for (final n in [1, 2, 3, 4, 5, 6, 7, 8]) {
+      final slots = NotificationService.dhikrSlotTimesFor(n);
+      expect(slots.length, n);
+      final minutes = [for (final s in slots) s.$1 * 60 + s.$2];
+      expect(minutes, orderedEquals([...minutes]..sort()));
+      expect(minutes.first, greaterThanOrEqualTo(7 * 60));
+      expect(minutes.last, lessThanOrEqualTo(20 * 60 + 30));
+    }
+    expect(
+      NotificationService.dhikrSlotTimesFor(4),
+      NotificationService.dhikrSlotTimes,
+      reason: 'four a day keeps the times the app already used',
+    );
+  });
 }

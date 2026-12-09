@@ -934,7 +934,9 @@ class NotificationService {
                   color: Aya.goldDim,
                   visibility: NotificationVisibility.public,
                   audioAttributesUsage: AudioAttributesUsage.alarm,
-                  largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
+                  largeIcon: const DrawableResourceAndroidBitmap(
+                    'ic_notification_large',
+                  ),
                 );
 
                 final preDetails = NotificationDetails(
@@ -1028,7 +1030,9 @@ class NotificationService {
                   color: Aya.goldDim,
                   visibility: NotificationVisibility.public,
                   audioAttributesUsage: AudioAttributesUsage.alarm,
-                  largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
+                  largeIcon: const DrawableResourceAndroidBitmap(
+                    'ic_notification_large',
+                  ),
                 );
 
                 final earlyMinUnit = (earlyMins >= 3 && earlyMins <= 10)
@@ -1120,7 +1124,9 @@ class NotificationService {
                   color: Aya.goldDim,
                   visibility: NotificationVisibility.public,
                   audioAttributesUsage: AudioAttributesUsage.alarm,
-                  largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
+                  largeIcon: const DrawableResourceAndroidBitmap(
+                    'ic_notification_large',
+                  ),
                 );
 
                 try {
@@ -1345,7 +1351,9 @@ class NotificationService {
                         icon: 'ic_notification',
                         color: Aya.goldDim,
                         audioAttributesUsage: AudioAttributesUsage.alarm,
-                        largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
+                        largeIcon: const DrawableResourceAndroidBitmap(
+                          'ic_notification_large',
+                        ),
                       ),
                     ),
                     androidScheduleMode: exactMode,
@@ -1395,7 +1403,9 @@ class NotificationService {
                         icon: 'ic_notification',
                         color: Aya.goldDim,
                         audioAttributesUsage: AudioAttributesUsage.alarm,
-                        largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
+                        largeIcon: const DrawableResourceAndroidBitmap(
+                          'ic_notification_large',
+                        ),
                       ),
                     ),
                     androidScheduleMode: exactMode,
@@ -1426,12 +1436,15 @@ class NotificationService {
                       android: AndroidNotificationDetails(
                         'ramadan_taraweeh',
                         'Ramadan Taraweeh',
-                        channelDescription: 'Taraweeh prayer reminders during Ramadan',
+                        channelDescription:
+                            'Taraweeh prayer reminders during Ramadan',
                         importance: Importance.high,
                         priority: Priority.high,
                         icon: 'ic_notification',
                         color: Aya.goldDim,
-                        largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
+                        largeIcon: const DrawableResourceAndroidBitmap(
+                          'ic_notification_large',
+                        ),
                       ),
                     ),
                     androidScheduleMode: exactMode,
@@ -1499,7 +1512,9 @@ class NotificationService {
                       cancelNotification: true,
                     ),
                   ],
-                  largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
+                  largeIcon: const DrawableResourceAndroidBitmap(
+                    'ic_notification_large',
+                  ),
                 ),
               );
 
@@ -1580,7 +1595,9 @@ class NotificationService {
               importance: Importance.high,
               priority: Priority.high,
               icon: 'ic_notification',
-              largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
+              largeIcon: const DrawableResourceAndroidBitmap(
+                'ic_notification_large',
+              ),
             ),
             iOS: DarwinNotificationDetails(
               presentAlert: true,
@@ -1667,73 +1684,196 @@ class NotificationService {
     (20, 30),
   ];
 
+  static int dhikrPerDay(StorageService storage) {
+    final stored = storage.getInt(
+      'dhikr_per_day',
+      defaultValue: dhikrPerDayDefault,
+    );
+    return stored.clamp(1, dhikrPerDayMax);
+  }
+
+  /// Where the reminders land for a given number a day: the same four times at
+  /// four, and evenly spread between the first and the last of them otherwise,
+  /// so they never bunch up and never land in the night.
+  static List<(int, int)> dhikrSlotTimesFor(int perDay) {
+    final n = perDay.clamp(1, dhikrPerDayMax);
+    if (n == dhikrPerDayDefault) return dhikrSlotTimes;
+    const firstMinute = 7 * 60 + 30;
+    const lastMinute = 20 * 60 + 30;
+    if (n == 1) return const <(int, int)>[(12, 30)];
+    final step = (lastMinute - firstMinute) / (n - 1);
+    return <(int, int)>[
+      for (var i = 0; i < n; i++)
+        (
+          (firstMinute + (step * i).round()) ~/ 60,
+          (firstMinute + (step * i).round()) % 60,
+        ),
+    ];
+  }
+
   /// Where a section's rotation stands after [occurrences] more notifications.
   /// A section hands its items out in order and starts again only when the
   /// list is used up, so the same dhikr never comes round early.
-  static int dhikrCursorAfter(int cursor, int occurrences) => cursor + occurrences;
+  static int dhikrCursorAfter(int cursor, int occurrences) =>
+      cursor + occurrences;
+
+  /// How a counted dhikr states its number: «مرة واحدة», «مرتان», «3 مرات»,
+  /// «100 مرة». Null when the source gives the dhikr no count, so nothing on
+  /// the notification claims one.
+  static String? dhikrCountLine(int count) {
+    if (count <= 0) return null;
+    if (count == 1) return 'مرة واحدة';
+    if (count == 2) return 'مرتان';
+    if (count <= 10) return '$count مرات';
+    return '$count مرة';
+  }
 
   Future<void> scheduleDhikrReminders(StorageService storage) async {
-    for (var i = 0; i < _dhikrDays * 4; i++) {
+    for (var i = 0; i < _dhikrDays * dhikrPerDayMax; i++) {
       await _notificationsPlugin.cancel(id: dhikrReminderIdBase + i);
     }
     if (!storage.getBool('dhikr_notifications', defaultValue: false)) return;
 
-    final slots = <({int hour, int minute, int tab, String key, String label, List<AzkarItem> items})>[
-      (hour: 7, minute: 30, tab: 0, key: 'morning', label: 'أذكار الصباح', items: AzkarData.morning),
-      (hour: 12, minute: 30, tab: 4, key: 'daily', label: 'أدعية يومية', items: AzkarData.daily),
-      (hour: 16, minute: 30, tab: 1, key: 'evening', label: 'أذكار المساء', items: AzkarData.evening),
-      (hour: 20, minute: 30, tab: 5, key: 'sleep', label: 'أذكار النوم', items: AzkarData.sleepWaking),
-    ];
+    final sections =
+        <({int tab, String key, String label, List<AzkarItem> items})>[
+          (
+            tab: 0,
+            key: 'morning',
+            label: 'أذكار الصباح',
+            items: AzkarData.morning,
+          ),
+          (tab: 4, key: 'daily', label: 'أدعية يومية', items: AzkarData.daily),
+          (
+            tab: 1,
+            key: 'evening',
+            label: 'أذكار المساء',
+            items: AzkarData.evening,
+          ),
+          (
+            tab: 5,
+            key: 'sleep',
+            label: 'أذكار النوم',
+            items: AzkarData.sleepWaking,
+          ),
+        ];
 
+    final perDay = dhikrPerDay(storage);
+    final slots = dhikrSlotTimesFor(perDay);
     final now = DateTime.now();
+    final cursors = <String, int>{
+      for (final section in sections)
+        section.key: storage.getInt(
+          'dhikr_cursor_${section.key}',
+          defaultValue: 0,
+        ),
+    };
+    // The section a slot draws from moves along with the slot, so a day of
+    // eight covers every section twice rather than hammering the morning one.
+    var slotIndex = 0;
     var id = dhikrReminderIdBase;
-    for (final slot in slots) {
-      // Rotation: a section hands out its items in order, remembering where it
-      // stopped, so nothing repeats until the section's list is used up.
-      var cursor = storage.getInt('dhikr_cursor_${slot.key}', defaultValue: 0);
-      if (slot.items.isEmpty) continue;
-      for (var day = 0; day < _dhikrDays; day++) {
-        final when = DateTime(now.year, now.month, now.day, slot.hour, slot.minute)
-            .add(Duration(days: day));
+    for (var day = 0; day < _dhikrDays; day++) {
+      // What this day has already shown. Sections overlap: a dhikr can sit in
+      // the morning list and in the evening one, and the same text twice in a
+      // day is the repeat the reader is promised never happens.
+      final shownToday = <String>{};
+      for (final time in slots) {
+        final section = sections[slotIndex % sections.length];
+        slotIndex++;
+        if (section.items.isEmpty) continue;
+        final when = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          time.$1,
+          time.$2,
+        ).add(Duration(days: day));
         if (!when.isAfter(now)) continue;
-        final item = slot.items[cursor % slot.items.length];
-        cursor++;
+        var cursor = cursors[section.key] ?? 0;
+        var item = section.items[cursor % section.items.length];
+        // Walk forward inside the section until the text is one this day has
+        // not used yet. A section smaller than the day's slots leaves it with
+        // nothing new to offer, and then it repeats rather than sending none.
+        for (
+          var tries = 1;
+          tries < section.items.length &&
+              shownToday.contains(item.arabic.trim());
+          tries++
+        ) {
+          cursor++;
+          item = section.items[cursor % section.items.length];
+        }
+        cursors[section.key] = cursor + 1;
         final body = item.arabic.trim();
+        shownToday.add(body);
         // The dhikr is the whole point of this notification, so it is written
         // to be read where it lands: public, which is what lets the text show
         // on a locked screen instead of the "contents hidden" placeholder the
         // default private visibility produces, and at the top of the shade.
         // No number is attached to it: no target, no remainder, no progress.
+        // A dhikr the source counts is drawn as a tasbih: the dhikr itself with
+        // its number beside it, so it reads as something to count rather than
+        // as one more paragraph. A dhikr the source gives no count for stays
+        // plain text, with no number invented for it.
+        // The number comes from the same counter the app's own card shows, so
+        // the notification never states a count the card does not: an item with
+        // no counter, or one the app keeps quiet on purpose, gets no line.
+        final counterId = azkarCounterForItem[item.id];
+        final counter = counterId == null ? null : azkarCounters[counterId];
+        // One number or none: a counter made of several parts (the closing
+        // tasbih of 33, 33 and 34) has no single figure to put beside it, so
+        // it keeps the plain shape rather than claim one part stands for all.
+        final countLine = counter == null || counter.targets.length != 1
+            ? null
+            : dhikrCountLine(counter.targets.first);
         final details = NotificationDetails(
           android: AndroidNotificationDetails(
             'dhikr_reminders_channel_id',
             'Dhikr Reminders',
-            channelDescription: 'A dhikr from the app four times a day',
+            channelDescription: 'A dhikr from the app through the day',
             importance: Importance.max,
             priority: Priority.max,
             visibility: NotificationVisibility.public,
             category: AndroidNotificationCategory.reminder,
             icon: 'ic_notification',
+            // The same gold and the same app icon the prayer notifications
+            // carry, so a dhikr lands looking like the rest of the app rather
+            // than like a bare system notice.
+            largeIcon: const DrawableResourceAndroidBitmap(
+              'ic_notification_large',
+            ),
             color: Aya.goldDim,
-            styleInformation: BigTextStyleInformation(body),
+            subText: countLine,
+            styleInformation: BigTextStyleInformation(
+              body,
+              contentTitle: section.label,
+              summaryText: countLine,
+            ),
           ),
-          iOS: const DarwinNotificationDetails(presentAlert: true, presentSound: true),
+          iOS: const DarwinNotificationDetails(
+            presentAlert: true,
+            presentSound: true,
+          ),
         );
         try {
           await _notificationsPlugin.zonedSchedule(
             id: id++,
-            title: slot.label,
+            title: section.label,
             body: body,
             scheduledDate: tz.TZDateTime.from(when, tz.local),
             notificationDetails: details,
             androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-            payload: 'dhikr:${slot.tab}:${item.id}',
+            payload: 'dhikr:${section.tab}:${item.id}',
           );
         } catch (_) {
           // A device that refuses this one keeps the rest of the day's dhikr.
         }
       }
-      await storage.setInt('dhikr_cursor_${slot.key}', cursor);
+    }
+    for (final section in sections) {
+      await storage.setInt(
+        'dhikr_cursor_${section.key}',
+        cursors[section.key] ?? 0,
+      );
     }
   }
 
@@ -1750,20 +1890,19 @@ class NotificationService {
     final now = DateTime.now();
     final isAr = isNotificationArabic(storage);
 
-    const AndroidNotificationDetails androidDetails =
-        AndroidNotificationDetails(
-          'daily_reminders_channel_id',
-          'Daily Reminders',
-          channelDescription:
-              'Notifications for daily Azkar and verse reminders',
-          importance: Importance.max,
-          priority: Priority.high,
-          playSound: true,
-          icon: 'ic_notification',
-          color: Aya.goldDim,
-          styleInformation: BigTextStyleInformation(''),
-          largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
-        );
+    const AndroidNotificationDetails
+    androidDetails = AndroidNotificationDetails(
+      'daily_reminders_channel_id',
+      'Daily Reminders',
+      channelDescription: 'Notifications for daily Azkar and verse reminders',
+      importance: Importance.max,
+      priority: Priority.high,
+      playSound: true,
+      icon: 'ic_notification',
+      color: Aya.goldDim,
+      styleInformation: BigTextStyleInformation(''),
+      largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
+    );
 
     const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
       presentAlert: true,
@@ -1896,7 +2035,9 @@ class NotificationService {
                 contentTitle: 'آية اليوم 📖',
                 summaryText: 'آية اليوم',
               ),
-              largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
+              largeIcon: const DrawableResourceAndroidBitmap(
+                'ic_notification_large',
+              ),
             );
 
         final NotificationDetails verseNotificationDetails =
@@ -2013,7 +2154,9 @@ class NotificationService {
                 priority: Priority.high,
                 icon: 'ic_notification',
                 color: Aya.goldDim,
-                largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
+                largeIcon: const DrawableResourceAndroidBitmap(
+                  'ic_notification_large',
+                ),
               ),
             ),
             androidScheduleMode: scheduleMode,
