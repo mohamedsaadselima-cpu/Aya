@@ -86,7 +86,9 @@ flutter:
     - assets/audio/adhan/
     - assets/quran/
     - assets/tafsir/
-    - assets/hadith/
+    # The book JSON stays in the repo as the generator's input but is not
+    # bundled: the app reads the prepared databases in assets/hadith_db.
+    - assets/hadith/grades.json
     - assets/hadith/printed_numbers/
     - assets/hadith_db/
     - assets/timestamps/ar.abdulbasitmujawwad/
