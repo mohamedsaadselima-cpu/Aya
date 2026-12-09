@@ -84,11 +84,16 @@ class DatabaseService {
     try {
       final existing = await db.rawQuery(
         "SELECT name FROM sqlite_master WHERE type='table' "
-        "AND name IN ('hadiths', 'hadith_books', 'hadith_translations')",
+        "AND name IN ('hadiths', 'hadith_books', 'hadith_translations', "
+        "'hadiths_fts')",
       );
       if (existing.isEmpty) return 0;
 
       final before = sizeOf();
+      // The full-text index goes first: dropping a plain table under an FTS
+      // index leaves the index and its shadow tables behind, and those are
+      // the largest part of what an install is carrying.
+      await db.execute('DROP TABLE IF EXISTS hadiths_fts');
       await db.execute('DROP TABLE IF EXISTS hadith_translations');
       await db.execute('DROP TABLE IF EXISTS hadiths');
       await db.execute('DROP TABLE IF EXISTS hadith_books');

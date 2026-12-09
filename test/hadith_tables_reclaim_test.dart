@@ -29,11 +29,18 @@ void main() {
     await db.execute(
       'CREATE TABLE hadith_translations (id INTEGER PRIMARY KEY, text TEXT)',
     );
+    await db.execute(
+      'CREATE VIRTUAL TABLE hadiths_fts USING fts5(search_arabic, search_english)',
+    );
     final batch = db.batch();
     for (var i = 0; i < 4000; i++) {
       batch.insert('hadiths', {
         'book_id': 'ara_bukhari',
         'text': 'x' * 400,
+      });
+      batch.insert('hadiths_fts', {
+        'search_arabic': 'x' * 400,
+        'search_english': 'y' * 400,
       });
     }
     await batch.commit(noResult: true);
@@ -50,6 +57,10 @@ void main() {
       "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'hadith%'",
     );
     expect(left, isEmpty, reason: 'every hadith table is gone');
+    final fts = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE name LIKE 'hadiths_fts%'",
+    );
+    expect(fts, isEmpty, reason: 'the full-text index and its shadows are gone');
 
     final surahs = await db.query('surahs');
     expect(surahs.length, 1, reason: 'nothing else is touched');
