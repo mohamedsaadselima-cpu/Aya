@@ -948,7 +948,7 @@ class AzkarData {
       translation:
           "All praise is for Allah who clothed me with this garment and provided it for me without any might or power from me. (When wearing new clothes)",
       count: 1,
-      reference: "أخرجه أهل السنن إلا النسائي: أبو داود، برقم 4023، والترمذي، برقم 3458، وابن ماجه، برقم 3285، وحسنه الألباني في: إرواء الغليل، 7/47 .",
+      reference: "أخرجه أهل السنن إلا النسائي، وحسنه الألباني في: إرواء الغليل، 7/47. انظر: حصن المسلم، باب لبس الثوب.",
     ),
     AzkarItem(
       id: "d2",
