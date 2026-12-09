@@ -2,7 +2,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
+import '../services/azkar_counters.dart';
 import '../services/azkar_data.dart';
+import '../services/offline_prayer_service.dart';
+import '../models/prayer_models.dart';
 import '../services/storage_service.dart';
 import '../utils/arabic_reference.dart';
 import '../utils/quran_share_text.dart';
@@ -44,6 +47,12 @@ class _AzkarScreenState extends State<AzkarScreen>
   /// Numbers of the names of Allah the reader has marked as read.
   final Set<int> _readNames = <int>{};
 
+  /// The counters that belong to a period, and the period the reader is in
+  /// now. The after-prayer counter starts again when the next prayer comes in,
+  /// which is why the window name is part of its token.
+  late final AzkarCounterStore _counterStore;
+  String? _prayerWindowName;
+
   @override
   void initState() {
     super.initState();
@@ -58,6 +67,8 @@ class _AzkarScreenState extends State<AzkarScreen>
       }
     });
     _loadMyAzkar();
+    _counterStore = AzkarCounterStore(widget.storage);
+    _loadPrayerWindow();
     // A v2 map is one read, so the real numbers are on screen from the first
     // frame. Only the one-time migration from the old keys is deferred, so a
     // counter never paints zero and then jumps.
@@ -499,6 +510,152 @@ class _AzkarScreenState extends State<AzkarScreen>
     );
   }
 
+
+  /// The prayer whose window the reader is in, from the times already on the
+  /// device. Silence is fine: without a location the after-prayer counter
+  /// simply keeps its count until the next tap.
+  Future<void> _loadPrayerWindow() async {
+    try {
+      final lat = widget.storage.getDouble('latitude', defaultValue: 0);
+      final lon = widget.storage.getDouble('longitude', defaultValue: 0);
+      if (lat == 0 && lon == 0) return;
+      final data = await OfflinePrayerService.getPrayerTimes(
+        latitude: lat,
+        longitude: lon,
+        method: widget.storage.getInt('calc_method', defaultValue: 0),
+        school: widget.storage.getInt('asr_method', defaultValue: 0),
+        customFajr:
+            widget.storage.getDouble('custom_fajr_angle', defaultValue: 18.0),
+        customIsha:
+            widget.storage.getDouble('custom_isha_angle', defaultValue: 18.0),
+      );
+      final name = _prayerNameNow(data, DateTime.now());
+      if (mounted && name != null) setState(() => _prayerWindowName = name);
+    } catch (_) {}
+  }
+
+  static String? _prayerNameNow(PrayerTimeData data, DateTime now) {
+    DateTime? at(String value) {
+      final parts = value.split(':');
+      if (parts.length < 2) return null;
+      final hour = int.tryParse(parts[0]);
+      final minute = int.tryParse(parts[1]);
+      if (hour == null || minute == null) return null;
+      return DateTime(now.year, now.month, now.day, hour, minute);
+    }
+
+    final order = <String, DateTime?>{
+      'الفجر': at(data.fajr),
+      'الظهر': at(data.dhuhr),
+      'العصر': at(data.asr),
+      'المغرب': at(data.maghrib),
+      'العشاء': at(data.isha),
+    };
+    String? current;
+    for (final entry in order.entries) {
+      final start = entry.value;
+      if (start == null) continue;
+      if (!start.isAfter(now)) current = entry.key;
+    }
+    return current;
+  }
+
+  String _counterToken(AzkarCounter counter) => azkarPeriodToken(
+        counter.period,
+        DateTime.now(),
+        prayerName: counter.period == AzkarPeriod.prayer
+            ? (_prayerWindowName ?? '')
+            : null,
+      );
+
+  /// What the card says once the counter is done: the period it was actually
+  /// completed in, which the store remembered, never the section on screen.
+  Widget _completionLine(AzkarCounter counter, String token, ThemeData theme) {
+    final phrase = _counterStore.completion(counter, token);
+    if (phrase == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        children: [
+          Icon(Icons.check_circle, size: 14, color: _doneInk(theme)),
+          const SizedBox(width: 6),
+          Text(
+            phrase,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: _doneInk(theme),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The control for a period counter: one button for the daily and the
+  /// morning and evening hundreds, three for the after-prayer closing.
+  Widget _countedControl(AzkarCounter counter, String token, ThemeData theme) {
+    final left = _counterStore.remaining(counter, token);
+    final done = _counterStore.isDone(counter, token);
+    // The after-prayer counter names the prayer it was finished after, so the
+    // line under the card reads as what the reader actually did.
+    final completionLabel = counter.period == AzkarPeriod.prayer
+        ? 'تمّ بعد صلاة ${_prayerWindowName ?? ''}'.trim()
+        : counter.completion;
+
+    Widget button(int index) {
+      final isLast = left[index] <= 0;
+      final label = counter.targets.length > 1
+          ? '${counter.labels[index]} ${left[index]}'
+          : (isLast ? 'تم' : '${left[index]} متبقي');
+      return ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: isLast ? Aya.goldMid : Aya.gold,
+          foregroundColor:
+              isLast ? theme.textTheme.bodyLarge?.color : Aya.ground,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          minimumSize: const Size(0, 30),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+        onPressed: done
+            ? null
+            : () {
+                setState(() {
+                  _counterStore.tap(
+                    counter,
+                    token,
+                    index,
+                    completion: completionLabel,
+                  );
+                });
+                HapticFeedback.selectionClick();
+                if (_counterStore.isDone(counter, token)) {
+                  HapticFeedback.vibrate();
+                }
+              },
+        child: Text(
+          label,
+          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+        ),
+      );
+    }
+
+    if (counter.targets.length == 1) return button(0);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < counter.targets.length; i++) ...[
+          if (i > 0) const SizedBox(width: 4),
+          button(i),
+        ],
+      ],
+    );
+  }
+
   void _decrementCount(String id, int originalMax) {
     final current = _countsCache[id] ?? originalMax;
     if (current > 0) {
@@ -538,6 +695,11 @@ class _AzkarScreenState extends State<AzkarScreen>
     setState(() {
       for (var item in items) {
         _countsCache[item.id] = item.startCount;
+        final counterId = azkarCounterForItem[item.id];
+        if (counterId != null) {
+          final counter = azkarCounters[counterId]!;
+          _counterStore.reset(counter, _counterToken(counter));
+        }
       }
     });
     _saveCounts();
@@ -958,8 +1120,16 @@ class _AzkarScreenState extends State<AzkarScreen>
             itemBuilder: (context, index) {
               final item = list[index];
               final currentCount = _countsCache[item.id] ?? item.startCount;
-              // A free counter has no target, so it is never "done".
-              final isDone = !item.freeCount && currentCount == 0;
+              final counterId = azkarCounterForItem[item.id];
+              final counter =
+                  counterId == null ? null : azkarCounters[counterId];
+              final token = counter == null ? '' : _counterToken(counter);
+              // A free counter has no target, so it is never "done". A period
+              // counter is done when every sub-counter is, and that answer
+              // belongs to the counter's own period.
+              final isDone = counter != null
+                  ? _counterStore.isDone(counter, token)
+                  : (!item.freeCount && currentCount == 0);
 
               return GestureDetector(
                 onLongPress: () => _showAzkarOptionsSheet(item),
@@ -1000,8 +1170,11 @@ class _AzkarScreenState extends State<AzkarScreen>
                                 children: [
                                   Text(
                                     item.freeCount
-                                        ? ('بلا عدد محدد')
-                                        : "${'قرأت'} ${item.count} ${'مرات'}",
+                                        ? 'بلا عدد محدد'
+                                        : counter != null &&
+                                                counter.targets.length > 1
+                                            ? counter.targets.join(' + ')
+                                            : "قرأت ${item.count} مرات",
                                     style: const TextStyle(
                                       color: Aya.textSecondary,
                                       fontSize: 10,
@@ -1023,6 +1196,8 @@ class _AzkarScreenState extends State<AzkarScreen>
                             // from its own control above it.
                             if (item.freeCount)
                               _freeCounter(item, currentCount)
+                            else if (counter != null)
+                              _countedControl(counter, token, theme)
                             // Interactive decrement counter
                             else
                               ElevatedButton.icon(
@@ -1090,6 +1265,8 @@ class _AzkarScreenState extends State<AzkarScreen>
                             ),
                           ),
                         ),
+                        if (counter != null)
+                          _completionLine(counter, token, theme),
                       ],
                     ),
                   ),
