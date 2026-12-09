@@ -133,6 +133,20 @@ void main() {
       '',
       reason: 'a silent adhan must hand the receiver no file to play',
     );
+    // Silencing the sound must not move the alarm. Schedule the same day
+    // again with the sound on and compare: the two must agree to the
+    // millisecond, whatever timezone arithmetic the service does underneath.
+    final silentAt = fajr.first['timestamp'];
+    await storage.setBool('adhan_silent', false);
+    armed.clear();
+    await NotificationService().schedulePrayerAlarms(data(), storage);
+    final loudFajr = armed.where((a) => a['prayerName'] == 'الفجر').toList();
+    expect(loudFajr, isNotEmpty);
+    expect(
+      silentAt,
+      loudFajr.first['timestamp'],
+      reason: 'the silent adhan must fire at the same moment as the loud one',
+    );
   });
 
   test('with the switch off the adhan carries its reciter again', () async {
