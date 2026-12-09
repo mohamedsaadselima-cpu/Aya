@@ -60,8 +60,8 @@ const Map<String, AzkarCounter> azkarCounters = <String, AzkarCounter>{
   'after_prayer': AzkarCounter(
     id: 'after_prayer',
     period: AzkarPeriod.prayer,
-    targets: <int>[33, 33, 34],
-    labels: <String>['التسبيح', 'الحمد', 'التكبير'],
+    targets: <int>[33, 33, 33, 1],
+    labels: <String>['التسبيح', 'الحمد', 'التكبير', 'التهليل'],
     completion: 'تمّ بعد الصلاة',
   ),
 };

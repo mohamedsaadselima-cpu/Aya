@@ -85,7 +85,8 @@ void main() {
     expect(store.remaining(counter, token), <int>[40]);
   });
 
-  test('the after-prayer closing is done only when 33 and 33 and 34 are', () {
+  test('the after-prayer closing is done only at 33 and 33 and 33 and 1',
+      () {
     final counter = azkarCounters['after_prayer']!;
     final token = azkarPeriodToken(
       counter.period,
@@ -93,16 +94,17 @@ void main() {
       prayerName: 'المغرب',
     );
 
-    expect(store.remaining(counter, token), <int>[33, 33, 34]);
+    expect(store.remaining(counter, token), <int>[33, 33, 33, 1]);
     for (var i = 0; i < 33; i++) {
       store.tap(counter, token, 0);
       store.tap(counter, token, 1);
       store.tap(counter, token, 2);
     }
+    // The three thirties are in. The tahlil that completes them is not.
     expect(store.isDone(counter, token), isFalse);
-    expect(store.remaining(counter, token), <int>[0, 0, 1]);
+    expect(store.remaining(counter, token), <int>[0, 0, 0, 1]);
 
-    store.tap(counter, token, 2, completion: 'تمّ بعد صلاة المغرب');
+    store.tap(counter, token, 3, completion: 'تمّ بعد صلاة المغرب');
     expect(store.isDone(counter, token), isTrue);
     expect(store.completion(counter, token), 'تمّ بعد صلاة المغرب');
 
@@ -113,7 +115,7 @@ void main() {
       prayerName: 'العشاء',
     );
     expect(store.isDone(counter, next), isFalse);
-    expect(store.remaining(counter, next), <int>[33, 33, 34]);
+    expect(store.remaining(counter, next), <int>[33, 33, 33, 1]);
   });
 
   test('reset puts a counter back for its period', () {
