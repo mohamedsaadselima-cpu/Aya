@@ -49,10 +49,11 @@ class DatabaseService {
     if (_instance != null && _database != null) {
       return Future.value(_instance!);
     }
-    return _initFuture ??= _createInstance().catchError((Object e) {
-      _initFuture = null;
-      throw e;
-    });
+    // A failed open is kept, not discarded. Clearing it meant every caller
+    // started a fresh attempt: on the phone that reported this, the path could
+    // not be written and the open was retried about forty times in under two
+    // seconds, once per caller, before anything else could run.
+    return _initFuture ??= _createInstance();
   }
 
   static Future<DatabaseService> _createInstance() async {
@@ -116,31 +117,69 @@ class DatabaseService {
   /// Resolves the databases directory path.
   /// Falls back to known Android locations when platform channels are
   /// unavailable (e.g. background isolate spawned by notification plugin).
-  static Future<String> _databasesPath() async {
-    try {
-      return await getDatabasesPath();
-    } catch (_) {
+  ///
+  /// [android] and [platformFactory] exist so a test can pin the Android
+  /// branch on a Linux host; in the app both are read from the platform.
+  @visibleForTesting
+  static Future<String> resolveDatabasesPath({
+    bool? android,
+    DatabaseFactory? platformFactory,
+  }) async {
+    // The plugin's factory is registered by Flutter before main() runs, and it
+    // is the only thing that knows the real per-app databases directory. It is
+    // asked first, and only here: once the ffi factory below is installed the
+    // same call answers /.dart_tool/sqflite_common_ffi/databases instead, which
+    // does not exist and cannot be created on Android.
+    final isAndroid = android ?? Platform.isAndroid;
+    final platform = platformFactory ?? databaseFactoryOrNull;
+    if (platform != null) {
+      try {
+        return await platform.getDatabasesPath();
+      } catch (_) {
+        if (!isAndroid) rethrow;
+      }
+    }
+    if (isAndroid) {
       for (final dir in <String>[
         '/data/data/$_packageName/databases',
         '/data/user/0/$_packageName/databases',
       ]) {
         if (await Directory(dir).exists()) return dir;
       }
-      rethrow;
+      // The app's own data directory always exists; the databases directory
+      // inside it is created by the seed copy or by sqflite on first open.
+      return '/data/data/$_packageName/databases';
     }
+    // No platform factory (desktop, widget tests): the ffi factory's own
+    // databases directory is the right place there.
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+    return databaseFactoryFfi.getDatabasesPath();
   }
+
+  static Future<String> _databasesPath() => resolveDatabasesPath();
+
+  /// Resolves the directory the database lives in. A seam so a test can point
+  /// the open at a path that cannot be written.
+  @visibleForTesting
+  static Future<String> Function() databasesPathResolver = _databasesPath;
 
   static Future<Database> _initDatabase() async {
     await StartupLog.write('db.init.start');
-    // Use bundled SQLite with FTS5 on Android/Linux via FFI before calling getDatabasesPath().
-    // iOS/macOS already use system SQLite.
+    // The path is resolved BEFORE any factory is installed, and that order is
+    // the whole point: getDatabasesPath() answers from whichever factory is
+    // current, and the ffi factory answers /.dart_tool/sqflite_common_ffi/
+    // databases on Android, which is not writable. Resolving after the switch
+    // is how the database failed to open on a reader's phone, every launch.
+    final path = join(await databasesPathResolver(), 'aya_app.db');
+    await StartupLog.write('db.path $path');
+
+    // Bundled SQLite with FTS5 on Android/Linux via FFI. iOS/macOS already use
+    // the system SQLite.
     if (!Platform.isIOS && !Platform.isMacOS) {
       sqfliteFfiInit();
       databaseFactory = databaseFactoryFfi;
     }
-
-    final path = join(await _databasesPath(), 'aya_app.db');
-    await StartupLog.write('db.path $path');
 
     // Fast-boot pre-seeded DB: If DB does not exist on disk, check if a pre-compiled
     // seed DB is bundled in assets. If present, copy directly for instant 0ms first launch.
@@ -157,18 +196,30 @@ class DatabaseService {
         // The file is now byte-identical to the asset, so a migration that only
         // re-applies the asset's own text has nothing left to do.
         _seededFromBundledDb = true;
-      } catch (_) {
-        // Fallback to normal creation if seed DB asset is not bundled
+      } catch (e) {
+        // Fallback to normal creation if seed DB asset is not bundled. The
+        // reason is logged: a mkdir or write that fails here used to leave
+        // nothing behind but a slower first launch and no explanation.
+        await StartupLog.write('db.seed.error $e');
       }
     }
 
     await StartupLog.write('db.open.start v$_version');
-    final db = await openDatabase(
-      path,
-      version: _version,
-      onCreate: _onCreate,
-      onUpgrade: _onUpgrade,
-    );
+    final Database db;
+    try {
+      db = await openDatabase(
+        path,
+        version: _version,
+        onCreate: _onCreate,
+        onUpgrade: _onUpgrade,
+      );
+    } catch (e) {
+      // The only record of a failed open used to be a LateInitializationError
+      // thrown two milliseconds later from another file. This line names the
+      // real fault on the phone that hit it.
+      await StartupLog.write('db.open.error $e');
+      rethrow;
+    }
     await StartupLog.write('db.open.end');
 
     // Enable SQLite Write-Ahead Logging (WAL) and High-Performance PRAGMAs
@@ -248,6 +299,16 @@ class DatabaseService {
     // it. The repair swallows its own failure so a launch never dies over it,
     // which means the pre-repair value would report a fix that never happened.
     return _quranTextIntact(db);
+  }
+
+  /// Forgets the singleton, for a test that needs a fresh open.
+  @visibleForTesting
+  static void resetForTesting() {
+    _instance = null;
+    _database = null;
+    _initFuture = null;
+    _quranVerifyFuture = null;
+    _seededFromBundledDb = false;
   }
 
   /// Starts this launch's check of the Quran text, off the startup path.

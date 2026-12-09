@@ -27,14 +27,30 @@ class StorageService {
 
   static Future<StorageService> getInstance() async {
     if (_instance == null) {
-      _instance = StorageService._();
-      _prefs = await SharedPreferences.getInstance();
+      // Built locally and published only once it is complete. It used to be
+      // cached at the top, before any await, so a database failure left a
+      // half-built service reachable for the life of the process: prayer and
+      // readingTracker were never assigned and every later read threw
+      // LateInitializationError. The database is not optional here either, so
+      // the failure is rethrown rather than swallowed and no service is
+      // handed out.
+      final instance = StorageService._();
+      final prefs = await SharedPreferences.getInstance();
+      _prefs = prefs;
       await _lockAyahFont();
       await _dropEnglishFiqhEdition();
-      _instance!.prayer = PrayerPreferences(_prefs!);
+      instance.prayer = PrayerPreferences(prefs);
       try {
-        _db = await DatabaseService.getInstance();
-        _instance!.readingTracker = ReadingTrackerStore(_prefs!, _db!);
+        final db = await DatabaseService.getInstance();
+        instance.readingTracker = ReadingTrackerStore(prefs, db);
+        _db = db;
+      } catch (_) {
+        _prefs = null;
+        _db = null;
+        rethrow;
+      }
+      _instance = instance;
+      try {
         await _migrateIfNeeded();
       } catch (_) {}
     }
