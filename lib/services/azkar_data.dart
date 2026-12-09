@@ -2744,7 +2744,7 @@ class AzkarData {
     AzkarItem(
       id: "rn7",
       arabic:
-          "اللَّهُمَّ صَيِّباً نَافِعاً.",
+          "اللَّهُمَّ صَيِّبًا نَافِعًا.",
       transliteration: "",
       translation: "",
       count: 1,
@@ -3092,7 +3092,7 @@ class AzkarData {
       transliteration: "",
       translation: "",
       count: 1,
-      reference: "مسلم، 2/ 663، برقم 963.",
+      reference: "مسلم، 2/ 663، برقم 963، وانظر: أبو داود، برقم 3202.",
     ),
     AzkarItem(
       id: "pd6",
