@@ -21,7 +21,7 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
   @override
   void initState() {
     super.initState();
-    _isEnglish = widget.isEnglish ?? true;
+    _isEnglish = widget.isEnglish ?? false;
   }
 
   void _toggleLanguage() {

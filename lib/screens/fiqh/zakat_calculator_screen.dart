@@ -26,7 +26,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen> {
   @override
   void initState() {
     super.initState();
-    _isEnglish = widget.isEnglish ?? true;
+    _isEnglish = widget.isEnglish ?? false;
   }
 
   void _toggleLanguage() {
@@ -216,7 +216,10 @@ Calculated via Al Nada App
               title: isArabic ? '2. الذهب المدخر' : '2. Gold (Savings & Investment)',
               icon: Icons.diamond_outlined,
               children: [
-                Row(
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
                       isArabic ? 'العيار:' : 'Karat:',
@@ -401,11 +404,15 @@ Calculated via Al Nada App
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                isArabic ? 'مقدار الزكاة الواجبة (2.5%):' : 'Obligatory Zakah (2.5%):',
-                style: const TextStyle(
-                  color: Aya.textSecondary,
-                  fontSize: 14,
+              Flexible(
+                child: Text(
+                  isArabic
+                      ? 'مقدار الزكاة الواجبة (2.5%):'
+                      : 'Obligatory Zakah (2.5%):',
+                  style: const TextStyle(
+                    color: Aya.textSecondary,
+                    fontSize: 14,
+                  ),
                 ),
               ),
               Container(
@@ -456,10 +463,13 @@ Calculated via Al Nada App
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                isArabic ? 'صافي المال الخاضع للزكاة:' : 'Net Zakah Wealth:',
-                style: const TextStyle(color: Aya.textSecondary, fontSize: 13),
+              Flexible(
+                child: Text(
+                  isArabic ? 'صافي المال الخاضع للزكاة:' : 'Net Zakah Wealth:',
+                  style: const TextStyle(color: Aya.textSecondary, fontSize: 13),
+                ),
               ),
+              const SizedBox(width: 8),
               Text(
                 _netWealth.toStringAsFixed(2),
                 style: const TextStyle(
@@ -517,11 +527,13 @@ Calculated via Al Nada App
             children: [
               Icon(icon, color: Aya.gold, size: 20),
               const SizedBox(width: 8),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],

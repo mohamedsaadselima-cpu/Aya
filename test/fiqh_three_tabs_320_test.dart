@@ -209,10 +209,10 @@ void main() {
     // small phone reaches them.
     testWidgets('every تعلّم card opens its own walkthrough ($language)',
         (tester) async {
-      // The prayer coach is one of the four screens Mo keeps in English, so
-      // its app bar and its step counter read English whatever language the
-      // fiqh screen around it is in.
-      const isArabic = false;
+      // The coach takes the fiqh screen's language now: the tab passes its own
+      // flag down, so an Arabic tab opens an Arabic coach and its step counter
+      // uses Arabic-Indic digits.
+      final isArabic = language == 'ar';
       final overflows = await pumpScreen(tester);
 
       String digits(String value) {

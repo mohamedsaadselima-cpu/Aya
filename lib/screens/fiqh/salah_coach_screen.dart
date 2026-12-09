@@ -55,7 +55,7 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
   @override
   void initState() {
     super.initState();
-    _isEnglish = widget.isEnglish ?? true;
+    _isEnglish = widget.isEnglish ?? false;
   }
 
   /// Arabic-Indic digits when the screen is Arabic.

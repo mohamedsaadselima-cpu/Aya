@@ -125,12 +125,13 @@ void main() {
   group('Fiqh tools render Arabic', () {
     testWidgets('SujoodSahwWizardScreen draws its English title', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(home: SujoodSahwWizardScreen()),
+        const MaterialApp(home: SujoodSahwWizardScreen(isEnglish: true)),
       );
       await tester.pumpAndSettle();
 
-      // One of the four screens Mo keeps in English: it opens in English and
-      // keeps its own toggle, so the Arabic title is one tap away, not gone.
+      // One of the four screens that keeps an English mode. It now opens in
+      // the language its caller asks for, which is the fiqh screen's own, so
+      // an Arabic app gets the Arabic title and this mode stays one tap away.
       expect(find.text('Sujood as-Sahw Wizard'), findsOneWidget);
       expect(find.text('مساعد سجود السهو الذكي'), findsNothing);
       expect(find.text('EN'), findsOneWidget);

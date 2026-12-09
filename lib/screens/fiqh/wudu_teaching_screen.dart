@@ -27,7 +27,7 @@ class _WuduTeachingScreenState extends State<WuduTeachingScreen> {
   @override
   void initState() {
     super.initState();
-    _isEnglish = widget.isEnglish ?? true;
+    _isEnglish = widget.isEnglish ?? false;
   }
 
   @override

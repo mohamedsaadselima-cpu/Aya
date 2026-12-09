@@ -678,8 +678,9 @@ class DatabaseService {
       // Surah names are titles, not scripture: one spelling for the list and
       // the reader header. An installed copy was created with the older
       // spelling and never re-copied, so it is rewritten here. Idempotent, and
-      // it touches surahs.name and nothing else, so the ayah text and its
-      // fingerprint are the same before and after.
+      // it writes two columns and no more: surahs.name, and the copy of that
+      // name each bookmark carries. The ayah text and its fingerprint are the
+      // same before and after.
       try {
         await _refreshSurahNames(db);
         // A bookmark carries its own copy of the surah name, written when the

@@ -114,7 +114,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => WuduTeachingScreen(),
+                    builder: (_) => WuduTeachingScreen(isEnglish: !_isArabic),
                   ),
                 );
               },

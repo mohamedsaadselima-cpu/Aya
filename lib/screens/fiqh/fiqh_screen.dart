@@ -676,6 +676,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                             context,
                             MaterialPageRoute(
                               builder: (_) => SujoodSahwWizardScreen(
+                                isEnglish: !isArabic,
                               ),
                             ),
                           );
@@ -695,6 +696,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                             context,
                             MaterialPageRoute(
                               builder: (_) => ZakatCalculatorScreen(
+                                isEnglish: !isArabic,
                               ),
                             ),
                           );
@@ -1021,6 +1023,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                 steps: steps,
                 title: title,
                 titleEn: titleEn,
+                isEnglish: !isArabic,
               ),
             ),
           );
@@ -1097,7 +1100,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => WuduTeachingScreen(),
+              builder: (_) => WuduTeachingScreen(isEnglish: !isArabic),
             ),
           );
         },
