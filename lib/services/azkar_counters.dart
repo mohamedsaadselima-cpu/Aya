@@ -8,7 +8,9 @@ import 'storage_service.dart';
 enum AzkarPeriod { daily, morning, evening, prayer }
 
 /// One counter, with one or more sub-counters. The after-prayer closing is
-/// three of them, 33 and 33 and 34, and it is only done when all three are.
+/// four of them, 33 and 33 and 33 and then the tahlil that completes them, and
+/// it is only done when all four are. The tahlil-and-du'a card is two, three
+/// and then the du'a once, and it is only done when both are.
 class AzkarCounter {
   final String id;
   final AzkarPeriod period;
@@ -57,6 +59,13 @@ const Map<String, AzkarCounter> azkarCounters = <String, AzkarCounter>{
     targets: <int>[100],
     completion: 'تمّ في أذكار المساء',
   ),
+  'after_prayer_tahlil_dua': AzkarCounter(
+    id: 'after_prayer_tahlil_dua',
+    period: AzkarPeriod.prayer,
+    targets: <int>[3, 1],
+    labels: <String>['التهليل', 'الدعاء'],
+    completion: 'تمّ بعد الصلاة',
+  ),
   'after_prayer': AzkarCounter(
     id: 'after_prayer',
     period: AzkarPeriod.prayer,
@@ -76,6 +85,7 @@ const Map<String, String> azkarCounterForItem = <String, String>{
   'e21': 'istighfar_daily',
   'm17': 'subhan_morning',
   'e17': 'subhan_evening',
+  'p2': 'after_prayer_tahlil_dua',
   'p5': 'after_prayer',
 };
 
