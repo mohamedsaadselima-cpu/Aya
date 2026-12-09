@@ -198,4 +198,82 @@ void main() {
     expect(namesAfter[5], 'سُورَةُ المَائِدَةِ',
         reason: 'the table itself is fixed');
   });
+
+  test('an install already on 17 reaches 18 with its rows intact', () async {
+    final dir = await Directory.systemTemp.createTemp('aya_upgrade17_');
+    addTearDown(() => dir.delete(recursive: true));
+    final path = '${dir.path}/installed.db';
+
+    // A real v17 install: the seed, the v17 rename already applied, and a row
+    // in every table a person can write to.
+    await File(path).writeAsBytes(await File('assets/db/aya_seed.db').readAsBytes());
+    final v17 = await databaseFactory.openDatabase(path);
+    await v17.execute('PRAGMA user_version = 17');
+    await _seedUserData(v17);
+    for (final surah in allOfflineSurahs) {
+      await v17.update('surahs', {'name': surah.name},
+          where: 'number = ?', whereArgs: [surah.number]);
+    }
+    await v17.update(
+      'bookmarks',
+      {
+        'surah_name': allOfflineSurahs
+            .firstWhere((s) => s.number == 5)
+            .name,
+      },
+      where: 'surah_number = ?',
+      whereArgs: [5],
+    );
+    final before = await _snapshot(v17);
+    final ayahTextBefore = (await v17.rawQuery(
+      'SELECT text_arabic_clean FROM ayahs ORDER BY id LIMIT 50',
+    ))
+        .map((r) => r['text_arabic_clean'])
+        .join('|');
+    await v17.close();
+
+    final v18 = await databaseFactory.openDatabase(
+      path,
+      options: OpenDatabaseOptions(
+        version: 18,
+        onUpgrade: DatabaseService.upgradeForTesting,
+      ),
+    );
+    addTearDown(v18.close);
+
+    final after = await _snapshot(v18);
+    for (final table in _userTables) {
+      if (table == 'custom_dhikrs') continue;
+      expect(after[table], before[table],
+          reason: 'the 18 upgrade changed rows in $table');
+    }
+
+    // custom_dhikrs loses the translation column and keeps everything else.
+    final columns = await v18.rawQuery('PRAGMA table_info(custom_dhikrs)');
+    expect(columns.map((c) => c['name']), isNot(contains('translation')));
+    expect(after['custom_dhikrs']!.length, before['custom_dhikrs']!.length,
+        reason: 'no saved dhikr may be lost to the column drop');
+
+    expect(
+      (await v18.rawQuery(
+        'SELECT text_arabic_clean FROM ayahs ORDER BY id LIMIT 50',
+      ))
+          .map((r) => r['text_arabic_clean'])
+          .join('|'),
+      ayahTextBefore,
+      reason: 'the 18 upgrade must not touch the ayah text',
+    );
+
+    final names = {
+      for (final r in await v18.query('surahs', columns: ['number', 'name']))
+        r['number'] as int: r['name'] as String,
+    };
+    expect(names, {for (final s in allOfflineSurahs) s.number: s.name});
+
+    final hadith = await v18.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'hadith%'",
+    );
+    expect(hadith, isNotEmpty,
+        reason: 'the upgrade itself leaves the tables for the reclaim step');
+  });
 }
