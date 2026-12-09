@@ -4,6 +4,7 @@ import '../../data/fiqh_chapters_data.dart';
 import '../../data/fiqh_data.dart';
 import '../../models/fiqh_model.dart';
 import '../../models/islamic_library_models.dart';
+import '../../services/azkar_data.dart';
 import '../../services/storage_service.dart';
 import '../../services/translation_service.dart';
 import '../full_book_reader_screen.dart';
@@ -1010,34 +1011,91 @@ class _FiqhScreenState extends State<FiqhScreen> {
 
   // ---------------------------------------------------------------------------
   // TAB 1: LEARN (تعلّم)
-  // Stage 2, الوضوء, is the only stage built; stages 1, 3 and 4 are planned
-  // and have no entry here yet.
+  // Stage 2, الوضوء, then the prayers: the fard walkthrough and one card for
+  // each non-fard prayer the data holds. Stages 1, 3 and 4 are planned and have
+  // no entry here yet.
   // ---------------------------------------------------------------------------
   Widget _buildTeachingTab(ThemeData theme, bool isArabic) {
+    final cards = <Widget>[
+      _buildTeachingCard(theme, isArabic),
+      const SizedBox(height: 18),
+      _buildPrayerCoachCard(
+        theme,
+        isArabic,
+        key: const Key('fiqh-prayer-coach'),
+        steps: AzkarData.salahSteps,
+        title: 'كيفية الصلاة',
+        titleEn: 'How to pray',
+        icon: Icons.accessibility_new,
+      ),
+    ];
+
+    // Every other prayer the data holds, in the order the tab shows them. The
+    // card takes the prayer's own name and its own steps from the data, so a
+    // prayer with no steps has no card and nothing is invented here.
+    for (final (group, icon) in _morePrayers) {
+      final steps = AzkarData.salahStepsIn(group);
+      if (steps.isEmpty) continue;
+      cards.add(const SizedBox(height: 18));
+      cards.add(
+        _buildPrayerCoachCard(
+          theme,
+          isArabic,
+          key: Key('fiqh-prayer-coach-$group'),
+          steps: steps,
+          title: steps.first.title,
+          titleEn: steps.first.titleEn,
+          icon: icon,
+        ),
+      );
+    }
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-      children: [
-        _buildTeachingCard(theme, isArabic),
-        const SizedBox(height: 18),
-        _buildPrayerCoachCard(theme, isArabic),
-      ],
+      children: cards,
     );
   }
 
-  /// The prayer itself, one step per screen. The scrolling guide it replaces
-  /// is still reachable from the coach's own done state.
-  Widget _buildPrayerCoachCard(ThemeData theme, bool isArabic) {
+  /// The non-fard prayers the learn tab walks, in display order. The group
+  /// names are the data's own.
+  static const List<(String, IconData)> _morePrayers = [
+    ('janazah', Icons.local_florist_outlined),
+    ('istikhara', Icons.explore_outlined),
+    ('qiyam', Icons.nightlight_round),
+    ('nawafil', Icons.add_circle_outline),
+    ('kusuf', Icons.brightness_2_outlined),
+  ];
+
+  /// One prayer, one step per screen.
+  ///
+  /// The list and the name both come from the caller, so the same card opens
+  /// the fard walkthrough or any other prayer, and the coach counts that
+  /// prayer's own steps rather than a fixed list.
+  Widget _buildPrayerCoachCard(
+    ThemeData theme,
+    bool isArabic, {
+    required Key key,
+    required List<SalahStep> steps,
+    required String title,
+    required String titleEn,
+    required IconData icon,
+  }) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        key: const Key('fiqh-prayer-coach'),
+        key: key,
         borderRadius: BorderRadius.circular(16),
         onTap: () {
           HapticFeedback.lightImpact();
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => SalahCoachScreen(isEnglish: _isEnglish),
+              builder: (_) => SalahCoachScreen(
+                steps: steps,
+                title: title,
+                titleEn: titleEn,
+                isEnglish: _isEnglish,
+              ),
             ),
           );
         },
@@ -1061,8 +1119,8 @@ class _FiqhScreenState extends State<FiqhScreen> {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Aya.gold.withValues(alpha: 0.5)),
                 ),
-                child: const Icon(
-                  Icons.accessibility_new,
+                child: Icon(
+                  icon,
                   color: Aya.gold,
                   size: 22,
                 ),
@@ -1073,9 +1131,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isArabic
-                          ? 'الصلوات الخمس خطوة بخطوة'
-                          : 'The five prayers, step by step',
+                      isArabic ? title : titleEn,
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -1110,6 +1166,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
+        key: const Key('fiqh-wudu-teaching'),
         borderRadius: BorderRadius.circular(16),
         onTap: () {
           HapticFeedback.lightImpact();

@@ -6,23 +6,37 @@ import '../../theme/aya_design.dart';
 import '../../utils/arabic_reference.dart';
 import '../salah_guide_screen.dart';
 
-/// The salah coach: one step of the fard prayer per screen.
+/// The salah coach: one step of one prayer per screen.
 ///
-/// It reads [AzkarData.salahSteps] and nothing else. No text is authored here:
-/// every title, dhikr, note and source line is the data's own, shown in the
-/// order the guide uses, and a field that is empty renders nothing at all
-/// rather than a placeholder. The counter is the list's own length, so adding
-/// or removing a step in the data needs no change in this file.
+/// The steps and the name both come from the caller, so the same screen walks
+/// the fard prayer or any other prayer the data holds, and its counter is that
+/// list's own length. No text is authored here: every title, dhikr, note and
+/// source line is the data's own, shown in the order the data gives them, and a
+/// field that is empty renders nothing at all rather than a placeholder.
 class SalahCoachScreen extends StatefulWidget {
+  /// The steps this coach walks, in order. Never empty.
+  final List<SalahStep> steps;
+
+  /// The screen's own name, in Arabic and in English.
+  final String title;
+  final String titleEn;
+
   final bool? isEnglish;
-  const SalahCoachScreen({super.key, this.isEnglish});
+
+  const SalahCoachScreen({
+    super.key,
+    required this.steps,
+    required this.title,
+    required this.titleEn,
+    this.isEnglish,
+  }) : assert(steps.length > 0, 'a coach with no steps has nothing to walk');
 
   @override
   State<SalahCoachScreen> createState() => _SalahCoachScreenState();
 }
 
 class _SalahCoachScreenState extends State<SalahCoachScreen> {
-  static final List<SalahStep> _steps = AzkarData.salahSteps;
+  List<SalahStep> get _steps => widget.steps;
 
   static const String _western = '0123456789';
   static const String _arabicDigits = '٠١٢٣٤٥٦٧٨٩';
@@ -94,7 +108,7 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
           backgroundColor: Colors.transparent,
           elevation: 0,
           title: Text(
-            _isArabic ? 'كيفية الصلاة' : 'How to pray',
+            _isArabic ? widget.title : widget.titleEn,
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ),

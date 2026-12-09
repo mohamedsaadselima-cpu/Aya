@@ -3529,6 +3529,14 @@ class AzkarData {
     ),
   ];
 
+  /// The steps of one non-fard prayer, in the data's own order.
+  ///
+  /// A step's group is the only thing that says which prayer it belongs to, so
+  /// a card asks for its list instead of slicing the flat list by a count that
+  /// would go stale the moment a step is added.
+  static List<SalahStep> salahStepsIn(String group) =>
+      salahMoreSteps.where((step) => step.group == group).toList();
+
   // ========== ISTIKHARA, JANAZAH, QIYAM, NAWAFIL AND THE ECLIPSE ==========
   // One canonical walkthrough per prayer, all drawn with the same card widget
   // as the fard steps above. Every step carries the action, the words said at
