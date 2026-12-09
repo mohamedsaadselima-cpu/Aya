@@ -81,6 +81,16 @@ Future<void> _pumpCard(
 
   final item = _item(itemId);
   final target = find.text(item.arabic);
+  // The after-prayer card is the first in its tab, so it is already at the top
+  // of the list and scrolling would only push its counter row under the bar.
+  if (itemId == 'p5') {
+    final card = find.ancestor(of: target, matching: find.byType(Card)).first;
+    await expectLater(
+      find.byType(Scaffold).first,
+      matchesGoldenFile('goldens/dark_$golden'),
+    );
+    return;
+  }
   await tester.scrollUntilVisible(
     target,
     700,
@@ -111,6 +121,7 @@ void main() {
 
   testWidgets('tahlil daily counter, completed today', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    StorageService.resetForTesting();
     late StorageService storage;
     await tester.runAsync(() async {
       await _loadFonts();
@@ -134,6 +145,7 @@ void main() {
 
   testWidgets('istighfar daily counter', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    StorageService.resetForTesting();
     late StorageService storage;
     await tester.runAsync(() async {
       await _loadFonts();
@@ -151,6 +163,7 @@ void main() {
 
   testWidgets('subhan Allah wa bihamdih, morning card', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    StorageService.resetForTesting();
     late StorageService storage;
     await tester.runAsync(() async {
       await _loadFonts();
@@ -175,6 +188,7 @@ void main() {
   testWidgets('subhan Allah wa bihamdih, evening card, nothing claimed',
       (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    StorageService.resetForTesting();
     late StorageService storage;
     await tester.runAsync(() async {
       await _loadFonts();
@@ -192,6 +206,7 @@ void main() {
 
   testWidgets('after-prayer 33+33+34', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    StorageService.resetForTesting();
     late StorageService storage;
     await tester.runAsync(() async {
       await _loadFonts();
@@ -205,5 +220,44 @@ void main() {
       itemId: 'p5',
       golden: 'azkar_after_prayer.png',
     );
+  });
+
+  testWidgets('the header counts what the cards count', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    StorageService.resetForTesting();
+    late StorageService storage;
+    await tester.runAsync(() async {
+      await _loadFonts();
+      storage = await StorageService.getInstance();
+    });
+
+    // The tahlil is done today, so the morning tab counts one, and the merit
+    // items are not work, so they are not in the denominator.
+    final counters = AzkarCounterStore(storage);
+    final tahlil = azkarCounters['tahlil_daily']!;
+    final token = azkarPeriodToken(tahlil.period, DateTime.now());
+    for (var i = 0; i < tahlil.targets.first; i++) {
+      counters.tap(tahlil, token, 0);
+    }
+
+    await tester.binding.setSurfaceSize(const Size(390, 1400));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAyaTheme(),
+        home: Scaffold(
+          body: AzkarScreen(storage: storage, initialTabIndex: 0),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final morning = AzkarData.morning.length;
+    expect(find.text('1/$morning'), findsWidgets,
+        reason: 'the completed tahlil has to show in the morning count');
+
+    final merit = azkarMeritItems.length;
+    final forgiveness = AzkarData.forgivenessTawbah.length;
+    expect(find.text('0/${forgiveness - merit}'), findsWidgets,
+        reason: 'merit items are not work and stay out of the denominator');
   });
 }

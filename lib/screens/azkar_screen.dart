@@ -707,15 +707,26 @@ class _AzkarScreenState extends State<AzkarScreen>
     HapticFeedback.mediumImpact();
   }
 
+  /// What the tab says, counted the way the cards are read: a period counter
+  /// is done when its own period says so, and a card that carries no counter,
+  /// a merit statement or a free count, is not work the reader owes, so it is
+  /// not in the denominator either.
   String _getTabProgress(List<AzkarItem> items) {
-    int completed = 0;
-    for (var item in items) {
-      final current = _countsCache[item.id] ?? item.count;
-      if (current == 0) {
-        completed++;
+    var completed = 0;
+    var total = 0;
+    for (final item in items) {
+      final counterId = azkarCounterForItem[item.id];
+      if (counterId != null) {
+        final counter = azkarCounters[counterId]!;
+        total++;
+        if (_counterStore.isDone(counter, _counterToken(counter))) completed++;
+        continue;
       }
+      if (item.freeCount || azkarMeritItems.contains(item.id)) continue;
+      total++;
+      if ((_countsCache[item.id] ?? item.count) == 0) completed++;
     }
-    return "$completed/${items.length}";
+    return "$completed/$total";
   }
 
   /// One category tab: the label, and under it the progress or the count.

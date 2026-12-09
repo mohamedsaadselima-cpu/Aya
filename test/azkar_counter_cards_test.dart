@@ -106,6 +106,7 @@ void main() {
 
   testWidgets('tahlil daily counter, completed today', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    StorageService.resetForTesting();
     late StorageService storage;
     await tester.runAsync(() async {
       await _loadFonts();
@@ -129,6 +130,7 @@ void main() {
 
   testWidgets('istighfar daily counter', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    StorageService.resetForTesting();
     late StorageService storage;
     await tester.runAsync(() async {
       await _loadFonts();
@@ -146,6 +148,7 @@ void main() {
 
   testWidgets('subhan Allah wa bihamdih, morning card', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    StorageService.resetForTesting();
     late StorageService storage;
     await tester.runAsync(() async {
       await _loadFonts();
@@ -170,6 +173,7 @@ void main() {
   testWidgets('subhan Allah wa bihamdih, evening card, nothing claimed',
       (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    StorageService.resetForTesting();
     late StorageService storage;
     await tester.runAsync(() async {
       await _loadFonts();
@@ -187,6 +191,7 @@ void main() {
 
   testWidgets('after-prayer 33+33+34', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    StorageService.resetForTesting();
     late StorageService storage;
     await tester.runAsync(() async {
       await _loadFonts();

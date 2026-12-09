@@ -79,6 +79,11 @@ const Map<String, String> azkarCounterForItem = <String, String>{
   'p5': 'after_prayer',
 };
 
+/// Cards that state a merit rather than ask for a practice. They carry no
+/// counter, so they are not work the reader owes and they stay out of the
+/// tab's progress count.
+const Set<String> azkarMeritItems = <String>{'ft7', 'ft8'};
+
 /// The period a counter is counting in right now, as an opaque token. When the
 /// token changes, the counter starts again: a new day for the daily, morning
 /// and evening counters, a new prayer for the after-prayer one.
