@@ -161,8 +161,12 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
     }
     _quranScriptType = widget.quranScriptType ??
         widget.storage.getString('quran_script_type', defaultValue: 'hafs');
+    // offeredScripts, not supportedScripts: a reading can still have its text
+    // bundled (supported) while the app no longer offers it. Checking the wider
+    // set let a stored Warsh or Qalun preference through this guard and drew a
+    // reading the app does not offer, so the guard now matches what is offered.
     if (_quranScriptType != 'hafs' &&
-        !LocalQuranService.supportedScripts.contains(_quranScriptType)) {
+        !LocalQuranService.offeredScripts.contains(_quranScriptType)) {
       _quranScriptType = 'hafs';
       widget.storage.setString('quran_script_type', 'hafs');
     }
