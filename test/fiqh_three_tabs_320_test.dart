@@ -47,8 +47,8 @@ void main() {
     storage = await StorageService.getInstance();
   });
 
-  const labelsAr = <String>['تعلّم', 'الأبواب (١٥)', 'الأدوات والدليل'];
-  const labelsEn = <String>['Learn', 'Chapters (15)', 'Tools & Guides'];
+  const labelsAr = <String>['تعلّم', 'الأبواب (٢)', 'الأدوات والدليل'];
+  const labelsEn = <String>['Learn', 'Chapters (2)', 'Tools & Guides'];
   const bodiesAr = <String>[
     'تعلّم الوضوء خطوة بخطوة',
     'ابحث في أبواب الفقه الميسر...',

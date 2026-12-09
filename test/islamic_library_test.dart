@@ -228,12 +228,13 @@ void main() {
       }
     });
 
-    test('loads and parses full Al-Fiqh Al-Muyassar book (439 pages)', () async {
+    test('loads the trimmed Al-Fiqh Al-Muyassar book (120 pages)', () async {
       final book = await IslamicBookService.loadBook('fiqh_muyassar');
       expect(book.titleAr, contains('الفقه الميسر'));
-      expect(book.allPages.length, equals(439));
-      expect(book.chapters.length, equals(15));
+      expect(book.allPages.length, equals(120));
+      expect(book.chapters.length, equals(2));
 
+      // The retained text is the printed text: the search still finds it.
       final searchResults = IslamicBookService.searchBook(book, 'الوضوء');
       expect(searchResults, isNotEmpty);
       expect(searchResults.first.pageNum, greaterThan(0));
@@ -242,18 +243,23 @@ void main() {
   });
 
   group('Al-Fiqh Al-Muyassar Chapters Tests', () {
-    test('contains all 15 canonical books and chapters', () {
-      expect(FiqhChaptersData.chapters.length, equals(15));
+    test('contains the two books that stayed: الطهارة and الصلاة', () {
+      expect(FiqhChaptersData.chapters.length, equals(2));
+      expect(FiqhChaptersData.chapters.first.titleAr, contains('الطهارة'));
+      expect(FiqhChaptersData.chapters.last.titleAr, contains('الصلاة'));
     });
 
-    test('chapter IDs and numbers are sequentially 1 to 15', () {
+    test('chapter numbers run 1 to 2, and the ids stay the stable keys', () {
       for (int i = 0; i < FiqhChaptersData.chapters.length; i++) {
-        expect(FiqhChaptersData.chapters[i].id, equals(i + 1));
         expect(FiqhChaptersData.chapters[i].number, equals(i + 1));
       }
+      // The ids are the keys the reader's saved "chapter read" marks use, so
+      // they stay with the chapter they were saved for rather than being
+      // renumbered along with the book.
+      expect(FiqhChaptersData.chapters.map((c) => c.id).toList(), <int>[2, 3]);
     });
 
-    test('all 15 chapters have valid non-empty titles, summaries, and categories', () {
+    test('both chapters have valid non-empty titles, summaries, and categories', () {
       for (final ch in FiqhChaptersData.chapters) {
         expect(ch.titleAr, isNotEmpty);
         expect(ch.titleEn, isNotEmpty);
@@ -265,9 +271,9 @@ void main() {
       }
     });
 
-    test('chapters cover full book from page 1 to page 439 continuously without gaps', () {
+    test('the chapters cover the trimmed book from page 1 to 120 without gaps', () {
       expect(FiqhChaptersData.chapters.first.bookStartPage, equals(1));
-      expect(FiqhChaptersData.chapters.last.bookEndPage, equals(439));
+      expect(FiqhChaptersData.chapters.last.bookEndPage, equals(120));
 
       for (int i = 0; i < FiqhChaptersData.chapters.length; i++) {
         final ch = FiqhChaptersData.chapters[i];
@@ -282,10 +288,23 @@ void main() {
       }
     });
 
-    test('getChapterById retrieves correct chapter', () {
-      final ch = FiqhChaptersData.getChapterById(2);
-      expect(ch, isNotNull);
-      expect(ch!.titleAr, contains('الطهارة'));
+    test('the chapters that left the book are no longer listed', () {
+      for (final gone in <String>['الزكاة', 'الصيام', 'الحج', 'الجهاد', 'المعاملات']) {
+        expect(
+          FiqhChaptersData.chapters.any((c) => c.titleAr.contains(gone)),
+          isFalse,
+          reason: '$gone left the book',
+        );
+      }
+    });
+
+    test('getChapterById retrieves the chapters that stayed', () {
+      final tahara = FiqhChaptersData.getChapterById(2);
+      expect(tahara, isNotNull);
+      expect(tahara!.titleAr, contains('الطهارة'));
+      expect(FiqhChaptersData.getChapterById(3)!.titleAr, contains('الصلاة'));
+      expect(FiqhChaptersData.getChapterById(1), isNull,
+          reason: 'the introduction left the book');
       expect(FiqhChaptersData.getChapterById(999), isNull);
     });
   });

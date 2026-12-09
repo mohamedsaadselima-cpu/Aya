@@ -229,7 +229,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
               ),
               Tab(
                 icon: const Icon(Icons.menu_book_rounded, size: 20),
-                text: isArabic ? 'الأبواب (١٥)' : 'Chapters (15)',
+                text: isArabic ? 'الأبواب (٢)' : 'Chapters (2)',
               ),
               Tab(
                 icon: const Icon(Icons.widgets_outlined, size: 20),
@@ -955,8 +955,8 @@ class _FiqhScreenState extends State<FiqhScreen> {
                         ),
                         child: Text(
                           isArabic
-                              ? 'الكتاب المعتمد • ٤٣٩ صفحة • ١٥ كتاباً'
-                              : 'Canonical Book • 439 Pages • 15 Chapters',
+                              ? 'الكتاب المعتمد • ١٢٠ صفحة • كتابان'
+                              : 'Canonical Book • 120 Pages • 2 Chapters',
                           style: const TextStyle(
                             color: Aya.gold,
                             fontSize: 11,
