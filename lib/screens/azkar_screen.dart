@@ -1296,42 +1296,13 @@ class _AzkarScreenState extends State<AzkarScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Card Top Row
+                        // Card Top Row. The tap chip sits on the right, where
+                        // the thumb reaches it; the count it is counting sits
+                        // on the left.
                         Row(
+                          textDirection: TextDirection.rtl,
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            if (_countChipLabel(item, counter) != null)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(color: Aya.hairline),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      _countChipLabel(item, counter)!,
-                                      style: const TextStyle(
-                                        color: Aya.textSecondary,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    if (isDone) ...[
-                                      const SizedBox(width: 4),
-                                      Icon(
-                                        Icons.check_circle,
-                                        size: 12,
-                                        color: _doneInk(theme),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
                             // Free counter: only goes up, no target, zeroed
                             // from its own control above it.
                             if (item.freeCount)
@@ -1383,6 +1354,38 @@ class _AzkarScreenState extends State<AzkarScreen>
                                   ? null
                                   : () => _decrementCount(item.id, stated),
                             ),
+                            if (_countChipLabel(item, counter) != null)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(color: Aya.hairline),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      _countChipLabel(item, counter)!,
+                                      style: const TextStyle(
+                                        color: Aya.textSecondary,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    if (isDone) ...[
+                                      const SizedBox(width: 4),
+                                      Icon(
+                                        Icons.check_circle,
+                                        size: 12,
+                                        color: _doneInk(theme),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
                           ],
                         ),
                         const SizedBox(height: 16),
@@ -1603,28 +1606,12 @@ class _AzkarScreenState extends State<AzkarScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Card Top Row
+                          // Card Top Row. The tap chip sits on the right,
+                          // where the thumb reaches it.
                           Row(
+                            textDirection: TextDirection.rtl,
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Aya.gold.withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Text(
-                                  "العدد ${item.count}",
-                                  style: const TextStyle(
-                                    color: Aya.gold,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
                               // Interactive decrement counter
                               ElevatedButton.icon(
                                 style: ElevatedButton.styleFrom(
@@ -1659,6 +1646,24 @@ class _AzkarScreenState extends State<AzkarScreen>
                                 onPressed: isDone
                                     ? null
                                     : () => _decrementCount(item.id, item.count),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Aya.gold.withValues(alpha: 0.08),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  "العدد ${item.count}",
+                                  style: const TextStyle(
+                                    color: Aya.gold,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
