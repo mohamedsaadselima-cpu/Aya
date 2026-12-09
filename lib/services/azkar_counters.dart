@@ -82,7 +82,57 @@ const Map<String, String> azkarCounterForItem = <String, String>{
 /// Cards that state a merit rather than ask for a practice. They carry no
 /// counter, so they are not work the reader owes and they stay out of the
 /// tab's progress count.
-const Set<String> azkarMeritItems = <String>{'ft7', 'ft8', 'ft12'};
+const Set<String> azkarMeritItems = <String>{
+  'd53',
+  'd55',
+  'd56',
+  'd57',
+  'd58',
+  'd60',
+  'pr9',
+  'ft1',
+  'ft2',
+  'ft3',
+  'ft7',
+  'ft8',
+  'ft12',
+  'ft20',
+  'iv3',
+  'cl26',
+};
+
+/// The number a card's note states, or null when it states none.
+///
+/// The count pill and the tap target both read this, never the stored per-card
+/// int: the note is what the source says, and a note reading «بلا عدد محدد»
+/// must put no number on screen and ask for no target.
+int? azkarNoteCount(String howMany) {
+  final note = howMany.trim();
+  if (note.isEmpty || note.startsWith('بلا عدد محدد')) return null;
+  final first = note.split(RegExp(r'[\s،,]')).first;
+  switch (first) {
+    case 'مرة':
+      return 1;
+    case 'مرتين':
+      return 2;
+    case 'ثلاث':
+      return 3;
+    case 'أربع':
+      return 4;
+    case 'سبع':
+      return 7;
+    case 'عشر':
+      return 10;
+    case 'مائة':
+      return 100;
+  }
+  return null;
+}
+
+/// Cards whose note names a number but which carry no counter at all, so the
+/// pill stays off and nothing counts: iv7 is a ruqya said when pain comes, not
+/// a practice with a fixed count in a period.
+const Set<String> azkarQuietCountItems = <String>{'iv7'};
 
 /// The period a counter is counting in right now, as an opaque token. When the
 /// token changes, the counter starts again: a new day for the daily, morning

@@ -15,15 +15,19 @@ const Set<String> kQuranicIds = <String>{
   'm1', 'm2', 'm9',
   'e1', 'e2', 'e9',
   'p7', 'p8',
-  'ss39', 'ss5',
+  'ss39',
   // The eight verse items copied byte-exact from the seed mushaf: they carry
   // its U+06E1 and U+0671, so they are on the mushaf face.
   'ss18', 'ss21', 'ss22', 'ss47', 'ss49',
-  'd41', 'd42', 'd67', 'd68',
+  'd41', 'd42', 'd67',
   'sw4', 'sw5', 'sw6', 'sw7',
   'rn3', 'cl5', 'cl9',
   'pr3',
   'pd1', 'pd2', 'pd3',
+  // pr5's words are Qur'an 23:97-98, copied from the seed mushaf, so it is on
+  // the mushaf face. ss5 and d68 carried a verse inside a longer card; both
+  // now hold only the words to say, so they left this set.
+  'pr5',
 };
 
 void main() {
@@ -63,7 +67,7 @@ void main() {
         if (Aya.isQuranic(item.arabic)) matched.add(item.id);
       }
     }
-    expect(total, 300, reason: 'the adhkar corpus changed size');
+    expect(total, 288, reason: 'the adhkar corpus changed size');
     expect(matched, kQuranicIds);
   });
 

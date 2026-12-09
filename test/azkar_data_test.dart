@@ -21,24 +21,28 @@ void main() {
       expect(AzkarData.postPrayer, hasLength(12));
     });
 
-    test('daily azkar contains 73 items', () {
-      expect(AzkarData.daily, hasLength(73));
+    test('daily azkar contains 70 items', () {
+      // Twelve cards came out on Mo's ruling, four of them daily, and the
+      // travel takbir became two cards because it names two words for two
+      // moments.
+      expect(AzkarData.daily, hasLength(70));
     });
 
-    test('sleep/waking azkar contains 21 items', () {
-      expect(AzkarData.sleepWaking, hasLength(21));
+    test('sleep/waking azkar contains 19 items', () {
+      expect(AzkarData.sleepWaking, hasLength(19));
     });
 
     test('salah-specific azkar contains 51 items', () {
       expect(AzkarData.salahSpecific, hasLength(51));
     });
 
-    test('protection/ruqyah contains 13 items', () {
-      expect(AzkarData.protectionRuqyah, hasLength(13));
+    test('protection/ruqyah contains 9 items', () {
+      // pr1, pr6, pr7 and pr10 came out: no words for the reader to say.
+      expect(AzkarData.protectionRuqyah, hasLength(9));
     });
 
-    test('forgiveness/tawbah contains 20 items', () {
-      expect(AzkarData.forgivenessTawbah, hasLength(20));
+    test('forgiveness/tawbah contains 18 items', () {
+      expect(AzkarData.forgivenessTawbah, hasLength(18));
     });
 
     test('every item has arabic text', () {
