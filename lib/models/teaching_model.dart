@@ -12,7 +12,7 @@ class TeachingCard {
   final List<String> bulletsEn;
 
   /// The source line at the foot of the card, in the same shape the fiqh
-  /// sections use: «المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٣٨».
+  /// sections use: «المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٨».
   final String sourceAr;
   final String sourceEn;
 

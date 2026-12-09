@@ -61,8 +61,8 @@ class FiqhData {
         FiqhSection(
           titleAr: 'أركان (فروض) الوضوء الستة',
           titleEn: 'The Six Obligatory Pillars of Wudu',
-          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٣٨-٣٩.',
-          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 38-39.',
+          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٨-١٩.',
+          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 18-19.',
           contentAr: 'هذا ترتيب الشافعية والحنابلة، وهم يعدّون النية شرطاً والترتيب والموالاة ركنين، وأما الحنفية ففروض الوضوء عندهم أربعة: الوجه واليدان والرأس والرجلان، والنية والترتيب والموالاة سنن عندهم. وإذا تُرك واحد من الأركان بطل الوضوء وجبت إعادته:',
           contentEn: 'This is the Shafi\'i and Hanbali arrangement, in which the intention is a condition and order and continuity are pillars. The Hanafis count four obligatory acts only (face, arms, head, feet); intention, order and continuity are sunnah with them. Omitting any pillar invalidates the Wudu:',
           bulletPointsAr: [
@@ -111,8 +111,8 @@ class FiqhData {
         FiqhSection(
           titleAr: 'نواقض الوضوء',
           titleEn: 'Nullifiers of Wudu',
-          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٤١-٤٢.',
-          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 41-42.',
+          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٢١-٢٢.',
+          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 21-22.',
           contentAr: 'الأمور التي إذا حدثت بعد الطهارة بطل الوضوء ووجب تجديده للصلاة، وهي ستة على ترتيب الحنابلة:',
           contentEn: 'Actions or events that invalidate Wudu and require repeating ablution before prayer. These six are the Hanbali arrangement:',
           bulletPointsAr: [
@@ -194,7 +194,7 @@ class FiqhData {
         FiqhSection(
           titleAr: 'مدة المسح',
           titleEn: 'Duration of Wiping',
-          contentAr: 'في ابتداء المدة خلاف بين المذاهب: فمذهب الشافعية والحنابلة أن المدة تبتدئ من أول حدث بعد اللبس، وهو الذي في كتاب الفقه الميسر المرفق ص ٤٦، ومذهب الحنفية أنها تبتدئ من أول مسحة بعد الحدث. فمن كان على مذهب الشافعية أو الحنابلة حسب المدة من وقت حدثه لا من وقت مسحه:',
+          contentAr: 'في ابتداء المدة خلاف بين المذاهب: فمذهب الشافعية والحنابلة أن المدة تبتدئ من أول حدث بعد اللبس، وهو الذي في كتاب الفقه الميسر المرفق ص ٢٥-٢٦، ومذهب الحنفية أنها تبتدئ من أول مسحة بعد الحدث. فمن كان على مذهب الشافعية أو الحنابلة حسب المدة من وقت حدثه لا من وقت مسحه:',
           contentEn: 'The schools differ on where the count starts: the Shafi\'is and Hanbalis count from the first time you break wudu after putting them on (this is what the bundled Fiqh al-Muyassar says, p. 46), and the Hanafis count from the first wipe after that. If you follow the Shafi\'i or Hanbali school, count from the hadath, not from the wipe:',
           bulletPointsAr: [
             'للمقيم: يوم وليلة.',
@@ -210,7 +210,7 @@ class FiqhData {
         FiqhSection(
           titleAr: 'كيفية المسح ومبطلاته',
           titleEn: 'How to Wipe and Its Nullifiers',
-          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٤٦.',
+          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٢٥-٢٦.',
           sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 46.',
           contentAr: 'السنة أن يمسح أعلى الخف أو الجورب فقط ببل يديه بالماء وإمرارهما على ظاهر القدم من أطراف الأصابع إلى الساق:',
           contentEn: 'The sunnah is to wipe only the upper surface of the foot by running moist hands over the top of the sock:',
@@ -322,8 +322,8 @@ class FiqhData {
         FiqhSection(
           titleAr: 'شروط صحة الصلاة الـ 9',
           titleEn: 'The 9 Conditions of Valid Prayer',
-          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٧٠-٧٢.',
-          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 70-72.',
+          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٤٨-٥١.',
+          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 48-51.',
           contentAr: 'الشرط هو ما يجب تقديمه قبل الصلاة ويستمر معها، وبدونه لا تصح. وهذه التسعة ترتيب الحنابلة:',
           contentEn: 'Pre-requisites that must be fulfilled before entering prayer and maintained throughout. These nine are the Hanbali arrangement:',
           bulletPointsAr: [
@@ -352,8 +352,8 @@ class FiqhData {
         FiqhSection(
           titleAr: 'أركان الصلاة الـ 14 (لا تسقط عمداً ولا سهواً)',
           titleEn: 'The 14 Pillars of Prayer (Never Waived)',
-          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٧٢-٧٤.',
-          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 72-74.',
+          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٥٢-٥٤.',
+          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 52-54.',
           contentAr: 'الركن جزء من الصلاة لا يسقط عمداً ولا سهواً ولا جهلاً؛ فإن تُرِك لم تصح الصلاة حتى يُؤتى به وبما بعده، ولا يقوم سجود السهو مقامه. وهذا العدد ترتيب الحنابلة، وأما الحنفية فالأركان عندهم ستة: القيام، وتكبيرة الإحرام، والقراءة، والركوع، والسجود، والقعدة الأخيرة:',
           contentEn: 'Core structural pillars that cannot be skipped, whether intentionally or by mistake. If one is missed the prayer is not valid until it and what follows it are performed; Sujood as-Sahw never stands in for a pillar. The count of fourteen is the Hanbali arrangement; the Hanafis count six.',
           bulletPointsAr: [
@@ -384,8 +384,8 @@ class FiqhData {
         FiqhSection(
           titleAr: 'واجبات الصلاة الـ 8 (تُجبر بسجود السهو)',
           titleEn: 'The 8 Obligations of Prayer (Compensated by Sujood as-Sahw)',
-          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٧٤-٧٦.',
-          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 74-76.',
+          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٥٤-٥٥.',
+          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 54-55.',
           contentAr: 'الواجب ما يُثاب فاعله، وإذا تُرِك عمداً بطلت الصلاة، وإذا تُرِك سهواً أجزأ عنه سجود السهو:',
           contentEn: 'Acts required in prayer; intentional omission invalidates prayer, but accidental omission is compensated by Sujood as-Sahw:',
           bulletPointsAr: [
@@ -441,8 +441,8 @@ class FiqhData {
         FiqhSection(
           titleAr: 'الحالات التي يسجد فيها قبل السلام',
           titleEn: 'Cases for Prostrating BEFORE the Salam',
-          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٨٩-٩١.',
-          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 89-91.',
+          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٧٠-٧١.',
+          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 70-71.',
           contentAr: 'يُسجد سجدتا السهو قبل التسليم في حالتين رئيستين. والأحاديث وردت في الموضعين، وقال بعض المحققين: المصلي مخيَّر إن شاء سجد قبل السلام أو بعده، وقال الزهري: كان آخر الأمرين السجود قبل السلام.',
           contentEn: 'Prostrate twice before the final Tasleem in two primary cases. The reports came in both places: some investigators hold that the worshipper may prostrate before or after the salam, and al-Zuhri said the last of the two practices was before it.',
           bulletPointsAr: [
@@ -457,8 +457,8 @@ class FiqhData {
         FiqhSection(
           titleAr: 'الحالات التي يسجد فيها بعد السلام',
           titleEn: 'Cases for Prostrating AFTER the Salam',
-          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٨٩-٩١.',
-          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 89-91.',
+          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٧٠-٧١.',
+          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 70-71.',
           contentAr: 'يُسجد سجدتا السهو بعد التسليم ثم يُسلّم مرة ثانية في هذه الحالات:',
           contentEn: 'Prostrate twice after the final Tasleem, then make tasleem again, in these cases:',
           bulletPointsAr: [
@@ -504,8 +504,8 @@ class FiqhData {
         FiqhSection(
           titleAr: 'قصر الصلاة الرباعية',
           titleEn: 'Shortening Four-Rak\'ah Prayers (Qasr)',
-          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٠٨-١٠٩.',
-          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 108-109.',
+          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٨٩.',
+          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 89.',
           contentAr: 'قصر الصلاة سنة مؤكدة للمسافر في الصلاة الرباعية فقط:',
           contentEn: 'Shortening four-rak\'ah prayers to two rak\'ahs is an emphasized sunnah for the traveler:',
           bulletPointsAr: [
@@ -611,8 +611,8 @@ class FiqhData {
         FiqhSection(
           titleAr: 'إذا كان الميت طفلاً',
           titleEn: 'If the Deceased Is a Child',
-          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٣٥-١٣٦.',
-          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 135-136.',
+          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١١٥-١١٦.',
+          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 115-116.',
           contentAr:
               'إذا مات طفل لم يبلغ: يُدعى له بالعصمة من عذاب القبر وبالشفاعة لوالديه، ويُقال: «اللهم اجعله سلفاً لوالديه، وفرطاً، وأجراً». وأثبت ما ورد في ذلك أثر أبي هريرة رضي الله عنه.',
           contentEn:
