@@ -260,4 +260,28 @@ void main() {
     expect(find.text('0/${forgiveness - merit}'), findsWidgets,
         reason: 'merit items are not work and stay out of the denominator');
   });
+
+  testWidgets('the same day seen from the evening tab', (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    StorageService.resetForTesting();
+    late StorageService storage;
+    await tester.runAsync(() async {
+      await _loadFonts();
+      storage = await StorageService.getInstance();
+    });
+    final counters = AzkarCounterStore(storage);
+    final tahlil = azkarCounters['tahlil_daily']!;
+    final token = azkarPeriodToken(tahlil.period, DateTime.now());
+    for (var i = 0; i < tahlil.targets.first; i++) {
+      counters.tap(tahlil, token, 0);
+    }
+
+    await _pumpCard(
+      tester,
+      storage: storage,
+      tabIndex: 1,
+      itemId: 'e19',
+      golden: 'azkar_tahlil_seen_from_evening.png',
+    );
+  });
 }
