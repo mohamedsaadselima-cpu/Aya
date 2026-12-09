@@ -16,6 +16,7 @@ import '../widgets/grid_service_card.dart';
 import '../widgets/share_card_dialog.dart';
 import '../utils/text_helpers.dart';
 import '../services/notification_service.dart';
+import '../services/database_service.dart';
 import 'qibla_screen.dart';
 import '../services/quran_verses.dart';
 import '../services/offline_prayer_service.dart';
@@ -115,6 +116,31 @@ class _DashboardScreenState extends State<DashboardScreen>
     _refreshBookmarks();
     _loadPrayerTimes();
     _startCountdownTimer();
+    _reclaimHadithSpace();
+  }
+
+  /// The hadith tables left the schema in this release. An install that
+  /// upgraded still carries them, so the space is given back once, after the
+  /// first frame, and the reader is told what it actually freed. Nothing here
+  /// can fail the app: the work is swallowed on error and the message only
+  /// appears when a real number came back.
+  Future<void> _reclaimHadithSpace() async {
+    if (widget.storage.getBool('hadith_tables_reclaimed_v1', defaultValue: false)) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final freed = await DatabaseService.reclaimHadithTableSpace();
+      if (!mounted) return;
+      await widget.storage.setBool('hadith_tables_reclaimed_v1', true);
+      if (freed <= 0) return;
+      final mb = (freed / (1024 * 1024)).toStringAsFixed(1);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('تم تحرير $mb ميجابايت من مساحة التخزين'),
+          duration: const Duration(seconds: 4),
+        ),
+      );
+    });
   }
 
   @override

@@ -57,6 +57,51 @@ class DatabaseService {
     return instance;
   }
 
+  /// Drops the hadith tables an older install still carries and gives the
+  /// space back to the file system, then reports the bytes it actually freed.
+  ///
+  /// The tables left the schema in this release, so a fresh install never has
+  /// them; an install that upgraded still does. This runs after the database
+  /// is open and the app is usable, never inside the upgrade, and every
+  /// failure is swallowed: a table that cannot be dropped simply stays.
+  static Future<int> reclaimHadithTableSpace() async {
+    final db = _database;
+    if (db == null) return 0;
+    return reclaimHadithTableSpaceIn(db);
+  }
+
+  /// The same work against a database handed in, for tests.
+  @visibleForTesting
+  static Future<int> reclaimHadithTableSpaceIn(Database db) async {
+    int sizeOf() {
+      try {
+        return File(db.path).lengthSync();
+      } catch (_) {
+        return 0;
+      }
+    }
+
+    try {
+      final existing = await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type='table' "
+        "AND name IN ('hadiths', 'hadith_books', 'hadith_translations')",
+      );
+      if (existing.isEmpty) return 0;
+
+      final before = sizeOf();
+      await db.execute('DROP TABLE IF EXISTS hadith_translations');
+      await db.execute('DROP TABLE IF EXISTS hadiths');
+      await db.execute('DROP TABLE IF EXISTS hadith_books');
+      // A drop frees pages inside the file but does not shrink it; VACUUM is
+      // what turns the drop into space the device can use again.
+      await db.execute('VACUUM');
+      final after = sizeOf();
+      return before > after ? before - after : 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
   /// Resolves the databases directory path.
   /// Falls back to known Android locations when platform channels are
   /// unavailable (e.g. background isolate spawned by notification plugin).
