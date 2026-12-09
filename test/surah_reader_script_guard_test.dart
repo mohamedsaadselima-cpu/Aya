@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+// ignore: depend_on_referenced_packages
+import 'package:sqflite_common/utils/utils.dart';
 
 import 'package:aya_app/models/quran_models.dart';
 import 'package:aya_app/screens/surah_reader/surah_reader_screen.dart';
@@ -31,9 +33,11 @@ Future<void> _pumpReader(WidgetTester tester, StorageService storage) async {
   );
   await tester.pump();
   await tester.pumpWidget(const SizedBox.shrink());
-  // The reader's data loads reach sqflite, which arms a 10 second lock timer
-  // before the missing plugin fails them. Let those timers fire and settle so
-  // the test ends without a pending timer.
+  // The reader's data loads reach a real sqlite database (DatabaseService
+  // switches to the FFI factory) and queue behind its lock. Fake async never
+  // lets that I/O finish, so the queued calls have to be drained by advancing
+  // the clock; the lock warning they would otherwise print is turned off in
+  // setUp.
   for (var i = 0; i < 3; i++) {
     await tester.pump(const Duration(seconds: 11));
   }
@@ -49,6 +53,10 @@ void main() {
   // SharedPreferences returns never complete.
   void mockScript(String script) {
     setUp(() async {
+      // The reader's queries cannot complete under fake async, so advancing the
+      // clock trips sqflite's ten second lock warning. Nothing is actually
+      // locked; the warning is a test artefact, so it is turned off here.
+      setLockWarningInfo(callback: () {});
       SharedPreferences.setMockInitialValues(<String, Object>{
         'quran_script_type': script,
       });
