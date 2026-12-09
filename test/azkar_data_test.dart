@@ -21,11 +21,12 @@ void main() {
       expect(AzkarData.postPrayer, hasLength(12));
     });
 
-    test('daily azkar contains 70 items', () {
+    test('daily azkar contains 72 items', () {
       // Twelve cards came out on Mo's ruling, four of them daily, and the
       // travel takbir became two cards because it names two words for two
-      // moments.
-      expect(AzkarData.daily, hasLength(70));
+      // moments. Two came back: the salah on the Prophet after answering the
+      // adhan, and the al-Wasila du'a that follows it.
+      expect(AzkarData.daily, hasLength(72));
     });
 
     test('sleep/waking azkar contains 19 items', () {
