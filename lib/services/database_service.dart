@@ -227,11 +227,12 @@ class DatabaseService {
   ///
   /// Returns true when the text was already intact.
   static Future<bool> ensureQuranIntact(Database db) async {
-    final intact = await _quranTextIntact(db);
-    if (!intact) {
-      await _restoreQuranText(db);
-    }
-    return intact;
+    if (await _quranTextIntact(db)) return true;
+    await _restoreQuranText(db);
+    // Report the copy as it stands AFTER the repair, not as it stood before
+    // it. The repair swallows its own failure so a launch never dies over it,
+    // which means the pre-repair value would report a fix that never happened.
+    return _quranTextIntact(db);
   }
 
   /// Hooks so the integrity check and the repair can be exercised directly.
@@ -262,7 +263,13 @@ class DatabaseService {
         data.offsetInBytes,
         data.lengthInBytes,
       );
-      temp = File(join(await _databasesPath(), 'aya_seed_restore.tmp.db'));
+      // One temp file per repair. A fixed name let two repairs share it, and
+      // one would open the file the other was still writing; the copy then
+      // threw, the catch below swallowed it, and the text was left unrepaired.
+      final stamp = DateTime.now().microsecondsSinceEpoch;
+      temp = File(
+        join(await _databasesPath(), 'aya_seed_restore_$stamp.tmp.db'),
+      );
       await temp.writeAsBytes(bytes, flush: true);
 
       seed = await openDatabase(

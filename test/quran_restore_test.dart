@@ -66,8 +66,9 @@ void main() {
         reason: 'the changed ayah must be seen before anything is repaired');
 
     final wasIntact = await DatabaseService.ensureQuranIntact(db);
-    expect(wasIntact, isFalse,
-        reason: 'a launch on the damaged copy must report that it repaired it');
+    expect(wasIntact, isTrue,
+        reason: 'the call reports the copy as it stands after the repair, so a '
+            'repair that quietly did nothing cannot report success');
 
     final restored = (await db.query(
       'ayahs',
@@ -97,6 +98,22 @@ void main() {
     expect(bookmarks, 1, reason: 'a bookmark is not the Quran and must survive');
     expect(tracker, 1,
         reason: 'the prayer tracker is not the Quran and must survive');
+  });
+
+  // The repair swallows its own failure so a launch never dies over it, which
+  // is why the caller has to be told the truth about the copy afterwards. This
+  // drops the table the repair copies into, so the repair cannot run, and the
+  // call must report that the copy is still not intact.
+  test('a repair that cannot run reports false instead of claiming success',
+      () async {
+    await db.execute('DROP TABLE ayahs');
+    expect(await DatabaseService.quranTextIntact(db), isFalse,
+        reason: 'the copy is not intact before the repair is attempted');
+
+    final repaired = await DatabaseService.ensureQuranIntact(db);
+
+    expect(repaired, isFalse,
+        reason: 'a repair that failed must not report that the text is intact');
   });
 
   test('an intact copy is not rewritten', () async {
