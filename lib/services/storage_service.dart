@@ -30,7 +30,6 @@ class StorageService {
       _instance = StorageService._();
       _prefs = await SharedPreferences.getInstance();
       await _lockAyahFont();
-      await _dropHadithBookmarks();
       await _dropEnglishFiqhEdition();
       _instance!.prayer = PrayerPreferences(_prefs!);
       try {
@@ -63,18 +62,6 @@ class StorageService {
       await _prefs!.remove('quran_arabic_font');
     }
     await _prefs!.setBool('ayah_font_locked_v1', true);
-  }
-
-  /// Hadith bookmarks are dead now: the hadith section is gone, so a saved
-  /// hadith can never open. Remove the stored list once, so a reader who saved
-  /// hadiths before the section was removed does not keep a list that leads
-  /// nowhere. Quran bookmarks are untouched.
-  static Future<void> _dropHadithBookmarks() async {
-    if (_prefs!.getBool('hadith_bookmarks_purged_v1') ?? false) return;
-    if (_prefs!.containsKey('hadith_bookmarks')) {
-      await _prefs!.remove('hadith_bookmarks');
-    }
-    await _prefs!.setBool('hadith_bookmarks_purged_v1', true);
   }
 
   /// The English Fiqh al-Muyassar bundle is gone: the book ships in Arabic

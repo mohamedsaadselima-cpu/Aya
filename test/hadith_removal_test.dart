@@ -114,9 +114,16 @@ void main() {
           reason: 'the update-all list may not name a removed class');
     });
 
-    test('the hadith bookmark purge runs once and leaves Quran bookmarks', () {
+    test('the reader keeps their saved hadith bookmarks', () {
       expect(File('lib/services/storage_service.dart').readAsStringSync(),
-          contains('hadith_bookmarks_purged_v1'));
+          isNot(contains('hadith_bookmarks_purged_v1')),
+          reason: 'nothing may wipe the reader\'s saved list');
+      final screen =
+          File('lib/screens/bookmarks_screen.dart').readAsStringSync();
+      expect(screen, contains("getStringList('hadith_bookmarks')"),
+          reason: 'the saved list is still read and shown');
+      expect(screen, contains('غير متوفر حالياً'),
+          reason: 'a saved hadith that no longer exists says so');
       expect(File('lib/services/backup_service.dart').readAsStringSync(),
           isNot(contains("'hadith_bookmarks'")),
           reason: 'the backup set no longer carries the dead key');
