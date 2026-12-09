@@ -146,10 +146,18 @@ class _QuranScreenState extends State<QuranScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = widget.storage.isDarkMode();
-    return Column(
+    // Opened as Scaffold(body: QuranScreen(...)) from the dashboard card and
+    // twice from the more tab. Those Scaffolds carry no app bar, so nothing
+    // insets the top and the search bar drew under the clock. The inset is
+    // taken here, once, the way the azkar screen now does it; bottom is left
+    // alone because the hosts already sit above the nav bar.
+    return SafeArea(
+      bottom: false,
+      child: Column(
       children: [
         // Search Bar Container
         Padding(
+          key: const Key('quran-toolbar'),
           padding: const EdgeInsets.all(16.0),
           child: TextField(
             controller: _searchController,
@@ -344,6 +352,7 @@ class _QuranScreenState extends State<QuranScreen> {
                 ),
         ),
       ],
+      ),
     );
   }
 
