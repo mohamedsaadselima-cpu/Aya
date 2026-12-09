@@ -2,7 +2,6 @@ class AzkarItem {
   final String id;
   final String arabic;
   final String transliteration;
-  final String translation;
   final int count;
   final String reference;
 
@@ -14,7 +13,6 @@ class AzkarItem {
     required this.id,
     required this.arabic,
     required this.transliteration,
-    required this.translation,
     required this.count,
     required this.reference,
     this.freeCount = false,
@@ -356,13 +354,11 @@ class NameOfAllah {
   final int number;
   final String arabic;
   final String transliteration;
-  final String translation;
 
   NameOfAllah({
     required this.number,
     required this.arabic,
     required this.transliteration,
-    required this.translation,
   });
 }
 
@@ -381,8 +377,6 @@ class AzkarData {
           "أَعُوذُ بِاللَّهِ مِنَ الشَّيطَانِ الرَّجِيمِ ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلۡحَيُّ ٱلۡقَيُّومُۚ لَا تَأۡخُذُهُۥ سِنَةࣱ وَلَا نَوۡمࣱۚ لَّهُۥ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلۡأَرۡضِۗ مَن ذَا ٱلَّذِي يَشۡفَعُ عِندَهُۥٓ إِلَّا بِإِذۡنِهِۦۚ يَعۡلَمُ مَا بَيۡنَ أَيۡدِيهِمۡ وَمَا خَلۡفَهُمۡۖ وَلَا يُحِيطُونَ بِشَيۡءࣲ مِّنۡ عِلۡمِهِۦٓ إِلَّا بِمَا شَآءَۚ وَسِعَ كُرۡسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضَۖ وَلَا ئَُودُهُۥ حِفۡظُهُمَاۚ وَهُوَ ٱلۡعَلِيُّ ٱلۡعَظِيمُ.",
       transliteration:
           "A'oodhu billaahi minash-Shaytaanir-Rajeem. Allaahu laa 'ilaaha 'illaa Huwal-Hayyul-Qayyoom, laa ta'khudhuhu sinatun wa laa nawm, lahu maa fis-samaawaati wa maa fil-'ardh, man dhal-ladhee yashfa'u 'indahu 'illaa bi'idhnih, ya'lamu maa bayna 'aydeehim wa maa khalfahum, wa laa yuheetoona bishay'im-min 'ilmihi 'illaa bimaa shaa'a, wasi'a kursiyyuhus-samaawaati wal-'ardh, wa laa ya'ooduhu hifdhuhumaa, wa Huwal-'Aliyyul-'Adheem.",
-      translation:
-          "Allahu! There is no deity but He, the Living, the Sustainer of all. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great. (Ayat al-Kursi)",
       count: 1,
       reference: "سورة البقرة، الآية: 255. من قالها حين يصبح أُجير من الجن حتى يمسي، ومن قالها حين يمسي أُجير منهم حتى يصبح. أخرجه الحاكم، 1/562، وصححه الألباني في صحيح الترغيب والترهيب، 1/273، وعزاه إلى النسائي، والطبراني، وقال: ((إسناد الطبراني جيد)).",
     ),
@@ -391,7 +385,6 @@ class AzkarData {
       arabic:
           "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ قُلۡ هُوَ ٱللَّهُ أَحَدٌ ۝ ٱللَّهُ ٱلصَّمَدُ ۝ لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ ۝ وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ. بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِي ٱلۡعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ. بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ قُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ ۝ مَلِكِ ٱلنَّاسِ ۝ إِلَٰهِ ٱلنَّاسِ ۝ مِن شَرِّ ٱلۡوَسۡوَاسِ ٱلۡخَنَّاسِ ۝ ٱلَّذِي يُوَسۡوِسُ فِي صُدُورِ ٱلنَّاسِ ۝ مِنَ ٱلۡجِنَّةِ وَٱلنَّاسِ (ثلاثَ مرَّاتٍ).",
       transliteration: "",
-      translation: "",
       count: 3,
       reference: "من قالها ثلاث مرات حين يصبح وحين يمسي كفته من كل شيء. أخرجه أبو داود، 4/ 322، برقم 5082، والترمذي، 5/ 567، برقم 3575، وانظر: صحيح الترمذي، 3/182 .",
     ),
@@ -401,8 +394,6 @@ class AzkarData {
           "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ.",
       transliteration:
           "Asbahnaa wa 'asbahal-mulku lillaahi walhamdu lillaahi, laa 'ilaaha 'illallaahu wahdahu laa shareeka lahu, lahul-mulku wa lahul-hamdu wa Huwa 'alaa kulli shay'in Qadeer. Rabbi 'as'aluka khayra maa fee hadhal-yawmi wa khayra maa ba'dahu, wa 'a'oodhu bika min sharri maa fee hadhal-yawmi wa sharri maa ba'dahu, Rabbi 'a'oodhu bika minal-kasali wa soo'il-kibar, Rabbi 'a'oodhu bika min 'adhaabin fin-naari wa 'adhaabin fil-qabr.",
-      translation:
-          "We have entered the morning and at this very time the whole universe belongs to Allah, and all praise is for Allah. There is no deity but Allah, Alone, with no partner. His is the sovereignty and His is the praise, and He is Able to do all things. My Lord, I ask You for the good of this day and the good of what follows it, and I seek refuge in You from the evil of this day and the evil of what follows it. My Lord, I seek refuge in You from laziness and senility. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave.",
       count: 1,
       reference: "مسلم، 4/ 2088، برقم 2723b.",
     ),
@@ -411,7 +402,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، 5/ 466، برقم 3391، وانظر: صحيح الترمذي 3/142.",
     ),
@@ -421,8 +411,6 @@ class AzkarData {
           "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ.",
       transliteration:
           "Allaahumma 'Anta Rabbee laa 'ilaaha 'illaa 'Anta, khalaqtanee wa 'anaa 'abduka, wa 'anaa 'alaa 'ahdika wa wa'dika mas-tata'tu, 'a'oodhu bika min sharri maa sana'tu, 'aboo'u laka bini'matika 'alayya, wa 'aboo'u bidhanbee faghfir lee fa'innahu laa yaghfirudh-dhunooba 'illaa 'Anta.",
-      translation:
-          "O Allah, You are my Lord, there is no deity but You. You created me and I am Your servant, and I am faithful to Your covenant and promise as much as I am able. I seek refuge in You from the evil of what I have done. I acknowledge before You Your favor upon me, and I acknowledge my sin, so forgive me, for indeed, no one forgives sins except You. (Sayyid al-Istighfar)",
       count: 1,
       reference: "من قالها موقناً بها حين يمسي، فمات من ليلته دخل الجنة، وكذلك إذا أصبح. أخرجه البخاري، 7/ 150، برقم 6306.",
     ),
@@ -431,7 +419,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ وَأُشْهِدُ حَمَلَةَ عَرْشِكَ وَمَلَائِكَتَكَ وَجَمِيعَ خَلْقِكَ أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ (أربعَ مَرَّاتٍ).",
       transliteration: "",
-      translation: "",
       count: 4,
       reference: "من قالها حين يصبح، أو يمسي أربع مرات، أعتقه اللَّه من النار. أخرجه أبو داود، 4/ 317، برقم 5078، والبخاري في الأدب المفرد، برقم 1201، والنسائي في عمل اليوم والليلة، برقم 9، وابن السني، برقم 70، وحسّن سماحة الشيخ ابن باز ‘ إسناد النسائي، وأبي داود، في تحفة الأخيار، ص23.",
     ),
@@ -440,7 +427,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لاَ شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "من قالها حين يصبح فقد أدَّى شكر يومه، ومن قالها حين يمسي فقد أدَّى شكر ليلته. أخرجه أبو داود، 4/ 318، برقم 5073، والنسائي في عمل اليوم والليلة، برقم 7، وابن السني، برقم 41، وابن حبان، ((موارد)) برقم 2361، وحسّن ابن باز ‘ إسناده في تحفة الأخيار، ص24.",
     ),
@@ -450,8 +436,6 @@ class AzkarData {
           "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ القَبْرِ، لاَ إِلَهَ إِلاَّ أَنْتَ (ثلاثَ مرَّاتٍ).",
       transliteration:
           "Allaahumma 'aafinee fee badanee, Allaahumma 'aafinee fee sam'ee, Allaahumma 'aafinee fee basaree, laa 'ilaaha 'illaa 'Anta. Allaahumma 'innee 'a'oodhu bika minal-kufri wal-faqr, wa 'a'oodhu bika min 'adhaabil-qabr, laa 'ilaaha 'illaa 'Anta.",
-      translation:
-          "O Allah, grant my body health, my hearing health, my sight health. There is no deity but You. O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave. There is no deity but You.",
       count: 3,
       reference: "أبو داود، 4/ 324، برقم 5090، وأحمد، 5/ 42، برقم 20430، والنسائي في عمل اليوم والليلة، برقم 22، وابن السني، برقم 69، والبخاري في الأدب المفرد، برقم 701، وحسّن العلامة ابن باز ‘ إسناده في تحفة الأخيار، ص26.",
     ),
@@ -460,7 +444,6 @@ class AzkarData {
       arabic:
           "حَسۡبِيَ ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَۖ عَلَيۡهِ تَوَكَّلۡتُۖ وَهُوَ رَبُّ ٱلۡعَرۡشِ ٱلۡعَظِيمِ (سَبْعَ مَرّاتٍ).",
       transliteration: "",
-      translation: "",
       count: 7,
       reference: "من قالها حين يصبح وحين يمسي سبع مرات كفاه اللَّه ما أهمّه من أمر الدنيا والآخرة. أخرجه ابن السني، برقم 71 مرفوعاً، وأبو داود موقوفاً، 4/ 321، برقم 5081، وصحّح إسناده شعيب وعبدالقادر الأرناؤوط. انظر: زاد المعاد 2/376 .",
     ),
@@ -470,8 +453,6 @@ class AzkarData {
           "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ: فِي دِينِي وَدُنْيَايَ وَأَهْلِي، وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَينِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي.",
       transliteration:
           "Allaahumma 'innee 'as'alukal-'afwa wal-'aafiyata fid-dunyaa wal-'aakhirah, Allaahumma 'innee 'as'alukal-'afwa wal-'aafiyata fee deenee wa dunyaaya wa 'ahlee wa maalee, Allaahummas-tur 'awraatee wa 'aamin raw'aatee, Allaahummah-fadhnee min bayni yadayya wa min khalfee wa 'an yameenee wa 'an shimaalee wa min fawqee, wa 'a'oodhu bi'adhamatika 'an 'ughtaala min tahtee.",
-      translation:
-          "O Allah, I ask You for pardon and well-being in this world and the next. O Allah, I ask You for pardon and well-being in my religion, my worldly affairs, my family and my wealth. O Allah, conceal my faults and calm my fears. O Allah, guard me from in front, from behind, from my right, from my left and from above, and I seek refuge in Your greatness from being taken from beneath me.",
       count: 1,
       reference: "أبو داود، برقم 5074، وابن ماجه، برقم 3871، وانظر: صحيح ابن ماجه، 2/332 .",
     ),
@@ -481,8 +462,6 @@ class AzkarData {
           "اللَّهُمَّ عَالِمَ الغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطانِ وَشَرَكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءاً، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ.",
       transliteration:
           "Allaahumma 'Aalimal-ghaybi wash-shahaadah, Faatiras-samaawaati wal-'ardh, Rabba kulli shay'in wa Maleekah, 'ash-hadu 'an laa 'ilaaha 'illaa 'Anta, 'a'oodhu bika min sharri nafsee wa min sharrish-Shaytaani wa shirkih, wa 'an 'aqtarifa 'alaa nafsee soo'an, 'aw 'ajurrahu 'ilaa muslim.",
-      translation:
-          "O Allah, Knower of the unseen and the seen, Creator of the heavens and the earth, Lord and Sovereign of all things, I bear witness that none has the right to be worshipped except You. I seek refuge in You from the evil of my soul and from the evil of Shaytan and his shirk, and from committing an evil against myself or bringing it upon a Muslim.",
       count: 1,
       reference: "الترمذي، برقم 3392، وأبو داود، برقم 5067،. وانظر: صحيح الترمذي، 3/142 .",
     ),
@@ -491,7 +470,6 @@ class AzkarData {
       arabic:
           "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ (ثلاثَ مرَّاتٍ).",
       transliteration: "",
-      translation: "",
       count: 3,
       reference: "من قالها ثلاثاً إذا أصبح، وثلاثاً إذا أمسى لم يضره شيء. أخرجه أبو داود، 4/ 323، برقم، 5088، والترمذي، 5/ 465، برقم 3388، وابن ماجه، برقم 3869، وأحمد، برقم 446. وانظر: صحيح ابن ماجه، 2/332، وحسّن إسناده العلامة ابن باز ‘ في تحفة الأخيار، ص39 .",
     ),
@@ -500,7 +478,6 @@ class AzkarData {
       arabic:
           "رَضِيتُ بِاللَّهِ رَبَّاً، وَبِالْإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ - صلى الله عليه وسلم - نَبِيّاً (ثلاثَ مرَّاتٍ).",
       transliteration: "",
-      translation: "",
       count: 3,
       reference: "من قالها ثلاثاً حين يصبح وثلاثاً حين يمسي كان حقاً على اللَّه أن يرضيه يوم القيامة. أحمد، 4/ 337، برقم 18967، وابن ماجه، برقم 3870، والنسائي في عمل اليوم والليلة، برقم 4، وابن السني، برقم 68، وأبو داود، 4/ 318، برقم 1531، والترمذي، 5/ 465، برقم، 3389، وحسّنه ابن باز ‘ في تحفة الأخيار ص39 .",
     ),
@@ -510,8 +487,6 @@ class AzkarData {
           "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغيثُ أَصْلِحْ لِي شَأْنِيَ كُلَّهُ وَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.",
       transliteration:
           "Yaa Hayyu yaa Qayyoomu birahmatika 'astagheethu 'aslih lee sha'nee kullahu wa laa takilnee 'ilaa nafsee tarfata 'aynin.",
-      translation:
-          "O Ever Living One, O Self-Sustaining One, in Your mercy I seek relief. Correct all of my affairs for me and do not leave me to myself even for the blink of an eye.",
       count: 1,
       reference: "الحاكم وصححه، ووافقه الذهبي، 1/545، وانظر: صحيح الترغيب والترهيب، 1/273 .",
     ),
@@ -520,7 +495,6 @@ class AzkarData {
       arabic:
           "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذَا الْيَوْمِ:فَتْحَهُ، وَنَصْرَهُ، وَنورَهُ، وَبَرَكَتَهُ، وَهُدَاهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهِ وَشَرِّ مَا بَعْدَهُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، 4/ 322، برقم 5084، وحسن إسناده شعيب وعبد القادر الأرناؤوط في تحقيق زاد المعاد، 2/373 .",
     ),
@@ -530,8 +504,6 @@ class AzkarData {
           "أَصْبَحْنا عَلَى فِطْرَةِ الْإِسْلاَمِ، وَعَلَى كَلِمَةِ الْإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ - صلى الله عليه وسلم -، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفاً مُسْلِماً وَمَا كَانَ مِنَ الْمُشرِكِينَ.",
       transliteration:
           "Asbahnaa 'alaa fitratil-Islaam, wa 'alaa kalimatil-ikhlaas, wa 'alaa deeni nabiyyinaa Muhammadin sallallaahu 'alayhi wa sallam, wa 'alaa millati 'abeenaa Ibraaheema haneefan musliman wa maa kaana minal-mushrikeen.",
-      translation:
-          "We have entered the morning upon the natural religion of Islam, upon the word of sincere devotion, upon the religion of our Prophet Muhammad, and upon the way of our father Ibrahim, upright and Muslim, and he was not of those who associate partners with Allah.",
       count: 1,
       reference: "أحمد، 3/ 406، و407، برقم 15360، ورقم 15563، وابن السني في عمل اليوم والليلة، برقم 34، وانظر: صحيح الجامع، 4/209 .",
     ),
@@ -540,7 +512,6 @@ class AzkarData {
       arabic:
           "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ (مائة مرَّةٍ).",
       transliteration: "",
-      translation: "",
       count: 100,
       reference: "من قالها مائة مرة حين يصبح وحين يمسي لم يأت أحد يوم القيامة بأفضل مما جاء به إلا أحد قال مثل ما قال أو زاد عليه. مسلم، 4/ 2071 برقم 2692.",
     ),
@@ -549,7 +520,6 @@ class AzkarData {
       arabic:
           "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ (عشرَ مرَّات)، أَوْ (مرَّةً واحدةً عندَ الكَسَلِ).",
       transliteration: "",
-      translation: "",
       count: 10,
       reference: "أبو داود، برقم 5077، وابن ماجه، برقم 3798، وأحمد، برقم 8719، وانظر: صحيح الترغيب والترهيب، 1/270، وصحيح أبي داود، 3/957، وصحيح ابن ماجه، 2/331، وزاد المعاد، 2/377.",
     ),
@@ -558,7 +528,6 @@ class AzkarData {
       arabic:
           "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَىْءٍ قَدِيرٌ (مائةَ مرَّةٍ إذا أصبحَ).",
       transliteration: "",
-      translation: "",
       count: 100,
       reference: "من قالها مائة مرة في يوم كانت له عدل عشر رقاب، وكُتِبَ له مائة حسنة، ومُحيت عنه مائة سيئة، وكانت له حرزاً من الشيطان يومه ذلك حتى يمسي، ولم يأت أحد بأفضل مما جاء به إلا أحد عمل أكثر من ذلك. البخاري، 4/ 95، برقم 3293، ومسلم، 4/ 2071، برقم 2691.",
     ),
@@ -567,7 +536,6 @@ class AzkarData {
       arabic:
           "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ (ثلاثَ مرَّاتٍ إذا أصبحَ).",
       transliteration: "",
-      translation: "",
       count: 3,
       reference: "مسلم، 4/ 2090، برقم 2726.",
     ),
@@ -576,7 +544,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلاً مُتَقَبَّلاً (إذا أصبحَ).",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه ابن السني في عمل اليوم والليلة، برقم 54، وابن ماجه، برقم 925، وحسّن إسناده عبد القادر وشعيب الأرناؤوط في تحقيق زاد المعاد، 2/375، وتقدم برقم 73.",
     ),
@@ -585,7 +552,6 @@ class AzkarData {
       arabic:
           "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ (مِائَةَ مَرَّةٍ فِي الْيَوْمِ).",
       transliteration: "",
-      translation: "",
       count: 100,
       reference: "البخاري مع الفتح، 11/ 101، برقم 6307، ومسلم، / 2075، برقم 2702.",
     ),
@@ -594,7 +560,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبَيِّنَا مُحَمَّدٍ (عشرَ مرَّاتٍ).",
       transliteration: "",
-      translation: "",
       count: 10,
       reference: "((من صلّى عليَّ حين يصبح عشراً، وحين يمسي عشراً، أدركته شفاعتي يوم القيامة)) أخرجه الطبراني بإسنادين: أحدهما جيد، انظر: مجمع الزوائد، 10/120، وصحيح الترغيب والترهيب، 1/273 .",
     ),
@@ -607,8 +572,6 @@ class AzkarData {
           "أَعُوذُ بِاللَّهِ مِنَ الشَّيطَانِ الرَّجِيمِ ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلۡحَيُّ ٱلۡقَيُّومُۚ لَا تَأۡخُذُهُۥ سِنَةࣱ وَلَا نَوۡمࣱۚ لَّهُۥ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلۡأَرۡضِۗ مَن ذَا ٱلَّذِي يَشۡفَعُ عِندَهُۥٓ إِلَّا بِإِذۡنِهِۦۚ يَعۡلَمُ مَا بَيۡنَ أَيۡدِيهِمۡ وَمَا خَلۡفَهُمۡۖ وَلَا يُحِيطُونَ بِشَيۡءࣲ مِّنۡ عِلۡمِهِۦٓ إِلَّا بِمَا شَآءَۚ وَسِعَ كُرۡسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضَۖ وَلَا ئَُودُهُۥ حِفۡظُهُمَاۚ وَهُوَ ٱلۡعَلِيُّ ٱلۡعَظِيمُ.",
       transliteration:
           "A'oodhu billaahi minash-Shaytaanir-Rajeem. Allaahu laa 'ilaaha 'illaa Huwal-Hayyul-Qayyoom, laa ta'khudhuhu sinatun wa laa nawm, lahu maa fis-samaawaati wa maa fil-'ardh, man dhal-ladhee yashfa'u 'indahu 'illaa bi'idhnih, ya'lamu maa bayna 'aydeehim wa maa khalfahum, wa laa yuheetoona bishay'im-min 'ilmihi 'illaa bimaa shaa'a, wasi'a kursiyyuhus-samaawaati wal-'ardh, wa laa ya'ooduhu hifdhuhumaa, wa Huwal-'Aliyyul-'Adheem.",
-      translation:
-          "Allahu! There is no deity but He, the Living, the Sustainer of all. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great. (Ayat al-Kursi)",
       count: 1,
       reference: "سورة البقرة، الآية: 255. من قالها حين يصبح أُجير من الجن حتى يمسي، ومن قالها حين يمسي أُجير منهم حتى يصبح. أخرجه الحاكم، 1/562، وصححه الألباني في صحيح الترغيب والترهيب، 1/273، وعزاه إلى النسائي، والطبراني، وقال: ((إسناد الطبراني جيد)).",
     ),
@@ -617,7 +580,6 @@ class AzkarData {
       arabic:
           "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ قُلۡ هُوَ ٱللَّهُ أَحَدٌ ۝ ٱللَّهُ ٱلصَّمَدُ ۝ لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ ۝ وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ. بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِي ٱلۡعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ. بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ قُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ ۝ مَلِكِ ٱلنَّاسِ ۝ إِلَٰهِ ٱلنَّاسِ ۝ مِن شَرِّ ٱلۡوَسۡوَاسِ ٱلۡخَنَّاسِ ۝ ٱلَّذِي يُوَسۡوِسُ فِي صُدُورِ ٱلنَّاسِ ۝ مِنَ ٱلۡجِنَّةِ وَٱلنَّاسِ (ثلاثَ مرَّاتٍ).",
       transliteration: "",
-      translation: "",
       count: 3,
       reference: "من قالها ثلاث مرات حين يصبح وحين يمسي كفته من كل شيء. أخرجه أبو داود، 4/ 322، برقم 5082، والترمذي، 5/ 567، برقم 3575، وانظر: صحيح الترمذي، 3/182 .",
     ),
@@ -627,8 +589,6 @@ class AzkarData {
           "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ.",
       transliteration:
           "Amsaynaa wa 'amsayal-mulku lillaahi walhamdu lillaahi, laa 'ilaaha 'illallaahu wahdahu laa shareeka lahu, lahul-mulku wa lahul-hamdu wa Huwa 'alaa kulli shay'in Qadeer. Rabbi 'as'aluka khayra maa fee hadhihil-laylati wa khayra maa ba'dahaa, wa 'a'oodhu bika min sharri maa fee hadhihil-laylati wa sharri maa ba'dahaa, Rabbi 'a'oodhu bika minal-kasali wa soo'il-kibar, Rabbi 'a'oodhu bika min 'adhaabin fin-naari wa 'adhaabin fil-qabr.",
-      translation:
-          "We have entered the evening and at this very time the whole universe belongs to Allah, and all praise is for Allah. There is no deity but Allah, Alone, with no partner. His is the sovereignty and His is the praise, and He is Able to do all things. My Lord, I ask You for the good of this night and the good of what follows it, and I seek refuge in You from the evil of this night and the evil of what follows it. My Lord, I seek refuge in You from laziness and senility. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave.",
       count: 1,
       reference: "مسلم، 4/ 2088، برقم 2723a.",
     ),
@@ -637,7 +597,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، 5/ 466، برقم 3391، وانظر: صحيح الترمذي 3/142.",
     ),
@@ -647,8 +606,6 @@ class AzkarData {
           "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ.",
       transliteration:
           "Allaahumma 'Anta Rabbee laa 'ilaaha 'illaa 'Anta, khalaqtanee wa 'anaa 'abduka, wa 'anaa 'alaa 'ahdika wa wa'dika mas-tata'tu, 'a'oodhu bika min sharri maa sana'tu, 'aboo'u laka bini'matika 'alayya, wa 'aboo'u bidhanbee faghfir lee fa'innahu laa yaghfirudh-dhunooba 'illaa 'Anta.",
-      translation:
-          "O Allah, You are my Lord, there is no deity but You. You created me and I am Your servant, and I am faithful to Your covenant and promise as much as I am able. I seek refuge in You from the evil of what I have done. I acknowledge before You Your favor upon me, and I acknowledge my sin, so forgive me, for indeed, no one forgives sins except You. (Sayyid al-Istighfar)",
       count: 1,
       reference: "من قالها موقناً بها حين يمسي، فمات من ليلته دخل الجنة، وكذلك إذا أصبح. أخرجه البخاري، 7/ 150، برقم 6306.",
     ),
@@ -657,7 +614,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتِكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ (أربعَ مَرَّاتٍ).",
       transliteration: "",
-      translation: "",
       count: 4,
       reference: "من قالها حين يصبح، أو يمسي أربع مرات، أعتقه اللَّه من النار. أخرجه أبو داود، 4/ 317، برقم 5078، والبخاري في الأدب المفرد، برقم 1201، والنسائي في عمل اليوم والليلة، برقم 9، وابن السني، برقم 70، وحسّن سماحة الشيخ ابن باز ‘ إسناد النسائي، وأبي داود، في تحفة الأخيار، ص23.",
     ),
@@ -666,7 +622,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لاَ شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "من قالها حين يصبح فقد أدَّى شكر يومه، ومن قالها حين يمسي فقد أدَّى شكر ليلته. أخرجه أبو داود، 4/ 318، برقم 5073، والنسائي في عمل اليوم والليلة، برقم 7، وابن السني، برقم 41، وابن حبان، ((موارد)) برقم 2361، وحسّن ابن باز ‘ إسناده في تحفة الأخيار، ص24.",
     ),
@@ -676,8 +631,6 @@ class AzkarData {
           "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَهَ إِلاَّ أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ، وَالفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ القَبْرِ، لاَ إِلَهَ إِلاَّ أَنْتَ (ثلاثَ مرَّاتٍ).",
       transliteration:
           "Allaahumma 'aafinee fee badanee, Allaahumma 'aafinee fee sam'ee, Allaahumma 'aafinee fee basaree, laa 'ilaaha 'illaa 'Anta. Allaahumma 'innee 'a'oodhu bika minal-kufri wal-faqr, wa 'a'oodhu bika min 'adhaabil-qabr, laa 'ilaaha 'illaa 'Anta.",
-      translation:
-          "O Allah, grant my body health, my hearing health, my sight health. There is no deity but You. O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave. There is no deity but You.",
       count: 3,
       reference: "أبو داود، 4/ 324، برقم 5090، وأحمد، 5/ 42، برقم 20430، والنسائي في عمل اليوم والليلة، برقم 22، وابن السني، برقم 69، والبخاري في الأدب المفرد، برقم 701، وحسّن العلامة ابن باز ‘ إسناده في تحفة الأخيار، ص26.",
     ),
@@ -686,7 +639,6 @@ class AzkarData {
       arabic:
           "حَسۡبِيَ ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَۖ عَلَيۡهِ تَوَكَّلۡتُۖ وَهُوَ رَبُّ ٱلۡعَرۡشِ ٱلۡعَظِيمِ (سَبْعَ مَرّاتٍ).",
       transliteration: "",
-      translation: "",
       count: 7,
       reference: "من قالها حين يصبح وحين يمسي سبع مرات كفاه اللَّه ما أهمّه من أمر الدنيا والآخرة. أخرجه ابن السني، برقم 71 مرفوعاً، وأبو داود موقوفاً، 4/ 321، برقم 5081، وصحّح إسناده شعيب وعبدالقادر الأرناؤوط. انظر: زاد المعاد 2/376 .",
     ),
@@ -696,8 +648,6 @@ class AzkarData {
           "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ: فِي دِينِي وَدُنْيَايَ وَأَهْلِي، وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَينِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي.",
       transliteration:
           "Allaahumma 'innee 'as'alukal-'afwa wal-'aafiyata fid-dunyaa wal-'aakhirah, Allaahumma 'innee 'as'alukal-'afwa wal-'aafiyata fee deenee wa dunyaaya wa 'ahlee wa maalee, Allaahummas-tur 'awraatee wa 'aamin raw'aatee, Allaahummah-fadhnee min bayni yadayya wa min khalfee wa 'an yameenee wa 'an shimaalee wa min fawqee, wa 'a'oodhu bi'adhamatika 'an 'ughtaala min tahtee.",
-      translation:
-          "O Allah, I ask You for pardon and well-being in this world and the next. O Allah, I ask You for pardon and well-being in my religion, my worldly affairs, my family and my wealth. O Allah, conceal my faults and calm my fears. O Allah, guard me from in front, from behind, from my right, from my left and from above, and I seek refuge in Your greatness from being taken from beneath me.",
       count: 1,
       reference: "أبو داود، برقم 5074، وابن ماجه، برقم 3871، وانظر: صحيح ابن ماجه، 2/332 .",
     ),
@@ -707,8 +657,6 @@ class AzkarData {
           "اللَّهُمَّ عَالِمَ الغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطانِ وَشَرَكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءاً، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ.",
       transliteration:
           "Allaahumma 'Aalimal-ghaybi wash-shahaadah, Faatiras-samaawaati wal-'ardh, Rabba kulli shay'in wa Maleekah, 'ash-hadu 'an laa 'ilaaha 'illaa 'Anta, 'a'oodhu bika min sharri nafsee wa min sharrish-Shaytaani wa shirkih, wa 'an 'aqtarifa 'alaa nafsee soo'an, 'aw 'ajurrahu 'ilaa muslim.",
-      translation:
-          "O Allah, Knower of the unseen and the seen, Creator of the heavens and the earth, Lord and Sovereign of all things, I bear witness that none has the right to be worshipped except You. I seek refuge in You from the evil of my soul and from the evil of Shaytan and his shirk, and from committing an evil against myself or bringing it upon a Muslim.",
       count: 1,
       reference: "الترمذي، برقم 3392، وأبو داود، برقم 5067،. وانظر: صحيح الترمذي، 3/142 .",
     ),
@@ -717,7 +665,6 @@ class AzkarData {
       arabic:
           "بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ (ثلاثَ مرَّاتٍ).",
       transliteration: "",
-      translation: "",
       count: 3,
       reference: "من قالها ثلاثاً إذا أصبح، وثلاثاً إذا أمسى لم يضره شيء. أخرجه أبو داود، 4/ 323، برقم، 5088، والترمذي، 5/ 465، برقم 3388، وابن ماجه، برقم 3869، وأحمد، برقم 446. وانظر: صحيح ابن ماجه، 2/332، وحسّن إسناده العلامة ابن باز ‘ في تحفة الأخيار، ص39 .",
     ),
@@ -726,7 +673,6 @@ class AzkarData {
       arabic:
           "رَضِيتُ بِاللَّهِ رَبَّاً، وَبِالْإِسْلاَمِ دِيناً، وَبِمُحَمَّدٍ - صلى الله عليه وسلم - نَبِيّاً (ثلاثَ مرَّاتٍ).",
       transliteration: "",
-      translation: "",
       count: 3,
       reference: "من قالها ثلاثاً حين يصبح وثلاثاً حين يمسي كان حقاً على اللَّه أن يرضيه يوم القيامة. أحمد، 4/ 337، برقم 18967، وابن ماجه، برقم 3870، والنسائي في عمل اليوم والليلة، برقم 4، وابن السني، برقم 68، وأبو داود، 4/ 318، برقم 1531، والترمذي، 5/ 465، برقم، 3389، وحسّنه ابن باز ‘ في تحفة الأخيار ص39 .",
     ),
@@ -736,8 +682,6 @@ class AzkarData {
           "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغيثُ أَصْلِحْ لِي شَأْنِيَ كُلَّهُ وَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.",
       transliteration:
           "Yaa Hayyu yaa Qayyoomu birahmatika 'astagheethu 'aslih lee sha'nee kullahu wa laa takilnee 'ilaa nafsee tarfata 'aynin.",
-      translation:
-          "O Ever Living One, O Self-Sustaining One, in Your mercy I seek relief. Correct all of my affairs for me and do not leave me to myself even for the blink of an eye.",
       count: 1,
       reference: "الحاكم وصححه، ووافقه الذهبي، 1/545، وانظر: صحيح الترغيب والترهيب، 1/273 .",
     ),
@@ -746,7 +690,6 @@ class AzkarData {
       arabic:
           "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذِهِ اللَّيْلَةِ:فَتْحَهَا، وَنَصْرَهَا، وَنُورَهَا، وَبَرَكَتَهَا، وَهُدَاهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهَا وَشَرِّ مَا بَعْدَهَا.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، 4/ 322، برقم 5084، وحسن إسناده شعيب وعبد القادر الأرناؤوط في تحقيق زاد المعاد، 2/373 .",
     ),
@@ -755,7 +698,6 @@ class AzkarData {
       arabic:
           "أَمْسَيْنَا عَلَى فِطْرَةِ الْإِسْلاَمِ، وَعَلَى كَلِمَةِ الْإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ - صلى الله عليه وسلم -، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفاً مُسْلِماً وَمَا كَانَ مِنَ الْمُشرِكِينَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أحمد، 3/ 406، و407، برقم 15360، ورقم 15563، وابن السني في عمل اليوم والليلة، برقم 34، وانظر: صحيح الجامع، 4/209 .",
     ),
@@ -764,7 +706,6 @@ class AzkarData {
       arabic:
           "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ (مائة مرَّةٍ).",
       transliteration: "",
-      translation: "",
       count: 100,
       reference: "من قالها مائة مرة حين يصبح وحين يمسي لم يأت أحد يوم القيامة بأفضل مما جاء به إلا أحد قال مثل ما قال أو زاد عليه. مسلم، 4/ 2071 برقم 2692.",
     ),
@@ -773,7 +714,6 @@ class AzkarData {
       arabic:
           "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ (عشرَ مرَّات)، أَوْ (مرَّةً واحدةً عندَ الكَسَلِ).",
       transliteration: "",
-      translation: "",
       count: 10,
       reference: "أبو داود، برقم 5077، وابن ماجه، برقم 3798، وأحمد، برقم 8719، وانظر: صحيح الترغيب والترهيب، 1/270، وصحيح أبي داود، 3/957، وصحيح ابن ماجه، 2/331، وزاد المعاد، 2/377.",
     ),
@@ -782,7 +722,6 @@ class AzkarData {
       arabic:
           "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَىْءٍ قَدِيرٌ (مائةَ مرَّةٍ إذا أصبحَ).",
       transliteration: "",
-      translation: "",
       count: 100,
       reference: "من قالها مائة مرة في يوم كانت له عدل عشر رقاب، وكُتِبَ له مائة حسنة، ومُحيت عنه مائة سيئة، وكانت له حرزاً من الشيطان يومه ذلك حتى يمسي، ولم يأت أحد بأفضل مما جاء به إلا أحد عمل أكثر من ذلك. البخاري، 4/ 95، برقم 3293، ومسلم، 4/ 2071، برقم 2691.",
     ),
@@ -791,7 +730,6 @@ class AzkarData {
       arabic:
           "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ (ثلاثَ مرَّاتٍ إذا أصبحَ).",
       transliteration: "",
-      translation: "",
       count: 3,
       reference: "مسلم، 4/ 2090، برقم 2726.",
     ),
@@ -800,7 +738,6 @@ class AzkarData {
       arabic:
           "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ (مِائَةَ مَرَّةٍ فِي الْيَوْمِ).",
       transliteration: "",
-      translation: "",
       count: 100,
       reference: "البخاري مع الفتح، 11/ 101، برقم 6307، ومسلم، / 2075، برقم 2702.",
     ),
@@ -809,7 +746,6 @@ class AzkarData {
       arabic:
           "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ (ثلاثَ مرَّاتٍ إذا أمسى).",
       transliteration: "",
-      translation: "",
       count: 3,
       reference: "من قالها حين يمسي ثلاث مرات لم تضرّه حُمَة تلك الليلة، أخرجه أحمد، 2/ 290، برقم 7898، والنسائي في عمل اليوم والليلة، برقم 590، وابن السني، برقم 68، وانظر: صحيح الترمذي، 3/187، وصحيح ابن ماجه، 2/266، وتحفة الأخيار لابن باز، ص45 .",
     ),
@@ -822,8 +758,6 @@ class AzkarData {
           "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ، وَشُكْرِكَ، وَحُسْنِ عِبادَتِكَ.",
       transliteration:
           "Allaahumma 'a'innee 'alaa dhikrika, wa shukrika, wa husni 'ibaadatik.",
-      translation:
-          "O Allah, help me to remember You, to give thanks to You, and to worship You in the best manner.",
       count: 1,
       reference: "أبو داود، 2/ 86، برقم، 1522، والنسائي، 3/ 53، برقم، 2302، وصححه الألباني في صحيح أبي داود، 1/284 .",
     ),
@@ -832,7 +766,6 @@ class AzkarData {
       arabic:
           "أَسْتَغْفِرُ اللَّهَ (ثَلاَثَاً) اللَّهُمَّ أَنْتَ السَّلاَمُ، وَمِنْكَ السَّلاَمُ، تَبَارَكْتَ يَا ذَا الْجَلاَلِ وَالْإِكْرَامِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 1/ 414، رقم 591.",
     ),
@@ -841,7 +774,6 @@ class AzkarData {
       arabic:
           "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ [ثلاثاً]، اللَّهُمَّ لاَ مَانِعَ لِمَا أَعْطَيْتَ، وَلاَ مُعْطِيَ لِمَا مَنَعْتَ، وَلاَ يَنْفَعُ ذَا الْجَدِّ مِنْكَ الجَدُّ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري، 1/ 255، برقم 844، ومسلم، 1/ 414، برقم 593، وما بين المعقوفين زيادة من البخاري، برقم 6473.",
     ),
@@ -851,8 +783,6 @@ class AzkarData {
           "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَىْءٍ قَدِيرٌ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ لَا إِلَهَ إِلَّا اللَّهُ وَلَا نَعْبُدُ إِلَّا إِيَّاهُ لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ لَا إِلَهَ إِلَّا اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الْكَافِرُونَ.",
       transliteration:
           "Laa 'ilaaha 'illallaahu wahdahu laa shareeka lahu, lahul-mulku wa lahul-hamdu wa Huwa 'alaa kulli shay'in Qadeer. Laa hawla wa laa quwwata 'illaa billaah, laa 'ilaaha 'illallaahu wa laa na'budu 'illaa 'iyyaah, lahun-ni'matu wa lahul-fadhlu wa lahuth-thanaa'ul-hasan, laa 'ilaaha 'illallaahu mukhliseena lahud-deena wa law karihal-kaafiroon.",
-      translation:
-          "There is no deity but Allah Alone, with no partner. His is the sovereignty and His is the praise, and He is Able to do all things. There is no might or power except with Allah. There is no deity but Allah, and we worship none but Him. To Him belongs all favor, grace, and noble praise. There is no deity but Allah, to Whom we are sincere in devotion, even if the disbelievers dislike it.",
       count: 1,
       reference: "مسلم، 1/ 415 برقم 594.",
     ),
@@ -861,7 +791,6 @@ class AzkarData {
       arabic:
           "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَاللَّهُ أَكْبَرُ (ثلاثاً وثلاثين) لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 1/ 418، برقم 597، وفيه: ((من قال ذلك دبر كل صلاة غفرت خطاياه وإن كانت مثل زبد البحر)).",
     ),
@@ -871,8 +800,6 @@ class AzkarData {
           "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ قُلۡ هُوَ ٱللَّهُ أَحَدٌ ۝ ٱللَّهُ ٱلصَّمَدُ ۝ لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ ۝ وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ، بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِي ٱلۡعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ، بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ قُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ ۝ مَلِكِ ٱلنَّاسِ ۝ إِلَٰهِ ٱلنَّاسِ ۝ مِن شَرِّ ٱلۡوَسۡوَاسِ ٱلۡخَنَّاسِ ۝ ٱلَّذِي يُوَسۡوِسُ فِي صُدُورِ ٱلنَّاسِ ۝ مِنَ ٱلۡجِنَّةِ وَٱلنَّاسِ بَعْدَ كُلِّ صَلاَةٍ.",
       transliteration:
           "Bismillaahir-Rahmaanir-Raheem. Qul Huwallaahu 'Ahad. Allaahus-Samad. Lam yalid wa lam yoolad. Wa lam yakul-lahu kufuwan 'ahad. Bismillaahir-Rahmaanir-Raheem. Qul 'a'oodhu birabbil-falaq... Bismillaahir-Rahmaanir-Raheem. Qul 'a'oodhu birabbin-naas...",
-      translation:
-          "Surah Al-Ikhlas, Surah Al-Falaq, and Surah An-Nas.",
       count: 1,
       reference: "أبو داود، 2/ 86، برقم 1523، والترمذي، برقم 2903، والنسائي، 3/ 68، برقم 1335، وانظر: صحيح الترمذي، 2/8. والسور الثلاث يقال لها: المعوذات. انظر: فتح الباري، 9/ 62.",
     ),
@@ -882,8 +809,6 @@ class AzkarData {
           "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلۡحَيُّ ٱلۡقَيُّومُۚ لَا تَأۡخُذُهُۥ سِنَةࣱ وَلَا نَوۡمࣱۚ لَّهُۥ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلۡأَرۡضِۗ مَن ذَا ٱلَّذِي يَشۡفَعُ عِندَهُۥٓ إِلَّا بِإِذۡنِهِۦۚ يَعۡلَمُ مَا بَيۡنَ أَيۡدِيهِمۡ وَمَا خَلۡفَهُمۡۖ وَلَا يُحِيطُونَ بِشَيۡءࣲ مِّنۡ عِلۡمِهِۦٓ إِلَّا بِمَا شَآءَۚ وَسِعَ كُرۡسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضَۖ وَلَا ئَُودُهُۥ حِفۡظُهُمَاۚ وَهُوَ ٱلۡعَلِيُّ ٱلۡعَظِيمُ عَقِبَ كلِّ صَلاَةٍ.",
       transliteration:
           "Allaahahu laa 'ilaaha 'illaa Huwal-Hayyul-Qayyoom, laa ta'khudhuhu sinatun wa laa nawm, lahu maa fis-samaawaati wa maa fil-'ardh, man dhal-ladhee yashfa'u 'indahu 'illaa bi'idhnih, ya'lamu maa bayna 'aydeehim wa maa khalfahum, wa laa yuheetoona bishay'im-min 'ilmihi 'illaa bimaa shaa'a, wasi'a kursiyyuhus-samaawaati wal-'ardh, wa laa ya'ooduhu hifdhuhumaa, wa Huwal-'Aliyyul-'Adheem.",
-      translation:
-          "Allahu! There is no deity but He, the Living, the Sustainer of all. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great. (Ayat al-Kursi)",
       count: 1,
       reference: "من قرأها دبر كل صلاة لم يمنعه من دخول الجنة إلا أن يموت. النسائي في عمل اليوم والليلة، برقم 100، وابن السني، برقم، 121، وصححه الألباني في صحيح الجامع، 5/339، وسلسلة الأحاديث الصحيحة، 2/697، برقم 972، والآية رقم 255 من سورة البقرة.",
     ),
@@ -892,7 +817,6 @@ class AzkarData {
       arabic:
           "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ عَشْرَ مَرّاتٍ بَعْدَ صَلاةِ الْمَغْرِبِ وَالصُّبْحِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "رواه الترمذي، 5/ 515، برقم 3474، وأحمد، 4/ 227، برقم 17990، وانظر تخريجه في: زاد المعاد 1/300 .",
     ),
@@ -901,7 +825,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْماً نافِعاً، وَرِزْقاً طَيِّباً، وَعَمَلاً مُتَقَبَّلاً بَعْدَ السّلامِ مِنْ صَلاَةِ الفَجْرِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "ابن ماجه، برقم 925، والنسائي في عمل اليوم والليلة، برقم 102، وانظر: صحيح ابن ماجه، 1/152، ومجمع الزوائد 10/111، وسيأتي برقم 95.",
     ),
@@ -910,7 +833,6 @@ class AzkarData {
       arabic:
           "سُبْحَانَ المَلِكِ القُدُّوسِ ثلاثَ مرَّاتٍ والثَّالِثَةُ يَجْهَرُ بها ويَمُدُّ بها صَوتَهُ يقولُ: [رَبِّ الْمَلاَئِكَةِ وَالرُّوحِ].",
       transliteration: "",
-      translation: "",
       count: 3,
       reference: "رواه النسائي، 3/ 244، برقم 1734، والدارقطني، 2/ 31، وغيرهما، وما بين المعقوفين زيادة للدارقطني 2/31، برقم 2، وإسناده صحيح، انظر: زاد المعاد بتحقيق شعيب الأرناؤوط وعبدالقادر الأرناؤوط، 1/337 .",
     ),
@@ -920,8 +842,6 @@ class AzkarData {
           "اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ وَلَا مُعْطِيَ لِمَا مَنَعْتَ وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ.",
       transliteration:
           "Allaahumma laa maani'a limaa 'a'tayta, wa laa mu'tiya limaa mana'ta, wa laa yanfa'u dhal-jaddi minkal-jadd.",
-      translation:
-          "O Allah, none can prevent what You have given, and none can give what You have prevented, and no wealth or majesty can benefit its possessor against You.",
       count: 1,
       reference: "Al-Bukhari 844, Muslim 593",
     ),
@@ -931,8 +851,6 @@ class AzkarData {
           "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.",
       transliteration:
           "Laa 'ilaaha 'illallaahu wahdahu laa shareeka lahu, lahul-mulku wa lahul-hamdu wa Huwa 'alaa kulli shay'in Qadeer.",
-      translation:
-          "There is no deity but Allah Alone, with no partner. His is the sovereignty and His is the praise, and He is Able to do all things. (Recite once after Tasbih to complete 100)",
       count: 1,
       reference: "Muslim 597",
     ),
@@ -945,8 +863,6 @@ class AzkarData {
           "الْحَمْدُ للَّهِ الَّذِي كَسَانِي هَذَا (الثَّوْبَ) وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلاَ قُوَّة....",
       transliteration:
           "Alhamdu lillaahil-ladhee kasaanee haadhaath-thawba wa razaqaneehi min ghayri hawlim-minnee wa laa quwwah.",
-      translation:
-          "All praise is for Allah who clothed me with this garment and provided it for me without any might or power from me. (When wearing new clothes)",
       count: 1,
       reference: "أخرجه أهل السنن إلا النسائي، وحسنه الألباني في: إرواء الغليل، 7/47. انظر: حصن المسلم، باب لبس الثوب.",
     ),
@@ -956,8 +872,6 @@ class AzkarData {
           "اللَّهُمَّ لَكَ الْحَمْدُ أَنْتَ كَسَوْتَنِيهِ، أَسْأَلُكَ مِنْ خَيْرِهِ وَخَيْرِ مَا صُنِعَ لَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّهِ وَشَرِّ مَا صُنِعَ لَهُ.",
       transliteration:
           "Allaahumma lakal-hamdu 'Anta kasawtaneeh, 'as'aluka min khayrihi wa khayri maa suni'a lah, wa 'a'oodhu bika min sharrihi wa sharri maa suni'a lah.",
-      translation:
-          "O Allah, praise is Yours; You clothed me with it. I ask You for its good and the good of what it was made for, and I seek refuge in You from its evil and the evil of what it was made for. (On wearing a new garment)",
       count: 1,
       reference: "أبو داود، برقم 4020، والترمذي، برقم 1767، والبغوي، 12/ 40، وانظر: مختصر شمائل الترمذي للألباني، ص47 .",
     ),
@@ -966,7 +880,6 @@ class AzkarData {
       arabic:
           "تُبْلِي وَيُخْلِفُ اللَّهُ تَعَالَى.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه أبو داود، 4/ 41، برقم 4020، وانظر: صحيح أبي داود 2/760.",
     ),
@@ -975,7 +888,6 @@ class AzkarData {
       arabic:
           "اِلْبَسْ جَدِيداً وَعِشْ حَمِيداً وَمُتْ شَهِيداً.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "ابن ماجه، 2/ 1178، برقم 3558، والبغوي، 12/41، وانظر: صحيح ابن ماجه، 2/275 .",
     ),
@@ -984,7 +896,6 @@ class AzkarData {
       arabic:
           "بِسْمِ اللَّهِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، 2/ 505، برقم 606، وغيره، وانظر: إرواء الغليل، برقم 50، وصحيح الجامع، 3/203 .",
     ),
@@ -993,7 +904,6 @@ class AzkarData {
       arabic:
           "[بِسْمِ اللَّهِ] اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبْثِ وَالْخَبائِث.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه البخاري، 1/ 45، برقم 142، ومسلم، 1/ 283، برقم 375، وزيادة: ((بسم الله)) في أوله أخرجها سعيد بن منصور. انظر فتح الباري 1/244.",
     ),
@@ -1003,8 +913,6 @@ class AzkarData {
           "غُفْرَانَكَ.",
       transliteration:
           "Ghufraanak.",
-      translation:
-          "Your forgiveness. (On leaving the toilet)",
       count: 1,
       reference: "أخرجه أصحاب السنن إلا النسائي فأخرجه في عمل اليوم والليلة، برقم 79، أبو داود، برقم 30، والترمذي، برقم 7، وابن ماجه، برقم 300، وصححه الألباني في صحيح سنن أبي داود، 1/ 19.",
     ),
@@ -1013,7 +921,6 @@ class AzkarData {
       arabic:
           "بِسْمِ اللَّهِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، برقم 101، وابن ماجه، برقم 397، وأحمد، برقم 9418، وانظر إرواء الغليل 1/122 .",
     ),
@@ -1022,7 +929,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، 1/ 78، برقم 55، وانظر: صحيح الترمذي، 1/18 .",
     ),
@@ -1031,7 +937,6 @@ class AzkarData {
       arabic:
           "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "النسائي في عمل اليوم والليلة، ص173، وانظر: إرواء الغليل 1/135، و3/94 .",
     ),
@@ -1041,8 +946,6 @@ class AzkarData {
           "بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَاَ حَوْلَ وَلَا قُوَّةَ إِلاَّ بِاللَّهِ.",
       transliteration:
           "Bismillaahi, tawakkaltu 'alallaahi, wa laa hawla wa laa quwwata 'illaa billaah.",
-      translation:
-          "In the name of Allah, I place my trust in Allah, and there is no might or power except with Allah. (Dua when leaving home)",
       count: 1,
       reference: "أبو داود، 4/ 325، برقم 5095، والترمذي، 5/ 490، برقم 3426، وانظر: صحيح الترمذي 3/151.",
     ),
@@ -1051,7 +954,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أَضِلَّ أَوْ أُضَلَّ أَوْ أَزِلَّ أَوْ أُزَلَّ أَوْ أَظْلِمَ أَوْ أُظْلَمَ أَوْ أَجْهَلَ أَوْ يُجْهَلَ عَلَىَّ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أهل السنن: أبو داود، برقم 5094، والترمذي، برقم 3427، والنسائي، برقم 5501، وابن ماجه، برقم 3884، وانظر: صحيح الترمذي، 3/152، وصحيح ابن ماجه، 2/336 .",
     ),
@@ -1060,7 +962,6 @@ class AzkarData {
       arabic:
           "بِسْمِ اللَّهِ وَلَجْنَا وَبِسْمِ اللَّهِ خَرَجْنَا وَعَلَى اللَّهِ رَبِّنَا تَوَكَّلْنَا ثُمَّ لْيُسَلِّمْ عَلَى أَهْلِهِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه أبو داود، 4/ 325، 5096، وحسّن إسناده العلامة ابن باز في تحفة الأخيار، ص28، وفي الصحيح: ((إذا دخل الرجل بيته فذكر اللَّهَ عند دخوله، وعند طعامه، قال الشيطان: لا مبيت لكم، ولا عشاء))، مسلم، برقم 2018 .",
     ),
@@ -1069,7 +970,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ اجْعَلْ فِي قَلْبِي نُوراً، وَفِي لِسَانِي نُوراً، وَفِي سَمْعِي نُوراً، وَفِي بَصَرِي نُوراً، وَمِنْ فَوْقِي نُوراً، وَمِنْ تَحْتِي نُوراً، وَعَنْ يَمِينِي نُوراً، وَعَنْ شِمَالِي نُوراً، وَمِنْ أَمَامِي نُوراً، وَمِنْ خَلْفِي نُوراً، وَاجْعَلْ فِي نَفْسِي نُوراً، وَأَعْظِمْ لِي نُوراً، وَعَظِّم لِي نُوراً، وَاجْعَلْ لِي نُوراً، وَاجْعَلْنِي نُوراً، اللَّهُمَّ أَعْطِنِي نُوراً، وَاجْعَلْ فِي عَصَبِي نُوراً، وَفِي لَحْمِي نُوراً، وَفِي دَمِي نُوراً، وَفِي شَعْرِي نُوراً، وَفِي بَشَرِي نُوراً. [اللَّهُمَّ اجْعَلْ لِي نُوراً فِي قَبْرِي... وَنُوراً فِي عِظَامِي] [وَزِدْنِي نُوراً، وَزِدْنِي نُوراً، وَزِدْنِي نُوراً] [وَهَبْ لِي نُوراً عَلَى نُورٍ].",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "ذكره ابن حجر في فتح الباري، وعزاه إلى ابن أبي عاصم في كتاب الدعاء، انظر الفتح 11/118، وقال: فاجتمع من اختلاف الروايات خمس وعشرون خصلة.",
     ),
@@ -1078,7 +978,6 @@ class AzkarData {
       arabic:
           "يَبْدَأُ بِرِجْلِهِ الْيُسْرَى وَيَقُولُ: بِسْمِ اللَّهِ وَالصّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِك، اللَّهُمَّ اعْصِمْنِي مِنَ الشَّيْطَانِ الرَّجِيمِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "انظر تخريج روايات الحديث السابق في دعاء دخول المسجد، رقم (20) وزيادة: ((اللهم اعصمني من الشيطان الرجيم)) لابن ماجه. انظر: صحيح ابن ماجه، 1/129 .",
     ),
@@ -1087,7 +986,6 @@ class AzkarData {
       arabic:
           "يَقُولُ مِثْلَ مَا يَقُولُ المُؤَذِّنُ إِلاَّ فِي حَيَّ عَلَى الصَّلَاةِ وَحَيَّ عَلَى الْفَلَاحِ فَيقُولُ: لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري، 1/ 152، برقم 611، ورقم 613، ومسلم، 1/ 288، برقم 383.",
     ),
@@ -1096,7 +994,6 @@ class AzkarData {
       arabic:
           "يَقُولُ: وَأَنَا أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ وَأَنَّ مُحَمَّداً عَبْدُهُ وَرَسُولُهُ، رَضِيتُ بِاللَّهِ رَبَّاً، وَبِمُحَمَّدٍ رَسُولاً، وَبِالْإِسْلاَمِ دِينَاً يَقُولُ ذَلِكَ عَقِبَ تَشَهُّدِ الْمُؤَذِّنِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "ابن خزيمة، 1/220 .",
     ),
@@ -1105,7 +1002,6 @@ class AzkarData {
       arabic:
           "يُصَلِّي عَلَى النَّبِيِّ - صلى الله عليه وسلم - بَعْدَ فَرَاغِهِ مِنْ إِجَابَةِ الْمُؤَذِّنِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 1/ 288، برقم 384.",
     ),
@@ -1114,7 +1010,6 @@ class AzkarData {
       arabic:
           "يَدْعُو لِنَفسِهِ بَيْنَ الْأَذَانِ وَالْإِقَامَةِ فَإِنَّ الدُّعَاءَ حِينَئِذٍ لاَ يُرَدُّ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، برقم 3594، ورقم 3595، وأبو داود، برقم 525، وأحمد، برقم 12200، وانظر: إرواء الغليل، 1/262 .",
     ),
@@ -1123,7 +1018,6 @@ class AzkarData {
       arabic:
           "بَارَكَ اللَّهُ لَكَ فِي الْمَوْهُوبِ لَكَ، وَشَكَرْتَ الْوَاهِبَ، وَبَلَغَ أَشُدَّهُ، وَرُزِقْتَ بِرَّهُ. وَيَرُدُّ عَلَيْهِ الْمُهَنَّأُ فَيَقُولُ: بَارَكَ اللَّهُ لَكَ وَبَارَكَ عَلَيْكَ، وَجَزَاكَ اللَّهُ خَيْراً، وَرَزَقَكَ اللَّهُ مِثْلَهُ، وَأَجْزَلَ ثَوَابَكَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "قاله النووي في الأذكار، ص349، وانظر: صحيح الأذكار للنووي، لسليم الهلالي، 2/713، وتمام التخريج في الذكر والدعاء والعلاج بالرقى للمؤلف، 1/ 416 .",
     ),
@@ -1132,7 +1026,6 @@ class AzkarData {
       arabic:
           "إِذَا أَكَلَ أَحَدُكُمْ طَعَامًا فَلْيَقُلْ بِسْمِ اللَّهِ فَإِنْ نَسِيَ فِي أَوَّلِهِ فَلْيَقُلْ بِسْمِ اللَّهِ فِي أَوَّلِهِ وَآخِرِهِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه أبو داود، 3/ 347، برقم 3767، والترمذي، 4/ 288، برقم 1858، وانظر: صحيح الترمذي، 2/167 .",
     ),
@@ -1141,7 +1034,6 @@ class AzkarData {
       arabic:
           "مَنْ أَطْعَمَهُ اللَّهُ الطَّعَامَ فَلْيَقُلِ اللَّهُمَّ بَارِكْ لَنَا فِيهِ وَأَطْعِمْنَا خَيْرًا مِنْهُ وَمَنْ سَقَاهُ اللَّهُ لَبَنًا فَلْيَقُلِ اللَّهُمَّ بَارِكْ لَنَا فِيهِ وَزِدْنَا مِنْهُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، 5/ 506، برقم 3455، وانظر: صحيح الترمذي، 3/158.",
     ),
@@ -1151,8 +1043,6 @@ class AzkarData {
           "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا، وَرَزَقَنِيهِ، مِنْ غَيْرِ حَوْلٍ مِنِّي وَلاَ قُوَّةٍ.",
       transliteration:
           "Alhamdu lillaahil-ladhee 'at'amanee haadhaa wa razaqaneehi min ghayri hawlin minnee wa laa quwwah.",
-      translation:
-          "All praise is for Allah who fed me this and provided it for me without any strength or power on my part. (After eating)",
       count: 1,
       reference: "أخرجه أصحاب السنن إلا النسائي: أبو داود، برقم 4025، والترمذي، برقم 3458، وابن ماجه، برقم 3285، وانظر صحيح الترمذي، 3/159 .",
     ),
@@ -1161,7 +1051,6 @@ class AzkarData {
       arabic:
           "الْحَمْدُ لِلَّهِ حَمْداً كَثِيراً طَيِّباً مُبَارَكاً فِيهِ، غَيْرَ [مَكْفِيٍّ وَلاَ ] مُوَدَّعٍ، وَلاَ مُسْتَغْنَىً عَنْهُ رَبَّنَا.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري، 6/ 214، برقم 5458، والترمذي بلفظه، 5/ 507، برقم 3456.",
     ),
@@ -1170,7 +1059,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ بَارِكْ لَهُمْ فِيمَا رَزَقْتَهُم، وَاغْفِرْ لَهُمْ وَارْحَمْهُمْ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 3/ 1615، برقم 2042.",
     ),
@@ -1179,7 +1067,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ أَطْعِمْ مَنْ أَطْعَمَنِي، وَاسْقِ مَنْ سَقَانِي.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 3/ 1626، برقم 2055.",
     ),
@@ -1188,7 +1075,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ بَارِكْ لَنَا فِي ثَمَرِنَا، وَبَارِكْ لَنَا فِي مَدِينَتِنَا، وَبَارِكْ لَنَا فِي صَاعِنَا، وَبَارِكْ لَنَا فِي مُدِّنَا.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 2/ 1000، برقم 1373.",
     ),
@@ -1197,7 +1083,6 @@ class AzkarData {
       arabic:
           "إِذَا عَطَسَ أَحَدُكُم فَلْيَقُلِ الْحَمْدُ لِلَّهِ، وَلْيَقُلْ لَهُ أَخُوهُ أَوْ صَاحِبُهُ: يَرْحَمُكَ اللَّهُ، فَإِذَا قَالَ لَهُ: يَرحَمُكَ اللَّهُ، فَلْيَقُلْ: يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري، 7/ 125، برقم 5870.",
     ),
@@ -1206,7 +1091,6 @@ class AzkarData {
       arabic:
           "يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، 5/ 82، برقم 2741، وأحمد، 4/ 400، برقم 19586، وأبو داود، 4/ 308، برقم 5040، وانظر: صحيح الترمذي، 2/354 .",
     ),
@@ -1215,7 +1099,6 @@ class AzkarData {
       arabic:
           "بَارَكَ اللَّهُ لَكَ، وَبَارَكَ عَلَيْكَ، وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه أصحاب السنن إلا النسائي: أبو داود، برقم 2130، والترمذي، برقم 1091، وابن ماجه، برقم 1905، والنسائي في عمل اليوم والليلة، برقم 259، وانظر: صحيح الترمذي، 1/316.",
     ),
@@ -1224,7 +1107,6 @@ class AzkarData {
       arabic:
           "إِذَا تَزَوَّجَ أَحَدُكُمُ امْرَأَةً، أَوْ إِذَا اشْتَرَى خَادِماً فَلْيَقُلْ: اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا، وَخَيْرَ مَا جَبَلْتَهَا عَلَيْهِ، وَأَعُوذُ بِكَ مِنْ شَرِّهَا، وَشَرِّ مَا جَبَلْتَهَا عَلَيْهِ، وَإِذَا اشْتَرَى بَعِيراً فَلْيَأْخُذْ بِذِرْوَةِ سَنَامِهِ وَلْيَقُلْ مِثْلَ ذَلِكَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، 2/ 248، برقم 2160، وابن ماجه، 1/ 617، برقم 1918، وانظر: صحيح ابن ماجه، 1/324 .",
     ),
@@ -1234,8 +1116,6 @@ class AzkarData {
           "بِسْمِ اللَّهِ، اللَّهُمَّ جَنِّبْنَا الشَّيْطَانَ، وَجَنِّبِ الشَّيْطَانَ مَا رَزَقْتَنَا.",
       transliteration:
           "Bismillaahi, Allaahumma jannibnash-shaytaana wa jannibish-shaytaana maa razaqtanaa.",
-      translation:
-          "In the name of Allah. O Allah, keep Satan away from us and keep Satan away from what You provide us. (Before intimate relations)",
       count: 1,
       reference: "البخاري، 6/ 141، برقم 141، ومسلم، 2/ 1028، برقم 1434.",
     ),
@@ -1244,7 +1124,6 @@ class AzkarData {
       arabic:
           "عَنِ ابْنِ عُمَرَ قَاَلَ: كَانَ يُعَدُّ لِرَسُولِ اللَّهِ - صلى الله عليه وسلم - فِي الْمَجْلِسِ الوَاحِدِ مِائَةُ مَرَّةٍ مِنْ قَبْلِ أَنْ يَقُومَ: رَبِّ اغْفِرْ لِي، وَتُبْ عَلَيَّ، إِنَّكَ أَنْتَ التَّوَّابُ الغَفُورُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، برقم 3434، وابن ماجه، برقم 3814، وانظر: صحيح الترمذي، 3/153، وصحيح ابن ماجه، 2/321، ولفظه للترمذي.",
     ),
@@ -1253,7 +1132,6 @@ class AzkarData {
       arabic:
           "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أصحاب السنن: أبو داود، برقم 4858، والترمذي، برقم 3433، والنسائي، برقم 1344، وانظر صحيح الترمذي 3/153، وقد ثبت أن عائشة ’ قالت: ((ما جلس رسول اللَّه مجلساً، ولا تَلا قرآناً، ولا صلَّى صلاةً إلا ختم ذلك بكلمات...)) الحديث، أخرجه النسائي في عمل اليوم والليلة، برقم 308، وأحمد، 6/ 77، برقم 24486، وصححه الدكتور فاروق حمادة في تحقيقه لعمل اليوم والليلة للنسائي، ص273 .",
     ),
@@ -1262,7 +1140,6 @@ class AzkarData {
       arabic:
           "وَلَكَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أحمد، 5/ 82، برقم 20778، والنسائي في عمل اليوم والليلة، ص218، برقم 421، تحقيق الدكتور فاروق حمادة.",
     ),
@@ -1271,7 +1148,6 @@ class AzkarData {
       arabic:
           "جَزَاكَ اللَّهُ خَيْرًا.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه الترمذي، برقم 2035، وانظر: صحيح الجامع، 6244 وصحيح الترمذي، 2/200 .",
     ),
@@ -1280,7 +1156,6 @@ class AzkarData {
       arabic:
           "أَحَبَّكَ الَّذِي أَحْبَبْتَنِي لَهُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه أبو داود، 4/ 333، برقم 5125، وحسّنه الألباني في صحيح سنن أبي داود، 3/965 .",
     ),
@@ -1289,7 +1164,6 @@ class AzkarData {
       arabic:
           "بَارَكَ اللَّهُ لَكَ فِي أَهْلِكَ وَمَالِكَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 4/ 288، برقم 2049.",
     ),
@@ -1298,7 +1172,6 @@ class AzkarData {
       arabic:
           "بارَكَ اللَّهُ لَكَ فِي أَهْلِكَ وَمَالِكَ، إِنَّمَا جَزَاءُ السَّلَفِ الْحَمْدُ وَالأَدَاءُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه النسائي في عمل اليوم والليلة، ص300، وابن ماجه، 2/ 809، برقم 2424، وانظر: صحيح ابن ماجه، 2/55 .",
     ),
@@ -1307,7 +1180,6 @@ class AzkarData {
       arabic:
           "وَفِيكَ بَارَكَ اللَّهُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه ابن السني، ص138، برقم 278، وانظر: الوابل الصيب لابن القيم، ص304، تحقيق بشير محمد عيون.",
     ),
@@ -1316,7 +1188,6 @@ class AzkarData {
       arabic:
           "بِسْمِ اللَّهِ، وَالْحَمْدُ للَّهِ سُبۡحَٰنَ ٱلَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُۥ مُقۡرِنِينَ ۝ وَإِنَّآ إِلَىٰ رَبِّنَا لَمُنقَلِبُونَ، الْحَمْدُ لِلَّهِ، الْحَمْدُ لِلَّهِ، الْحَمْدُ لِلَّهِ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَكَ اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي فَاغْفِرْ لِي؛ فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، 3/ 34، برقم 2602، والترمذي، 5/ 501، برقم 3446، وانظر: صحيح الترمذي، 3/156، الآيتان من سورة الزخرف:13- 14.",
     ),
@@ -1325,7 +1196,6 @@ class AzkarData {
       arabic:
           "اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبۡحَٰنَ ٱلَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُۥ مُقۡرِنِينَ ۝ وَإِنَّآ إِلَىٰ رَبِّنَا لَمُنقَلِبُونَ اللَّهُمَّ إِنّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا البِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَليفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ، وإذا رَجَعَ قَالَهُنَّ وَزَادَ فِيهِنَّ: آيِبُونَ، تائِبُونَ، عَابِدُونَ، لِرَبِّنَا حَامِدُونَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 2/ 978، برقم 1342.",
     ),
@@ -1334,7 +1204,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ رَبَّ السَّمَوَاتِ السَّبْعِ وَمَا أَظْلَلْنَ، وَرَبَّ الأَرَضِينَ السَّبْعِ وَمَا أَقْلَلْنَ، وَرَبَّ الشَّياطِينِ وَمَا أَضْلَلْنَ، وَرَبَّ الرِّيَاحِ وَمَا ذَرَيْنَ، أَسْأَلُكَ خَيْرَ هَذِهِ الْقَرْيَةِ، وَخَيْرَ أَهْلِهَا، وَخَيْرَ مَا فِيهَا، وَأَعُوذُ بِكَ مِنْ شَرِّهَا، وَشَرِّ أَهْلِهَا، وَشَرِّ مَا فِيهَا.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الحاكم وصححه ووافقه الذهبي، 2/100، وابن السني، برقم 524، وحسّنه الحافظ في تخريج الأذكار، 5/154، قال العلامة ابن باز ‘: ((ورواه النسائي بإسناد حسن)). انظر: تحفة الأخيار، ص37.",
     ),
@@ -1343,7 +1212,6 @@ class AzkarData {
       arabic:
           "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكُ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ وَهُوَ حَىٌّ لَا يَمُوتُ بِيَدِهِ الْخَيْرُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، برقم 3428، وابن ماجه، 5/ 291، برقم 3860، والحاكم، 1/538، وحسنه الألباني في صحيح ابن ماجه، 2/21، وفي صحيح الترمذي، 3/152 .",
     ),
@@ -1352,7 +1220,6 @@ class AzkarData {
       arabic:
           "بِسْمِ اللَّهِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، 4/ 296، برقم 4982، وصححه الألباني في صحيح أبي داود، 3/941 .",
     ),
@@ -1361,7 +1228,6 @@ class AzkarData {
       arabic:
           "أَسْتَوْدِعُكُمُ اللَّهَ الَّذِي لاَ تَضِيعُ وَدَائِعُهُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أحمد، 2/ 403، برقم 9230، وابن ماجه، 2/ 943، برقم 2825، وانظر: صحيح ابن ماجه، 2/133 .",
     ),
@@ -1370,7 +1236,6 @@ class AzkarData {
       arabic:
           "أَسْتَوْدِعُ اللَّهَ دِينَكَ، وَأَمَانَتَكَ، وَخَوَاتِيمَ عَمَلِكَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أحمد، 2/ 7، برقم 4524، والترمذي، 5/ 499، برقم ،3443، وصححه الألباني في صحيح سنن الترمذي، 3/ 419.",
     ),
@@ -1379,7 +1244,6 @@ class AzkarData {
       arabic:
           "زَوَّدَكَ اللَّهُ التَّقْوَى، وَغَفَرَ ذَنْبَكَ، وَيَسَّرَ لَكَ الخَيْرَ حَيْثُ ما كُنْتَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، برقم 3444، وانظر: صحيح الترمذي، 3/155 .",
     ),
@@ -1388,7 +1252,6 @@ class AzkarData {
       arabic:
           "قَالَ جَابِرٌ - رضي الله عنه -: كُنَّا إِذَا صَعَدْنَا كَبَّرْنَا، وَإِذَا نَزَلْنَا سَبَّحْنَا.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 6/ 135، برقم 2993.",
     ),
@@ -1397,7 +1260,6 @@ class AzkarData {
       arabic:
           "سَمَّعَ سَامِعٌ بِحَمْدِ اللَّهِ وَحُسْنِ بَلَائِهِ عَلَيْنَا رَبَّنَا صَاحِبْنَا وَأَفْضِلْ عَلَيْنَا عَائِذًا بِاللَّهِ مِنَ النَّارِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 4/ 2086، برقم 2718، ومعنى سَمعَ سامِعٌ: أي شهد شاهدٌ على حمدنا للَّه تعالى على نعمه، وحسن بلائه. ومعنى سَمَّعَ سامِعٌ: بلَّغ سامع قولي هذا لغيره، وقال مثله تنبيهاً على الذكر في السحر والدعاء. شرح النووي على صحيح مسلم، 17/39.",
     ),
@@ -1406,7 +1268,6 @@ class AzkarData {
       arabic:
           "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 4/ 2080، برقم 2709.",
     ),
@@ -1415,7 +1276,6 @@ class AzkarData {
       arabic:
           "يُكَبِّرُ عَلَى كُلِّ شَرَفٍ ثَلاَثَ تَكْبِيرَاتٍ ثُمَّ يَقُولُ: لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، آيِبُونَ، تَائِبُونَ، عَابِدُونَ، لِرَبِّنا حَامِدُونَ، صَدَقَ اللَّهُ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزابَ وَحْدَهُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "كان النبي × يقوله إذا قَفَلَ من غزوٍ أو حجٍّ، البخاري، 7/ 163، برقم 1797، ومسلم، 2/ 980، برقم 1344.",
     ),
@@ -1424,7 +1284,6 @@ class AzkarData {
       arabic:
           "قَالَ النَّبِيُّ - صلى الله عليه وسلم -: مَنْ صَلَّى عَلَيَّ صَلاَةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْراً.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه مسلم، 1/ 288، برقم 384.",
     ),
@@ -1433,7 +1292,6 @@ class AzkarData {
       arabic:
           "وَقَالَ - صلى الله عليه وسلم -: لاَ تَجْعَلُوا قَبْرِي عِيداً وَصَلُّوا عَلَيَّ؛ فَإِنَّ صَلاَتَكُم تَبْلُغُنِي حَيْثُ كُنْتُمْ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، 2/ 218، برقم 2044، وأحمد، 2/ 367، برقم 8804، وصححه الألباني في صحيح أبي داود، 2/383 .",
     ),
@@ -1442,7 +1300,6 @@ class AzkarData {
       arabic:
           "وَقَالَ - صلى الله عليه وسلم -: الْبَخِيلُ مَنْ ذُكِرْتُ عِنْدَهُ فَلَمْ يُصَلِّ عَلَيَّ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، 5/ 551، برقم 3546، وغيره، وانظر: صحيح الجامع، 3/25، وصحيح الترمذي، 3/177 .",
     ),
@@ -1451,7 +1308,6 @@ class AzkarData {
       arabic:
           "وَقَالَ - صلى الله عليه وسلم -:إِنَّ لِلَّهِ مَلاَئِكَةً سَيَّاحِينَ فِي الْأَرْضِ يُبَلِّغُونِي مِنْ أُمَّتِي السَّلاَمَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "النسائي، 3/ 43، برقم 1282، والحاكم، 2/421، وصححه الألباني في صحيح النسائي، 1/274 .",
     ),
@@ -1460,7 +1316,6 @@ class AzkarData {
       arabic:
           "وَقَالَ - صلى الله عليه وسلم -: مَا مِنْ أَحَدٍ يُسَلِّمُ عَلَيَّ إِلاَّ رَدَّ اللَّهُ عَلَيَّ رُوحِيَ حَتَّى أَرُدَّ عَلَيْهِ السَّلاَمَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، برقم 2041، وحسنه الألباني في صحيح أبي داود، 1/383 .",
     ),
@@ -1469,7 +1324,6 @@ class AzkarData {
       arabic:
           "قَالَ رَسُولُ اللَّهِ - صلى الله عليه وسلم -: لاَ تَدْخُلُوا الْجَنَّةَ حَتَّى تُؤْمِنُوا، وَلاَ تُؤْمِنُوا حَتَّى تَحَابُّوا، أَوَلاَ أَدُلُّكُم عَلَى شَيْءٍ إِذَا فَعَلْتُمُوهُ تَحَابَبْتُم، أَفْشُوا السَّلاَمَ بَيْنَكُمْ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 1/ 74، برقم 54، وأحمد، برقم 1430، واللفظ له، ولفظ مسلم: ((لا تدخلون...)).",
     ),
@@ -1478,7 +1332,6 @@ class AzkarData {
       arabic:
           "ثَلاَثٌ مَنْ جَمَعَهُنَّ فَقَدْ جَمَعَ الْإِيمَانَ: الْإِنْصَافُ مِنْ نَفْسِكَ، وَبَذْلُ السَّلاَمِ لِلْعَالَمِ، وَالْإِنْفَاقُ مِنَ الإِقْتَارِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 1/ 82،، برقم 28، عن عمار موقوفاً معلقاً.",
     ),
@@ -1487,7 +1340,6 @@ class AzkarData {
       arabic:
           "وَعَنْ عَبْدِ اللَّهِ بْنِ عُمَرَ رَضِيَ اللَّهُ عَنْهُمَا: أنَّ رَجُلاً سَأَلَ النَّبِيَّ - صلى الله عليه وسلم - أيُّ الْإِسْلاَمِ خَيْرٌ قَالَ: تُطْعِمُ الطَّعَامَ، وَتَقْرأُ السَّلاَمَ عَلَى مَنْ عَرَفْتَ وَمَنْ لَمْ تَعْرِفْ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 1/ 55، برقم 12، ومسلم، 1/ 65، برقم 39.",
     ),
@@ -1496,7 +1348,6 @@ class AzkarData {
       arabic:
           "إِذَا سَلَّمَ عَلَيْكُمْ أَهْلُ الْكِتَابِ فَقُولُوا وَعَلَيْكُمْ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 11/ 42، برقم 6258، ومسلم، 4/ 1705، برقم 2163.",
     ),
@@ -1505,7 +1356,6 @@ class AzkarData {
       arabic:
           "قَالَ النَّبِيُّ - صلى الله عليه وسلم -: اللَّهُمَّ فَأَيُّمَا مُؤْمِنٍ سَبَبْتُهُ فَاجْعَلْ ذَلِكَ لَهُ قُرْبَةً إِلَيْكَ يَوْمَ الْقِيَامَةِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 11/ 171، برقم 6361، ومسلم، 4/ 2007، برقم 396، ولفظه: ((فاجعلها له زكاةً ورحمةً)).",
     ),
@@ -1514,7 +1364,6 @@ class AzkarData {
       arabic:
           "قَالَ النَّبِيُّ - صلى الله عليه وسلم -: إِذَا كَانَ أَحَدُكُم مَادِحاً صَاحِبَهُ لاَ مَحَالَةَ فَلْيَقُلْ: أَحْسِبُ فُلاَناً وَاللَّهُ حَسِيبُهُ، وَلاَ أُزَكِّي عَلَى اللَّهِ أَحَداً، أَحْسِبُهُ – إِنْ كَانَ يَعْلَمُ ذَاكَ – كَذَا وَكَذَا.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "رواه مسلم، 4/ 2296، برقم 3000.",
     ),
@@ -1523,7 +1372,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ لاَ تُؤَاخِذْنِي بِمَا يَقُولُونَ، وَاغْفِرْ لِي مَا لاَ يَعْلَمُونَ، [وَاجْعَلْنِي خَيْراً مِمَّا يَظُّنُّونَ].",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري في الأدب المفرد، برقم 761، وصحح إسناده الألباني في صحيح الأدب المفرد، برقم 585، وما بين المعقوفين زيادة للبيهقي في شعب الإيمان، 4/228 من طريق آخر.",
     ),
@@ -1532,7 +1380,6 @@ class AzkarData {
       arabic:
           "لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لاَ شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ، وَالنِّعْمَةَ، لَكَ وَالْمُلْكَ، لاَ شَرِيكَ لَكَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 3/ 408، برقم 1549، ومسلم، 2/ 841، برقم 1184.",
     ),
@@ -1541,7 +1388,6 @@ class AzkarData {
       arabic:
           "طَافَ النَّبيُّ - صلى الله عليه وسلم - بِالْبَيْتِ عَلَى بَعِيرٍ كُلَّمَا أَتَى الرُّكْنَ أَشَارَ إِلَيْهِ بِشَيْءٍ عِنْدَهُ وَكَبَّرَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 3/ 476، برقم 1613، والمراد بالشيء: المحجن. انظر: البخاري مع الفتح، 3/472 .",
     ),
@@ -1551,8 +1397,6 @@ class AzkarData {
           "رَبَّنَآ ءَاتِنَا فِي ٱلدُّنۡيَا حَسَنَةࣰ وَفِي ٱلۡأٓخِرَةِ حَسَنَةࣰ وَقِنَا عَذَابَ ٱلنَّارِ.",
       transliteration:
           "Rabbanaa 'aatinaa fid-dunyaa hasanatan wa fil-'Aakhirati hasanatan wa qinaa 'adhaaban-Naar.",
-      translation:
-          "Our Lord, give us in this world [that which is] good and in the Hereafter [that which is] good and protect us from the punishment of the Fire.",
       count: 1,
       reference: "أبو داود، 2/ 179، برقم 1894، وأحمد، 3/ 411، برقم 15398، والبغوي في شرح السنة، 7/128، وحسنه الألباني في صحيح أبي داود، 1/354، والآية من سورة البقرة: 201 .",
     ),
@@ -1561,7 +1405,6 @@ class AzkarData {
       arabic:
           "لَمَّا دَنَا النَّبِيُّ - صلى الله عليه وسلم - مِنَ الصَّفَا قَرَأَ: إِنَّ ٱلصَّفَا وَٱلۡمَرۡوَةَ مِن شَعَآئِرِ ٱللَّهِ أَبْدَأُ بِمَا بَدَأَ اللَّهُ بِهِ فَبَدَأَ بِالصَّفَا فَرَقِيَ عَلَيْهِ حَتَّى رَأَى الْبَيْتَ، فَاسْتَقْبَلَ الْقِبْلَةَ، فَوَحَّدَ اللَّهَ وَكَبَّرَهُ وَقَالَ: لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ، ثُمَّ دَعَا بَيْنَ ذلكَ. قَالَ مِثْلَ هَذَا ثَلاَثَ مَرَّاتٍ الْحَدِيثُ. وَفِيهِ: فَفَعَلَ عَلَى الْمَرْوَةِ كَمَا فَعَلَ عَلَى الصَّفَا.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 2/ 888، برقم 1218،والآية من سورة البقرة، رقم 158.",
     ),
@@ -1570,7 +1413,6 @@ class AzkarData {
       arabic:
           "قَالَ النَّبِيُّ - صلى الله عليه وسلم -: خَيْرُ الدُّعَاءِ دُعَاءُ يَوْمِ عَرَفَةَ، وَخَيْرُ مَا قُلْتُ أَنَا وَالنَّبيُّونَ مِنْ قَبْلِي: لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، برقم 3585، وحسنه الألباني في صحيح الترمذي، 3/184، وفي سلسلة الأحاديث الصحيحة، 4/6 .",
     ),
@@ -1579,7 +1421,6 @@ class AzkarData {
       arabic:
           "رَكِبَ النَّبِيُّ - صلى الله عليه وسلم - الْقَصْوَاءَ حَتَّى أَتَى الْمَشْعَرَ الْحَرَامَ فَاسْتَقْبَلَ الْقِبْلَةَ (فَدَعَاهُ، وَكَبَّرَهُ، وَهَللَّهُ، وَوَحَّدَهُ) فَلَمْ يَزَلْ وَاقِفاً حَتَّى أَسْفَرَ جِدَّاً فَدَفَعَ قَبْلَ أَنْ تَطْلُعَ الشَّمسُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 2/ 891، برقم 1218.",
     ),
@@ -1588,7 +1429,6 @@ class AzkarData {
       arabic:
           "يُكَبِّرُ كُلَّمَا رَمَى بِحَصَاةٍ عِنْدَ الْجِمَارِ الثَّلاَثِ، ثُمَّ يَتَقَدَّمُ، ويَقِفُ يَدْعُو مُسْتَقْبِلَ الْقِبلَةِ، رَافِعاً يَدَيْهِ بَعْدَ الْجَمْرَةِ الْأُولَى وَالثَّانِيَةِ. أَمَّا جَمْرَةُ الْعَقَبَةِ فَيَرْمِيهَا وَيُكَبِّرُ عِنْدَ كُلِّ حَصَاةٍ وَيَنْصَرِفُ وَلاَ يَقِفُ عِنْدَهَا.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 3/ 583، برقم 1751، وانظر لفظه هناك. والبخاري مع الفتح، 3/ 583، و3/ 584، و3/ 581، برقم 1753، ورواه مسلم أيضاً، برقم 1218.",
     ),
@@ -1597,7 +1437,6 @@ class AzkarData {
       arabic:
           "بِسْمِ اللَّهِ وَاللَّهُ أَكْبَرُ [اللَّهُمَّ مِنْكَ وَلَكَ] اللَّهُمَّ تَقَبَّلْ مِنِّي.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 3/ 1557، برقم 1967، والبيهقي، 9/287 وما بين المعقوفين للبيهقي، 9/287 وغيره، والجملة الأخيرة سقتها بالمعنى من رواية مسلم.",
     ),
@@ -1606,7 +1445,6 @@ class AzkarData {
       arabic:
           "قَالَ النَّبِيُّ - صلى الله عليه وسلم -: إِذَا كَانَ جُنْحُ اللَّيْلِ – أَوْ أَمْسَيْتُم – فَكُفُّوا صِبْيانَكُم، فَإِنَّ الشَّيَاطِينَ تَنْتَشِرُ حِينَئِذٍ، فَإِذَا ذَهَبَ سَاعَةٌ مِنَ اللَّيلِ فَخَلُّوهُمْ، وَأَغْلِقُوا الأَبْوَابَ وَاذْكُرُوا اسْمَ اللَّهِ؛ فَإِنَّ الشَّيطَانَ لاَ يَفْتَحُ بَاباً مُغلَقاً، وَأَوْكُوا قِرَبَكُمْ، وَاذْكُرُوا اسْمَ اللَّهِ، وَخَمِّرُوا آنِيَتَكُم، وَاذْكُرُوا اسْمَ اللَّهِ، وَلَوْ أَنْ تَعْرُضُوا عَلَيْهَا شَيْئاً، وَأَطْفِئُوا مَصَابِيحَكُمْ. وَصَلَّى اللَّهُ وَسَلَّمَ وَبَارَكَ عَلَى نَبِيِّنَا مُحَمَّدٍ وَعَلَى آلِهِ وَأَصْحَابِهِ أَجْمَعِينَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 10/ 88، برقم 5623، ومسلم، 3/ 1595، برقم 2012.",
     ),
@@ -1620,8 +1458,6 @@ class AzkarData {
           "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ.",
       transliteration:
           "Alhamdu lillaahil-ladhee 'ahyaanaa ba'da maa 'amaatanaa wa 'ilayhin-nushoor.",
-      translation:
-          "All praise is for Allah who gave us life after having taken it from us, and unto Him is the resurrection. (Upon waking up)",
       count: 1,
       reference: "البخاري مع الفتح، 11/ 113، برقم 6314، ومسلم، 4/ 2083، برقم 2711.",
     ),
@@ -1630,7 +1466,6 @@ class AzkarData {
       arabic:
           "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَريكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، سُبْحَانَ اللَّهِ، وَالْحَمْدُ للَّهِ، وَلاَ إِلَهَ إِلاَّ اللَّهُ، وَاللَّهُ أَكبَرُ، وَلاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ الْعَلِيِّ الْعَظِيمِ، رَبِّ اغْفِرْ لِي.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "من قال ذلك غُفِرَ له، فإن دعا استجيب له، فإن قام فتوضأ ثم صلى قُبلت صلاته، البخاري مع الفتح، 3/ 39، برقم 1154، وغيره، واللفظ لابن ماجه، انظر: صحيح ابن ماجه، 2/335",
     ),
@@ -1639,7 +1474,6 @@ class AzkarData {
       arabic:
           "الْحَمْدُ لِلَّهِ الَّذِي عَافَانِي فِي جَسَدِي وَرَدَّ عَلَىَّ رُوحِي وَأَذِنَ لِي بِذِكْرِهِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، 5/ 473، برقم 3401، وانظر: صحيح الترمذي، 3/144.",
     ),
@@ -1648,7 +1482,6 @@ class AzkarData {
       arabic:
           "إِنَّ فِي خَلۡقِ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضِ وَٱخۡتِلَٰفِ ٱلَّيۡلِ وَٱلنَّهَارِ لَأٓيَٰتࣲ لِّأُوْلِي ٱلۡأَلۡبَٰبِ ۝ ٱلَّذِينَ يَذۡكُرُونَ ٱللَّهَ قِيَٰمࣰا وَقُعُودࣰا وَعَلَىٰ جُنُوبِهِمۡ وَيَتَفَكَّرُونَ فِي خَلۡقِ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضِ رَبَّنَا مَا خَلَقۡتَ هَٰذَا بَٰطِلࣰا سُبۡحَٰنَكَ فَقِنَا عَذَابَ ٱلنَّارِ ۝ رَبَّنَآ إِنَّكَ مَن تُدۡخِلِ ٱلنَّارَ فَقَدۡ أَخۡزَيۡتَهُۥۖ وَمَا لِلظَّٰلِمِينَ مِنۡ أَنصَارࣲ ۝ رَّبَّنَآ إِنَّنَا سَمِعۡنَا مُنَادِيࣰا يُنَادِي لِلۡإِيمَٰنِ أَنۡ ءَامِنُواْ بِرَبِّكُمۡ فََٔامَنَّاۚ رَبَّنَا فَٱغۡفِرۡ لَنَا ذُنُوبَنَا وَكَفِّرۡ عَنَّا سَئَِّاتِنَا وَتَوَفَّنَا مَعَ ٱلۡأَبۡرَارِ ۝ رَبَّنَا وَءَاتِنَا مَا وَعَدتَّنَا عَلَىٰ رُسُلِكَ وَلَا تُخۡزِنَا يَوۡمَ ٱلۡقِيَٰمَةِۖ إِنَّكَ لَا تُخۡلِفُ ٱلۡمِيعَادَ ۝ فَٱسۡتَجَابَ لَهُمۡ رَبُّهُمۡ أَنِّي لَآ أُضِيعُ عَمَلَ عَٰمِلࣲ مِّنكُم مِّن ذَكَرٍ أَوۡ أُنثَىٰۖ بَعۡضُكُم مِّنۢ بَعۡضࣲۖ فَٱلَّذِينَ هَاجَرُواْ وَأُخۡرِجُواْ مِن دِيَٰرِهِمۡ وَأُوذُواْ فِي سَبِيلِي وَقَٰتَلُواْ وَقُتِلُواْ لَأُكَفِّرَنَّ عَنۡهُمۡ سَئَِّاتِهِمۡ وَلَأُدۡخِلَنَّهُمۡ جَنَّٰتࣲ تَجۡرِي مِن تَحۡتِهَا ٱلۡأَنۡهَٰرُ ثَوَابࣰا مِّنۡ عِندِ ٱللَّهِۚ وَٱللَّهُ عِندَهُۥ حُسۡنُ ٱلثَّوَابِ ۝ لَا يَغُرَّنَّكَ تَقَلُّبُ ٱلَّذِينَ كَفَرُواْ فِي ٱلۡبِلَٰدِ ۝ مَتَٰعࣱ قَلِيلࣱ ثُمَّ مَأۡوَىٰهُمۡ جَهَنَّمُۖ وَبِئۡسَ ٱلۡمِهَادُ ۝ لَٰكِنِ ٱلَّذِينَ ٱتَّقَوۡاْ رَبَّهُمۡ لَهُمۡ جَنَّٰتࣱ تَجۡرِي مِن تَحۡتِهَا ٱلۡأَنۡهَٰرُ خَٰلِدِينَ فِيهَا نُزُلࣰا مِّنۡ عِندِ ٱللَّهِۗ وَمَا عِندَ ٱللَّهِ خَيۡرࣱ لِّلۡأَبۡرَارِ ۝ وَإِنَّ مِنۡ أَهۡلِ ٱلۡكِتَٰبِ لَمَن يُؤۡمِنُ بِٱللَّهِ وَمَآ أُنزِلَ إِلَيۡكُمۡ وَمَآ أُنزِلَ إِلَيۡهِمۡ خَٰشِعِينَ لِلَّهِ لَا يَشۡتَرُونَ بَِٔايَٰتِ ٱللَّهِ ثَمَنࣰا قَلِيلًاۚ أُوْلَٰٓئِكَ لَهُمۡ أَجۡرُهُمۡ عِندَ رَبِّهِمۡۗ إِنَّ ٱللَّهَ سَرِيعُ ٱلۡحِسَابِ ۝ يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُواْ ٱصۡبِرُواْ وَصَابِرُواْ وَرَابِطُواْ وَٱتَّقُواْ ٱللَّهَ لَعَلَّكُمۡ تُفۡلِحُونَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الآيات من سورة آل عمران، 190-200، البخاري مع الفتح، 8/ 337، برقم 4569، ومسلم، 1/ 530، برقم 256.",
     ),
@@ -1657,7 +1490,6 @@ class AzkarData {
       arabic:
           "يَجْمَعُ كَفَّيْهِ ثُمَّ يَنْفُثُ فِيهِمَا فَيَقْرَأُ فِيهِمَا: بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ قُلۡ هُوَ ٱللَّهُ أَحَدٌ ۝ ٱللَّهُ ٱلصَّمَدُ ۝ لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ ۝ وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ. بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِي ٱلۡعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ. بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ قُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ ۝ مَلِكِ ٱلنَّاسِ ۝ إِلَٰهِ ٱلنَّاسِ ۝ مِن شَرِّ ٱلۡوَسۡوَاسِ ٱلۡخَنَّاسِ ۝ ٱلَّذِي يُوَسۡوِسُ فِي صُدُورِ ٱلنَّاسِ ۝ مِنَ ٱلۡجِنَّةِ وَٱلنَّاسِ ثُمَّ يَمْسَحُ بِهِمَا مَا اسْتَطَاعَ مِنْ جَسَدِهِ يَبْدَأُ بِهِمَا عَلَى رَأْسِهِ وَوَجْهِهِ وَمَا أَقبَلَ مِنْ جَسَدِهِ (يفعلُ ذلك ثلاثَ مرَّاتٍ).",
       transliteration: "",
-      translation: "",
       count: 3,
       reference: "البخاري مع الفتح، 9/ 62، برقم 5017، ومسلم، برقم 2192.",
     ),
@@ -1666,7 +1498,6 @@ class AzkarData {
       arabic:
           "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلۡحَيُّ ٱلۡقَيُّومُۚ لَا تَأۡخُذُهُۥ سِنَةࣱ وَلَا نَوۡمࣱۚ لَّهُۥ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلۡأَرۡضِۗ مَن ذَا ٱلَّذِي يَشۡفَعُ عِندَهُۥٓ إِلَّا بِإِذۡنِهِۦۚ يَعۡلَمُ مَا بَيۡنَ أَيۡدِيهِمۡ وَمَا خَلۡفَهُمۡۖ وَلَا يُحِيطُونَ بِشَيۡءࣲ مِّنۡ عِلۡمِهِۦٓ إِلَّا بِمَا شَآءَۚ وَسِعَ كُرۡسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضَۖ وَلَا ئَُودُهُۥ حِفۡظُهُمَاۚ وَهُوَ ٱلۡعَلِيُّ ٱلۡعَظِيمُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "سورة البقرة، الاية: 255، من قرأها إذا أوى إلى فراشه فإنه لن يزال عليه من اللَّه حافظ ولا يقربه شيطان حتى يصبح، البخاري مع الفتح، 4/ 487، برقم 2311.",
     ),
@@ -1675,7 +1506,6 @@ class AzkarData {
       arabic:
           "ءَامَنَ ٱلرَّسُولُ بِمَآ أُنزِلَ إِلَيۡهِ مِن رَّبِّهِۦ وَٱلۡمُؤۡمِنُونَۚ كُلٌّ ءَامَنَ بِٱللَّهِ وَمَلَٰٓئِكَتِهِۦ وَكُتُبِهِۦ وَرُسُلِهِۦ لَا نُفَرِّقُ بَيۡنَ أَحَدࣲ مِّن رُّسُلِهِۦۚ وَقَالُواْ سَمِعۡنَا وَأَطَعۡنَاۖ غُفۡرَانَكَ رَبَّنَا وَإِلَيۡكَ ٱلۡمَصِيرُ ۝ لَا يُكَلِّفُ ٱللَّهُ نَفۡسًا إِلَّا وُسۡعَهَاۚ لَهَا مَا كَسَبَتۡ وَعَلَيۡهَا مَا ٱكۡتَسَبَتۡۗ رَبَّنَا لَا تُؤَاخِذۡنَآ إِن نَّسِينَآ أَوۡ أَخۡطَأۡنَاۚ رَبَّنَا وَلَا تَحۡمِلۡ عَلَيۡنَآ إِصۡرࣰا كَمَا حَمَلۡتَهُۥ عَلَى ٱلَّذِينَ مِن قَبۡلِنَاۚ رَبَّنَا وَلَا تُحَمِّلۡنَا مَا لَا طَاقَةَ لَنَا بِهِۦۖ وَٱعۡفُ عَنَّا وَٱغۡفِرۡ لَنَا وَٱرۡحَمۡنَآۚ أَنتَ مَوۡلَىٰنَا فَٱنصُرۡنَا عَلَى ٱلۡقَوۡمِ ٱلۡكَٰفِرِينَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "من قرأهما في ليلة كفتاه، البخاري مع الفتح، 9/ 94، برقم 4008، ومسلم، 1/ 554، برقم 807، والآيتان من سورة البقرة، 285-286.",
     ),
@@ -1684,7 +1514,6 @@ class AzkarData {
       arabic:
           "بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِن أَمْسَكْتَ نَفْسِي فارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا، بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 11/ 126، برقم 6320. ومسلم، 4/ 2084، برقم 2714.",
     ),
@@ -1693,7 +1522,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنَّكَ خَلَقْتَ نَفْسِي وَأَنْتَ تَوَفَّاهَا، لَكَ مَمَاتُهَا وَمَحْياهَا، إِنْ أَحْيَيْتَهَا فَاحْفَظْهَا، وَإِنْ أَمَتَّهَا فَاغْفِرْ لَهَا. اللَّهُمَّ إِنِّي أَسْأَلُكَ العَافِيَةَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه مسلم، 4/ 2083، برقم 2712، وأحمد بلفظه، 2/ 79، برقم 5502.",
     ),
@@ -1703,8 +1531,6 @@ class AzkarData {
           "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.",
       transliteration:
           "Allaahumma qinee 'adhaabaka yawma tab'athu 'ibaadak.",
-      translation:
-          "O Allah, protect me from Your punishment on the Day You resurrect Your servants. (Before sleep)",
       count: 3,
       reference: "أبو داود بلفظه، 4/ 311، برقم 5045، والترمذي، برقم 3398، وانظر: صحيح الترمذي، 3/143، وصحيح أبي داود، 3/ 240.",
     ),
@@ -1714,8 +1540,6 @@ class AzkarData {
           "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.",
       transliteration:
           "Bismika Allaahumma 'amootu wa 'ahyaa.",
-      translation:
-          "In Your name, O Allah, I die and I live. (Before sleeping)",
       count: 1,
       reference: "البخاري مع الفتح، 11/ 113، برقم 6324، ومسلم، 4/ 2083، برقم 2711.",
     ),
@@ -1724,7 +1548,6 @@ class AzkarData {
       arabic:
           "سُبْحَانَ اللَّهِ (ثلاثاً وثلاثين) وَالْحَمْدُ لِلَّهِ (ثلاثاً وثلاثين) وَاللَّهُ أَكْبَرُ (أربعاً وثلاثينَ).",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "من قال ذلك عندما يأوي إلى فراشه كان خيراً له من خادم. البخاري مع الفتح، 7/ 71، برقم 3705، ومسلم، 4/ 2091، برقم 2726 .",
     ),
@@ -1734,8 +1557,6 @@ class AzkarData {
           "اللَّهُمَّ رَبَّ السَّمَوَاتِ السَّبْعِ وَرَبَّ الأَرْضِ، وَرَبَّ الْعَرْشِ الْعَظِيمِ، رَبَّنَا وَرَبَّ كُلِّ شَيْءٍ، فَالِقَ الْحَبِّ وَالنَّوَى، وَمُنْزِلَ التَّوْرَاةِ وَالْإِنْجِيلِ، وَالْفُرْقَانِ، أَعُوذُ بِكَ مِنْ شَرِّ كُلِّ شَيْءٍ أَنْتَ آخِذٌ بِنَاصِيَتِهِ. اللَّهُمَّ أَنْتَ الأَوَّلُ فَلَيْسَ قَبْلَكَ شَيْءٌ، وَأَنْتَ الآخِرُ فَلَيسَ بَعْدَكَ شَيْءٌ، وَأَنْتَ الظَّاهِرُ فَلَيْسَ فَوْقَكَ شَيْءٌ، وَأَنْتَ الْبَاطِنُ فَلَيْسَ دُونَكَ شَيْءٌ، اقْضِ عَنَّا الدَّيْنَ وَأَغْنِنَا مِنَ الْفَقْرِ.",
       transliteration:
           "Allaahumma Rabbas-samaawaati wa Rabbal-'ardhi wa Rabbal-'Arshil-'Adheem, Rabbanaa wa Rabba kulli shay', Faaliqal-habbi wan-nawaa, wa Munzilat-Tawraati wal-'Injeeli wal-Furqaan, 'a'oodhu bika min sharri kulli shay'in 'Anta 'aakhidhun binaasiyatih. Allaahumma 'Antal-'Awwalu fa laysa qablaka shay', wa 'Antal-'Aakhiru fa laysa ba'daka shay', wa 'Antadh-Dhaahiru fa laysa fawqaka shay', wa 'Antal-Baatinu fa laysa doonaka shay', iqdhi 'annad-dayna wa 'aghninaa minal-faqr.",
-      translation:
-          "O Allah, Lord of the heavens and the earth and Lord of the Great Throne, our Lord and Lord of everything, Splitter of the grain and the date-stone, Revealer of the Torah, the Gospel, and the Furqan (Quran), I seek refuge in You from the evil of everything that You seize by the forelock. O Allah, You are the First, there is nothing before You; You are the Last, there is nothing after You; You are the Manifest, there is nothing above You; You are the Hidden, there is nothing beyond You. Settle our debt and enrich us from poverty. (Before sleep)",
       count: 1,
       reference: "مسلم، 4/ 2084، برقم 2713.",
     ),
@@ -1744,7 +1565,6 @@ class AzkarData {
       arabic:
           "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا، وَكَفَانَا، وَآوَانَا، فَكَمْ مِمَّنْ لاَ كَافِيَ لَهُ وَلاَ مُؤْوِيَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 4/ 2085، برقم 2715.",
     ),
@@ -1753,7 +1573,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ عَالِمَ الغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءاً، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، 4/ 317، برقم 5067، والترمذي، برقم 3629، وانظر: صحيح الترمذي 3/142 .",
     ),
@@ -1762,7 +1581,6 @@ class AzkarData {
       arabic:
           "يَقْرَأُ الٓمٓ تَنْزِيلَ السَّجْدَةِ، وَتَبَارَكَ الَّذي بِيَدِهِ الْمُلْكُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، برقم 3404، والنسائي في عمل اليوم والليلة، برقم 707، وانظر: صحيح الجامع 4/255 .",
     ),
@@ -1771,7 +1589,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَوَجَّهْتُ وَجْهِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لاَ مَلْجَأَ وَلاَ مَنْجَا مِنْكَ إِلاَّ إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "قال × لمن قال ذلك: ((فإن مُتَّ مُتَّ على الفطرة)). البخاري مع الفتح، 11/ 113، برقم 6313، ومسلم، 4، 2081، برقم 2710.",
     ),
@@ -1780,7 +1597,6 @@ class AzkarData {
       arabic:
           "لاَ إِلَهَ إِلاَّ اللَّهُ الْوَاحِدُ الْقَهّارُ، رَبُّ السَّمَوَاتِ وَالْأَرْضِ وَمَا بَيْنَهُمَا الْعَزيزُ الْغَفَّارُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "يقول ذلك إذا تقلب من جنب إلى جنب في الليل. أخرجه الحاكم، وصححه ووافقه الذهبي، 1/540، والنسائي في عمل اليوم والليلة، برقم 202، وابن السني، برقم 757، وانظر: صحيح الجامع 4/213 .",
     ),
@@ -1789,7 +1605,6 @@ class AzkarData {
       arabic:
           "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ غَضَبِهِ وَعِقَابِهِ، وَشَرِّ عِبَادِهِ، وَمِنْ هَمَزَاتِ الشَّياطِينِ وَأَنْ يَحْضُرُونِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، 4/ 12، برقم 3893، والترمذي، برقم 3528، وانظر: صحيح الترمذي، 3/171 .",
     ),
@@ -1798,7 +1613,6 @@ class AzkarData {
       arabic:
           "يَنْفُثُ عَنْ يَسَارِهِ (ثلاثاً). (2) يَسْتَعِيذُ بِاللَّهِ مِنَ الشَّيطَانِ وَمِنْ شَرِّ مَا رَأَى (ثَلاَثَ مَرَّاتٍ). (3) لاَ يُحَدِّثْ بِهَا أَحَداً. (4) يَتَحَوَّلُ عَنْ جَنْبِهِ الَّذِي كَانَ عَلَيْهِ.",
       transliteration: "",
-      translation: "",
       count: 3,
       reference: "مسلم، 4/ 1773، برقم 2261.",
     ),
@@ -1807,7 +1621,6 @@ class AzkarData {
       arabic:
           "يَقُومُ يُصَلِّي إِنْ أَرَادَ ذَلِكَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 4/ 1773، برقم 2263.",
     ),
@@ -1821,8 +1634,6 @@ class AzkarData {
           "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ.",
       transliteration:
           "'Ash-hadu 'an laa 'ilaaha 'illallaahu wahdahu laa shareeka lah, wa 'anna Muhammadan 'abduhu wa Rasooluh.",
-      translation:
-          "I bear witness that there is no deity but Allah alone, with no partner, and that Muhammad is His servant and Messenger. (Said after finishing the wudu)",
       count: 1,
       reference: "مسلم، 1/ 209، برقم 234.",
     ),
@@ -1831,7 +1642,6 @@ class AzkarData {
       arabic:
           "يَبْدَأُ بِرِجْلِهِ الْيُمْنَى، وَيَقُولُ: أَعُوذُ بِاللَّهِ العَظِيمِ، وَبِوَجْهِهِ الْكَرِيمِ، وَسُلْطَانِهِ الْقَدِيمِ، مِنَ الشَّيْطَانِ الرَّجِيمِ [بِسْمِ اللَّهِ، وَالصَّلَاةُ] [وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ] اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 1/ 494، برقم 713، وفي سنن ابن ماجه من حديث فاطمة ’:((اللهم اغفر لي ذنوبي،وافتح لي أبواب رحمتك))، وصححه الألباني لشواهده. انظر: صحيح ابن ماجه، 1/128-129.",
     ),
@@ -1840,7 +1650,6 @@ class AzkarData {
       arabic:
           "يَقُولُ: اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلاَةِ الْقَائِمَةِ، آتِ مُحَمَّداً الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامَاً مَحمُوداً الَّذِي وَعَدْتَهُ، [إِنَّكَ لَا تُخْلِفُ الْمِيعَادَ].",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري، 1/ 152، برقم 614، وما بين المعقوفين للبيهقي، 1/410، وحسَّن إسناده العلامة عبد العزيز بن باز ‘ في تحفة الأخيار، ص38.",
     ),
@@ -1850,8 +1659,6 @@ class AzkarData {
           "اللَّهُمَّ بَاعِدْ بَيْنِي وَبَيْنَ خَطَايَايَ كَمَا بَاعَدْتَ بَيْنَ الْمَشْرِقِ وَالْمَغْرِبِ، اللَّهُمَّ نَقِّنِي مِنْ خَطَايَايَ كَمَا يُنَقَّى الثَّوْبُ الْأَبْيَضُ مِنَ الدَّنَسِ، اللَّهُمَّ اغْسِلْني مِنْ خَطَايَايَ، بِالثَّلْجِ وَالْماءِ وَالْبَرَدِ.",
       transliteration:
           "Allaahumma baa'id baynee wa bayna khataayaaya kamaa baa'adta baynal-mashriqi wal-maghrib. Allaahumma naqqinee minal-khataayaa kamaa yunaqqath-thawbul-'abyadu minad-danas. Allaahummagh-silnee min khataayaaya bith-thalji wal-maa'i wal-barad.",
-      translation:
-          "O Allah, put a distance between me and my sins as You have put a distance between the East and the West. O Allah, cleanse me of my sins as a white garment is cleansed of dirt. O Allah, wash away my sins with snow, water and hail. (A second authentic form of the opening supplication)",
       count: 1,
       reference: "البخاري، 1/ 181، برقم 744، ومسلم، 1/ 419، برقم 598.",
     ),
@@ -1861,8 +1668,6 @@ class AzkarData {
           "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ وَتَبَارَكَ اسْمُكَ وَتَعَالَى جَدُّكَ وَلَا إِلَهَ غَيْرُكَ.",
       transliteration:
           "Subhaanakallaahumma wa bihamdika, wa tabaarakasmuka, wa ta'aalaa jadduka, wa laa 'ilaaha ghayruk.",
-      translation:
-          "Glory be to You, O Allah, and praise be to You. Blessed is Your name, exalted is Your majesty, and there is no deity besides You. (Dua al-Istiftah, said at the start of the prayer)",
       count: 1,
       reference: "مسلم، برقم 399، وأصحاب السنن الأربعة: أبو داود، برقم 775، والترمذي، برقم 243، وابن ماجه، برقم 806، والنسائي، برقم 899، وانظر: صحيح الترمذي،1/77،وصحيح ابن ماجه، 1/135.",
     ),
@@ -1871,7 +1676,6 @@ class AzkarData {
       arabic:
           "وَجَّهْتُ وَجْهِيَ لِلَّذِي فَطَرَ السَّمَوَاتِ وَالأَرْضَ حَنِيفَاً وَمَا أَنَا مِنَ الْمُشْرِكِينَ، إِنَّ صَلاَتِي، وَنُسُكِي، وَمَحْيَايَ، وَمَمَاتِي لِلَّهِ رَبِّ الْعَالَمِينَ، لاَ شَرِيكَ لَهُ وَبِذَلِكَ أُمِرْتُ وَأَنَا مِنَ الْمُسْلِمِينَ. اللَّهُمَّ أَنْتَ المَلِكُ لاَ إِلَهَ إِلاَّ أَنْتَ، أَنْتَ رَبِّي وَأَنَا عَبْدُكَ، ظَلَمْتُ نَفْسِي وَاعْتَرَفْتُ بِذَنْبِي فَاغْفِرْ لِي ذُنُوبي جَمِيعَاً إِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ. وَاهْدِنِي لِأَحْسَنِ الأَخْلاقِ لاَ يَهْدِي لِأَحْسَنِها إِلاَّ أَنْتَ، وَاصْرِفْ عَنِّي سَيِّئَهَا، لاَ يَصْرِفُ عَنِّي سَيِّئَهَا إِلاَّ أَنْتَ، لَبَّيْكَ وَسَعْدَيْكَ، وَالخَيْرُ كُلُّهُ بِيَدَيْكَ، وَالشَّرُّ لَيْسَ إِلَيْكَ، أَنَا بِكَ وَإِلَيْكَ، تَبارَكْتَ وَتَعَالَيْتَ، أَسْتَغْفِرُكَ وَأَتوبُ إِلَيْكَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه مسلم، 1/ 534، برقم 771.",
     ),
@@ -1880,7 +1684,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ رَبَّ جِبْرَائِيلَ وَمِيكَائِيلَ وَإِسْرَافِيلَ فَاطِرَ السَّمَوَاتِ وَالأَرْضِ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ أَنْتَ تَحْكُمُ بَيْنَ عِبَادِكَ فِيمَا كَانُوا فِيهِ يَخْتَلِفُونَ اهْدِنِي لِمَا اخْتُلِفَ فِيهِ مِنَ الْحَقِّ بِإِذْنِكَ إِنَّكَ تَهْدِي مَنْ تَشَاءُ إِلَى صِرَاطٍ مُسْتَقِيمٍ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه مسلم، 1/ 534، برقم 770 .",
     ),
@@ -1889,7 +1692,6 @@ class AzkarData {
       arabic:
           "اللَّهُ أَكْبَرُ كَبِيرًا اللَّهُ أَكْبَرُ كَبِيرًا اللَّهُ أَكْبَرُ كَبِيرًا وَالْحَمْدُ لِلَّهِ كَثِيرًا وَالْحَمْدُ لِلَّهِ كَثِيرًا وَالْحَمْدُ لِلَّهِ كَثِيرًا وَسُبْحَانَ اللَّهِ بُكْرَةً وَأَصِيلاً ثَلَاثًا أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ مِنْ نَفْخِهِ وَنَفْثِهِ وَهَمْزِهِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه أبو داود، 1/ 203، برقم 764، وابن ماجه، 1/ 265، برقم، 807، وأحمد، 4/ 85، برقم 16739، وقال شعيب الأرناؤوط في تحقيقه لمسند: ((حسن لغيره))، وقال عبد القادر الأرناؤوط في تخريجه للكلم الطيب لابن تيمية، برقم 78: ((وهو حديث صحيح بشواهده))، وذكره الألباني في صحيح الكلم الطيب، برقم 62، وأخرجه مسلم عن ابن عمر ^ بنحوه، وفيه قصة، 1/ 420، برقم 601.",
     ),
@@ -1898,7 +1700,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ لَكَ الْحَمْدُ، أَنْتَ نُورُ السَّمَوَاتِ وَالأَرْضِ وَمَنْ فِيهِنَّ، وَلَكَ الْحَمْدُ أَنْتَ قَيِّمُ السَّمَوَاتِ وَالأَرْضِ وَمَنْ فِيهِنَّ، [وَلَكَ الْحَمْدُ أَنْتَ رَبُّ السَّمَواتِ وَالأَرْضِ وَمَنْ فِيهِنَّ] [وَلَكَ الْحَمْدُ لَكَ مُلْكُ السَّمَوَاتِ وَالأَرْضِ وَمَنْ فِيهِنَّ] [وَلَكَ الْحَمْدُ أَنْتَ مَلِكُ السَّمَوَاتِ وَالأَرْضِ] [وَلَكَ الْحَمْدُ] [أَنْتَ الْحَقُّ، وَوَعْدُكَ الْحَقُّ، وَقَوْلُكَ الْحَقُّ، وَلِقاؤُكَ الْحَقُّ، وَالْجَنَّةُ حَقٌّ، وَالنَّارُ حَقٌّ، وَالنَّبِيُّونَ حَقٌّ، وَمحَمَّدٌ - صلى الله عليه وسلم - حَقٌّ، وَالسّاعَةُ حَقٌّ] [اللَّهُمَّ لَكَ أَسْلَمتُ، وَعَلَيْكَ تَوَكَّلْتُ، وَبِكَ آمَنْتُ، وَإِلَيْكَ أَنَبْتُ، وَبِكَ خاصَمْتُ، وَإِلَيْكَ حاكَمْتُ. فَاغْفِرْ لِي مَا قَدَّمْتُ، وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ، وَمَا أَعْلَنْتُ] [أَنْتَ المُقَدِّمُ، وَأَنْتَ المُؤَخِّرُ لاَ إِلَهَ إِلاَّ أَنْتَ] [أَنْتَ إِلَهِي لاَ إِلَهَ إِلاَّ أَنْتَ].",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 3/ 3، و11/ 116، و13/ 371، 423، 465،، برقم 1120، ورقم 6317، ورقم 7385، ورقم 7442، ورقم 7499، ومسلم مختصراً بنحوه، 1/ 532، برقم 769.",
     ),
@@ -1907,7 +1708,6 @@ class AzkarData {
       arabic:
           "سُبْحانَ رَبِّيَ الْعَظِيمِ. ثلاث مرَّاتٍ.",
       transliteration: "",
-      translation: "",
       count: 3,
       reference: "أخرجه أهل السنن، وأحمد: أبو داود، برقم 870، والترمذي، برقم 262، والنسائي، برقم 1007، وابن ماجه، برقم 897، وأحمد، برقم، 3514، وانظر: صحيح الترمذي، 1/83 .",
     ),
@@ -1917,8 +1717,6 @@ class AzkarData {
           "سُبْحَانَكَ اللَّهُمَّ رَبَّنَا وَبِحَمْدِكَ، اللَّهُمَّ اغْفِرْ لِي.",
       transliteration:
           "Subhaanakallaahumma Rabbanaa wa bihamdika, Allaahummagh-fir lee.",
-      translation:
-          "Glory be to You, O Allah, our Lord, and praise be to You. O Allah, forgive me. (Said in ruku and in sujud, acting on Surah An-Nasr 110:3)",
       count: 1,
       reference: "البخاري، 1/ 99، برقم، 794، ومسلم، 1/ 350، برقم 484.",
     ),
@@ -1927,7 +1725,6 @@ class AzkarData {
       arabic:
           "سُبُّوحٌ قُدُّوسٌ رَبُّ الْمَلَائِكَةِ وَالرُّوحِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 1/ 353، برقم 487، وأبو داود، 1/ 230، برقم 872.",
     ),
@@ -1936,7 +1733,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ لَكَ رَكَعْتُ، وَبِكَ آمَنْتُ، وَلَكَ أَسْلَمْتُ، خَشَعَ لَكَ سَمْعِي، وَبَصَرِي، وَمُخِّي، وَعَظْمِي، وَعَصَبِي، [وَمَا استَقَلَّتْ بِهِ قَدَمِي].",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 1/ 534، برفم 771، والأربعة إلا ابن ماجه: أبو داود، برقم 760، ورقم 761، والترمذي، برقم 3421، والنسائي، برقم 1049، وما بين المعقوفين لفظ ابن خزيمة، برقم 607، وابن حبان، برقم 1901.",
     ),
@@ -1945,7 +1741,6 @@ class AzkarData {
       arabic:
           "سُبْحَانَ ذِي الْجَبَرُوتِ، وَالْمَلَكُوتِ، وَالْكِبْرِيَاءِ، وَالْعَظَمَةِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، 1/ 230، برقم 873، والنسائي، برقم 1131، وأحمد، برقم 23980، وإسناده حسن.",
     ),
@@ -1954,7 +1749,6 @@ class AzkarData {
       arabic:
           "سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 2/ 282، برقم 796.",
     ),
@@ -1963,7 +1757,6 @@ class AzkarData {
       arabic:
           "رَبَّنَا وَلَكَ الْحَمْدُ، حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ،.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 2/ 284، برقم 796.",
     ),
@@ -1972,7 +1765,6 @@ class AzkarData {
       arabic:
           "مِلْءَ السَّمَوَاتِ وَمِلْءَ الأَرْضِ، وَمَا بَيْنَهُمَا، وَمِلْءَ مَا شِئْتَ مِنْ شَيءٍ بَعْدُ. أَهلَ الثَّناءِ وَالْمَجْدِ، أَحَقُّ مَا قَالَ الْعَبْدُ، وَكُلُّنَا لَكَ عَبْدٌ. اللَّهُمَّ لاَ مَانِعَ لِمَا أَعْطَيْتَ، وَلاَ مُعْطِيَ لِمَا مَنَعْتَ، وَلاَ يَنْفَعُ ذَا الجَدِّ مِنْكَ الجَدُّ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 1/ 346، برقم 477.",
     ),
@@ -1981,7 +1773,6 @@ class AzkarData {
       arabic:
           "سُبْحَانَ رَبِّيَ الأَعْلَى ثلاث مرَّاتٍ.",
       transliteration: "",
-      translation: "",
       count: 3,
       reference: "أخرجه أهل السنن، وأحمد: أبو داود، برقم 870، والترمذي، برقم 262، والنسائي، برقم 1007، وابن ماجه، برقم 897، وأحمد، برقم، 3514، وانظر: صحيح الترمذي، 1/83 .",
     ),
@@ -1991,8 +1782,6 @@ class AzkarData {
           "سُبْحَانَكَ اللَّهُمَّ رَبَّنَا وَبِحَمْدِكَ، اللَّهُمَّ اغْفِرْ لِي.",
       transliteration:
           "Subhaanakallaahumma Rabbanaa wa bihamdika, Allaahummagh-fir lee.",
-      translation:
-          "Glory be to You, O Allah, our Lord, and praise be to You. O Allah, forgive me. (Said in ruku and in sujud, acting on Surah An-Nasr 110:3)",
       count: 1,
       reference: "البخاري، برقم، 794، ومسلم، برقم 484، وتقدم برقم 34.",
     ),
@@ -2001,7 +1790,6 @@ class AzkarData {
       arabic:
           "سُبُّوحٌ قُدُّوسٌ رَبُّ الْمَلَائِكَةِ وَالرُّوحِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 1/ 533، برقم 487، وأبو داود، برقم 872، وتقدم برقم 35.",
     ),
@@ -2010,7 +1798,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ لَكَ سَجَدْتُ وَبِكَ آمَنْتُ، وَلَكَ أَسْلَمْتُ، سَجَدَ وَجْهِيَ لِلَّذِي خَلَقَهُ، وَصَوَّرَهُ، وَشَقَّ سَمْعَهُ وَبَصَرَهُ، تَبَارَكَ اللَّهُ أَحْسَنُ الْخَالِقينَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 1/ 534، برقم 771، وغيره.",
     ),
@@ -2019,7 +1806,6 @@ class AzkarData {
       arabic:
           "سُبْحَانَ ذِي الْجَبَرُوتِ، وَالْمَلَكُوتِ، وَالْكِبْرِيَاءِ، وَالْعَظَمَةِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، 1/ 230، برقم 873، والنسائي، برقم 1131، وأحمد، برقم 23980، وصححه الألباني في صحيح أبي داود، 1/ 166، وتقدم تخريجه برقم 37.",
     ),
@@ -2028,7 +1814,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ اغْفِرْ لِي ذَنْبِي كُلَّهُ: دِقَّهُ وَجِلَّهُ، وَأَوَّلَهُ وَآخِرَهُ، وَعَلاَنِيَّتَهُ وَسِرَّهُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 1/ 230، برقم 483.",
     ),
@@ -2037,7 +1822,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَعُوذُ بِرِضَاكَ مِنْ سَخَطِكَ، وَبِمُعَافَاتِكَ مِنْ عُقوبَتِكَ، وَأَعُوذُ بِكَ مِنْكَ، لاَ أُحْصِي ثَنَاءً عَلَيْكَ، أَنْتَ كَمَا أَثْنَيْتَ عَلَى نَفْسِكَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 1/ 352، برقم 486.",
     ),
@@ -2047,8 +1831,6 @@ class AzkarData {
           "رَبِّ اغْفِرْ لِي، رَبِّ اغْفِرْ لِي.",
       transliteration:
           "Rabbigh-fir lee, Rabbigh-fir lee.",
-      translation:
-          "My Lord, forgive me. My Lord, forgive me. (Sitting between the two sujud)",
       count: 1,
       reference: "أبو داود، 1/ 231، برقم 874، وابن ماجه، برقم 897، وانظر: صحيح ابن ماجه، 1/ 148.",
     ),
@@ -2057,7 +1839,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ اغْفِرْ لِي، وَارْحَمْنِي، وَاهْدِنِي، وَاجْبُرْنِي، وَعَافِنِي، وَارْزُقْنِي، وَارْفَعْنِي.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه أصحاب السنن إلا النسائي: أبو داود، 1/ 231، برقم 850، والترمذي، برقم 284، و285، وابن ماجه، برقم 898، وانظر: صحيح الترمذي، 1/90، وصحيح ابن ماجه، 1/148 .",
     ),
@@ -2066,7 +1847,6 @@ class AzkarData {
       arabic:
           "سَجَدَ وَجْهِيَ لِلَّذِي خَلَقَهُ، وَشَقَّ سَمْعَهُ وَبَصَرَهُ بِحَوْلِهِ وَقُوَّتِهِ، فَتَبَارَكَ ٱللَّهُ أَحۡسَنُ ٱلۡخَٰلِقِينَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، 2/ 474، برقم 3425، وأحمد، 6/ 30، برقم 24022، والحاكم، وصححه، ووافقه الذهبي، 1/220 والزيادة له، والآية رقم 14 من سورة المؤمنون.",
     ),
@@ -2075,7 +1855,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ اكْتُبْ لِي بِهَا عِنْدَكَ أَجْرًا وَضَعْ عَنِّي بِهَا وِزْرًا وَاجْعَلْهَا لِي عِنْدَكَ ذُخْرًا وَتَقَبَّلْهَا مِنِّي كَمَا تَقَبَّلْتَهَا مِنْ عَبْدِكَ دَاوُدَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، 2/ 473، برقم 579، والحاكم وصححه ووافقه الذهبي، 1/219 .",
     ),
@@ -2085,8 +1864,6 @@ class AzkarData {
           "التَّحِيَّاتُ لِلَّهِ، وَالصَّلَواتُ، وَالطَّيِّباتُ، السَّلاَمُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلاَمُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ. أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّداً عَبْدُهُ وَرَسولُهُ.",
       transliteration:
           "At-Tahiyyaatu lillaahi was-Salawaatu wat-Tayyibaat. As-Salaamu 'alayka 'ayyuhan-Nabiyyu wa rahmatullaahi wa barakaatuh. As-Salaamu 'alaynaa wa 'alaa 'ibaadillaahis-saaliheen. 'Ash-hadu 'allaa 'ilaaha 'illallaahu, wa 'ash-hadu 'anna Muhammadan 'abduhu wa Rasooluh.",
-      translation:
-          "All greetings, prayers, and pure words are for Allah. Peace be upon you, O Prophet, and the mercy of Allah and His blessings. Peace be upon us and upon the righteous servants of Allah. I bear witness that there is no deity but Allah, and I bear witness that Muhammad is His servant and Messenger. (At-Tashahhud)",
       count: 1,
       reference: "البخاري مع الفتح، 2/ 311، برقم 831، ومسلم، 1/ 301، برقم 402.",
     ),
@@ -2096,8 +1873,6 @@ class AzkarData {
           "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ، وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيتَ عَلَى إِبْرَاهِيمَ، وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ.",
       transliteration:
           "Allaahumma salli 'alaa Muhammadin wa 'alaa 'aali Muhammadin, kamaa sallayta 'alaa 'Ibraaheema wa 'alaa 'aali 'Ibraaheem, 'innaka Hameedun Majeed. Allaahumma baarik 'alaa Muhammadin wa 'alaa 'aali Muhammadin, kamaa baarakta 'alaa 'Ibraaheema wa 'alaa 'aali 'Ibraaheem, 'innaka Hameedun Majeed.",
-      translation:
-          "O Allah, send Your blessings upon Muhammad and the family of Muhammad, as You sent blessings upon Ibrahim and the family of Ibrahim. Indeed, You are Praiseworthy, Glorious. O Allah, send Your grace upon Muhammad and the family of Muhammad, as You sent grace upon Ibrahim and the family of Ibrahim. Indeed, You are Praiseworthy, Glorious. (Salawat Ibrahimiyyah)",
       count: 1,
       reference: "البخاري مع الفتح، 6/ 408، برقم 3370، ومسلم، برقم 406.",
     ),
@@ -2106,7 +1881,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى أَزْوَاجِهِ وَذُرِّيَّتِهِ، كَمَا صَلَّيْتَ عَلَى آلِ إِبْرَاهِيمَ. وَبَارِكْ عَلَى مُحَمَّدٍ وَعَلَى أَزْواجِهِ وَذُرِّيَّتِهِ، كَمَا بَارَكْتَ عَلَى آلِ إِبْرَاهِيمَ. إِنَّكَ حَمِيدٌ مَجِيدٌ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 6/ 407، برقم 3369، ومسلم، 1/ 306، برقم 407، واللفظ له.",
     ),
@@ -2115,7 +1889,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، وَمِنْ عَذَابِ جَهَنَّمَ، وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ، وَمِنْ شَرِّ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري، 2/ 102، برقم 1377، ومسلم، 1/ 412، برقم 588، واللفظ لمسلم.",
     ),
@@ -2124,7 +1897,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، وَأَعُوذُ بِكَ مِنْ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ، وَأَعُوذُ بِكَ مِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْمَأْثَمِ وَالْمَغْرَمِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري، 1/ 202، برقم 832، ومسلم، 1/ 412، برقم 587.",
     ),
@@ -2134,8 +1906,6 @@ class AzkarData {
           "اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْماً كَثِيراً، وَلاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ وَارْحَمْنِي، إِنَّكَ أَنْتَ الغَفورُ الرَّحيمُ.",
       transliteration:
           "Allaahumma 'innee zalamtu nafsee zulman katheeran, wa laa yaghfirudh-dhunooba 'illaa 'Ant, faghfir lee maghfiratan min 'indik, warhamnee, 'innaka 'Antal-Ghafoorur-Raheem.",
-      translation:
-          "O Allah, I have wronged myself greatly, and no one forgives sins but You, so forgive me with a forgiveness from You and have mercy on me. You are the Forgiving, the Merciful. (Said before the salam, taught to Abu Bakr)",
       count: 1,
       reference: "البخاري، 8/ 168، برقم 834، ومسلم، 4/ 2078، برقم 2705.",
     ),
@@ -2144,7 +1914,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ اغْفِرْ لِي مَا قَدَّمْتُ، وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ، وَمَا أَعْلَنْتُ، وَمَا أَسْرَفْتُ، وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّي. أَنْتَ الْمُقَدِّمُ، وَأَنْتَ الْمُؤَخِّرُ لاَ إِلَهَ إِلاَّ أَنْتَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 1/ 534، برقم 771.",
     ),
@@ -2153,7 +1922,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْبُخْلِ، وَأَعُوذُ بِكَ مِنَ الْجُبْنِ، وَأَعُوذُ بِكَ مِنْ أَنْ أُرَدَّ إِلَى أَرْذَلِ الْعُمُرِ، وَأَعُوذُ بِكَ مِنْ فِتْنَةِ الدُّنْيَا وَعَذَابِ الْقَبْرِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 6/ 35، برقم 2822، ورقم 6390.",
     ),
@@ -2162,7 +1930,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، برقم 792، وابن ماجه، برقم 910، وانظر: صحيح ابن ماجه، 2/328 .",
     ),
@@ -2171,7 +1938,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ بِعِلْمِكَ الغَيْبَ وَقُدْرَتِكَ عَلَى الْخَلقِ أَحْيِنِي مَا عَلِمْتَ الْحَيَاةَ خَيْراً لِي، وَتَوَفَّنِي إِذَا عَلِمْتَ الْوَفَاةَ خَيْراً لِي، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَشْيَتَكَ فِي الْغَيْبِ وَالشَّهَادَةِ، وَأَسْأَلُكَ كَلِمَةَ الْحَقِّ فِي الرِّضَا وَالْغَضَبِ، وَأَسْأَلُكَ الْقَصْدَ فِي الْغِنَى وَالْفَقْرِ، وَأَسْأَلُكَ نَعِيماً لاَ يَنْفَدُ، وَأَسْأَلُكَ قُرَّةَ عَيْنٍ لاَ تَنْقَطِعُ، وَأَسْأَلُكَ الرِّضَا بَعْدَ الْقَضَاءِ، وَأَسْأَلُكَ بَرْدَ الْعَيْشِ بَعْدَ الْمَوْتِ، وَأَسْأَلُكَ لَذَّةَ النَّظَرِ إِلَى وَجْهِكَ، وَالشَّوْقَ إِلَى لِقائِكَ فِي غَيرِ ضَرَّاءَ مُضِرَّةٍ، وَلاَ فِتْنَةٍ مُضِلَّةٍ، اللَّهُمَّ زَيِّنَا بِزِينَةِ الإِيمَانِ، وَاجْعَلْنَا هُدَاةً مُهْتَدِينَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "النسائي، 3/ 54، 55، برقم 1304، وأحمد، 4/ 364، برقم، 21666، وصححه الألباني في صحيح النسائي، 1/281 .",
     ),
@@ -2180,7 +1946,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَسْأَلُكَ يَا أَللَّهُ بِأَنَّكَ الْوَاحِدُ الْأَحَدُ الصَّمَدُ الَّذِي لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ، وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ، أَنْ تَغْفِرَ لِي ذُنُوبِي إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِّيمُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه النسائي، 3/ 52، برقم 1300 بلفظه، وأحمد، 4/ 338، برقم 18974، وصححه الألباني في صحيح النسائي، 1/280 .",
     ),
@@ -2189,7 +1954,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِأَنَّ لَكَ الْحَمْدَ لَا إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، الْمَنَّانُ، يَا بَدِيعَ السَّمَوَاتِ وَالْأَرْضِ يَا ذَا الْجَلاَلِ وَالْإِكْرَامِ، يَا حَيُّ يَا قَيُّومُ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "رواه أهل السنن: أبو داود، برقم 1495، والترمذي، برقم 3544، وابن ماجه، برقم 3858، والنسائي، برقم 1299، وانظر: صحيح ابن ماجه، 2/329 .",
     ),
@@ -2198,7 +1962,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِأَنَّي أَشْهَدُ أَنَّكَ أَنْتَ اللَّهُ لاَ إِلَهَ إِلاَّ أَنْتَ الْأَحَدُ الصَّمَدُ الَّذِي لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، 2/ 62، برقم 1493، والترمذي، 5/ 515، برقم 3475، وابن ماجه، 2/ 1267، برقم 3857، والنسائي، برقم 1300 بلفظه، وأحمد، برقم 18974، وصححه الألباني في صحيح النسائي، 1/280، وانظر: صحيح ابن ماجه، 2/ 329، وصحيح الترمذي، 3/ 163 .",
     ),
@@ -2207,7 +1970,6 @@ class AzkarData {
       arabic:
           "قَالَ جَابرُ بْنُ عَبْدِ اللَّهِ رَضِيَ اللَّهُ عَنْهُمَا: كَانَ رسُولُ اللَّهِ - صلى الله عليه وسلم - يُعَلِّمُنَا الْاسْتِخَارَةَ فِي الْأُمُورِ كُلِّهَا كَمَا يُعَلِّمُنَا السُّورَةَ مِنَ الْقُرْآنِ، يَقُولُ: إِذَا هَمَّ أَحَدُكُمْ بِالْأَمْرِ فَلْيَرْكَعْ رَكْعَتَيْنِ مِنْ غَيْرِ الْفَرِيضَةِ، ثُمَّ لْيَقُلْ: اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ العَظِيمِ؛ فَإِنَّكَ تَقْدِرُ وَلاَ أَقْدِرُ، وَتَعْلَمُ وَلاَ أَعْلَمُ، وَأَنْتَ عَلاَّمُ الغُيُوبِ، اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الأمْرَ - وَيُسَمِّي حَاجَتَهُ - خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي – أَوْ قَالَ: عَاجِلِهِ وَآجِلِهِ - فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي – أَوْ قَالَ: عَاجِلِهِ وَآجِلِهِ – فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ وَاقْدُرْ لِيَ الْخَيْرَ حَيْثُ كَانَ، ثُمَّ أَرْضِنِي بِهِ. وَمَا نَدِمَ مَنِ اسْتَخَارَ الْخَالِقَ، وَشَاوَرَ الْمَخْلُوقِينَ الْمُؤْمِنِينَ وَتَثَبَّتَ فِي أَمْرِهِ، فَقَدْ قَالَ اللَّهُ: وَشَاوِرۡهُمۡ فِي ٱلۡأَمۡرِۖ فَإِذَا عَزَمۡتَ فَتَوَكَّلۡ عَلَى ٱللَّهِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "سورة آل عمران، الآية: 159 .",
     ),
@@ -2217,8 +1979,6 @@ class AzkarData {
           "اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ، وَعَافِنِي فِيمَنْ عَافَيْتَ، وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ، وَبَارِكْ لِي فِيمَا أَعْطَيْتَ، وَقِنِي شَرَّ مَا قَضَيْتَ؛ فَإِنَّكَ تَقْضِي وَلاَ يُقْضَى عَلَيْكَ، إِنَّهُ لاَ يَذِلُّ مَنْ وَالَيْتَ، [وَلاَ يَعِزُّ مَنْ عَادَيْتَ]، تَبارَكْتَ رَبَّنا وَتَعَالَيْتَ.",
       transliteration:
           "Allaahummah-dinee feeman hadayta, wa 'aafinee feeman 'aafayta, wa tawallanee feeman tawallayta, wa baarik lee feemaa 'a'tayta, wa qinee sharra maa qadhayta, fa'innaka taqdhee wa laa yuqdhaa 'alayka, wa 'innahu laa yadhillu man waalayta wa laa ya'izzu man 'aadayta, tabaarakta Rabbanaa wa ta'aalayta.",
-      translation:
-          "O Allah, guide me among those whom You have guided, grant me well-being among those You have granted well-being, protect me among those You have protected, bless for me what You have given me, and shield me from the evil of what You have decreed. Blessed are You, our Lord, and Exalted. (Qunoot in Witr)",
       count: 1,
       reference: "أخرجه أصحاب السنن الأربعة، وأحمد، والدارمي، والبيهقي: أبو داود، برقم 1425، والترمذي، برقم 464، والنسائي، برقم 1744، وابن ماجه، برقم 1178، وأحمد، برقم 1718، والدارمي، برقم 1592، والحاكم، 3/ 172، والبيهقي، 2/ 209، وما بين المعقوفين للبيهقي، وانظر: صحيح الترمذي، 1/144، وصحيح ابن ماجه، 1/194، وإرواء الغليل للألباني، 2/172 .",
     ),
@@ -2227,7 +1987,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَعُوذُ بِرِضَاكَ مِنْ سَخَطِكَ، وَبِمُعَافَاتِكَ مِنْ عُقُوبَتِكَ، وَأَعُوذُ بِكَ مِنْكَ، لاَ أُحْصِي ثَنَاءً عَلَيْكَ، أَنْتَ كَمَا أَثْنَيْتَ عَلَى نَفْسِكَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه أصحاب السنن الأربعة، وأحمد: أبو داود، برقم 1427، والترمذي، برقم 3566، والنسائي، برقم 1746، وابن ماجه، برقم 1179، وأحمد، برقم 751 . انظر:صحيح الترمذي، 3/180، وصحيح ابن ماجه، 1/194، والإرواء، 2/175.",
     ),
@@ -2236,7 +1995,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِيَّاكَ نَعْبُدُ، وَلَكَ نُصَلِّي وَنَسْجُدُ، وَإِلَيْكَ نَسْعَى وَنَحْفِدُ، نَرْجُو رَحْمَتَكَ، وَنَخْشَى عَذَابَكَ، إِنَّ عَذَابَكَ بِالكَافِرِينَ مُلْحَقٌ. اللَّهُمَّ إِنَّا نَسْتَعينُكَ، وَنَسْتَغْفِرُكَ، وَنُثْنِي عَلَيْكَ الْخَيْرَ، وَلاَ نَكْفُرُكَ، وَنُؤْمِنُ بِكَ، وَنَخْضَعُ لَكَ، وَنَخْلَعُ مَنْ يَكْفرُكَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه البيهقي في السنن الكبرى، وصحَّح إسناده، 2/211، وقال الشيخ الألباني في إرواء الغليل: ((وهذا إسناد صحيح))، 2/170. وهو موقوف على عمر.",
     ),
@@ -2246,8 +2004,6 @@ class AzkarData {
           "اللهُ أَكْبَرُ.",
       transliteration:
           "Allaahu 'Akbar.",
-      translation:
-          "Allah is the Greatest. (Takbirat al-Ihram, said to begin the prayer)",
       count: 1,
       reference: "Abu Dawud 618 (Hasan Sahih - Al-Albani)",
     ),
@@ -2257,8 +2013,6 @@ class AzkarData {
           "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ. ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ. ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ. مَٰلِكِ يَوۡمِ ٱلدِّينِ. إِيَّاكَ نَعۡبُدُ وَإِيَّاكَ نَسۡتَعِينُ. ٱهۡدِنَا ٱلصِّرَٰطَ ٱلۡمُسۡتَقِيمَ. صِرَٰطَ ٱلَّذِينَ أَنۡعَمۡتَ عَلَيۡهِمۡ غَيۡرِ ٱلۡمَغۡضُوبِ عَلَيۡهِمۡ وَلَا ٱلضَّآلِّينَ.",
       transliteration:
           "Bismillaahir-Rahmaanir-Raheem. Al-hamdu lillaahi Rabbil-'aalameen. Ar-Rahmaanir-Raheem. Maaliki yawmid-deen. 'Iyyaaka na'budu wa 'iyyaaka nasta'een. Ihdinas-siraatal-mustaqeem. Siraatal-ladheena 'an'amta 'alayhim ghayril-maghdoobi 'alayhim wa lad-daalleen.",
-      translation:
-          "In the Name of Allah, the Most Gracious, the Most Merciful. All praise is for Allah, Lord of the worlds, the Most Gracious, the Most Merciful, Master of the Day of Judgment. You alone we worship, and You alone we ask for help. Guide us to the straight path, the path of those You have favored, not of those who earned anger, nor of those who went astray. (Surah Al-Fatiha, recited in every rak'ah)",
       count: 1,
       reference: "Surah Al-Fatiha 1:1-7; Al-Bukhari 756",
     ),
@@ -2268,8 +2022,6 @@ class AzkarData {
           "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ.",
       transliteration:
           "As-Salaamu 'alaykum wa rahmatullaah, As-Salaamu 'alaykum wa rahmatullaah.",
-      translation:
-          "Peace be upon you and the mercy of Allah. (The two salams that end the prayer, turning to the right and then to the left)",
       count: 1,
       reference: "Abu Dawud 996 (Sahih - Al-Albani)",
     ),
@@ -2279,8 +2031,6 @@ class AzkarData {
           "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ. قُلۡ هُوَ ٱللَّهُ أَحَدٌ. ٱللَّهُ ٱلصَّمَدُ. لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ. وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ.",
       transliteration:
           "Bismillaahir-Rahmaanir-Raheem. Qul Huwallaahu 'Ahad. Allaahus-Samad. Lam yalid wa lam yoolad. Wa lam yakul-lahu kufuwan 'ahad.",
-      translation:
-          "In the Name of Allah, the Most Gracious, the Most Merciful. Say: He is Allah, the One. Allah, the Eternal Refuge. He neither begets nor is born, and there is nothing comparable to Him. (Surah Al-Ikhlas 112, an example of a surah recited after al-Fatiha)",
       count: 1,
       reference: "Surah Al-Ikhlas 112:1-4",
     ),
@@ -2290,8 +2040,6 @@ class AzkarData {
           "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ. إِنَّآ أَعۡطَيۡنَٰكَ ٱلۡكَوۡثَرَ. فَصَلِّ لِرَبِّكَ وَٱنۡحَرۡ. إِنَّ شَانِئَكَ هُوَ ٱلۡأَبۡتَرُ.",
       transliteration:
           "Bismillaahir-Rahmaanir-Raheem. Innaa 'a'taynaakal-Kawthar. Fasalli li Rabbika wanhar. Inna shaani'aka huwal-'abtar.",
-      translation:
-          "In the Name of Allah, the Most Gracious, the Most Merciful. Indeed, We have granted you al-Kawthar. So pray to your Lord and sacrifice. Indeed, the one who hates you, he is the one cut off. (Surah Al-Kawthar 108, a short surah for the second rak'ah)",
       count: 1,
       reference: "Surah Al-Kawthar 108:1-3",
     ),
@@ -2301,8 +2049,6 @@ class AzkarData {
           "إِنَّ الشَّمْسَ وَالْقَمَرَ آيَتَانِ مِنْ آيَاتِ اللَّهِ، لَا يَنْخَسِفَانِ لِمَوْتِ أَحَدٍ وَلَا لِحَيَاتِهِ، فَإِذَا رَأَيْتُمْ ذَلِكَ فَادْعُوا اللَّهَ وَكَبِّرُوا، وَصَلُّوا وَتَصَدَّقُوا.",
       transliteration:
           "Innash-shamsa wal-qamara aayaataani min aayaatillaah, laa yankhasifaani limawti ahadin wa laa lihayaatih, fa-idhaa ra-aytum dhaalika fad'ullaaha wa kabbiruu, wa salluu wa tasaddaquu.",
-      translation:
-          "The sun and the moon are two signs of Allah; they are not eclipsed for anyone's death or life. So when you see that, call on Allah, say the takbir, pray and give charity.",
       count: 1,
       reference: "Al-Bukhari 1044; Muslim 901",
     ),
@@ -2316,7 +2062,6 @@ class AzkarData {
       arabic:
           "يَسْتَعِيذُ بِاللَّهِ. (2) يَنْتَهِي عَمَّا وَسْوَسَ فِيهِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 6/ 336، برقم 3276، ومسلم، 1/ 120، برقم 134.",
     ),
@@ -2325,7 +2070,6 @@ class AzkarData {
       arabic:
           "يَقُولُ: آمَنْتُ بِاللَّهِ وَرُسُلِهِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 1/ 119- 120، برقم 134.",
     ),
@@ -2334,7 +2078,6 @@ class AzkarData {
       arabic:
           "يَقْرَأُ قَوْلَهُ تَعَالَى: هُوَ ٱلۡأَوَّلُ وَٱلۡأٓخِرُ وَٱلظَّٰهِرُ وَٱلۡبَاطِنُۖ وَهُوَ بِكُلِّ شَيۡءٍ عَلِيمٌ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "سورة الحديد، الآية: 3. أبو داود، 4/ 329، برقم 5110، وحسنه الألباني في صحيح أبي داود، 3/962 .",
     ),
@@ -2343,7 +2086,6 @@ class AzkarData {
       arabic:
           "أَعُوذُ بِاللَّهِ مِنَ الشَّيطَانِ الرَّجِيمِ، وَاتْفُلْ عَلَى يَسَارِكَ (ثلاثاً).",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 4/ 1729، برقم 2203، من حديث عثمان بن أبي العاص ، وفيه ففعلت ذلك، فأذهبه اللَّه عني.",
     ),
@@ -2352,7 +2094,6 @@ class AzkarData {
       arabic:
           "الْاسْتِعَاذَةُ بِاللَّهِ مِنْهُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، 1/ 203، برقم ، وابن ماجه، 1/ 265، برقم 807، وتقدم تخريجه برقم 31، وانظر: سورة المؤمنون، الآيتان: 97-98 .",
     ),
@@ -2361,7 +2102,6 @@ class AzkarData {
       arabic:
           "الْأَذَانُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 1/ 291، برقم 389، والبخاري، 1/ 151، برقم 608.",
     ),
@@ -2370,7 +2110,6 @@ class AzkarData {
       arabic:
           "الْأَذْكَارُ وَقِرَاءَةُ الْقُرْآنِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "((لا تجعلوا بيوتكم مقابر، إن الشيطان ينفر من البيت الذي تُقرأ فيه سورة البقرة))، رواه مسلم، 1/ 539، برقم 780، ومما يطرد الشيطان أذكار الصباح والمساء، والنوم والاستيقاظ، وأذكار دخول المنزل والخروج منه، وأذكار دخول المسجد والخروج منه، وغير ذلك من الأذكار المشروعة، مثل: قراءة آية الكرسي عند النوم، والآيتين الأخيرتين من سورة البقرة، ومن قال: لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير مائة مرة، كانت له حرزاً من الشيطان يومه كله، وكذا الأذان يطرد الشيطان.",
     ),
@@ -2379,7 +2118,6 @@ class AzkarData {
       arabic:
           "كَانَ رَسُولُ اللَّهِ - صلى الله عليه وسلم - يُعَوِّذُ الحَسَنَ وَالحُسَينَ أُعِيذُكُمَا بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لاَمَّةٍ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري، 4/ 119، برقم 3371، من حديث ابن عباس رَضِيَ اللَّهُ عَنْهُمَا.",
     ),
@@ -2388,7 +2126,6 @@ class AzkarData {
       arabic:
           "مَنْ حَفِظَ عَشْرَ آيَاتٍ مِنْ أَوَّلِ سُورَةِ الْكَهْفِ عُصِمَ مِنَ الدَّجَّالِ، وَالْاسْتِعَاذَةُ بِاللَّهِ مِنْ فِتْنَتِهِ عَقِبَ التَّشَهُّدِ الْأَخِيرِ مِنْ كُلِّ صَلاَةٍ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "انظر: حديث رقم 55، وحديث 56، ص 41 من هذا الكتاب.",
     ),
@@ -2397,7 +2134,6 @@ class AzkarData {
       arabic:
           "إِذَا سَمِعْتُمْ صِيَاحَ الدِّيَكَةِ فَاسْأَلُوا اللَّهَ مِنْ فَضْلِهِ، فَإِنَّهَا رَأَتْ مَلَكًا، وَإِذَا سَمِعْتُمْ نَهِيقَ الْحِمَارِ فَتَعَوَّذُوا بِاللَّهِ مِنَ الشَّيْطَانِ، فَإِنَّهُ رَأَى شَيْطَانًا.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 6/ 350، برقم 3303، ومسلم، 4/ 2092، برقم 2729.",
     ),
@@ -2406,7 +2142,6 @@ class AzkarData {
       arabic:
           "إِذَا سَمِعْتُمْ نُبَاحَ الْكِلاَبِ وَنَهِيقَ الْحَمِيرِ بِاللَّيْلِ فَتَعَوَّذُوا بِاللَّهِ مِنْهُنَّ؛ فَإِنَّهُنَّ يَرَيْنَ مَا لاَ تَرَوْنَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، 4/ 327، برقم 5105، وأحمد، 3/ 306، برقم 14283، وصححه الألباني في صحيح أبي داود، 3/961 .",
     ),
@@ -2415,7 +2150,6 @@ class AzkarData {
       arabic:
           "إِذَا رَأَى أَحَدُكُم مِنْ أَخِيهِ، أَوْ مِنْ نَفْسِهِ، أَوْ مِنْ مَالِهِ مَا يُعْجِبُهُ [فَلْيَدْعُ لَهُ بِالْبَرَكَةِ] فَإِنَّ الْعَيْنَ حَقٌّ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسند أحمد 4/447، برقم 15700، وابن ماجه، برقم 3508، ومالك، 3/ 118-119، وصححه الألباني في صحيح الجامع 1/212، وانظر تحقيق زاد المعاد للأرناؤوط 4/170.",
     ),
@@ -2424,7 +2158,6 @@ class AzkarData {
       arabic:
           "أَعُوذُ بكَلِمَاتِ اللَّهِ التَّامَّاتِ الَّتِي لاَ يُجَاوِزُهُنَّ بَرٌّ وَلاَ فَاجِرٌ: مِنْ شَرِّ مَا خَلَقَ، وَبَرَأَ وَذَرَأَ، وَمِنْ شَرِّ مَا يَنْزِلُ مِنَ السَّمَاءِ، وَمِنْ شَرِّ مَا يَعْرُجُ فيهَا، وَمِنْ شَرِّ مَا ذَرَأَ فِي الْأَرْضِ، وَمِنْ شَرِّ مَا يَخْرُجُ مِنْهَا، وَمِنْ شَرِّ فِتَنِ اللَّيْلِ وَالنَّهَارِ، وَمِنْ شَرِّ كُلِّ طَارِقٍ إِلاَّ طَارِقاً يَطْرُقُ بِخَيْرٍ يَا رَحْمَنُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أحمد، 3/ 419، برقم 15461، بإسناد صحيح، وابن السني، برقم 637، وصحح إسناده الأرناؤوط في تخريجه للطحاوية، ص133، وانظر: مجمع الزوائد، 10/127 .",
     ),
@@ -2437,7 +2170,6 @@ class AzkarData {
       arabic:
           "مَا مِنْ عَبْدٍ يُذْنِبُ ذَنْبًا فَيُحْسِنُ الطُّهُورَ ثُمَّ يَقُومُ فَيُصَلِّي رَكْعَتَيْنِ ثُمَّ يَسْتَغْفِرُ اللَّهَ إِلَّا غَفَرَ اللَّهُ لَهُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، 2/ 86، برقم 1521، والترمذي، 2/ 257، برقم 406، وصححه الألباني في صحيح أبي داود، 1/283 .",
     ),
@@ -2446,7 +2178,6 @@ class AzkarData {
       arabic:
           "قَالَ رَسُولُ اللَّهِ - صلى الله عليه وسلم -: وَاللَّهِ إِنِّي لأَسْتَغفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ فِي الْيَوْمِ أَكْثَرَ مِنْ سَبْعِينَ مَرَّةٍ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 11/ 101، برقم 6307.",
     ),
@@ -2455,7 +2186,6 @@ class AzkarData {
       arabic:
           "وَقَالَ - صلى الله عليه وسلم -: يَا أَيُّهَا النَّاسُ تُوبُوا إِلَى اللَّهِ فَإِنِّي أَتُوبُ فِي الْيَوْمِ إِلَيْهِ مِائَةَ مَرَّةٍ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 4/ 2076، برقم 2702.",
     ),
@@ -2464,7 +2194,6 @@ class AzkarData {
       arabic:
           "وَقَالَ - صلى الله عليه وسلم -: مَنْ قَالَ أَسْتَغْفِرُ اللَّهَ الْعَظيمَ الَّذِي لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ القَيّوُمُ وَأَتُوبُ إِلَيهِ، غَفَرَ اللَّهُ لَهُ وَإِنْ كَانَ فَرَّ مِنَ الزَّحْفِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، 2/ 85، برقم 1517، والترمذي، 5/ 569، برقم 3577، والحاكم وصححه ووافقه الذهبي، 1/511، وصححه الألباني، انظر: صحيح الترمذي، 3/182، وجامع الأصول لأحاديث الرسول ×، 4/389-390 بتحقيق الأرناؤوط.",
     ),
@@ -2473,7 +2202,6 @@ class AzkarData {
       arabic:
           "وَقَالَ - صلى الله عليه وسلم -: أَقْرَبُ مَا يَكُونُ الرَّبُّ مِنَ الْعَبْدِ فِي جَوْفِ اللَّيْلِ الآخِرِ فَإِنِ اسْتَطَعْتَ أَنْ تَكُونَ مِمَّنْ يَذْكُرُ اللَّهَ فِي تِلْكَ السَّاعَةِ فَكُنْ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، برقم 3579، والنسائي، 1/ 279، برقم 572، والحاكم، 1/ 309، وانظر: صحيح الترمذي، 3/183، وجامع الأصول بتحقيق الأرناؤوط، 4/144 .",
     ),
@@ -2482,7 +2210,6 @@ class AzkarData {
       arabic:
           "وَقَالَ - صلى الله عليه وسلم -: أَقْرَبُ مَا يَكُونُ الْعَبْدُ مِنْ رَبِّهِ وَهُوَ سَاجِدٌ فَأَكثِرُوا الدُّعَاءَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 1/350، برقم 482.",
     ),
@@ -2491,7 +2218,6 @@ class AzkarData {
       arabic:
           "وَقَالَ - صلى الله عليه وسلم -: إِنَّهُ لَيُغَانُ عَلَى قَلْبِي وَإِنِّي لأَسْتَغْفِرُ اللَّهَ فِي الْيَوْمِ مِائَةَ مَرَّةٍ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه مسلم، 4/ 2075، برقم 2702، قال ابن الأثير: ((ليُغان على قلبي))، أي ليُغطَّى ويُغشى، والمراد به: السهو؛ لأنه كان × لا يزال في مزيد من الذكر والقربة ودوام المراقبة، فإذا سها عن شيء منها في بعض الأوقات، أو نسي، عَدّهُ ذَنباً على نفسه، ففزع إلى الاستغفار. انظر: جامع الأصول، 4/386 .",
     ),
@@ -2500,7 +2226,6 @@ class AzkarData {
       arabic:
           "قَالَ - صلى الله عليه وسلم - مَنْ قَالَ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ فِي يَوْمٍ مِائَةَ مَرَّةٍ حُطَّتْ خَطَايَاهُ وَلَوْ كَانَتْ مِثْلَ زَبَدِ الْبَحْر.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري، 7/ 168، برقم 6405، ومسلم، 4/ 2071، برقم 2691، وانظر: فضل من قالها مائة مرة إذا أصبح وإذا أمسى، ص 65 من هذا الكتاب.",
     ),
@@ -2509,7 +2234,6 @@ class AzkarData {
       arabic:
           "وَقَالَ - صلى الله عليه وسلم -: مَنْ قَالَ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ عَشْرَ مِرَارٍ، كَانَ كَمَنْ أَعْتَقَ أَرْبَعَةَ أَنْفُسٍ مِنْ وَلَدِ إِسْمَاعِيلَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري، 7/ 67، برقم 6404، ومسلم بلفظه، 4/ 2071، برقم 2693، وانظر: فضل من قالها في اليوم مائة مرة: الدعاء رقم 93، ص 66 من هذا الكتاب.",
     ),
@@ -2518,7 +2242,6 @@ class AzkarData {
       arabic:
           "وَقَالَ - صلى الله عليه وسلم -: كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحانَ اللَّهِ الْعَظِيمِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري، 7/ 168، برقم 6404، ومسلم، 4/ 2072، برقم 2694.",
     ),
@@ -2527,7 +2250,6 @@ class AzkarData {
       arabic:
           "وَقَالَ - صلى الله عليه وسلم -: لَأَنْ أَقُولَ سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلاَ إِلَهَ إِلاَّ اللَّهُ، وَاللَّهُ أَكْبَرُ، أَحَبُّ إِلَيَّ مِمَّا طَلَعَتْ عَلَيْهِ الشَّمسُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 4/ 2072، برقم 2695.",
     ),
@@ -2536,7 +2258,6 @@ class AzkarData {
       arabic:
           "وَقَالَ - صلى الله عليه وسلم -: أَيَعْجِزُ أَحَدُكُم أَنْ يَكْسِبَ كُلَّ يَوْمٍ أَلْفَ حَسَنَةٍ فَسَأَلَهُ سَائِلٌ مِنْ جُلَسَائِهِ كَيْفَ يَكْسِبُ أَحَدُنَا أَلْفَ حَسَنَةٍ؟ قَالَ: يُسَبِّحُ مِائَةَ تَسْبِيحَةٍ، فَيُكتَبُ لَهُ أَلْفُ حَسَنَةٍ أَوْ يُحَطُّ عَنْهُ أَلْفُ خَطِيئَةٍ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 4/ 2073، برقم 2698.",
     ),
@@ -2545,7 +2266,6 @@ class AzkarData {
       arabic:
           "مَنْ قَالَ: سُبْحَانَ اللَّهِ الْعَظِيمِ وَبِحَمْدِهِ غُرِسَتْ لَهُ نَخْلَةٌ فِي الْجَنَّةِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه، الترمذي، 5/ 511، برقم 3464، والحاكم، 1/501، وصححه ووافقه الذهبي، وانظر: صحيح الجامع، 5/531، وصحيح الترمذي، 3/160 .",
     ),
@@ -2554,7 +2274,6 @@ class AzkarData {
       arabic:
           "وَقَالَ - صلى الله عليه وسلم -: يَا عَبْدَ اللَّهِ بْنَ قَيْسٍ أَلاَ أَدُلُّكَ عَلَى كَنْزٍ مِنْ كُنُوزِ الْجَنَّةِ؟ فَقُلْتُ: بَلَى يَا رَسُولَ اللَّهِ، قَالَ: قُلْ لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 11/ 213، برقم 4206، ومسلم، 4/ 2076، برقم 2704.",
     ),
@@ -2563,7 +2282,6 @@ class AzkarData {
       arabic:
           "وَقَالَ - صلى الله عليه وسلم -: أَحَبُّ الْكَلاَمِ إِلَى اللَّهِ أَرْبَعٌ: سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلاَ إِلَهَ إِلاَّ اللَّهُ، وَاللَّهُ أَكْبَرُ، لاَ يَضُرُّكَ بِأَيِّهِنَّ بَدَأتَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 3/ 1685، برقم 2137.",
     ),
@@ -2572,7 +2290,6 @@ class AzkarData {
       arabic:
           "جَاءَ أَعْرَابِيٌّ إِلَى رَسُولِ اللَّهِ - صلى الله عليه وسلم - فَقَالَ: عَلِّمْنِي كَلاماً أَقُولُهُ: قَالَ: قُلْ: لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، اللَّهُ أَكْبَرُ كَبِيراً، وَالْحَمْدُ لِلَّهِ كَثِيراً، سُبْحَانَ اللَّهِ رَبِّ العَالَمِينَ، لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ الْعَزِيزِ الْحَكِيمِ قَالَ: فَهَؤُلاَءِ لِرَبِّي، فَمَا لِي؟ قَالَ: قُلْ: اللَّهُمَّ اغْفِرْ لِي، وَارْحَمْنِي، وَاهْدِنِي، وَارْزُقْنِي.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 4/ 2072، برقم 2696، وزاد أبو داود، 1/ 220، برقم 832: فلما ولّى الأعرابي قال النبي ×: ((لقد ملأ يده من الخير)).",
     ),
@@ -2581,7 +2298,6 @@ class AzkarData {
       arabic:
           "كَانَ الرَّجُلُ إِذَا أَسْلَمَ عَلَّمَهُ النَّبيُّ - صلى الله عليه وسلم - الصَّلاَةَ ثُمَّ أَمَرَهُ أَنْ يَدْعُوَ بِهَؤُلاَءِ الْكَلِمَاتِ: اللَّهُمَّ اغْفِرِ لِي، وَارْحَمْنِي، وَاهْدِنِي، وَعَافِنِي وَارْزُقْنِي.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم ، 4/ 2073، برقم 3697، وفي رواية له أيضاً: ((فإن هؤلاء تجمع لك دنياك وآخرتك)).",
     ),
@@ -2590,7 +2306,6 @@ class AzkarData {
       arabic:
           "إِنَّ أَفْضَلَ الدُّعَاءِ الْحَمْدُ لِلَّهِ، وَأَفْضَلَ الذِّكْرِ لاَ إِلَهَ إِلاَّ اللَّهُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، 5/ 462، برقم 3383، وابن ماجه، 2/ 1249، برقم 3800، والحاكم، 1/503،وصححه ووافقه الذهبي، وانظر: صحيح الجامع، 1/362.",
     ),
@@ -2599,7 +2314,6 @@ class AzkarData {
       arabic:
           "الْبَاقِيَاتُ الصَّالِحَاتُ: سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلاَ إِلَهَ إِلاَّ اللَّهُ، وَاللَّهُ أَكْبَرُ، وَلاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أحمد، برقم 513، بترتيب أحمد شاكر، وانظر: مجمع الزوائد، 1/297، وعزاه ابن حجر في بلوغ المرام من رواية أبي سعيد إلى النسائي [في الكبرى]، برقم 10617، وقال: صححه ابن حبان، [برقم 840]، والحاكم [1/ 541].",
     ),
@@ -2608,7 +2322,6 @@ class AzkarData {
       arabic:
           "عَنْ عَبْدِ اللَّهِ بْنِ عَمْرٍو قَالَ: رَأَيْتُ النَّبيَّ - صلى الله عليه وسلم - يَعْقِدُ التَّسْبِيحَ وفي زيادةٍ: بِيَمِينِهِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه أبو داود بلفظه، 2/ 81، برقم 1502، والترمذي، 5/ 521، برقم 3486، وانظر: صحيح الجامع، 4/271، برقم 4865، وصححه الألباني في صحيح سنن أبي داود، 1/ 411.",
     ),
@@ -2621,7 +2334,6 @@ class AzkarData {
       arabic:
           "لاَ بأْسَ طَهُورٌ إِنْ شَاءَ اللَّهُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 10/ 118، برقم 3616.",
     ),
@@ -2630,7 +2342,6 @@ class AzkarData {
       arabic:
           "أَسْأَلُ اللَّهَ الْعَظِيمَ رَبَّ الْعَرْشِ الْعَظِيمِ أَنْ يَشْفِيَكَ (سبع مرات).",
       transliteration: "",
-      translation: "",
       count: 7,
       reference: "((ما من عبد مسلم يعود مريضاً لم يحضر أجله فيقول سبع مرات...)) الحديث.. إلاَّ عوفي. أخرجه الترمذي، برقم 2083، وأبو داود، برقم 3106، وانظر: صحيح الترمذي، 2/210، وصحيح الجامع، 5/180 .",
     ),
@@ -2639,7 +2350,6 @@ class AzkarData {
       arabic:
           "قَالَ النَّبِيُّ - صلى الله عليه وسلم -: إِذَا عَادَ الرَّجُلُ أَخَاهُ الْمُسْلِمَ مَشَى فِي خِرَافَةِ الْجَنَّةِ حَتَّى يَجْلِسَ، فَإِذَا جَلَسَ غَمَرَتْهُ الرَّحْمَةُ، فَإِنْ كَانَ غُدْوَةً صَلَّى عَلَيْهِ سَبْعُونَ أَلْفَ مَلَكٍ حَتَّى يُمْسِيَ، وَإِنْ كَانَ مَسَاءً صَلَّى عَلَيْهِ سَبْعُونَ أَلْفَ مَلَكٍ حَتَّى يُصْبِحَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "رواه الترمذي، برقم 969، وابن ماجه، برقم 1442، وأحمد، برقم 975، وانظر: صحيح ابن ماجه، 1/244 وصحيح الترمذي، 1/286، وصححه أيضاً أحمد شاكر.",
     ),
@@ -2648,7 +2358,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ اغْفِرْ لِي، وَارْحَمْنِي، وَأَلْحِقْنِي بِالرَّفِيقِ الْأَعْلَى.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري، 7/ 10، برقم 4435، ومسلم، 4/ 1893، برقم 2444.",
     ),
@@ -2657,7 +2366,6 @@ class AzkarData {
       arabic:
           "جَعَلَ النَّبِيُّ - صلى الله عليه وسلم - عِنْدَ مَوْتِهِ يُدْخِلُ يَدَيْهِ فِي الْمَاءِ فَيَمْسَحُ بِهِمَا وَجْهَهُ، وَيَقُولُ: لاَ إِلَهَ إِلاَّ اللَّهُ إِنَّ لِلْمَوْتِ سَكَرَاتٍ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 8/ 144، برقم 4449، وفي الحديث ذكر السواك.",
     ),
@@ -2666,7 +2374,6 @@ class AzkarData {
       arabic:
           "لاَ إِلَهَ إِلاَّ اللَّهُ وَاللَّهُ أَكْبَرُ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لاَ إِلَهَ إِلاَّ اللَّهُ لَهُ المُلْكُ وَلَهُ الْحَمْدُ، لاَ إِلَهَ إِلاَّ اللَّهُ وَلاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه الترمذي، برقم 3430، وابن ماجه، برقم 3794، وصححه الألباني، انظر: صحيح الترمذي، 3/152، وصحيح ابن ماجه، 2/317 .",
     ),
@@ -2675,7 +2382,6 @@ class AzkarData {
       arabic:
           "ضَعْ يَدَكَ عَلَى الَّذِي تَألَّمَ مِنْ جَسَدِكَ وَقُلْ: بِسْمِ اللَّهِ، ثَلاَثاً، وَقُلْ سَبْعَ مَرَّاتٍ: أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 4/ 1728، برقم 2202.",
     ),
@@ -2688,7 +2394,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّهَا.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه أبو داود، 4/ 326، برقم 5099، وابن ماجه، 2/ 1228، برقم 3727، وانظر: صحيح ابن ماجه، 2/305 .",
     ),
@@ -2697,7 +2402,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا، وَخَيْرَ مَا فِيهَا، وَخَيْرَ مَا أُرْسِلَتْ بِهِ، وَأَعُوذُ بِكَ مِنْ شَرِّهَا، وَشَرِّ مَا فِيهَا، وَشَرِّ مَا أُرْسِلَتْ بِهِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، واللفظ له، 2/ 666، برقم 899، والبخاري، 4/ 76 برقم 3206، ورقم 4829.",
     ),
@@ -2706,7 +2410,6 @@ class AzkarData {
       arabic:
           "سُبْحَانَ الَّذِي يُسَبِّحُ ٱلرَّعۡدُ بِحَمۡدِهِۦ وَٱلۡمَلَٰٓئِكَةُ مِنۡ خِيفَتِهِۦ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "كان عبد الله بن الزبير ^ إذا سمع الرعد ترك الحديث وقال:... الحديث، الموطأ، 2/992، وقال الألباني في صحيح الكلم الطيب، 157: ((صحيح الإسناد موقوفاً)).",
     ),
@@ -2715,7 +2418,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ اسْقِنَا غَيْثاً مُغِيثاً مَرِيئاً مَرِيعاً، نَافِعاً غَيْرَ ضَارٍّ، عَاجِلاً غَيْرَ آجِلٍ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، 1/ 303، برقم 1171، وصححه الألباني في صحيح أبي داود، 1/216.",
     ),
@@ -2725,8 +2427,6 @@ class AzkarData {
           "اللَّهُمَّ أَغِثْنَا، اللَّهُمَّ أَغِثْنَا، اللَّهُمَّ أَغِثْنَا.",
       transliteration:
           "Allaahumma 'aghithnaa, Allaahumma 'aghithnaa, Allaahumma 'aghithnaa.",
-      translation:
-          "O Allah, send us rain. O Allah, send us rain. O Allah, send us rain. (The Prophet's dua for rain, said three times)",
       count: 1,
       reference: "البخاري، 1/ 224، برقم 1014، ومسلم، 2/ 613، برقم 897.",
     ),
@@ -2736,8 +2436,6 @@ class AzkarData {
           "اللَّهُمَّ اسْقِ عِبَادَكَ، وَبَهَائِمَكَ، وَانْشُرْ رَحْمَتَكَ، وَأَحْيِي بَلَدَكَ الْمَيِّتَ.",
       transliteration:
           "Allaahummasqi 'ibaadaka wa bahaa'imaka, wanshur rahmataka, wa 'ahyi baladakal-mayyit.",
-      translation:
-          "O Allah, give water to Your servants and Your livestock, spread Your mercy, and revive Your dead land. (The Prophet's dua when he prayed for rain)",
       count: 1,
       reference: "أبو داود، 1/ 305، برقم 1178، وحسنه الألباني في صحيح أبي داود، 1/218 .",
     ),
@@ -2746,7 +2444,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ صَيِّبًا نَافِعًا.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 2/ 518، برقم 1032.",
     ),
@@ -2756,8 +2453,6 @@ class AzkarData {
           "مُطِرْنَا بِفَضْلِ اللَّهِ وَرَحْمَتِهِ.",
       transliteration:
           "Mutirnaa bifadhlillaahi wa rahmatih.",
-      translation:
-          "We have received rain by the grace of Allah and His mercy. (After rainfall)",
       count: 1,
       reference: "البخاري، 1/ 205، برقم 846، ومسلم، 1/ 83، برقم 71.",
     ),
@@ -2767,8 +2462,6 @@ class AzkarData {
           "اللَّهُمَّ حَوَالَيْنَا وَلاَ عَلَيْنَا، اللَّهُمَّ عَلَى الآكَامِ وَالظِّرَابِ، وَبُطُونِ الْأَوْدِيَةِ، وَمَنَابِتِ الشَّجَرِ.",
       transliteration:
           "Allaahumma hawaalaynaa wa laa 'alaynaa, Allaahumma 'alal-'aakaami waz-ziraabi wa butoonil-'awdiyati wa manaabitish-shajar.",
-      translation:
-          "O Allah, around us and not upon us. O Allah, upon the hills, the mounds, the valleys and the places where trees grow. (When rain is heavy)",
       count: 1,
       reference: "البخاري، 1/ 224، برقم 933، ومسلم، 2/ 614، برقم 897.",
     ),
@@ -2782,8 +2475,6 @@ class AzkarData {
           "اللَّهُمَّ إِنِّي عَبْدُكَ، ابْنُ عَبْدِكَ، ابْنُ أَمَتِكَ، نَاصِيَتِي بِيَدِكَ، مَاضٍ فِيَّ حُكْمُكَ، عَدْلٌ فِيَّ قَضَاؤُكَ، أَسْأَلُكَ بِكُلِّ اسْمٍ هُوَ لَكَ، سَمَّيْتَ بِهِ نَفْسَكَ، أَوْ أَنْزَلْتَهُ فِي كِتَابِكَ، أَوْ عَلَّمْتَهُ أَحَداً مِنْ خَلْقِكَ، أَوِ اسْتَأْثَرْتَ بِهِ فِي عِلْمِ الغَيْبِ عِنْدَكَ، أَنْ تَجْعَلَ القُرْآنَ رَبِيعَ قَلْبِي، وَنُورَ صَدْرِي، وَجَلاَءَ حُزْنِي، وَذَهَابَ هَمِّي.",
       transliteration:
           "Allaahumma 'innee 'abduka, ibnu 'abdika, ibnu 'amatika, naasiyatee biyadika, maadhin fiyya hukmuka, 'adlun fiyya qadhaa'uka. 'As'aluka bikulli ismin huwa laka sammayta bihi nafsaka, 'aw 'anzaltahu fee kitaabika, 'aw 'allamtahu 'ahadan min khalqika, 'awista'tharta bihi fee 'ilmil-ghaybi 'indaka, 'an taj'alal-Qur'aana rabee'a qalbee, wa noora sadree, wa jalaa'a huznee, wa dhahaaba hammee wa ghammee.",
-      translation:
-          "O Allah, I am Your servant, son of Your servant, son of Your maidservant. My forelock is in Your hand; Your command over me is executed and Your decree over me is just. I ask You by every Name belonging to You, which You named Yourself with, or revealed in Your Book, or taught to any of Your creation, or kept in the knowledge of the unseen with You, to make the Quran the life of my heart, the light of my breast, the departure of my sorrow, and the removal of my anxiety and grief.",
       count: 1,
       reference: "أحمد، 1/ 391، برقم 3712، وصححه الألباني في سلسلة الأحاديث الصحيحة، 1/ 337.",
     ),
@@ -2792,7 +2483,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري، 7/ 158، برقم: 2893، كان الرسول × يكثر من هذا الدعاء. انظر: البخاري مع الفتح، 11/173، وسيأتي ص 89، برقم 137.",
     ),
@@ -2802,8 +2492,6 @@ class AzkarData {
           "لاَ إِلَهَ إِلاَّ اللَّهُ الْعَظِيمُ الْحَلِيمُ، لاَ إِلَهَ إِلاَّ اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لاَ إِلَهَ إِلاَّ اللَّهُ رَبُّ السَّمَوَاتِ وَرَبُّ الْأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ.",
       transliteration:
           "Laa 'ilaaha 'illallaahul-'Adheemul-Haleem, laa 'ilaaha 'illallaahu Rabbul-'Arshil-'Adheem, laa 'ilaaha 'illallaahu Rabbus-samaawaati wa Rabbul-'ardhi wa Rabbul-'Arshil-Kareem.",
-      translation:
-          "There is no deity but Allah, the Mighty, the Forbearing. There is no deity but Allah, Lord of the Mighty Throne. There is no deity but Allah, Lord of the heavens and Lord of the earth, and Lord of the Noble Throne. (Dua al-Karb, said at times of distress)",
       count: 1,
       reference: "البخاري، 7/ 154، برقم 6345، ومسلم، 4/ 2092، برقم 2730.",
     ),
@@ -2813,8 +2501,6 @@ class AzkarData {
           "اللَّهُمَّ رَحْمَتَكَ أَرْجُو، فَلاَ تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ، وَأَصْلِحْ لِي شَأْنِي كُلَّهُ، لاَ إِلَهَ إِلاَّ أَنْتَ.",
       transliteration:
           "Allaahumma rahmataka 'arjoo, fa laa takilnee 'ilaa nafsee tarfata 'ayn, wa 'aslih lee sha'nee kullah, laa 'ilaaha 'illaa 'Ant.",
-      translation:
-          "O Allah, it is Your mercy that I hope for, so do not leave me to myself for the blink of an eye. Set right all my affairs. There is no deity but You. (The dua of the distressed)",
       count: 1,
       reference: "أبو داود، 4/ 324، برقم 5090، وأحمد، 5/ 42، برقم 20430، وحسّنه الألباني في صحيح أبي داود، 3/959 .",
     ),
@@ -2824,8 +2510,6 @@ class AzkarData {
           "لَآ إِلَٰهَ إِلَّآ أَنتَ سُبۡحَٰنَكَ إِنِّي كُنتُ مِنَ ٱلظَّٰلِمِينَ.",
       transliteration:
           "Laa 'ilaaha 'illaa 'Anta subhaanaka 'innee kuntu minaz-zaalimeen.",
-      translation:
-          "There is no deity but You. Glory be to You. I have indeed been among the wrongdoers. (The dua of Yunus, from Surah Al-Anbiya 21:87)",
       count: 1,
       reference: "الترمذي، 5/ 529، برقم 3505، والحاكم وصححه ووافقه الذهبي، 1/505، وانظر: صحيح الترمذي، 3/168 .",
     ),
@@ -2834,7 +2518,6 @@ class AzkarData {
       arabic:
           "اللَّهُ اللَّهُ رَبِّي لَا أُشْرِكُ بِهِ شَيْئًا.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه أبو داود، 2/ 87، برقم 1525، وابن ماجه، برقم 3882، وانظر: صحيح ابن ماجه، 2/335 .",
     ),
@@ -2843,7 +2526,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنَّا نَجْعَلُكَ فِي نُحُورِهِمْ وَنَعُوذُ بِكَ مِنْ شُرُورِهِمْ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، 2/ 89، برقم 1537، وصححه الحاكم ووافقه الذهبي، 2/142.",
     ),
@@ -2852,7 +2534,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ أَنْتَ عَضُدِي، وَأَنْتَ نَصِيرِي، بِكَ أَحُولُ وَبِكَ أَصُولُ، وَبِكَ أُقاتِلُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، 3/ 42، برقم 2632، والترمذي، 5/ 572، برقم 3584، وانظر: صحيح الترمذي، 3/183 .",
     ),
@@ -2862,8 +2543,6 @@ class AzkarData {
           "حَسۡبُنَا ٱللَّهُ وَنِعۡمَ ٱلۡوَكِيلُ.",
       transliteration:
           "Hasbunallaahu wa ni'mal-wakeel.",
-      translation:
-          "Allah is sufficient for us, and He is the best disposer of affairs. (Said by Ibrahim when he was thrown into the fire, and by the Prophet when the armies gathered against him)",
       count: 1,
       reference: "البخاري، 5/ 172، برقم 4563.",
     ),
@@ -2872,7 +2551,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ ربَّ السَّمَوَاتِ السَّبْعِ، وَرَبَّ الْعَرْشِ الْعَظِيمِ، كُنْ لِي جَاراً مِنْ فُلاَنِ بْنِ فُلاَنٍ، وَأَحْزَابِهِ مِنْ خَلاَئِقِكَ، أَنْ يَفْرُطَ عَلَيَّ أَحَدٌ مِنْهُمْ أَوْ يَطْغَى، عَزَّ جَارُكَ، وَجَلَّ ثَنَاؤُكَ، وَلاَ إِلَهَ إِلاَّ أَنْتَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري في الأدب المفرد، برقم 707، وصححه الألباني في صحيح الأدب المفرد، برقم 545.",
     ),
@@ -2881,7 +2559,6 @@ class AzkarData {
       arabic:
           "اللَّهُ أَكْبَرُ، اللَّهُ أَعَزُّ مِنْ خَلْقِهِ جَمِيعاً، اللَّهُ أَعَزُّ مِمَّا أَخَافُ وَأَحْذَرُ، أَعُوذُ بِاللَّهِ الَّذِي لاَ إِلَهَ إِلاَّ هُوَ، الْمُمْسِكِ السَّمَوَاتِ السَّبْعِ أَنْ يَقَعْنَ عَلَى الْأَرْضِ إِلاَّ بِإِذْنِهِ، مِنْ شَرِّ عَبْدِكَ فُلاَنٍ، وَجُنُودِهِ وَأَتْبَاعِهِ وَأَشْيَاعِهِ، مِنْ الْجِنِّ وَالإِنْسِ، اللَّهُمَّ كُنْ لِي جَاراً مِنْ شَرِّهِمْ، جَلَّ ثَنَاؤُكَ وَعَزَّ جَارُكَ، وَتَبَارَكَ اسْمُكَ، وَلاَ إِلَهَ غَيْرُكَ (ثلاثَ مرَّاتٍ).",
       transliteration: "",
-      translation: "",
       count: 3,
       reference: "البخاري في الأدب المفرد برقم 708، وصححه الألباني في صحيح الأدب المفرد، برقم 546 .",
     ),
@@ -2890,7 +2567,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ مُنْزِلَ الْكِتَابِ سَرِيعَ الْحِسَابِ اهْزِمِ الأَحْزَابَ اللَّهُمَّ اهْزِمْهُمْ وَزَلْزِلْهُمْ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 3/ 1362، برقم 1742.",
     ),
@@ -2899,7 +2575,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ اكْفِنِيهِمْ بِمَا شِئْتَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 4/ 2300، برقم 3005.",
     ),
@@ -2908,7 +2583,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، 5/ 560، برقم 3563، وانظر: صحيح الترمذي، 3/180.",
     ),
@@ -2917,7 +2591,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري، 7/ 158، برقم 2893، وتقدم ص 83، برقم 121.",
     ),
@@ -2926,7 +2599,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ لاَ سَهْلَ إِلاَّ مَا جَعَلْتَهُ سَهْلاً، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلاً.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "رواه ابن حبان في صحيحه، برقم 2427 (موارد)، وابن السني، برقم 351، وقال الحافظ: ((هذا حديث صحيح))، وصححه عبد القادر الأرناؤوط في تخريج الأذكار للنووي، ص106 .",
     ),
@@ -2935,7 +2607,6 @@ class AzkarData {
       arabic:
           "قَدَرُ اللَّهِ وَمَا شَاءَ فَعَلَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "((المؤمن القوي خير وأحبّ إلى اللَّه من المؤمن الضعيف، وفي كلٍّ خير، احرص على ما ينفعك، واستعن باللَّهِ ولا تعجز، وإن أصابك شيء فلا تقل: لو أني فعلت كان كذا وكذا، ولكن قل قدَرُ اللَّه وما شاء فعل، فإنَّ لو تفتح عمل الشيطان)). مسلم، 4/ 2052، برقم 2664.",
     ),
@@ -2944,7 +2615,6 @@ class AzkarData {
       arabic:
           "إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ، اللَّهُمَّ أْجُرْنِي فِي مُصِيبَتِي، وَأَخْلِفْ لِي خَيْرَاً مِنْهَا.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 2/ 632، برقم 918.",
     ),
@@ -2953,7 +2623,6 @@ class AzkarData {
       arabic:
           "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري، 7/ 99، برقم 3282، ومسلم، 4/ 2015، برقم 2610.",
     ),
@@ -2962,7 +2631,6 @@ class AzkarData {
       arabic:
           "الْحَمْدُ لِلَّهِ الَّذِي عَافَانِي مِمَّا ابْتَلَاكَ بِهِ وَفَضَّلَنِي عَلَى كَثِيرٍ مِمَّنْ خَلَقَ تَفْضِيلاً.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، 5/ 494، و5/ 493، برقم 3432، وانظر: صحيح الترمذي، 3/153 .",
     ),
@@ -2971,7 +2639,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أُشْرِكَ بِكَ وَأَنَا أَعْلَمُ، وَأَسْتَغْفِرُكَ لِمَا لاَ أَعْلَمُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أحمد، 4/ 403، برقم 19606، والأدب المفرد للبخاري، برقم 716، وانظر: صحيح الجامع، 3/233، وصحيح الترغيب والترهيب للألباني، 1/19 .",
     ),
@@ -2980,7 +2647,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ لاَ طَيْرَ إِلاَّ طَيْرُكَ، وَلاَ خَيْرَ إِلاَّ خَيْرُكَ، وَلاَ إِلَهَ غَيْرُكَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أحمد، 2/ 220، برقم 7045، وابن السني، برقم 292، وصححه الألباني في سلسلة الأحاديث الصحيحة، 3/54، برقم 1065، أما الفأل فكان يعجب النبي ×؛ ولهذا سمع من رجل كلمة طيبة فأعجبته فقال: ((أخذنا فألك من فيك))، أبو داود، برقم 3719، وأحمد، برقم 9040، وصححه الألباني في سلسلة الأحاديث الصحيحة، 2/363، عند أبي الشيخ في أخلاق النبي ×، ص270.",
     ),
@@ -2989,7 +2655,6 @@ class AzkarData {
       arabic:
           "كَانَ النَّبِيُّ - صلى الله عليه وسلم - إِذَا أَتَاهُ الْأَمْرُ يَسُرُّهُ قَالَ: الْحَمْدُ لِلَّهِ الَّذِي بِنِعْمَتِهِ تَتِمُّ الصَّالِحَاتُ وَإِذَا أَتَاهُ الْأَمْرُ يَكْرَهُهُ قَالَ: الْحَمْدُ لِلَّهِ عَلَى كُلِّ حَالٍ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه ابن السني في عمل اليوم والليلة، برقم 377، والحاكم وصححه، 1/499، وصححه الألباني في صحيح الجامع، 4/201.",
     ),
@@ -2998,7 +2663,6 @@ class AzkarData {
       arabic:
           "سُبْحَانَ اللَّهِ!.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 1/ 210، و390، و414، برقم، 115، ورقم 3599، ورقم 6218، ومسلم، 4/ 1857، برقم 1674.",
     ),
@@ -3007,7 +2671,6 @@ class AzkarData {
       arabic:
           "اللَّهُ أَكْبَرُ!.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 8/ 441، برقم 4741، وبرقم 3062، والترمذي، برقم 2180، والنسائي في الكبرى، برقم 11185، وانظر: صحيح الترمذي، 2/103، و2/235، ومسند أحمد، 5/ 218، برقم 21900.",
     ),
@@ -3016,7 +2679,6 @@ class AzkarData {
       arabic:
           "كَانَ النَّبيُّ - صلى الله عليه وسلم - إِذَا أَتَاهُ أَمْرٌ يَسُرُّهُ أَوْ يُسَرُّ بِهِ خَرَّ سَاجِداً شُكْراً لِلَّهِ تَبَارَكَ وَتَعَالَى.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "رواه أهل السنن إلا النسائي: أبو داود، برقم 2774، والترمذي، برقم 1578، وابن ماجه، برقم 1394. انظر صحيح ابن ماجه، 1/233، وإرواء الغليل، 2/226.",
     ),
@@ -3025,7 +2687,6 @@ class AzkarData {
       arabic:
           "لاَ إِلَهَ إِلاَّ اللَّهُ!.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "البخاري مع الفتح، 6/ 381، برقم 3346، ومسلم، 4/ 2208، برقم 2880.",
     ),
@@ -3040,8 +2701,6 @@ class AzkarData {
           "وَٱخۡفِضۡ لَهُمَا جَنَاحَ ٱلذُّلِّ مِنَ ٱلرَّحۡمَةِ وَقُل رَّبِّ ٱرۡحَمۡهُمَا كَمَا رَبَّيَانِي صَغِيرࣰا",
       transliteration:
           "Wakhfid lahumaa janaahadh-dhulli minar-rahmah, wa qul Rabbir-hamhumaa kamaa rabbayaanee sagheeraa.",
-      translation:
-          "And lower to them the wing of humility out of mercy, and say: My Lord, have mercy on them both as they raised me when I was small. (Surah Al-Isra 17:24)",
       count: 1,
       reference: "سورة الإسراء، الآية: 24",
     ),
@@ -3051,8 +2710,6 @@ class AzkarData {
           "رَبَّنَا ٱغۡفِرۡ لِي وَلِوَٰلِدَيَّ وَلِلۡمُؤۡمِنِينَ يَوۡمَ يَقُومُ ٱلۡحِسَابُ",
       transliteration:
           "Rabbana-ghfir lee wa liwaalidayya wa lil-mu'mineena yawma yaqoomul-hisaab.",
-      translation:
-          "Our Lord, forgive me and my parents and the believers on the Day the account is established. (Surah Ibrahim 14:41)",
       count: 1,
       reference: "سورة إبراهيم، الآية: 41",
     ),
@@ -3062,8 +2719,6 @@ class AzkarData {
           "رَّبِّ ٱغۡفِرۡ لِي وَلِوَٰلِدَيَّ وَلِمَن دَخَلَ بَيۡتِيَ مُؤۡمِنࣰا وَلِلۡمُؤۡمِنِينَ وَٱلۡمُؤۡمِنَٰتِ",
       transliteration:
           "Rabbigh-fir lee wa liwaalidayya wa liman dakhala baytiya mu'minan wa lil-mu'mineena wal-mu'minaat.",
-      translation:
-          "My Lord, forgive me and my parents, and whoever enters my house as a believer, and the believing men and women. (Surah Nuh 71:28)",
       count: 1,
       reference: "سورة نوح، الآية: 28",
     ),
@@ -3072,7 +2727,6 @@ class AzkarData {
       arabic:
           "مَنْ كَانَ آخِرُ كَلاَمِهِ لاَ إِلَهَ إِلاَّ اللَّهُ دَخَلَ الْجَنَّةَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، 3/ 190، برقم 3116، وانظر: صحيح الجامع، 5/432 .",
     ),
@@ -3081,7 +2735,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ اغْفِرْ لِفُلاَنٍ (بِاسْمِهِ) وَارْفَعْ دَرَجَتَهُ فِي الْمَهْدِيِّينَ، وَاخْلُفْهُ فِي عَقِبِهِ فِي الْغَابِرِينَ، وَاغْفِرْ لَنَا وَلَهُ يَا رَبَّ الْعَالَمِينَ، وَافْسَحْ لَهُ فِي قَبْرِهِ، وَنَوِّرْ لَهُ فِيهِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 2/ 634، برقم 920.",
     ),
@@ -3090,7 +2743,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ، وَعَافِهِ، وَاعْفُ عَنْهُ، وَأَكْرِمْ نُزُلَهُ، وَوَسِّعْ مُدْخَلَهُ، وَاغْسِلْهُ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ، وَنَقِّهِ مِنَ الْخَطَايَا كَمَا نَقَّيْتَ الثَّوْبَ الأَبْيَضَ مِنَ الدَّنَسِ، وَأَبْدِلْهُ دَاراً خَيْراً مِنْ دَارِهِ، وَأَهْلاً خَيْراً مِنْ أَهْلِهِ، وَزَوْجَاً خَيْراً مِنْ زَوْجِهِ، وَأَدْخِلْهُ الْجَنَّةَ، وَأَعِذْهُ مِنْ عَذَابِ القَبْرِ [وَعَذَابِ النَّارِ].",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 2/ 663، برقم 963، وانظر: أبو داود، برقم 3202.",
     ),
@@ -3099,7 +2751,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ اغْفِرْ لِحَيِّنَا وَمَيِّتِنَا وَشَاهِدِنَا وَغَائِبِنَا وَصَغِيرِنَا وَكَبِيرِنَا وَذَكَرِنَا وَأُنْثَانَا اللَّهُمَّ مَنْ أَحْيَيْتَهُ مِنَّا فَأَحْيِهِ عَلَى الإِسْلَامِ وَمَنْ تَوَفَّيْتَهُ مِنَّا فَتَوَفَّهُ عَلَى الإِيمَانِ اللَّهُمَّ لَا تَحْرِمْنَا أَجْرَهُ وَلَا تُضِلَّنَا بَعْدَهُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، برقم 3201، والترمذي، برقم 1024، والنسائي، برقم 1985، وابن ماجه، 1/ 480، برقم 1498، وأحمد، 2/ 368، برقم 8809، وانظر: صحيح ابن ماجه، 1/251 .",
     ),
@@ -3108,7 +2759,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنَّ فُلَانَ بْنَ فُلَانٍ فِي ذِمَّتِكَ وَحَبْلِ جِوَارِكَ فَقِهِ مِنْ فِتْنَةِ الْقَبْرِ وَعَذَابِ النَّارِ وَأَنْتَ أَهْلُ الْوَفَاءِ وَالْحَقِّ فَاغْفِرْ لَهُ وَارْحَمْهُ إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه ابن ماجه، برقم 1499، انظر: صحيح ابن ماجه، 1/251، ورواه أبو داود، 3/ 211، برقم 3202.",
     ),
@@ -3117,7 +2767,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ عَبْدُكَ وَابْنُ أَمَتِكَ احْتَاجَ إِلَى رَحْمَتِكَ، وَأَنْتَ غَنِيٌّ عَنْ عَذَابِهِ، إِنْ كَانَ مُحْسِناً فَزِدْ فِي حَسَنَاتِهِ، وَإِنْ كَانَ مُسِيئاً فَتَجَاوَزْ عَنْهُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه الحاكم وصححه ووافقه الذهبي، 1/359، وانظر: أحكام الجنائز للألباني، ص125 .",
     ),
@@ -3126,7 +2775,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ أَعِذْهُ مِنْ عَذَابِ القَبْرِ. وإن قال: اللَّهُمَّ اجْعَلْهُ فَرَطاً وَذُخْراً لِوَالِدَيْهِ، وَشَفِيعاً مُجَاباً، اللَّهُمَّ ثَقِّلْ بِهِ مَوَازِينَهُمَا، وَأَعْظِمْ بِهِ أُجورَهُمَا، وَأَلْحِقْهُ بِصَالِحِ الْمُؤْمِنِينَ، وَاجْعَلْهُ فِي كَفَالَةِ إِبْرَاهِيمَ، وَقِهِ بِرَحْمَتِكَ عَذَابَ الْجَحِيمِ، وَأَبْدِلْهُ دَاراً خَيْراً مِنْ دَارِهِ، وَأَهْلاً خَيْراً مِنْ أَهْلِهِ، اللَّهُمَّ اغْفِرْ لِأَسْلاَفِنَا، وَأَفْرَاطِنَا، وَمَنْ سَبَقَنَا بِالْإِيمَانِ فَحَسَنٌ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "انظر: المغني لابن قدامة، 3/416، والدروس المهمة لعامة الأمة، للشيخ عبد العزيز بن عبد الله بن باز ‘، ص15 .",
     ),
@@ -3135,7 +2783,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ اجْعَلْهُ لَنَا فَرَطاً، وَسَلَفاً، وَأَجْراً.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "كان الحسن يقرأ على الطفل بفاتحة الكتاب، ويقول... الحديث. أخرجه البغوي في شرح السنة، 5/357، وعبدالرزاق، برقم 6588، وعلقه البخاري في كتاب الجنائز، 65 باب قراءة فاتحة الكتاب على الجنازة، 2/ 113، قبل الحديث رقم 1335.",
     ),
@@ -3144,7 +2791,6 @@ class AzkarData {
       arabic:
           "إِنَّ للَّهِ مَا أَخَذَ، وَلَهُ مَا أَعْطَى، وَكُلُّ شَيْءٍ عِنْدَهُ بِأَجَلٍ مُسَمَّى... فَلْتَصْبِرْ وَلْتَحْتَسِبْ. وَإِنْ قَالَ: أَعْظَمَ اللَّهُ أَجْرَكَ، وَأَحْسَنَ عَزَاءَكَ، وَغَفَرَ لِمَيِّتِكَ فَحَسَنٌ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الأذكار للنووي، ص126 .",
     ),
@@ -3160,7 +2806,6 @@ class AzkarData {
       arabic:
           "بِسْمِ اللَّهِ وَعَلَى سُنَّةِ رَسُولِ اللَّهِ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أبو داود، 3/ 314، برقم 3215، بسند صحيح، وأحمد، برقم 5234، ورقم 4812 بلفظ: ((بسم اللَّه، وعلى ملّة رسول اللَّه))، وسنده صحيح.",
     ),
@@ -3169,7 +2814,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ اغْفِرْ لَهُ، اللَّهُمَّ ثَبِّتْهُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "كان النبي × إذا فرغ من دفن الميت وقف عليه وقال: ((استغفروا لأخيكم، وسلوا له التثبيت؛ فإنه الآن يُسأل)). أبو داود، 3/ 315، برقم 3223، والحاكم وصححه، ووافقه الذهبي 1/370.",
     ),
@@ -3178,7 +2822,6 @@ class AzkarData {
       arabic:
           "السَّلاَمُ عَلَيْكُمْ أَهْلَ الدِّيَارِ، مِنَ الْمُؤْمِنِينَ وَالْمُسْلِمِينَ، وَإِنَّا إِنْ شَاءَ اللَّهُ بِكُمْ لاَحِقُونَ، [وَيَرْحَمُ اللَّهُ الْمُسْتَقدِمِينَ مِنَّا وَالْمُسْتأْخِرِينَ] أَسْاَلُ اللَّهَ لَنَا وَلَكُمُ الْعَافِيَةَ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 2/ 671، برقم 975، وابن ماجه، 1/ 494، واللفظ له، برقم 1547 عن بريدة ، وما بين المعقوفين من حديث عائشة ’ عند مسلم، 2/ 671، برقم 975.",
     ),
@@ -3188,8 +2831,6 @@ class AzkarData {
           "اللَّهُمَّ اغْفِرْ لِلْمُسْلِمِينَ وَالْمُسْلِمَاتِ، وَالْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ، الْأَحْيَاءِ مِنْهُمْ وَالْأَمْوَاتِ.",
       transliteration:
           "Allaahummagh-fir lil-muslimeena wal-muslimaat, wal-mu'mineena wal-mu'minaat, al-'ahyaa'i minhum wal-'amwaat.",
-      translation:
-          "O Allah, forgive the Muslim men and the Muslim women, the believing men and the believing women, the living among them and the dead. (For all the deceased Muslims)",
       count: 1,
       reference:
           "The hadith of 'Ubada ibn as-Samit: whoever seeks forgiveness for the believing men and women has a good deed written for him for each one of them (at-Tabarani; hasan per al-Albani)",
@@ -4046,7 +3687,6 @@ class AzkarData {
       arabic:
           "اللَّهُ أَكْبَرُ، اللَّهُمَّ أَهِلَّهُ عَلَيْنَا بِالْأَمْنِ وَالْإِيمَانِ، وَالسَّلاَمَةِ وَالْإِسْلاَمِ، وَالتَّوْفِيقِ لِمَا تُحِبُّ رَبَّنَا وَتَرْضَى، رَبُّنَا وَرَبُّكَ اللَّهُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "الترمذي، 5/ 504، برقم 3451، والدارمي بلفظه، 1/336، وانظر: صحيح الترمذي، 3/157 .",
     ),
@@ -4056,8 +3696,6 @@ class AzkarData {
           "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللَّهُ.",
       transliteration:
           "Dhahabaz-zama'u wabtallatil-'urooqu wa thabatal-'ajru in shaa' Allaah.",
-      translation:
-          "Thirst has gone, the veins are moist, and the reward is certain, if Allah wills. (Said after breaking the fast)",
       count: 1,
       reference: "أخرجه أبو داود، 2/ 306، برقم 2359، وغيره. وانظر: صحيح الجامع، 4/209.",
     ),
@@ -4066,7 +3704,6 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِرَحْمَتِكَ الَّتِي وَسِعَتْ كُلَّ شَىْءٍ أَنْ تَغْفِرَ لِي.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "أخرجه ابن ماجه، 1/ 557، برقم 1753 من دعاء عبد الله بن عمرو ^، وحسنه الحافظ في تخريج الأذكار. انظر: شرح الأذكار، 4/342 .",
     ),
@@ -4076,8 +3713,6 @@ class AzkarData {
           "أَفْطَرَ عِنْدَكُمُ الصَّائِمُونَ، وَأَكَلَ طَعَامَكُمُ الْأَبْرَارُ، وَصَلَّتْ عَلَيْكُمُ الْمَلاَئِكَةُ.",
       transliteration:
           "Aftara 'indakumus-saa'imoon, wa 'akala ta'aamakumul-'abraar, wa sallat 'alaykumul-malaa'ikah.",
-      translation:
-          "May those who fast break their fast in your home, may the righteous eat your food, and may the angels send blessings on you. (Said for whoever feeds you iftar)",
       count: 1,
       reference: "سنن أبي داود، 3/ 367، برقم 3856، وابن ماجه، 1/ 556، برقم 1747، والنسائي في عمل اليوم والليلة، برقم 296-298، ونصّ على أنه × يقوله إذا أفطر عند أهل بيت، وصححه الألباني في صحيح أبي داود، 2/730 .",
     ),
@@ -4086,7 +3721,6 @@ class AzkarData {
       arabic:
           "إِذَا دُعِيَ أَحَدُكُمْ فَلْيُجِبْ، فَإِنْ كَانَ صَائِماً فَلْيُصَلِّ، وَإِنْ كَانَ مُفْطِراً فَلْيَطْعَمْ، وَمَعْنَى فَلْيُصَلِّ أَيْ فَلْيَدْعُ.",
       transliteration: "",
-      translation: "",
       count: 1,
       reference: "مسلم، 2/ 1054، برقم 1150.",
     ),
@@ -4096,8 +3730,6 @@ class AzkarData {
           "إِنِّي صَائِمٌ، إِنِّي صَائِمٌ.",
       transliteration:
           "'Innee saa'im, 'innee saa'im.",
-      translation:
-          "I am fasting, I am fasting. (Said twice instead of answering back when someone abuses you while you fast)",
       count: 1,
       reference: "البخاري مع الفتح، 4/ 103، برقم 1894، ومسلم، 2/ 806، برقم 1151.",
     ),
@@ -4170,104 +3802,104 @@ class NamesOfAllahData {
   // app shows it as the enumeration the scholarly books transmit rather than
   // vouching for it as an authentic hadith.
   static final List<NameOfAllah> names = [
-    NameOfAllah(number: 1, arabic: "اللَّهُ", transliteration: "Allah", translation: "The One True God deserving all worship"),
-    NameOfAllah(number: 2, arabic: "الرَّحْمَٰن", transliteration: "Ar-Rahman", translation: "The Entirely Merciful"),
-    NameOfAllah(number: 3, arabic: "الرَّحِيم", transliteration: "Ar-Rahim", translation: "The Especially Merciful"),
-    NameOfAllah(number: 4, arabic: "الْمَلِك", transliteration: "Al-Malik", translation: "The Sovereign King"),
-    NameOfAllah(number: 5, arabic: "الْقُدُّوس", transliteration: "Al-Quddus", translation: "The Pure / The Most Holy"),
-    NameOfAllah(number: 6, arabic: "السَّلَام", transliteration: "As-Salam", translation: "The Perfection and Giver of Peace"),
-    NameOfAllah(number: 7, arabic: "الْمُؤْمِن", transliteration: "Al-Mu'min", translation: "The Granter of Security and Faith"),
-    NameOfAllah(number: 8, arabic: "الْمُهَيْمِن", transliteration: "Al-Muhaymin", translation: "The Ever-Watchful Guardian"),
-    NameOfAllah(number: 9, arabic: "الْعَزِيز", transliteration: "Al-Aziz", translation: "The Almighty"),
-    NameOfAllah(number: 10, arabic: "الْجَبَّار", transliteration: "Al-Jabbar", translation: "The Compeller / Restorer"),
-    NameOfAllah(number: 11, arabic: "الْمُتَكَبِّر", transliteration: "Al-Mutakabbir", translation: "The Supreme in Majesty"),
-    NameOfAllah(number: 12, arabic: "الْخَالِق", transliteration: "Al-Khaliq", translation: "The Creator"),
-    NameOfAllah(number: 13, arabic: "الْبَارِئ", transliteration: "Al-Bari'", translation: "The Maker / Originator"),
-    NameOfAllah(number: 14, arabic: "الْمُصَوِّر", transliteration: "Al-Musawwir", translation: "The Fashioner"),
-    NameOfAllah(number: 15, arabic: "الْأَوَّل", transliteration: "Al-Awwal", translation: "The Very First"),
-    NameOfAllah(number: 16, arabic: "الْآخِر", transliteration: "Al-Akhir", translation: "The Very Last"),
-    NameOfAllah(number: 17, arabic: "الظَّاهِر", transliteration: "Adh-Dhahir", translation: "The Manifest / Ascendant"),
-    NameOfAllah(number: 18, arabic: "الْبَاطِن", transliteration: "Al-Batin", translation: "The Hidden / All-Encompassing"),
-    NameOfAllah(number: 19, arabic: "السَّمِيع", transliteration: "As-Sami'", translation: "The All-Hearing"),
-    NameOfAllah(number: 20, arabic: "الْبَصِير", transliteration: "Al-Basir", translation: "The All-Seeing"),
-    NameOfAllah(number: 21, arabic: "الْمَوْلَى", transliteration: "Al-Mawla", translation: "The Protecting Patron and Lord"),
-    NameOfAllah(number: 22, arabic: "النَّصِير", transliteration: "An-Nasir", translation: "The Ultimate Helper"),
-    NameOfAllah(number: 23, arabic: "الْعَفُوّ", transliteration: "Al-Afuw", translation: "The Supreme Pardoner"),
-    NameOfAllah(number: 24, arabic: "الْقَدِير", transliteration: "Al-Qadir", translation: "The All-Capable"),
-    NameOfAllah(number: 25, arabic: "اللَّطِيف", transliteration: "Al-Latif", translation: "The Subtle and Most Kind"),
-    NameOfAllah(number: 26, arabic: "الْخَبِير", transliteration: "Al-Khabir", translation: "The All-Aware"),
-    NameOfAllah(number: 27, arabic: "الْوِتْر", transliteration: "Al-Witr", translation: "The Odd / Indivisibly One"),
-    NameOfAllah(number: 28, arabic: "الْجَمِيل", transliteration: "Al-Jamil", translation: "The Beautiful"),
-    NameOfAllah(number: 29, arabic: "الْحَيِيّ", transliteration: "Al-Hayiy", translation: "The Modest and Generous"),
-    NameOfAllah(number: 30, arabic: "السِّتِّير", transliteration: "As-Sittir", translation: "The Concealer of Faults"),
-    NameOfAllah(number: 31, arabic: "الْكَبِير", transliteration: "Al-Kabir", translation: "The Most Great"),
-    NameOfAllah(number: 32, arabic: "الْمُتَعَال", transliteration: "Al-Muta'al", translation: "The Self-Exalted"),
-    NameOfAllah(number: 33, arabic: "الْوَاحِد", transliteration: "Al-Wahid", translation: "The One"),
-    NameOfAllah(number: 34, arabic: "الْقَهَّار", transliteration: "Al-Qahhar", translation: "The Irresistible Subduer"),
-    NameOfAllah(number: 35, arabic: "الْحَقّ", transliteration: "Al-Haqq", translation: "The Absolute Truth"),
-    NameOfAllah(number: 36, arabic: "الْمُبِين", transliteration: "Al-Mubin", translation: "The Manifest / Clear"),
-    NameOfAllah(number: 37, arabic: "الْقَوِيّ", transliteration: "Al-Qawiy", translation: "The All-Strong"),
-    NameOfAllah(number: 38, arabic: "الْمَتِين", transliteration: "Al-Matin", translation: "The Firm and Steadfast"),
-    NameOfAllah(number: 39, arabic: "الْحَيّ", transliteration: "Al-Hayy", translation: "The Ever-Living"),
-    NameOfAllah(number: 40, arabic: "الْقَيُّوم", transliteration: "Al-Qayyum", translation: "The Self-Sustaining"),
-    NameOfAllah(number: 41, arabic: "الْعَلِيّ", transliteration: "Al-Aliy", translation: "The Most High"),
-    NameOfAllah(number: 42, arabic: "الْعَظِيم", transliteration: "Al-Azim", translation: "The Supreme / Magnificent"),
-    NameOfAllah(number: 43, arabic: "الشَّكُور", transliteration: "Ash-Shakur", translation: "The Most Appreciative"),
-    NameOfAllah(number: 44, arabic: "الْحَلِيم", transliteration: "Al-Halim", translation: "The Forbearing"),
-    NameOfAllah(number: 45, arabic: "الْوَاسِع", transliteration: "Al-Wasi'", translation: "The All-Encompassing"),
-    NameOfAllah(number: 46, arabic: "الْعَلِيم", transliteration: "Al-Alim", translation: "The All-Knowing"),
-    NameOfAllah(number: 47, arabic: "التَّوَّاب", transliteration: "At-Tawwab", translation: "The Acceptor of Repentance"),
-    NameOfAllah(number: 48, arabic: "الْحَكِيم", transliteration: "Al-Hakim", translation: "The All-Wise"),
-    NameOfAllah(number: 49, arabic: "الْغَنِيّ", transliteration: "Al-Ghaniy", translation: "The Self-Sufficient"),
-    NameOfAllah(number: 50, arabic: "الْكَرِيم", transliteration: "Al-Karim", translation: "The Most Generous / Noble"),
-    NameOfAllah(number: 51, arabic: "الْأَحَد", transliteration: "Al-Ahad", translation: "The Unique One"),
-    NameOfAllah(number: 52, arabic: "الصَّمَد", transliteration: "As-Samad", translation: "The Eternal Refuge"),
-    NameOfAllah(number: 53, arabic: "الْقَرِيب", transliteration: "Al-Qarib", translation: "The Ever-Near"),
-    NameOfAllah(number: 54, arabic: "الْمُجِيب", transliteration: "Al-Mujib", translation: "The Responsive Answerer"),
-    NameOfAllah(number: 55, arabic: "الْغَفُور", transliteration: "Al-Ghafur", translation: "The All-Forgiving"),
-    NameOfAllah(number: 56, arabic: "الْوَدُود", transliteration: "Al-Wadud", translation: "The Most Loving"),
-    NameOfAllah(number: 57, arabic: "الْوَلِيّ", transliteration: "Al-Waliy", translation: "The Protecting Ally"),
-    NameOfAllah(number: 58, arabic: "الْحَمِيد", transliteration: "Al-Hamid", translation: "The Praiseworthy"),
-    NameOfAllah(number: 59, arabic: "الْحَفِيظ", transliteration: "Al-Hafidh", translation: "The Preserver"),
-    NameOfAllah(number: 60, arabic: "الْمَجِيد", transliteration: "Al-Majid", translation: "The All-Glorious"),
-    NameOfAllah(number: 61, arabic: "الْفَتَّاح", transliteration: "Al-Fattah", translation: "The Opener and Judge"),
-    NameOfAllah(number: 62, arabic: "الشَّهِيد", transliteration: "Ash-Shahid", translation: "The Ever-Witnessing"),
-    NameOfAllah(number: 63, arabic: "الْمُقَدِّم", transliteration: "Al-Muqaddim", translation: "The Expediter"),
-    NameOfAllah(number: 64, arabic: "الْمُؤَخِّر", transliteration: "Al-Mu'akhkhir", translation: "The Delayer"),
-    NameOfAllah(number: 65, arabic: "الْمَلِيك", transliteration: "Al-Malik (Al-Malik al-Muqtadir)", translation: "The Omnipotent Sovereign"),
-    NameOfAllah(number: 66, arabic: "الْمُقْتَدِر", transliteration: "Al-Muqtadir", translation: "The Absolute Determiner"),
-    NameOfAllah(number: 67, arabic: "الْمُسَعِّر", transliteration: "Al-Musa'ir", translation: "The Regulator of Value"),
-    NameOfAllah(number: 68, arabic: "الْقَابِض", transliteration: "Al-Qabid", translation: "The Withholder"),
-    NameOfAllah(number: 69, arabic: "الْبَاسِط", transliteration: "Al-Basit", translation: "The Extender"),
-    NameOfAllah(number: 70, arabic: "الرَّازِق", transliteration: "Ar-Raziq", translation: "The Sustainer"),
-    NameOfAllah(number: 71, arabic: "الرَّزَّاق", transliteration: "Ar-Razzaq", translation: "The Supreme Provider"),
-    NameOfAllah(number: 72, arabic: "الْخَلَّاق", transliteration: "Al-Khallaq", translation: "The Knowing Creator"),
-    NameOfAllah(number: 73, arabic: "الرَّؤُوف", transliteration: "Ar-Ra'uf", translation: "The Most Compassionate"),
-    NameOfAllah(number: 74, arabic: "الْبَرّ", transliteration: "Al-Barr", translation: "The Source of Goodness"),
-    NameOfAllah(number: 75, arabic: "الْإِلَٰه", transliteration: "Al-Ilah", translation: "The Only True Deity"),
-    NameOfAllah(number: 76, arabic: "الرَّبّ", transliteration: "Ar-Rabb", translation: "The Lord and Cherisher"),
-    NameOfAllah(number: 77, arabic: "الرَّفِيق", transliteration: "Ar-Rafiq", translation: "The Gentle"),
-    NameOfAllah(number: 78, arabic: "السُّبُّوح", transliteration: "As-Subbuh", translation: "The Glorified above all imperfection"),
-    NameOfAllah(number: 79, arabic: "الطَّيِّب", transliteration: "At-Tayyib", translation: "The Pure and Good"),
-    NameOfAllah(number: 80, arabic: "الْحَكَم", transliteration: "Al-Hakam", translation: "The Ultimate Judge"),
-    NameOfAllah(number: 81, arabic: "الْأَكْرَم", transliteration: "Al-Akram", translation: "The Most Bountiful"),
-    NameOfAllah(number: 82, arabic: "الْأَعْلَى", transliteration: "Al-A'la", translation: "The Most High"),
-    NameOfAllah(number: 83, arabic: "الدَّيَّان", transliteration: "Ad-Dayyan", translation: "The Supreme Requiter"),
-    NameOfAllah(number: 84, arabic: "الشَّافِي", transliteration: "Ash-Shafi", translation: "The Healer"),
-    NameOfAllah(number: 85, arabic: "الْجَوَاد", transliteration: "Al-Jawad", translation: "The Most Magnanimous"),
-    NameOfAllah(number: 86, arabic: "الْمَنَّان", transliteration: "Al-Mannan", translation: "The Bestower of Favors"),
-    NameOfAllah(number: 87, arabic: "الْمُعْطِي", transliteration: "Al-Mu'ti", translation: "The Giver"),
-    NameOfAllah(number: 88, arabic: "الْكَافِي", transliteration: "Al-Kafi", translation: "The All-Sufficient"),
-    NameOfAllah(number: 89, arabic: "الْغَفَّار", transliteration: "Al-Ghaffar", translation: "The Perpetual Forgiver"),
-    NameOfAllah(number: 90, arabic: "الْقَاهِر", transliteration: "Al-Qahir", translation: "The Irresistibly Supreme"),
-    NameOfAllah(number: 91, arabic: "الْمُحِيط", transliteration: "Al-Muhit", translation: "The All-Encompassing"),
-    NameOfAllah(number: 92, arabic: "الْوَكِيل", transliteration: "Al-Wakil", translation: "The Disposer of Affairs"),
-    NameOfAllah(number: 93, arabic: "الْكَفِيل", transliteration: "Al-Kafil", translation: "The Surety / Guarantor"),
-    NameOfAllah(number: 94, arabic: "الْحَسِيب", transliteration: "Al-Hasib", translation: "The Reckoner"),
-    NameOfAllah(number: 95, arabic: "الرَّقِيب", transliteration: "Ar-Raqib", translation: "The Watchful"),
-    NameOfAllah(number: 96, arabic: "الْقَادِر", transliteration: "Al-Qadir", translation: "The Omnipotent"),
-    NameOfAllah(number: 97, arabic: "الْوَارِث", transliteration: "Al-Warith", translation: "The Inheritor of All"),
-    NameOfAllah(number: 98, arabic: "الْهَادِي", transliteration: "Al-Hadi", translation: "The Guide"),
-    NameOfAllah(number: 99, arabic: "النُّور", transliteration: "An-Nur", translation: "The Light of the Heavens and Earth"),
+    NameOfAllah(number: 1, arabic: "اللَّهُ", transliteration: "Allah"),
+    NameOfAllah(number: 2, arabic: "الرَّحْمَٰن", transliteration: "Ar-Rahman"),
+    NameOfAllah(number: 3, arabic: "الرَّحِيم", transliteration: "Ar-Rahim"),
+    NameOfAllah(number: 4, arabic: "الْمَلِك", transliteration: "Al-Malik"),
+    NameOfAllah(number: 5, arabic: "الْقُدُّوس", transliteration: "Al-Quddus"),
+    NameOfAllah(number: 6, arabic: "السَّلَام", transliteration: "As-Salam"),
+    NameOfAllah(number: 7, arabic: "الْمُؤْمِن", transliteration: "Al-Mu'min"),
+    NameOfAllah(number: 8, arabic: "الْمُهَيْمِن", transliteration: "Al-Muhaymin"),
+    NameOfAllah(number: 9, arabic: "الْعَزِيز", transliteration: "Al-Aziz"),
+    NameOfAllah(number: 10, arabic: "الْجَبَّار", transliteration: "Al-Jabbar"),
+    NameOfAllah(number: 11, arabic: "الْمُتَكَبِّر", transliteration: "Al-Mutakabbir"),
+    NameOfAllah(number: 12, arabic: "الْخَالِق", transliteration: "Al-Khaliq"),
+    NameOfAllah(number: 13, arabic: "الْبَارِئ", transliteration: "Al-Bari'"),
+    NameOfAllah(number: 14, arabic: "الْمُصَوِّر", transliteration: "Al-Musawwir"),
+    NameOfAllah(number: 15, arabic: "الْأَوَّل", transliteration: "Al-Awwal"),
+    NameOfAllah(number: 16, arabic: "الْآخِر", transliteration: "Al-Akhir"),
+    NameOfAllah(number: 17, arabic: "الظَّاهِر", transliteration: "Adh-Dhahir"),
+    NameOfAllah(number: 18, arabic: "الْبَاطِن", transliteration: "Al-Batin"),
+    NameOfAllah(number: 19, arabic: "السَّمِيع", transliteration: "As-Sami'"),
+    NameOfAllah(number: 20, arabic: "الْبَصِير", transliteration: "Al-Basir"),
+    NameOfAllah(number: 21, arabic: "الْمَوْلَى", transliteration: "Al-Mawla"),
+    NameOfAllah(number: 22, arabic: "النَّصِير", transliteration: "An-Nasir"),
+    NameOfAllah(number: 23, arabic: "الْعَفُوّ", transliteration: "Al-Afuw"),
+    NameOfAllah(number: 24, arabic: "الْقَدِير", transliteration: "Al-Qadir"),
+    NameOfAllah(number: 25, arabic: "اللَّطِيف", transliteration: "Al-Latif"),
+    NameOfAllah(number: 26, arabic: "الْخَبِير", transliteration: "Al-Khabir"),
+    NameOfAllah(number: 27, arabic: "الْوِتْر", transliteration: "Al-Witr"),
+    NameOfAllah(number: 28, arabic: "الْجَمِيل", transliteration: "Al-Jamil"),
+    NameOfAllah(number: 29, arabic: "الْحَيِيّ", transliteration: "Al-Hayiy"),
+    NameOfAllah(number: 30, arabic: "السِّتِّير", transliteration: "As-Sittir"),
+    NameOfAllah(number: 31, arabic: "الْكَبِير", transliteration: "Al-Kabir"),
+    NameOfAllah(number: 32, arabic: "الْمُتَعَال", transliteration: "Al-Muta'al"),
+    NameOfAllah(number: 33, arabic: "الْوَاحِد", transliteration: "Al-Wahid"),
+    NameOfAllah(number: 34, arabic: "الْقَهَّار", transliteration: "Al-Qahhar"),
+    NameOfAllah(number: 35, arabic: "الْحَقّ", transliteration: "Al-Haqq"),
+    NameOfAllah(number: 36, arabic: "الْمُبِين", transliteration: "Al-Mubin"),
+    NameOfAllah(number: 37, arabic: "الْقَوِيّ", transliteration: "Al-Qawiy"),
+    NameOfAllah(number: 38, arabic: "الْمَتِين", transliteration: "Al-Matin"),
+    NameOfAllah(number: 39, arabic: "الْحَيّ", transliteration: "Al-Hayy"),
+    NameOfAllah(number: 40, arabic: "الْقَيُّوم", transliteration: "Al-Qayyum"),
+    NameOfAllah(number: 41, arabic: "الْعَلِيّ", transliteration: "Al-Aliy"),
+    NameOfAllah(number: 42, arabic: "الْعَظِيم", transliteration: "Al-Azim"),
+    NameOfAllah(number: 43, arabic: "الشَّكُور", transliteration: "Ash-Shakur"),
+    NameOfAllah(number: 44, arabic: "الْحَلِيم", transliteration: "Al-Halim"),
+    NameOfAllah(number: 45, arabic: "الْوَاسِع", transliteration: "Al-Wasi'"),
+    NameOfAllah(number: 46, arabic: "الْعَلِيم", transliteration: "Al-Alim"),
+    NameOfAllah(number: 47, arabic: "التَّوَّاب", transliteration: "At-Tawwab"),
+    NameOfAllah(number: 48, arabic: "الْحَكِيم", transliteration: "Al-Hakim"),
+    NameOfAllah(number: 49, arabic: "الْغَنِيّ", transliteration: "Al-Ghaniy"),
+    NameOfAllah(number: 50, arabic: "الْكَرِيم", transliteration: "Al-Karim"),
+    NameOfAllah(number: 51, arabic: "الْأَحَد", transliteration: "Al-Ahad"),
+    NameOfAllah(number: 52, arabic: "الصَّمَد", transliteration: "As-Samad"),
+    NameOfAllah(number: 53, arabic: "الْقَرِيب", transliteration: "Al-Qarib"),
+    NameOfAllah(number: 54, arabic: "الْمُجِيب", transliteration: "Al-Mujib"),
+    NameOfAllah(number: 55, arabic: "الْغَفُور", transliteration: "Al-Ghafur"),
+    NameOfAllah(number: 56, arabic: "الْوَدُود", transliteration: "Al-Wadud"),
+    NameOfAllah(number: 57, arabic: "الْوَلِيّ", transliteration: "Al-Waliy"),
+    NameOfAllah(number: 58, arabic: "الْحَمِيد", transliteration: "Al-Hamid"),
+    NameOfAllah(number: 59, arabic: "الْحَفِيظ", transliteration: "Al-Hafidh"),
+    NameOfAllah(number: 60, arabic: "الْمَجِيد", transliteration: "Al-Majid"),
+    NameOfAllah(number: 61, arabic: "الْفَتَّاح", transliteration: "Al-Fattah"),
+    NameOfAllah(number: 62, arabic: "الشَّهِيد", transliteration: "Ash-Shahid"),
+    NameOfAllah(number: 63, arabic: "الْمُقَدِّم", transliteration: "Al-Muqaddim"),
+    NameOfAllah(number: 64, arabic: "الْمُؤَخِّر", transliteration: "Al-Mu'akhkhir"),
+    NameOfAllah(number: 65, arabic: "الْمَلِيك", transliteration: "Al-Malik (Al-Malik al-Muqtadir)"),
+    NameOfAllah(number: 66, arabic: "الْمُقْتَدِر", transliteration: "Al-Muqtadir"),
+    NameOfAllah(number: 67, arabic: "الْمُسَعِّر", transliteration: "Al-Musa'ir"),
+    NameOfAllah(number: 68, arabic: "الْقَابِض", transliteration: "Al-Qabid"),
+    NameOfAllah(number: 69, arabic: "الْبَاسِط", transliteration: "Al-Basit"),
+    NameOfAllah(number: 70, arabic: "الرَّازِق", transliteration: "Ar-Raziq"),
+    NameOfAllah(number: 71, arabic: "الرَّزَّاق", transliteration: "Ar-Razzaq"),
+    NameOfAllah(number: 72, arabic: "الْخَلَّاق", transliteration: "Al-Khallaq"),
+    NameOfAllah(number: 73, arabic: "الرَّؤُوف", transliteration: "Ar-Ra'uf"),
+    NameOfAllah(number: 74, arabic: "الْبَرّ", transliteration: "Al-Barr"),
+    NameOfAllah(number: 75, arabic: "الْإِلَٰه", transliteration: "Al-Ilah"),
+    NameOfAllah(number: 76, arabic: "الرَّبّ", transliteration: "Ar-Rabb"),
+    NameOfAllah(number: 77, arabic: "الرَّفِيق", transliteration: "Ar-Rafiq"),
+    NameOfAllah(number: 78, arabic: "السُّبُّوح", transliteration: "As-Subbuh"),
+    NameOfAllah(number: 79, arabic: "الطَّيِّب", transliteration: "At-Tayyib"),
+    NameOfAllah(number: 80, arabic: "الْحَكَم", transliteration: "Al-Hakam"),
+    NameOfAllah(number: 81, arabic: "الْأَكْرَم", transliteration: "Al-Akram"),
+    NameOfAllah(number: 82, arabic: "الْأَعْلَى", transliteration: "Al-A'la"),
+    NameOfAllah(number: 83, arabic: "الدَّيَّان", transliteration: "Ad-Dayyan"),
+    NameOfAllah(number: 84, arabic: "الشَّافِي", transliteration: "Ash-Shafi"),
+    NameOfAllah(number: 85, arabic: "الْجَوَاد", transliteration: "Al-Jawad"),
+    NameOfAllah(number: 86, arabic: "الْمَنَّان", transliteration: "Al-Mannan"),
+    NameOfAllah(number: 87, arabic: "الْمُعْطِي", transliteration: "Al-Mu'ti"),
+    NameOfAllah(number: 88, arabic: "الْكَافِي", transliteration: "Al-Kafi"),
+    NameOfAllah(number: 89, arabic: "الْغَفَّار", transliteration: "Al-Ghaffar"),
+    NameOfAllah(number: 90, arabic: "الْقَاهِر", transliteration: "Al-Qahir"),
+    NameOfAllah(number: 91, arabic: "الْمُحِيط", transliteration: "Al-Muhit"),
+    NameOfAllah(number: 92, arabic: "الْوَكِيل", transliteration: "Al-Wakil"),
+    NameOfAllah(number: 93, arabic: "الْكَفِيل", transliteration: "Al-Kafil"),
+    NameOfAllah(number: 94, arabic: "الْحَسِيب", transliteration: "Al-Hasib"),
+    NameOfAllah(number: 95, arabic: "الرَّقِيب", transliteration: "Ar-Raqib"),
+    NameOfAllah(number: 96, arabic: "الْقَادِر", transliteration: "Al-Qadir"),
+    NameOfAllah(number: 97, arabic: "الْوَارِث", transliteration: "Al-Warith"),
+    NameOfAllah(number: 98, arabic: "الْهَادِي", transliteration: "Al-Hadi"),
+    NameOfAllah(number: 99, arabic: "النُّور", transliteration: "An-Nur"),
   ];
 }

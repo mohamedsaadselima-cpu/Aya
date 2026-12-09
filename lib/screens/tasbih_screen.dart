@@ -24,7 +24,6 @@ class _TasbihScreenState extends State<TasbihScreen>
   int _count = 0;
   int _target = 33;
   String _arabicText = 'سُبْحَانَ ٱللَّٰهِ';
-  String _translationText = 'Glory be to Allah';
   String _currentDhikrName = 'SubhanAllah';
   String _currentDhikrKey = 'SubhanAllah';
   bool _loading = true;
@@ -48,7 +47,6 @@ class _TasbihScreenState extends State<TasbihScreen>
     _currentDhikrKey = _keyFor(item);
     _currentDhikrName = item['name'] as String;
     _arabicText = item['arabic'] as String? ?? '';
-    _translationText = item['translation'] as String? ?? '';
     final target = item['target'] as int? ?? 33;
     _target = target > 0 ? target : 33;
     _count = widget.storage.getInt(_countKey, defaultValue: 0);
@@ -82,31 +80,26 @@ class _TasbihScreenState extends State<TasbihScreen>
       {
         'name': 'SubhanAllah',
         'arabic': 'سُبْحَانَ ٱللَّٰهِ',
-        'translation': 'Glory be to Allah',
         'target': 33,
       },
       {
         'name': 'Alhamdulillah',
         'arabic': 'ٱلْحَمْدُ لِلَّٰهِ',
-        'translation': 'Praise be to Allah',
         'target': 33,
       },
       {
         'name': 'Allahu Akbar',
         'arabic': 'ٱللَّٰهُ أَكْبَرُ',
-        'translation': 'Allah is the Greatest',
         'target': 34,
       },
       {
         'name': 'Astaghfirullah',
         'arabic': 'أَسْتَغْفِرُ ٱللَّٰهَ',
-        'translation': 'I seek forgiveness from Allah',
         'target': 100,
       },
       {
         'name': 'La ilaha illallah',
         'arabic': 'لَا إِلَٰهَ إِلَّا ٱللَّٰهُ',
-        'translation': 'There is no god but Allah',
         'target': 100,
       },
     ];
@@ -171,31 +164,26 @@ class _TasbihScreenState extends State<TasbihScreen>
       {
         'name': 'SubhanAllah',
         'arabic': 'سُبْحَانَ ٱللَّٰهِ',
-        'translation': 'Glory be to Allah',
         'target': 33,
       },
       {
         'name': 'Alhamdulillah',
         'arabic': 'ٱلْحَمْدُ لِلَّٰهِ',
-        'translation': 'Praise be to Allah',
         'target': 33,
       },
       {
         'name': 'Allahu Akbar',
         'arabic': 'ٱللَّٰهُ أَكْبَرُ',
-        'translation': 'Allah is the Greatest',
         'target': 34,
       },
       {
         'name': 'Astaghfirullah',
         'arabic': 'أَسْتَغْفِرُ ٱللَّٰهَ',
-        'translation': 'I seek forgiveness from Allah',
         'target': 100,
       },
       {
         'name': 'La ilaha illallah',
         'arabic': 'لَا إِلَٰهَ إِلَّا ٱللَّٰهُ',
-        'translation': 'There is no god but Allah',
         'target': 100,
       },
     ];
@@ -427,9 +415,6 @@ class _TasbihScreenState extends State<TasbihScreen>
     final arabicController = TextEditingController(
       text: item?['arabic'] as String?,
     );
-    final translationController = TextEditingController(
-      text: item?['translation'] as String?,
-    );
     final targetController = TextEditingController(
       text: (item?['target'] ?? 100).toString(),
     );
@@ -482,19 +467,6 @@ class _TasbihScreenState extends State<TasbihScreen>
                         ),
                         const SizedBox(height: 8),
                         TextFormField(
-                          controller: translationController,
-                          enabled: !saving,
-                          keyboardType: TextInputType.multiline,
-                          minLines: 1,
-                          maxLines: 5,
-                          decoration: InputDecoration(
-                            labelText: isArabic
-                                ? 'الترجمة (اختياري)'
-                                : 'Translation (Optional)',
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        TextFormField(
                           controller: targetController,
                           enabled: !saving,
                           keyboardType: TextInputType.number,
@@ -529,8 +501,6 @@ class _TasbihScreenState extends State<TasbihScreen>
                             try {
                               final name = nameController.text.trim();
                               final arabic = arabicController.text.trim();
-                              final translation = translationController.text
-                                  .trim();
                               final target = parseTasbihTarget(
                                 targetController.text,
                               )!;
@@ -539,14 +509,12 @@ class _TasbihScreenState extends State<TasbihScreen>
                                   item['id'] as String,
                                   name,
                                   arabic,
-                                  translation,
                                   target,
                                 );
                               } else {
                                 await widget.storage.addCustomDhikr(
                                   name,
                                   arabic,
-                                  translation,
                                   target,
                                 );
                               }
@@ -581,7 +549,6 @@ class _TasbihScreenState extends State<TasbihScreen>
     } finally {
       nameController.dispose();
       arabicController.dispose();
-      translationController.dispose();
       targetController.dispose();
     }
   }
@@ -775,16 +742,6 @@ class _TasbihScreenState extends State<TasbihScreen>
                                   ),
                                 ),
                                 textAlign: TextAlign.center,
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                _translationText,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: Aya.textSecondary,
-                                ),
-                                textAlign: TextAlign.center,
-                                softWrap: true,
                               ),
                             ],
                           ),

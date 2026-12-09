@@ -79,7 +79,6 @@ void main() {
         id: 'a',
         name: 'Same name',
         arabic: longArabic,
-        translation: longTranslation,
         target: 100,
       );
       await db.addCustomDhikr(
@@ -124,7 +123,9 @@ void main() {
     }
     expect(tester.takeException(), isNull);
     expect(find.text(longArabic), findsOneWidget);
-    expect(find.text(longTranslation), findsOneWidget);
+    // The translation is gone from the screen: the dhikr text stays, nothing
+    // English is rendered under it.
+    expect(find.text(longTranslation), findsNothing);
     final arabicRect = tester.getRect(find.text(longArabic));
     expect(arabicRect.height, greaterThan(90));
     // The counter orbit replaced the old CircularProgressIndicator ring; it
@@ -151,12 +152,12 @@ void main() {
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'Renamed');
     await tester.enterText(fields.at(1), 'سبحان الله');
-    await tester.enterText(fields.at(3), '٠');
+    await tester.enterText(fields.at(2), '٠');
     await tester.ensureVisible(find.text('Save'));
     await tester.tap(find.text('Save'));
     await settle(tester);
     expect(find.text('Enter a whole number from 1 to 1000000'), findsOneWidget);
-    await tester.enterText(fields.at(3), '۱۲۳');
+    await tester.enterText(fields.at(2), '۱۲۳');
     await tester.ensureVisible(find.text('Save'));
     await tester.tap(find.text('Save'));
     await settleWithIo(tester);

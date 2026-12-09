@@ -146,7 +146,6 @@ class BackupService {
         'id': id,
         'name': name,
         'arabic': (row['arabic'] ?? '').toString(),
-        'translation': (row['translation'] ?? '').toString(),
         'target': target,
         'current_count': count,
       });
@@ -248,7 +247,6 @@ class BackupService {
             'id': row['id'],
             'name': row['name'],
             'arabic': row['arabic'],
-            'translation': row['translation'],
             'target': row['target'],
             'current_count': row['current_count'],
             'created_at': DateTime.now().millisecondsSinceEpoch,

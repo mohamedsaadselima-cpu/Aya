@@ -119,7 +119,6 @@ class StorageService {
               id: d['id'] ?? DateTime.now().millisecondsSinceEpoch.toString(),
               name: d['name'] ?? '',
               arabic: d['arabic'] ?? '',
-              translation: d['translation'] ?? '',
               target: d['target'] ?? 33,
             );
           }
@@ -241,7 +240,6 @@ class StorageService {
             'id': d['id'],
             'name': d['name'],
             'arabic': d['arabic'],
-            'translation': d['translation'],
             'target': d['target'],
             'currentCount': d['current_count'],
           },
@@ -252,7 +250,6 @@ class StorageService {
   Future<void> addCustomDhikr(
     String name,
     String arabic,
-    String translation,
     int target,
   ) async {
     final id = DateTime.now().microsecondsSinceEpoch.toString();
@@ -260,7 +257,6 @@ class StorageService {
       id: id,
       name: name,
       arabic: arabic,
-      translation: translation,
       target: target,
     );
     // New entries must not inherit an unrelated legacy name-based count.
@@ -268,9 +264,9 @@ class StorageService {
   }
 
   Future<void> updateCustomDhikr(
-    String id, String name, String arabic, String translation, int target,
+    String id, String name, String arabic, int target,
   ) => _db!.updateCustomDhikr(
-    id: id, name: name, arabic: arabic, translation: translation, target: target,
+    id: id, name: name, arabic: arabic, target: target,
   );
 
   Future<void> deleteCustomDhikr(String id) => _db!.deleteCustomDhikr(id);

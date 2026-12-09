@@ -68,7 +68,6 @@ void main() {
         id: 'dhikr_1',
         name: 'Istighfar',
         arabic: 'أستغفر الله',
-        translation: 'I seek forgiveness from Allah',
         target: 100,
         currentCount: 42,
       );

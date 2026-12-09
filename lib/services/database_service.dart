@@ -11,7 +11,7 @@ class DatabaseService {
   static DatabaseService? _instance;
   static Database? _database;
   static Future<DatabaseService>? _initFuture;
-  static const int _version = 17;
+  static const int _version = 18;
 
   /// What the bundled mushaf must contain, plus a fingerprint of the text:
   /// FNV-1a over the ayah text in mushaf order. Recomputed from
@@ -328,7 +328,6 @@ class DatabaseService {
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
         arabic TEXT NOT NULL,
-        translation TEXT,
         target INTEGER DEFAULT 33,
         current_count INTEGER DEFAULT 0,
         created_at INTEGER NOT NULL
@@ -637,6 +636,45 @@ class DatabaseService {
         // A name is a title: a copy that cannot be rewritten still opens.
       }
     }
+
+    if (oldVersion < 18) {
+      // A custom dhikr no longer carries a translation, so the column goes.
+      // The reader's own dhikr text, target and count are carried across in
+      // full; only the translation is dropped. The copy is checked against the
+      // row count before the old table is removed, and a copy that cannot be
+      // rebuilt keeps the table it already has, column and all.
+      try {
+        await db.execute('''
+          CREATE TABLE custom_dhikrs_v18 (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            arabic TEXT NOT NULL,
+            target INTEGER DEFAULT 33,
+            current_count INTEGER DEFAULT 0,
+            created_at INTEGER NOT NULL
+          )
+        ''');
+        await db.execute('''
+          INSERT INTO custom_dhikrs_v18
+            (id, name, arabic, target, current_count, created_at)
+          SELECT id, name, arabic, target, current_count, created_at
+          FROM custom_dhikrs
+        ''');
+        final before = Sqflite.firstIntValue(
+          await db.rawQuery('SELECT COUNT(*) FROM custom_dhikrs'),
+        );
+        final after = Sqflite.firstIntValue(
+          await db.rawQuery('SELECT COUNT(*) FROM custom_dhikrs_v18'),
+        );
+        if (before != after) {
+          throw StateError('custom_dhikrs copy lost rows: $before -> $after');
+        }
+        await db.execute('DROP TABLE custom_dhikrs');
+        await db.execute('ALTER TABLE custom_dhikrs_v18 RENAME TO custom_dhikrs');
+      } catch (_) {
+        await db.execute('DROP TABLE IF EXISTS custom_dhikrs_v18');
+      }
+    }
   }
 
   /// Rewrites the 114 surah names from the list the app shows.
@@ -919,7 +957,6 @@ class DatabaseService {
     required String id,
     required String name,
     required String arabic,
-    String? translation,
     int target = 33,
     int currentCount = 0,
   }) async {
@@ -928,7 +965,6 @@ class DatabaseService {
       'id': id,
       'name': name,
       'arabic': arabic,
-      'translation': translation,
       'target': target,
       'current_count': currentCount,
       'created_at': DateTime.now().millisecondsSinceEpoch,
@@ -939,12 +975,11 @@ class DatabaseService {
     required String id,
     required String name,
     required String arabic,
-    required String translation,
     required int target,
   }) async {
     final changed = await _database!.update(
       'custom_dhikrs',
-      {'name': name, 'arabic': arabic, 'translation': translation, 'target': target},
+      {'name': name, 'arabic': arabic, 'target': target},
       where: 'id = ?',
       whereArgs: [id],
     );
