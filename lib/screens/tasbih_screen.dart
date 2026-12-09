@@ -598,8 +598,55 @@ class _TasbihScreenState extends State<TasbihScreen>
     }
   }
 
-  Widget _presetChip(Map<String, dynamic> preset, ThemeData theme) {
+  /// How wide a custom dhikr's name may be drawn on its chip: one and a half
+  /// times the label of the widest standard chip, at the current text size.
+  ///
+  /// The strip is one row, so a long custom name has nowhere to wrap, and
+  /// letting it take whatever width it wants would push the dhikr chips beside
+  /// it off the screen. The limit is relative to the standard chips so it
+  /// follows the font and the system text size instead of guessing a number,
+  /// and it leaves a custom name enough room to read and to be told apart from
+  /// another custom one. Past that it ends in an ellipsis; the full name is
+  /// drawn under the orbit.
+  double _customLabelCap(ThemeData theme) {
+    // Measured at the weight the strip draws its unselected chips in. The
+    // selected chip is bold and a little wider, and it is never capped, so it
+    // cannot be the one that gets cut.
+    final style = theme.chipTheme.labelStyle ?? theme.textTheme.labelLarge;
+    final scaler = MediaQuery.textScalerOf(context);
+    var widest = 0.0;
+    for (final preset in _presets) {
+      // Only the standard set defines the size; custom names are what get cut.
+      if (preset['id'] != null) continue;
+      final label = (preset['label'] as String?) ?? preset['name'] as String;
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style),
+        textDirection: TextDirection.rtl,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      if (painter.width > widest) widest = painter.width;
+      painter.dispose();
+    }
+    return widest <= 0 ? 160 : widest * 1.5;
+  }
+
+  Widget _presetChip(
+    Map<String, dynamic> preset,
+    ThemeData theme, {
+    double? labelMaxWidth,
+  }) {
     final isSelected = _keyFor(preset) == _currentDhikrKey;
+    final label = Text(
+      (preset['label'] as String?) ?? preset['name'] as String,
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        color: isSelected ? Aya.gold : theme.textTheme.bodyMedium?.color,
+        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+      ),
+    );
     return GestureDetector(
       key: _chipKeyFor(_keyFor(preset)),
       onLongPress:
@@ -607,13 +654,12 @@ class _TasbihScreenState extends State<TasbihScreen>
       child: ChoiceChip(
         selectedColor: Aya.gold.withValues(alpha: 0.2),
         disabledColor: theme.cardColor,
-        label: Text(
-          (preset['label'] as String?) ?? preset['name'] as String,
-          style: TextStyle(
-            color: isSelected ? Aya.gold : theme.textTheme.bodyMedium?.color,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-          ),
-        ),
+        label: labelMaxWidth == null
+            ? label
+            : ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: labelMaxWidth),
+                child: label,
+              ),
         selected: isSelected,
         onSelected: (val) {
           if (val) _selectDhikr(preset);
@@ -641,33 +687,43 @@ class _TasbihScreenState extends State<TasbihScreen>
               builder: (context, constraints) {
                 // Adapt layout for mobile sizes
                 final isCompact = constraints.maxHeight < 550;
+                final customLabelCap = _customLabelCap(theme);
 
                 return SingleChildScrollView(
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: Column(
                       children: [
-                        // A wrapping row, not a sideways scroller: five
-                        // presets plus the custom chip are wider than a phone,
-                        // so the last one sat half off the edge and read as a
-                        // clipped word.
-                        Wrap(
-                          alignment: WrapAlignment.start,
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (final preset in _presets)
-                              _presetChip(preset, theme),
-                            ActionChip(
-                              avatar: const Icon(
-                                Icons.add,
-                                size: 16,
-                                color: Aya.gold,
+                        // One row that scrolls sideways, not a wrapping row:
+                        // every dhikr keeps its own place and its own size,
+                        // and the strip can never grow into a second row. The
+                        // selected chip is scrolled back into view by
+                        // _revealSelectedChip.
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              for (final preset in _presets) ...[
+                                _presetChip(
+                                  preset,
+                                  theme,
+                                  labelMaxWidth: preset['id'] == null
+                                      ? null
+                                      : customLabelCap,
+                                ),
+                                const SizedBox(width: 8),
+                              ],
+                              ActionChip(
+                                avatar: const Icon(
+                                  Icons.add,
+                                  size: 16,
+                                  color: Aya.gold,
+                                ),
+                                label: Text('مخصص'),
+                                onPressed: () => _showCustomDhikrDialog(),
                               ),
-                              label: Text('مخصص'),
-                              onPressed: () => _showCustomDhikrDialog(),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                         if (_activeCustom != null)
                           Wrap(
