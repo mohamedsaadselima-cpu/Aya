@@ -46,7 +46,16 @@ void main() {
     storage = await StorageService.getInstance();
   });
 
-  const labelsAr = <String>['تعلّم', 'الأبواب (٢)', 'الأدوات والدليل'];
+  String arabicDigits(int n) {
+    const digits = '٠١٢٣٤٥٦٧٨٩';
+    return n.toString().split('').map((d) => digits[int.parse(d)]).join();
+  }
+
+  final labelsAr = <String>[
+    'تعلّم',
+    'الأبواب (${arabicDigits(FiqhChaptersData.chapters.length)})',
+    'الأدوات والدليل',
+  ];
   const labelsEn = <String>['Learn', 'Chapters (2)', 'Tools & Guides'];
   const bodiesAr = <String>[
     'تعلّم الوضوء خطوة بخطوة',

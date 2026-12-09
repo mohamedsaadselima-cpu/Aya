@@ -182,7 +182,8 @@ class _FiqhScreenState extends State<FiqhScreen> {
               ),
               Tab(
                 icon: const Icon(Icons.menu_book_rounded, size: 20),
-                text: 'الأبواب (٢)',
+                text:
+                    'الأبواب (${_arabicCount(FiqhChaptersData.chapters.length)})',
               ),
               Tab(
                 icon: const Icon(Icons.widgets_outlined, size: 20),
@@ -1413,4 +1414,11 @@ class _FiqhScreenState extends State<FiqhScreen> {
       ),
     );
   }
+}
+
+/// The chapter count on the tab, in the Arabic-Indic digits the app uses in
+/// Arabic, so a chapter added later cannot leave a stale hand-written number.
+String _arabicCount(int n) {
+  const digits = '٠١٢٣٤٥٦٧٨٩';
+  return n.toString().split('').map((d) => digits[int.parse(d)]).join();
 }

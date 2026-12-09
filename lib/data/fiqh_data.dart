@@ -690,6 +690,8 @@ class FiqhData {
             'Onset of menstruation or post-natal bleeding.',
             'Nutritional intravenous drips providing nourishment substitute for food.',
           ],
+          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٥٤-١٥٨.',
+          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 154-158.',
         ),
         FiqhSection(
           titleAr: 'المسائل الطبية المعاصرة التي لا تفطر',
@@ -764,6 +766,8 @@ class FiqhData {
             'Complete and unrestricted ownership of the asset.',
             'Surplus above essential living needs (housing, vehicle, basic sustenance, immediate debts).',
           ],
+          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٢١-١٢٦.',
+          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 121-126.',
         ),
         FiqhSection(
           titleAr: 'نصاب الذهب والفضة والأموال النقدية ومقدار الزكاة',
@@ -784,6 +788,8 @@ class FiqhData {
             'Cash & Currency Nisab: Equivalent value of 85g gold; if cash holdings reach or exceed this for one lunar year, 2.5% is due.',
             'Trade Merchandise: Goods for sale evaluated at current retail value at end of year, combined with cash, and 2.5% paid.',
           ],
+          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٢٧-١٢٩.',
+          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 127-129.',
         ),
         FiqhSection(
           titleAr: 'مصارف الزكاة الثمانية',
@@ -810,6 +816,8 @@ class FiqhData {
             'In the cause of Allah: those fighting in His path, as all four schools hold. The schools require the Zakah to be handed to an eligible person as his own property, so paying it to an organisation or a da\'wah project does not discharge it.',
             'Stranded travelers (Ibn As-Sabil) whose funds have run out.',
           ],
+          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٤٤-١٤٧.',
+          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 144-147.',
         ),
       ],
       evidences: [
@@ -860,6 +868,8 @@ class FiqhData {
             '3. Sa\'i: Seven laps between Mount Safa and Mount Marwa, starting at Safa and ending at Marwa.',
             'Completion Duty: Shaving head (Halq) or trimming hair (Taqsir) for men; women cut a fingertip length from hair ends.',
           ],
+          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٨٤-١٨٧.',
+          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 184-187.',
         ),
         FiqhSection(
           titleAr: 'محظورات الإحرام',
@@ -886,6 +896,8 @@ class FiqhData {
             'Hunting land game.',
             'Wearing face veils (Niqab) or gloves for women (lowering head-covering over face around non-mahrams is permitted).',
           ],
+          sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٧٩-١٨٣.',
+          sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 179-183.',
         ),
       ],
       evidences: [

@@ -34,7 +34,9 @@ void main() {
   });
 
   test('the asset carries all 547 restored citation numbers', () {
-    final all = texts.join('\n');
+    // Scoped to the first 120 pages: those are the pages the restoration pass
+    // covered. The rest of the book brings its own numbers with it.
+    final all = texts.take(120).join('\n');
     final numbers = RegExp(r'\([٠-٩]+\)').allMatches(all).length;
     expect(numbers, 547,
         reason: '544 numbers from the audit plus 3 the audit list missed');
