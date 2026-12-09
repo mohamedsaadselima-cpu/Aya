@@ -1,7 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:path/path.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'dart:io';
 import '../models/offline_surahs.dart';
@@ -270,6 +270,12 @@ class DatabaseService {
       temp = File(
         join(await _databasesPath(), 'aya_seed_restore_$stamp.tmp.db'),
       );
+      // The databases directory is not guaranteed to exist: a copy that has
+      // never been opened through the default path (a fresh runner, a database
+      // opened elsewhere) leaves it absent, and then the write below threw, the
+      // catch swallowed it, and the reader got no repair at all - silently, on
+      // every launch.
+      await temp.parent.create(recursive: true);
       await temp.writeAsBytes(bytes, flush: true);
 
       seed = await openDatabase(
@@ -303,8 +309,11 @@ class DatabaseService {
           'SELECT id, text_arabic_clean, text_english FROM ayahs',
         );
       } catch (_) {}
-    } catch (_) {
-      // Leave the copy as it was; the next launch tries again.
+    } catch (error) {
+      // Leave the copy as it was; the next launch tries again. Say why, so a
+      // repair that never runs is visible in the log: the error and the temp
+      // path only, never ayah text and never a page of the seed.
+      debugPrint('Quran restore failed: $error (temp: ${temp?.path})');
     } finally {
       final openedSeed = seed;
       if (openedSeed != null) {
@@ -782,6 +791,8 @@ class DatabaseService {
         data.lengthInBytes,
       );
       temp = File(join(await _databasesPath(), 'aya_seed_resync.tmp.db'));
+      // Same gap as the restore path: the directory may not exist yet.
+      await temp.parent.create(recursive: true);
       await temp.writeAsBytes(bytes, flush: true);
 
       seed = await openDatabase(
@@ -829,9 +840,12 @@ class DatabaseService {
           'SELECT id, text_arabic_clean, text_english FROM ayahs',
         );
       } catch (_) {}
-    } catch (_) {
+    } catch (error) {
       // Startup must not depend on the re-sync: on failure the copy keeps the
       // text it already had, which is what this migration is meant to replace.
+      // The error and the temp path only, never ayah text and never a page of
+      // the seed.
+      debugPrint('Quran re-sync failed: $error (temp: ${temp?.path})');
     } finally {
       final openedSeed = seed;
       if (openedSeed != null) {
