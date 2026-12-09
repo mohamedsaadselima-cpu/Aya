@@ -355,9 +355,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'تم تطبيق المؤذن على جميع الصلوات!',
-          ),
+          content: Text('تم تطبيق المؤذن على جميع الصلوات!'),
           duration: const Duration(seconds: 3),
         ),
       );
@@ -371,11 +369,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
     final primaryColor = theme.colorScheme.primary;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'تخصيص الأذان والتنبيهات',
-        ),
-      ),
+      appBar: AppBar(title: Text('تخصيص الأذان والتنبيهات')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _loadError != null
@@ -443,10 +437,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
     final allAdhansMode = _getAllAdhansCurrentMode();
     final allPreMode = _getAllPreAdhansCurrentMode();
     final currentSoundTone =
-        _storage?.getString(
-          'notification_sound_tone',
-          defaultValue: 'cut1',
-        ) ??
+        _storage?.getString('notification_sound_tone', defaultValue: 'cut1') ??
         'cut1';
 
     return Card(
@@ -527,9 +518,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                         if (allAdhansMode == 'custom')
                           DropdownMenuItem(
                             value: 'custom',
-                            child: Text(
-                              'تخصيص يدوي',
-                            ),
+                            child: Text('تخصيص يدوي'),
                           ),
                       ],
                       onChanged: (val) {
@@ -578,16 +567,11 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                           value: 'vibrate',
                           child: Text('اهتزاز فقط'),
                         ),
-                        DropdownMenuItem(
-                          value: 'off',
-                          child: Text('مغلق'),
-                        ),
+                        DropdownMenuItem(value: 'off', child: Text('مغلق')),
                         if (allPreMode == 'custom')
                           DropdownMenuItem(
                             value: 'custom',
-                            child: Text(
-                              'تخصيص يدوي',
-                            ),
+                            child: Text('تخصيص يدوي'),
                           ),
                       ],
                       onChanged: (val) {
@@ -748,18 +732,15 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                               defaultValue: 'mishary',
                             )
                           : 'mishary',
-                      items: (_standardRecitersAr)
-                          .entries
-                          .map((e) {
-                            return DropdownMenuItem<String>(
-                              value: e.key,
-                              child: Text(
-                                e.value,
-                                style: const TextStyle(fontSize: 12.5),
-                              ),
-                            );
-                          })
-                          .toList(),
+                      items: (_standardRecitersAr).entries.map((e) {
+                        return DropdownMenuItem<String>(
+                          value: e.key,
+                          child: Text(
+                            e.value,
+                            style: const TextStyle(fontSize: 12.5),
+                          ),
+                        );
+                      }).toList(),
                       onChanged: (val) {
                         if (val != null) {
                           _applyGlobalReciter(val);
@@ -811,7 +792,11 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline_rounded, color: Aya.danger, size: 44),
+            const Icon(
+              Icons.error_outline_rounded,
+              color: Aya.danger,
+              size: 44,
+            ),
             const SizedBox(height: 14),
             const Text(
               'تعذر فتح إعدادات الأذان',
@@ -919,12 +904,12 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
         side: BorderSide(
           color: isHealthy
               ? Aya.cardFill.withValues(alpha: 0.3)
-                : Aya.danger.withValues(alpha: 0.3),
+              : Aya.danger.withValues(alpha: 0.3),
         ),
       ),
       color: isHealthy
           ? Aya.cardFill.withValues(alpha: 0.08)
-            : Aya.danger.withValues(alpha: 0.08),
+          : Aya.danger.withValues(alpha: 0.08),
       child: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Row(
@@ -1048,14 +1033,17 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                       final testTime = DateTime.now().add(
                         const Duration(seconds: 5),
                       );
-                      final selectedReciter = AdhanAudioService.resolveReciterId(
-                        isFajr: false,
-                        customReciter: _storage?.getString('adhan_reciter_dhuhr'),
-                        defaultReciter: _storage?.getString(
-                          'adhan_reciter',
-                          defaultValue: 'mishary',
-                        ),
-                      );
+                      final selectedReciter =
+                          AdhanAudioService.resolveReciterId(
+                            isFajr: false,
+                            customReciter: _storage?.getString(
+                              'adhan_reciter_dhuhr',
+                            ),
+                            defaultReciter: _storage?.getString(
+                              'adhan_reciter',
+                              defaultValue: 'mishary',
+                            ),
+                          );
                       final rawName =
                           AdhanAudioService.standardReciterUrls[selectedReciter]
                               ?.replaceAll('.mp3', '') ??
@@ -1200,6 +1188,12 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
         15;
     final currentPreMode =
         _storage?.getString(preModeKey, defaultValue: 'vibrate') ?? 'vibrate';
+    // The reader's own on/off for this prayer's pre-adhan alert. On unless they
+    // turn it off: the alert shipped before this switch existed, so no prayer
+    // starts silenced by the upgrade.
+    final bool preAdhanEnabled =
+        _storage?.getBool('pre_adhan_${prayer}_enabled', defaultValue: true) ??
+        true;
     final currentReciter = AdhanAudioService.resolveReciterId(
       isFajr: prayer == 'fajr',
       customReciter: _storage?.getString(reciterKeyName),
@@ -1257,11 +1251,8 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
         subtitle: Text(
-          '${_getModeLabel(currentMode, isAr)} • تنبيه: $currentOffset د${earlyEnabled ? ' • مبكر: $earlyMins د' : ''}${iqamahEnabled ? ' • إقامة: $iqamahMins د' : ''}',
-          style: TextStyle(
-            fontSize: 12.5,
-            color: Aya.textSecondary,
-          ),
+          '${_getModeLabel(currentMode, isAr)} • ${preAdhanEnabled ? 'تنبيه: $currentOffset د' : 'التنبيه المسبق مغلق'}${earlyEnabled ? ' • مبكر: $earlyMins د' : ''}${iqamahEnabled ? ' • إقامة: $iqamahMins د' : ''}',
+          style: TextStyle(fontSize: 12.5, color: Aya.textSecondary),
         ),
         children: [
           Padding(
@@ -1299,21 +1290,15 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                       items: [
                         DropdownMenuItem(
                           value: 'real_reciter',
-                          child: Text(
-                            'أذان كامل (صوت المؤذن)',
-                          ),
+                          child: Text('أذان كامل (صوت المؤذن)'),
                         ),
                         DropdownMenuItem(
                           value: 'takbeer_only',
-                          child: Text(
-                            'التكبير فقط (١٥ ثانية)',
-                          ),
+                          child: Text('التكبير فقط (١٥ ثانية)'),
                         ),
                         DropdownMenuItem(
                           value: 'beep',
-                          child: Text(
-                            'نغمة تنبيه قصيرة',
-                          ),
+                          child: Text('نغمة تنبيه قصيرة'),
                         ),
                         DropdownMenuItem(
                           value: 'vibrate',
@@ -1321,9 +1306,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                         ),
                         DropdownMenuItem(
                           value: 'silent',
-                          child: Text(
-                            'إشعار صامت',
-                          ),
+                          child: Text('إشعار صامت'),
                         ),
                         DropdownMenuItem(
                           value: 'off',
@@ -1423,104 +1406,129 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                 const Divider(height: 1),
                 const SizedBox(height: 14),
 
-                // Pre-Adhan Offset Slider
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'وقت التنبيه المسبق:',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13.5,
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: primaryColor.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        '$currentOffset ${'دقيقة قبل الأذان'}',
-                        style: TextStyle(
-                          color: primaryColor,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                Slider(
-                  min: 5,
-                  max: 60,
-                  divisions: 11,
-                  value: currentOffset.toDouble(),
+                // The reader's own on/off for this prayer's pre-adhan alert.
+                SwitchListTile(
+                  key: ValueKey('pre_adhan_${prayer}_enabled_switch'),
+                  contentPadding: EdgeInsets.zero,
                   activeColor: primaryColor,
+                  title: Text(
+                    'تنبيه قبل الأذان',
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'تنبيه يسبق الأذان بالدقائق التي تختارها',
+                    style: TextStyle(fontSize: 11.5, color: Aya.textSecondary),
+                  ),
+                  value: preAdhanEnabled,
                   onChanged: (val) async {
-                    await _storage?.setInt(offsetKey, val.toInt());
+                    await _storage?.setBool('pre_adhan_${prayer}_enabled', val);
                     setState(() {});
                     _debouncedReschedule();
                   },
                 ),
 
-                // Pre-Adhan Alert Mode
-                Text(
-                  'صوت التنبيه المسبق:',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13.5,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest.withValues(
-                      alpha: 0.3,
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: theme.dividerColor.withValues(alpha: 0.1),
-                    ),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      isExpanded: true,
-                      value: currentPreMode,
-                      items: [
-                        DropdownMenuItem(
-                          value: 'sound',
-                          child: Text('نغمة تنبيه'),
+                if (preAdhanEnabled) ...[
+                  // Pre-Adhan Offset Slider
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'وقت التنبيه المسبق:',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13.5,
                         ),
-                        DropdownMenuItem(
-                          value: 'vibrate',
-                          child: Text('اهتزاز فقط'),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
                         ),
-                        DropdownMenuItem(
-                          value: 'silent',
-                          child: Text('إشعار صامت'),
+                        decoration: BoxDecoration(
+                          color: primaryColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                        DropdownMenuItem(
-                          value: 'off',
-                          child: Text(
-                            'إيقاف التنبيه المسبق',
+                        child: Text(
+                          '$currentOffset ${'دقيقة قبل الأذان'}',
+                          style: TextStyle(
+                            color: primaryColor,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12.5,
                           ),
                         ),
-                      ],
-                      onChanged: (val) async {
-                        if (val != null) {
-                          await _storage?.setString(preModeKey, val);
-                          setState(() {});
-                          _debouncedReschedule();
-                        }
-                      },
+                      ),
+                    ],
+                  ),
+                  Slider(
+                    // One minute at a time, all the way from a single minute to an
+                    // hour. The stored values and the defaults are untouched.
+                    min: 1,
+                    max: 60,
+                    divisions: 59,
+                    value: currentOffset.toDouble().clamp(1.0, 60.0),
+                    activeColor: primaryColor,
+                    onChanged: (val) async {
+                      await _storage?.setInt(offsetKey, val.toInt());
+                      setState(() {});
+                      _debouncedReschedule();
+                    },
+                  ),
+
+                  // Pre-Adhan Alert Mode
+                  Text(
+                    'صوت التنبيه المسبق:',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13.5,
                     ),
                   ),
-                ),
+                  const SizedBox(height: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerHighest
+                          .withValues(alpha: 0.3),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: theme.dividerColor.withValues(alpha: 0.1),
+                      ),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        isExpanded: true,
+                        value: currentPreMode,
+                        items: [
+                          DropdownMenuItem(
+                            value: 'sound',
+                            child: Text('نغمة تنبيه'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'vibrate',
+                            child: Text('اهتزاز فقط'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'silent',
+                            child: Text('إشعار صامت'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'off',
+                            child: Text('إيقاف التنبيه المسبق'),
+                          ),
+                        ],
+                        onChanged: (val) async {
+                          if (val != null) {
+                            await _storage?.setString(preModeKey, val);
+                            setState(() {});
+                            _debouncedReschedule();
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+                ],
 
                 const Divider(height: 24),
 
@@ -1772,9 +1780,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
           SwitchListTile(
             key: const ValueKey('adhan_silent_switch'),
             activeColor: primaryColor,
-            title: Text(
-              'أذان بدون صوت',
-            ),
+            title: Text('أذان بدون صوت'),
             subtitle: Text(
               'يصل الإشعار باسم الصلاة وتظهر شاشة الأذان، من غير صوت',
             ),
@@ -1790,12 +1796,8 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
           const Divider(height: 1),
           SwitchListTile(
             activeColor: primaryColor,
-            title: Text(
-              'التدرج في رفع الصوت',
-            ),
-            subtitle: Text(
-              'يبدأ الأذان بصوت خفيض ثم يرتفع تدريجياً',
-            ),
+            title: Text('التدرج في رفع الصوت'),
+            subtitle: Text('يبدأ الأذان بصوت خفيض ثم يرتفع تدريجياً'),
             value: volumeRamp,
             onChanged: (val) async {
               await _storage?.setBool('volume_ramp_up', val);
@@ -1805,12 +1807,8 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
           const Divider(height: 1),
           SwitchListTile(
             activeColor: primaryColor,
-            title: Text(
-              'إشعار دعاء ما بعد الأذان',
-            ),
-            subtitle: Text(
-              'عرض إشعار دعاء الوسيلة والفضيلة بعد انتهاء الأذان',
-            ),
+            title: Text('إشعار دعاء ما بعد الأذان'),
+            subtitle: Text('عرض إشعار دعاء الوسيلة والفضيلة بعد انتهاء الأذان'),
             value: postDua,
             onChanged: (val) async {
               await _storage?.setBool('post_adhan_dua', val);
@@ -1820,9 +1818,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
           const Divider(height: 1),
           SwitchListTile(
             activeColor: primaryColor,
-            title: Text(
-              'وضع عدم الإزعاج التلقائي أثناء الصلاة',
-            ),
+            title: Text('وضع عدم الإزعاج التلقائي أثناء الصلاة'),
             subtitle: Text(
               'تفعيل الوضع الصامت تلقائياً عند وقت الصلاة واستعادته بعدها',
             ),
@@ -1889,9 +1885,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
           const Divider(height: 1),
           SwitchListTile(
             activeColor: primaryColor,
-            title: Text(
-              'تنبيهات قرب انتهاء وقت الصلاة',
-            ),
+            title: Text('تنبيهات قرب انتهاء وقت الصلاة'),
             subtitle: Text(
               'تنبيه عاجل قبل ١٥ دقيقة من انتهاء النافذة الشرعية للصلاة',
             ),
@@ -1977,12 +1971,8 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
           const Divider(height: 1),
           SwitchListTile(
             activeColor: primaryColor,
-            title: Text(
-              'تنبيه خاص بصلاة الجمعة',
-            ),
-            subtitle: Text(
-              'تنبيه مبكر يوم الجمعة للاستعداد للصلاة',
-            ),
+            title: Text('تنبيه خاص بصلاة الجمعة'),
+            subtitle: Text('تنبيه مبكر يوم الجمعة للاستعداد للصلاة'),
             value: jumuah,
             onChanged: (val) async {
               await _storage?.setBool('jumuah_reminder', val);
@@ -2098,9 +2088,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                       items: [-2, -1, 0, 1, 2].map((off) {
                         final label = off == 0
                             ? ('تلقائي (0)')
-                            : (off > 0
-                                  ? '+$off ${'يوم'}'
-                                  : '$off ${'يوم'}');
+                            : (off > 0 ? '+$off ${'يوم'}' : '$off ${'يوم'}');
                         return DropdownMenuItem(
                           value: off,
                           child: Text(

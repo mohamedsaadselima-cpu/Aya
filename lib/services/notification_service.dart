@@ -781,6 +781,15 @@ class NotificationService {
         return storage.getString(key, defaultValue: globalPreAdhanAlertMode);
       }
 
+      /// The reader's own on/off for this prayer's pre-adhan alert. On unless
+      /// they turned it off, because the alert shipped before the switch did.
+      bool getPrayerPreAdhanEnabled(String prayerName) {
+        return storage.getBool(
+          'pre_adhan_${prayerName.toLowerCase()}_enabled',
+          defaultValue: true,
+        );
+      }
+
       final loc = storage.getLocation();
       final lat = (loc['latitude'] as num?)?.toDouble() ?? 30.0444;
       final lng = (loc['longitude'] as num?)?.toDouble() ?? 31.2357;
@@ -839,6 +848,7 @@ class NotificationService {
 
         final int preAdhanMins = getPrayerPreAdhanOffset(name);
         final String preAdhanAlertMode = getPrayerPreAdhanMode(name);
+        final bool preAdhanEnabled = getPrayerPreAdhanEnabled(name);
         final String prayerAdhanMode = getPrayerAdhanMode(name);
 
         for (int dayOffset = 0; dayOffset < _adhanHorizonDays; dayOffset++) {
@@ -891,7 +901,11 @@ class NotificationService {
           }
 
           // === PRE-ADHAN NOTIFICATION (Native AlarmManager with Flutter backup) ===
-          if (preAdhanMins > 0 && preAdhanAlertMode != 'off') {
+          // The switch is checked here and nowhere else: with it off this
+          // prayer gets no pre-adhan alarm, and its adhan above is untouched.
+          if (preAdhanEnabled &&
+              preAdhanMins > 0 &&
+              preAdhanAlertMode != 'off') {
             final preAzanTime = scheduledDate.subtract(
               Duration(minutes: preAdhanMins),
             );
