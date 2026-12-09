@@ -1,0 +1,105 @@
+import 'package:flutter/material.dart';
+
+import '../theme/aya_design.dart';
+import '../utils/ayah_mark_display.dart';
+
+/// Scripture text with its end-of-ayah marks drawn as the printed ornament.
+///
+/// The mark is U+06DD, Arabic End of Ayah. It is a concatenation mark: the face
+/// draws its rosette around the digits that follow it, through a `calt` rule,
+/// but only when the mark and its digits are set in the same run of one face.
+/// Split them across two spans and the mark draws an empty rosette next to
+/// loose digits.
+///
+/// The King Fahd face is the one that carries that rule, so a mark run is set
+/// in it with no fallback and no weight: the face has a single weight, and a
+/// bold request is synthesised over the QPC marks, which is what made the
+/// marker look smeared. The rest of the body keeps the style it was given,
+/// fallback included, so a glyph the mushaf face happens to lack still finds a
+/// real face instead of a box.
+///
+/// [numbers] holds the ayah number for each mark in the text, in order. A null
+/// entry gets the plain divider: a gap where nothing is drawn is honest, a
+/// number that was guessed is not.
+class AyaScriptureText extends StatelessWidget {
+  final String text;
+  final TextStyle style;
+  final List<int?>? numbers;
+  final TextAlign? textAlign;
+
+  const AyaScriptureText({
+    super.key,
+    required this.text,
+    required this.style,
+    this.numbers,
+    this.textAlign,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final resolved = displayAyahMarks(text, numbers: numbers);
+    if (!resolved.contains(_mark) && !resolved.contains(kAyahMarkSeparator)) {
+      return Text(
+        resolved,
+        textDirection: TextDirection.rtl,
+        textAlign: textAlign,
+        style: Aya.scripture(text, style),
+      );
+    }
+
+    final body = Aya.scripture(text, style);
+    final mark = Aya.quran(style).copyWith(
+      // No fallback: the rosette and its digits have to come from the one face
+      // that carries the calt rule, or the ornament comes out in pieces.
+      fontFamilyFallback: const <String>[],
+      fontWeight: FontWeight.normal,
+    );
+
+    final spans = <TextSpan>[];
+    var from = 0;
+    var i = 0;
+    while (i < resolved.length) {
+      final ch = resolved[i];
+      if (ch == _mark) {
+        // The mark and every digit that follows it are one run.
+        var end = i + 1;
+        while (end < resolved.length && _isArabicDigit(resolved[end])) {
+          end++;
+        }
+        if (i > from) {
+          spans.add(TextSpan(text: resolved.substring(from, i), style: body));
+        }
+        spans.add(TextSpan(text: resolved.substring(i, end), style: mark));
+        i = end;
+        from = end;
+        continue;
+      }
+      if (ch == kAyahMarkSeparator) {
+        if (i > from) {
+          spans.add(TextSpan(text: resolved.substring(from, i), style: body));
+        }
+        spans.add(TextSpan(text: ch, style: mark));
+        i++;
+        from = i;
+        continue;
+      }
+      i++;
+    }
+    if (from < resolved.length) {
+      spans.add(TextSpan(text: resolved.substring(from), style: body));
+    }
+
+    return Text.rich(
+      TextSpan(children: spans),
+      textDirection: TextDirection.rtl,
+      textAlign: textAlign,
+    );
+  }
+}
+
+const String _mark = '\u06DD';
+
+bool _isArabicDigit(String ch) {
+  final unit = ch.codeUnitAt(0);
+  return unit >= 0x0660 && unit <= 0x0669;
+}

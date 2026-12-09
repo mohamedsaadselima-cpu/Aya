@@ -11,6 +11,7 @@ import '../utils/arabic_reference.dart';
 import '../services/azkar_ayah_numbers.dart';
 import '../utils/ayah_mark_display.dart';
 import '../utils/quran_share_text.dart';
+import '../widgets/aya_scripture_text.dart';
 import '../widgets/share_card_dialog.dart';
 import 'salah_guide_screen.dart';
 import '../theme/aya_design.dart';
@@ -697,11 +698,7 @@ class _AzkarScreenState extends State<AzkarScreen>
     final runs = splitScriptureRuns(text);
     const style = TextStyle(fontSize: 22, height: 1.8, fontWeight: FontWeight.bold);
     if (runs.length < 2) {
-      return Text(
-        displayAyahMarks(text, numbers: numbers),
-        textDirection: TextDirection.rtl,
-        style: Aya.scripture(text, style),
-      );
+      return AyaScriptureText(text: text, style: style, numbers: numbers);
     }
     final children = <Widget>[];
     for (var i = 0; i < runs.length; i++) {
@@ -717,11 +714,7 @@ class _AzkarScreenState extends State<AzkarScreen>
         );
       }
       children.add(
-        Text(
-          displayAyahMarks(runs[i], numbers: numbers),
-          textDirection: TextDirection.rtl,
-          style: Aya.scripture(runs[i], style),
-        ),
+        AyaScriptureText(text: runs[i], style: style, numbers: numbers),
       );
     }
     return Column(
@@ -1516,16 +1509,13 @@ class _AzkarScreenState extends State<AzkarScreen>
                     ],
                   ),
                   const Spacer(),
-                  Text(
-                    displayAyahMarks(item.arabic),
+                  AyaScriptureText(
+                    text: item.arabic,
                     textAlign: TextAlign.center,
-                    style: Aya.scripture(
-                      item.arabic,
-                      const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Aya.gold,
-                      ),
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Aya.gold,
                     ),
                   ),
                   const Spacer(),
@@ -1678,19 +1668,13 @@ class _AzkarScreenState extends State<AzkarScreen>
                           // Arabic text (Right Aligned)
                           Align(
                             alignment: Alignment.centerRight,
-                            child: Text(
-                              displayAyahMarks(
-                                item.arabic,
-                                numbers: kAzkarAyahNumbers[item.id],
-                              ),
-                              textDirection: TextDirection.rtl,
-                              style: Aya.scripture(
-                                item.arabic,
-                                const TextStyle(
-                                  fontSize: 22,
-                                  height: 1.8,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                            child: AyaScriptureText(
+                              text: item.arabic,
+                              numbers: kAzkarAyahNumbers[item.id],
+                              style: const TextStyle(
+                                fontSize: 22,
+                                height: 1.8,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ),

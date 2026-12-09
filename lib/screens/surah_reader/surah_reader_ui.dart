@@ -497,14 +497,16 @@ extension SurahReaderUi on _SurahReaderScreenState {
               spans.addAll(rawSpans);
             }
 
+            // The end of an ayah is U+06DD with its number after it, drawn in
+            // the mushaf face alone. That face closes the rosette around the
+            // digits through a calt rule; the ornate parenthesis pair that used
+            // to stand here drew a second ornament over the first, and bold on
+            // a one-weight face was synthesised on top of it.
             spans.add(
               TextSpan(
-                text: " ﴿${toArabicDigits(ayah.numberInSurah)}﴾ ",
-                style: _getArabicTextStyle(
-                  20,
-                  color: Aya.gold,
-                  fontWeight: FontWeight.bold,
-                ),
+                text: " \u06DD${toArabicDigits(ayah.numberInSurah)}",
+                style: Aya.ayahStyle(20, color: Aya.gold)
+                    .copyWith(fontFamilyFallback: const <String>[]),
                 recognizer: ayahRec,
               ),
             );
