@@ -794,8 +794,14 @@ class _AzkarScreenState extends State<AzkarScreen>
         continue;
       }
       if (item.freeCount || azkarMeritItems.contains(item.id)) continue;
+      if (azkarQuietCountItems.contains(item.id)) continue;
+      // The target comes from the note, as the pill and the button do. A card
+      // whose note states no number asks for no target, so it can never be
+      // finished and it stays out of the denominator.
+      final stated = azkarNoteCount(item.howMany);
+      if (stated == null) continue;
       total++;
-      if ((_countsCache[item.id] ?? item.count) == 0) completed++;
+      if ((_countsCache[item.id] ?? stated) == 0) completed++;
     }
     return "$completed/$total";
   }
@@ -1197,10 +1203,16 @@ class _AzkarScreenState extends State<AzkarScreen>
     if (item.freeCount) {
       return item.howMany.isEmpty ? null : item.howMany;
     }
+    if (azkarQuietCountItems.contains(item.id)) return null;
     if (counter != null && counter.targets.length > 1) {
       return counter.targets.join(' + ');
     }
-    return 'العدد ${item.count}';
+    if (counter != null) {
+      return 'العدد ${counter.targets.first}';
+    }
+    final stated = azkarNoteCount(item.howMany);
+    if (stated == null) return null;
+    return 'العدد $stated';
   }
 
   Widget _buildAzkarList(List<AzkarItem> list, ThemeData theme) {
@@ -1239,24 +1251,36 @@ class _AzkarScreenState extends State<AzkarScreen>
             itemCount: list.length,
             itemBuilder: (context, index) {
               final item = list[index];
-              final currentCount = _countsCache[item.id] ?? item.startCount;
               final counterId = azkarCounterForItem[item.id];
               final counter =
                   counterId == null ? null : azkarCounters[counterId];
               final token = counter == null ? '' : _counterToken(counter);
+              // The number a card asks for comes from its note. A note that
+              // states none leaves the card with a plain tap counter and no
+              // target, so nothing on screen claims a count the source does
+              // not.
+              final quiet = azkarQuietCountItems.contains(item.id);
+              final stated = counter == null && !quiet
+                  ? azkarNoteCount(item.howMany)
+                  : null;
+              final hasTarget = counter != null || stated != null;
+              final startCount = item.freeCount
+                  ? 0
+                  : (stated ?? (quiet ? 0 : item.startCount));
+              final currentCount = _countsCache[item.id] ?? startCount;
               // A free counter has no target, so it is never "done". A period
               // counter is done when every sub-counter is, and that answer
               // belongs to the counter's own period.
               final isDone = counter != null
                   ? _counterStore.isDone(counter, token)
-                  : (!item.freeCount && currentCount == 0);
+                  : (stated != null && currentCount == 0);
 
               return GestureDetector(
                 onLongPress: () => _showAzkarOptionsSheet(item),
                 // A free counter counts from anywhere on the card. The
                 // reset chip keeps its own detector and wins the arena,
                 // so a reset never double-counts.
-                onTap: item.freeCount
+                onTap: item.freeCount || (!hasTarget && !quiet)
                     ? () => _incrementFreeCount(item.id)
                     : null,
                 child: Card(
@@ -1316,6 +1340,13 @@ class _AzkarScreenState extends State<AzkarScreen>
                               Flexible(
                                 child: _countedControl(counter, token, theme),
                               )
+                            // A card whose note states no number, and a card
+                            // ruled to carry no counter, get no target: the
+                            // first a plain tap counter, the second nothing.
+                            else if (quiet)
+                              const SizedBox.shrink()
+                            else if (stated == null)
+                              _freeCounter(item, currentCount)
                             // Interactive decrement counter
                             else
                               ElevatedButton.icon(
@@ -1350,7 +1381,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                               ),
                               onPressed: isDone
                                   ? null
-                                  : () => _decrementCount(item.id, item.count),
+                                  : () => _decrementCount(item.id, stated),
                             ),
                           ],
                         ),

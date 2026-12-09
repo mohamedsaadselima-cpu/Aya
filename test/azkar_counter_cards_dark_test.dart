@@ -251,13 +251,21 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 400));
 
-    final morning = AzkarData.morning.length;
+    bool isWork(AzkarItem i) =>
+        !i.freeCount &&
+        !azkarMeritItems.contains(i.id) &&
+        !azkarQuietCountItems.contains(i.id) &&
+        (azkarCounterForItem.containsKey(i.id) ||
+            azkarNoteCount(i.howMany) != null);
+
+    final morning = AzkarData.morning.where(isWork).length;
     expect(find.text('1/$morning'), findsWidgets,
         reason: 'the completed tahlil has to show in the morning count');
 
-    final merit = azkarMeritItems.length;
-    final forgiveness = AzkarData.forgivenessTawbah.length;
-    expect(find.text('0/${forgiveness - merit}'), findsWidgets,
+    // Work is a card that asks for a number: merit statements, free counters
+    // and cards whose note states no count are all out of the denominator.
+    final work = AzkarData.forgivenessTawbah.where(isWork).length;
+    expect(find.text('0/$work'), findsWidgets,
         reason: 'merit items are not work and stay out of the denominator');
   });
 
