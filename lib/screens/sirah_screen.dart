@@ -184,8 +184,10 @@ class _SirahScreenState extends State<SirahScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
+                    Flexible(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
@@ -199,15 +201,20 @@ class _SirahScreenState extends State<SirahScreen> {
                           ),
                         ),
                         const SizedBox(width: 12),
-                        Text(
-                          'الرحيق المختوم وسيرة المصطفى',
-                          style: const TextStyle(
-                            color: Aya.textPrimary,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                        Flexible(
+                          child: Text(
+                            'الرحيق المختوم وسيرة المصطفى',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Aya.textPrimary,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
-                      ],
+                        ],
+                      ),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -502,12 +509,16 @@ class _SirahScreenState extends State<SirahScreen> {
                                                 .withAlpha(140),
                                           ),
                                           const SizedBox(width: 4),
-                                          Text(
-                                            '${chapter.readTimeMinutes} دقيقة للقراءة',
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              color: theme.colorScheme.onSurface
-                                                  .withAlpha(140),
+                                          Flexible(
+                                            child: Text(
+                                              '${chapter.readTimeMinutes} دقيقة للقراءة',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                color: theme.colorScheme.onSurface
+                                                    .withAlpha(140),
+                                              ),
                                             ),
                                           ),
                                           const Spacer(),
@@ -524,12 +535,16 @@ class _SirahScreenState extends State<SirahScreen> {
                                                 children: [
                                                   const Icon(Icons.menu_book, color: Aya.gold, size: 12),
                                                   const SizedBox(width: 4),
-                                                  Text(
-                                                    'الرحيق المختوم (${chapter.bookEndPage! - chapter.bookStartPage! + 1} ص)',
-                                                    style: const TextStyle(
-                                                      color: Aya.goldDim,
-                                                      fontSize: 11,
-                                                      fontWeight: FontWeight.bold,
+                                                  Flexible(
+                                                    child: Text(
+                                                      'الرحيق المختوم (${chapter.bookEndPage! - chapter.bookStartPage! + 1} ص)',
+                                                      maxLines: 1,
+                                                      overflow: TextOverflow.ellipsis,
+                                                      style: const TextStyle(
+                                                        color: Aya.goldDim,
+                                                        fontSize: 11,
+                                                        fontWeight: FontWeight.bold,
+                                                      ),
                                                     ),
                                                   ),
                                                 ],
