@@ -4,6 +4,7 @@ import 'package:path/path.dart';
 import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'dart:io';
+import 'dart:typed_data';
 import '../models/offline_surahs.dart';
 import '../utils/text_helpers.dart';
 
@@ -254,6 +255,29 @@ class DatabaseService {
   /// Puts the Quran tables back from the bundled asset in one transaction, so a
   /// failure leaves the copy exactly as it was. Bookmarks, the prayer tracker
   /// and custom dhikr live in other tables and are never touched.
+  /// Writes the bundled seed to [dirPath]/[name], creating the directory when
+  /// it does not exist yet. The directory is not guaranteed: a copy that has
+  /// never been opened through the default path leaves it absent, and a write
+  /// that fails there is a repair that silently never runs.
+  @visibleForTesting
+  static Future<File> writeSeedCopy(
+    Uint8List bytes,
+    String dirPath,
+    String name,
+  ) async {
+    final file = File(join(dirPath, name));
+    await file.parent.create(recursive: true);
+    await file.writeAsBytes(bytes, flush: true);
+    return file;
+  }
+
+  /// A temp name that cannot collide with another repair running at the same
+  /// time: two of them sharing one file meant one could read the file the other
+  /// was still writing.
+  @visibleForTesting
+  static String seedTempName(String kind) =>
+      'aya_seed_${kind}_${DateTime.now().microsecondsSinceEpoch}.tmp.db';
+
   static Future<void> _restoreQuranText(Database db) async {
     File? temp;
     Database? seed;
@@ -266,17 +290,11 @@ class DatabaseService {
       // One temp file per repair. A fixed name let two repairs share it, and
       // one would open the file the other was still writing; the copy then
       // threw, the catch below swallowed it, and the text was left unrepaired.
-      final stamp = DateTime.now().microsecondsSinceEpoch;
-      temp = File(
-        join(await _databasesPath(), 'aya_seed_restore_$stamp.tmp.db'),
+      temp = await writeSeedCopy(
+        bytes,
+        await _databasesPath(),
+        seedTempName('restore'),
       );
-      // The databases directory is not guaranteed to exist: a copy that has
-      // never been opened through the default path (a fresh runner, a database
-      // opened elsewhere) leaves it absent, and then the write below threw, the
-      // catch swallowed it, and the reader got no repair at all - silently, on
-      // every launch.
-      await temp.parent.create(recursive: true);
-      await temp.writeAsBytes(bytes, flush: true);
 
       seed = await openDatabase(
         temp.path,
@@ -790,10 +808,11 @@ class DatabaseService {
         data.offsetInBytes,
         data.lengthInBytes,
       );
-      temp = File(join(await _databasesPath(), 'aya_seed_resync.tmp.db'));
-      // Same gap as the restore path: the directory may not exist yet.
-      await temp.parent.create(recursive: true);
-      await temp.writeAsBytes(bytes, flush: true);
+      temp = await writeSeedCopy(
+        bytes,
+        await _databasesPath(),
+        seedTempName('resync'),
+      );
 
       seed = await openDatabase(
         temp.path,
