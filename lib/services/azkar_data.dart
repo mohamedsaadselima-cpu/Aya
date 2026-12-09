@@ -1460,7 +1460,7 @@ class AzkarData {
       arabic:
           "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ وَتَبَارَكَ اسْمُكَ وَتَعَالَى جَدُّكَ وَلَا إِلَهَ غَيْرُكَ.",
       count: 1,
-      reference: "مسلم، برقم 399، وأصحاب السنن الأربعة: أبو داود، برقم 775، والترمذي، برقم 243، وابن ماجه، برقم 806، والنسائي، برقم 899، وانظر: صحيح الترمذي،1/77،وصحيح ابن ماجه، 1/135.",
+      reference: "أخرجه أصحاب السنن الأربعة: أبو داود، برقم 775، والترمذي، برقم 243، وابن ماجه، برقم 806، والنسائي، برقم 899، وانظر: صحيح الترمذي،1/77،وصحيح ابن ماجه، 1/135.",
     ),
     AzkarItem(
       id: "ss2",
@@ -1651,7 +1651,7 @@ class AzkarData {
       arabic:
           "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، وَمِنْ عَذَابِ جَهَنَّمَ، وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ، وَمِنْ شَرِّ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ.",
       count: 1,
-      reference: "البخاري، 2/ 102، برقم 1377، ومسلم، 1/ 412، برقم 588، واللفظ للبخاري 834.",
+      reference: "البخاري، 2/ 102، برقم 1377، ومسلم، 1/ 412، برقم 588، واللفظ للبخاري.",
     ),
     AzkarItem(
       id: "ss42",
@@ -2590,7 +2590,7 @@ class AzkarData {
       noteEn:
           "If the prayer is three or four rak'ahs, rise from the first tashahhud saying Allahu akbar, then recite al-Fatiha alone, then bow and prostrate as in the first rak'ah. In Maghrib, sit after the third for the final tashahhud; in a four-rak'ah prayer, rise from the third to the fourth with no tashahhud between them, then sit for the final tashahhud.",
       body:
-          "قراءة الفاتحة ركن في كل ركعة، والزيادة عليها سنة، ولهذا يقرأ أكثر العلماء الفاتحة وحدها في الثالثة والرابعة (الفقه الميسر ص ٥٦). والتشهد الأول واجب يُجبر بسجود السهو، والتشهد الأخير ركن (ص ٥٤-٥٥). والتكبير عند النهوض ثابت في الصحيحين: كان النبي ﷺ يكبر في كل خفض ورفع، ويكبر حين يقوم من الثنتين بعد الجلوس.",
+          "قراءة الفاتحة ركن في كل ركعة، والزيادة عليها سنة، ولهذا يقرأ أكثر العلماء الفاتحة وحدها في الثالثة والرابعة. والتشهد الأول واجب يُجبر بسجود السهو، والتشهد الأخير ركن (ص ٥٤-٥٥). والتكبير عند النهوض ثابت في الصحيحين: كان النبي ﷺ يكبر في كل خفض ورفع، ويكبر حين يقوم من الثنتين بعد الجلوس.",
       bodyEn:
           "Al-Fatiha is a pillar in every rak'ah and a surah after it is a sunnah, which is why most scholars recite al-Fatiha alone in the third and fourth (Al-Fiqh al-Muyassar pp. 73, 76). The first tashahhud is an obligation repaired by the prostration of forgetfulness, and the final one is a pillar (pp. 74-76). The takbir on rising is established in the two Sahihs: the Prophet ﷺ said the takbir at every lowering and rising, and he said it when rising from the second rak'ah after the sitting.",
       source: "Al-Bukhari 787; Al-Bukhari 789; Muslim 392; At-Tirmidhi 253",
@@ -2849,7 +2849,7 @@ class AzkarData {
       repeat: "التكبيرة ١ من ٤",
       repeatEn: "takbir 1 of 4",
       diff:
-          "الفاتحة بعد التكبيرة الأولى عند الشافعية والحنابلة، والحنفية يقرأون الثناء (سبحانك اللهم وبحمدك) بدلها. والشافعية يرونها سنة في صلاة الجنازة لا ركناً فلا تبطل الصلاة بتركها، والحنابلة يجعلونها ركناً، كما في الفقه الميسر ص ١١٥.",
+          "الفاتحة بعد التكبيرة الأولى عند الشافعية والحنابلة، والحنفية يقرأون الثناء (سبحانك اللهم وبحمدك) بدلها. والشافعية يرونها سنة في صلاة الجنازة لا ركناً فلا تبطل الصلاة بتركها، والحنابلة يجعلونها ركناً، كما في الفقه الميسر ص ١١٤.",
       diffEn:
           "Al-Fatiha after the first takbir is the Shafi'i and Hanbali position; the Hanafis recite the opening praise (subhanaka Allahumma wa bihamdika) instead. The Shafi'is hold it a sunnah here, not a pillar, so leaving it does not invalidate the prayer; the Hanbalis count it a pillar, as al-Fiqh al-Muyassar p.134 states.",
       source: "Al-Bukhari 1335; An-Nasa'i 1989 (Sahih - Darussalam)",
@@ -2898,7 +2898,7 @@ class AzkarData {
       noteEn:
           "For a woman, use the feminine form: «O Allah, forgive her, have mercy on her, grant her peace and pardon her, honour her place and make her resting place wide». For a small child: «O Allah, make him a forerunner for his parents, a treasure kept for them, and a reward». The dua «O Allah, forgive our living and our dead» suits the deceased among others, in the funeral prayer and elsewhere.",
       body:
-          "نص الفقه الميسر (ص ١١٥) على أن الميت إن كان صغيراً قال: «اللهم اجعله سلفاً لوالديه، وفرطاً، وأجراً». وروى مسلم دعاء «اللهم اغفر لحينا وميتنا، وشاهدنا وغائبنا، وصغيرنا وكبيرنا، وذكرنا وأنثانا، اللهم من أحييته منا فأحيه على الإسلام، ومن توفيته منا فتوفه على الإيمان».",
+          "نص الفقه الميسر (ص ١١٦) على أن الميت إن كان صغيراً قال: «اللهم اجعله سلفاً لوالديه، وفرطاً، وأجراً». وروى مسلم دعاء «اللهم اغفر لحينا وميتنا، وشاهدنا وغائبنا، وصغيرنا وكبيرنا، وذكرنا وأنثانا، اللهم من أحييته منا فأحيه على الإسلام، ومن توفيته منا فتوفه على الإيمان».",
       bodyEn:
           "Al-Fiqh al-Muyassar (p.136) gives the wording for a small child: «O Allah, make him a forerunner for his parents, a treasure kept for them, and a reward». Muslim reports the dua «O Allah, forgive our living and our dead, those present and those absent, our young and our old, our men and our women; whoever of us You keep alive, keep him alive on Islam, and whoever of us You take, take him on faith».",
       source: "Muslim 963; Abu Dawud 3201 (Hasan - Al-Albani)",
