@@ -57,6 +57,13 @@ const Map<String, AzkarCounter> azkarCounters = <String, AzkarCounter>{
     targets: <int>[100],
     completion: 'تمّ في أذكار المساء',
   ),
+  'pain_two_stage': AzkarCounter(
+    id: 'pain_two_stage',
+    period: AzkarPeriod.daily,
+    targets: <int>[3, 7],
+    labels: <String>['بسم الله', 'التعوذ'],
+    completion: 'تمّ',
+  ),
   'after_prayer': AzkarCounter(
     id: 'after_prayer',
     period: AzkarPeriod.prayer,
@@ -77,6 +84,7 @@ const Map<String, String> azkarCounterForItem = <String, String>{
   'm17': 'subhan_morning',
   'e17': 'subhan_evening',
   'p5': 'after_prayer',
+  'iv7': 'pain_two_stage',
 };
 
 /// Cards that state a merit rather than ask for a practice. They carry no
