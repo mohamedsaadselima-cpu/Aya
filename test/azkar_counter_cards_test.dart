@@ -9,7 +9,9 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:aya_app/screens/azkar_screen.dart';
 import 'package:aya_app/services/azkar_counters.dart';
+import 'package:aya_app/services/azkar_ayah_numbers.dart';
 import 'package:aya_app/services/azkar_data.dart';
+import 'package:aya_app/utils/ayah_mark_display.dart';
 import 'package:aya_app/services/storage_service.dart';
 import 'package:aya_app/theme/aya_theme.dart';
 
@@ -80,7 +82,10 @@ Future<void> _pumpCard(
   await tester.pump(const Duration(milliseconds: 400));
 
   final item = _item(itemId);
-  final target = find.text(item.arabic);
+  final target = find.text(displayAyahMarks(
+      item.arabic,
+      numbers: kAzkarAyahNumbers[item.id],
+    ));
   await tester.scrollUntilVisible(
     target,
     700,

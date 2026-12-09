@@ -8,6 +8,8 @@ import '../services/offline_prayer_service.dart';
 import '../models/prayer_models.dart';
 import '../services/storage_service.dart';
 import '../utils/arabic_reference.dart';
+import '../services/azkar_ayah_numbers.dart';
+import '../utils/ayah_mark_display.dart';
 import '../utils/quran_share_text.dart';
 import '../widgets/share_card_dialog.dart';
 import 'salah_guide_screen.dart';
@@ -691,12 +693,12 @@ class _AzkarScreenState extends State<AzkarScreen>
     return runs;
   }
 
-  Widget _scriptureBody(String text, ThemeData theme) {
+  Widget _scriptureBody(String text, ThemeData theme, {List<int?>? numbers}) {
     final runs = splitScriptureRuns(text);
     const style = TextStyle(fontSize: 22, height: 1.8, fontWeight: FontWeight.bold);
     if (runs.length < 2) {
       return Text(
-        text,
+        displayAyahMarks(text, numbers: numbers),
         textDirection: TextDirection.rtl,
         style: Aya.scripture(text, style),
       );
@@ -716,7 +718,7 @@ class _AzkarScreenState extends State<AzkarScreen>
       }
       children.add(
         Text(
-          runs[i],
+          displayAyahMarks(runs[i], numbers: numbers),
           textDirection: TextDirection.rtl,
           style: Aya.scripture(runs[i], style),
         ),
@@ -1050,7 +1052,7 @@ class _AzkarScreenState extends State<AzkarScreen>
       parts.add('${'يُقال'}: ${item.when}');
     }
     if (item.howMany.isNotEmpty) {
-      parts.add('${'العدد'}: ${item.howMany}');
+      parts.add('${'المطلوب'}: ${item.howMany}');
     }
     if (item.occasion.isNotEmpty) {
       parts.add('${'المناسبة'}: ${item.occasion}');
@@ -1208,11 +1210,11 @@ class _AzkarScreenState extends State<AzkarScreen>
       return counter.targets.join(' + ');
     }
     if (counter != null) {
-      return 'العدد ${counter.targets.first}';
+      return 'المطلوب ${counter.targets.first}';
     }
     final stated = azkarNoteCount(item.howMany);
     if (stated == null) return null;
-    return 'العدد $stated';
+    return 'المطلوب $stated';
   }
 
   Widget _buildAzkarList(List<AzkarItem> list, ThemeData theme) {
@@ -1232,7 +1234,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                   color: Aya.gold,
                 ),
                 label: Text(
-                  'تصفير الأعداد',
+                  'تصفير',
                   style: const TextStyle(
                     color: Aya.gold,
                     fontSize: 12,
@@ -1392,7 +1394,11 @@ class _AzkarScreenState extends State<AzkarScreen>
                         // Arabic text (Right Aligned)
                         Align(
                           alignment: Alignment.centerRight,
-                          child: _scriptureBody(item.arabic, theme),
+                          child: _scriptureBody(
+                            item.arabic,
+                            theme,
+                            numbers: kAzkarAyahNumbers[item.id],
+                          ),
                         ),
                         _buildExplainLine(item, theme),
                         const SizedBox(height: 16),
@@ -1433,7 +1439,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 onPressed: _resetReadNames,
                 icon: const Icon(Icons.restore, size: 16, color: Aya.gold),
                 label: Text(
-                  'تصفير الأعداد',
+                  'تصفير',
                   style: const TextStyle(
                     color: Aya.gold,
                     fontSize: 12,
@@ -1511,7 +1517,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                   ),
                   const Spacer(),
                   Text(
-                    item.arabic,
+                    displayAyahMarks(item.arabic),
                     textAlign: TextAlign.center,
                     style: Aya.scripture(
                       item.arabic,
@@ -1657,7 +1663,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
-                                  "العدد ${item.count}",
+                                  "المطلوب ${item.count}",
                                   style: const TextStyle(
                                     color: Aya.gold,
                                     fontSize: 10,
@@ -1673,7 +1679,10 @@ class _AzkarScreenState extends State<AzkarScreen>
                           Align(
                             alignment: Alignment.centerRight,
                             child: Text(
-                              item.arabic,
+                              displayAyahMarks(
+                                item.arabic,
+                                numbers: kAzkarAyahNumbers[item.id],
+                              ),
                               textDirection: TextDirection.rtl,
                               style: Aya.scripture(
                                 item.arabic,

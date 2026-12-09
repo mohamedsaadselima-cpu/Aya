@@ -9,7 +9,9 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:aya_app/screens/azkar_screen.dart';
 import 'package:aya_app/services/azkar_counters.dart';
+import 'package:aya_app/services/azkar_ayah_numbers.dart';
 import 'package:aya_app/services/azkar_data.dart';
+import 'package:aya_app/utils/ayah_mark_display.dart';
 import 'package:aya_app/services/storage_service.dart';
 import 'package:aya_app/theme/aya_theme.dart';
 
@@ -80,10 +82,14 @@ Future<void> _pumpCard(
   await tester.pump(const Duration(milliseconds: 400));
 
   final item = _item(itemId);
-  final target = find.text(item.arabic);
+  // The card paints its end-of-ayah marks, so the finder has to look for what
+  // is on screen, not for the stored string.
+  final target = find.text(
+    displayAyahMarks(item.arabic, numbers: kAzkarAyahNumbers[item.id]),
+  );
   // The after-prayer card is the first in its tab, so it is already at the top
   // of the list and scrolling would only push its counter row under the bar.
-  if (itemId == 'p5') {
+  if (itemId == 'p5' || itemId == 'm2') {
     final card = find.ancestor(of: target, matching: find.byType(Card)).first;
     await expectLater(
       find.byType(Scaffold).first,
@@ -201,6 +207,24 @@ void main() {
       tabIndex: 1,
       itemId: 'e17',
       golden: 'azkar_subhan_evening.png',
+    );
+  });
+
+  testWidgets("the mu'awwidhat card paints its ayah numbers", (tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    StorageService.resetForTesting();
+    late StorageService storage;
+    await tester.runAsync(() async {
+      await _loadFonts();
+      storage = await StorageService.getInstance();
+    });
+
+    await _pumpCard(
+      tester,
+      storage: storage,
+      tabIndex: 0,
+      itemId: 'm2',
+      golden: 'azkar_muawwidhat.png',
     );
   });
 

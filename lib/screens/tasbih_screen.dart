@@ -22,8 +22,9 @@ class _TasbihScreenState extends State<TasbihScreen>
   late Animation<double> _scaleAnimation;
   int _count = 0;
   int _target = 33;
-  String _arabicText = 'سُبْحَانَ ٱللَّٰهِ';
+  String _arabicText = 'سُبْحَانَ ٱللَّهِ';
   String _currentDhikrName = 'SubhanAllah';
+  String _currentDhikrLabel = 'سبحان الله';
   String _currentDhikrKey = 'SubhanAllah';
   bool _loading = true;
   bool _switching = false;
@@ -45,6 +46,9 @@ class _TasbihScreenState extends State<TasbihScreen>
   void _applyItem(Map<String, dynamic> item) {
     _currentDhikrKey = _keyFor(item);
     _currentDhikrName = item['name'] as String;
+    // The name is the identity a count is stored under and must not change;
+    // the label is what the screen shows, and the app is Arabic only.
+    _currentDhikrLabel = (item['label'] as String?) ?? _currentDhikrName;
     _arabicText = item['arabic'] as String? ?? '';
     final target = item['target'] as int? ?? 33;
     _target = target > 0 ? target : 33;
@@ -78,27 +82,32 @@ class _TasbihScreenState extends State<TasbihScreen>
     _presets = [
       {
         'name': 'SubhanAllah',
-        'arabic': 'سُبْحَانَ ٱللَّٰهِ',
+        'label': 'سبحان الله',
+        'arabic': 'سُبْحَانَ ٱللَّهِ',
         'target': 33,
       },
       {
         'name': 'Alhamdulillah',
-        'arabic': 'ٱلْحَمْدُ لِلَّٰهِ',
+        'label': 'الحمد لله',
+        'arabic': 'ٱلْحَمْدُ لِلَّهِ',
         'target': 33,
       },
       {
         'name': 'Allahu Akbar',
-        'arabic': 'ٱللَّٰهُ أَكْبَرُ',
+        'label': 'الله أكبر',
+        'arabic': 'ٱللَّهُ أَكْبَرُ',
         'target': 34,
       },
       {
         'name': 'Astaghfirullah',
-        'arabic': 'أَسْتَغْفِرُ ٱللَّٰهَ',
+        'label': 'أستغفر الله',
+        'arabic': 'أَسْتَغْفِرُ ٱللَّهَ',
         'target': 100,
       },
       {
         'name': 'La ilaha illallah',
-        'arabic': 'لَا إِلَٰهَ إِلَّا ٱللَّٰهُ',
+        'label': 'لا إله إلا الله',
+        'arabic': 'لَا إِلَٰهَ إِلَّا ٱللَّهُ',
         'target': 100,
       },
     ];
@@ -162,27 +171,32 @@ class _TasbihScreenState extends State<TasbihScreen>
     final List<Map<String, dynamic>> standard = [
       {
         'name': 'SubhanAllah',
-        'arabic': 'سُبْحَانَ ٱللَّٰهِ',
+        'label': 'سبحان الله',
+        'arabic': 'سُبْحَانَ ٱللَّهِ',
         'target': 33,
       },
       {
         'name': 'Alhamdulillah',
-        'arabic': 'ٱلْحَمْدُ لِلَّٰهِ',
+        'label': 'الحمد لله',
+        'arabic': 'ٱلْحَمْدُ لِلَّهِ',
         'target': 33,
       },
       {
         'name': 'Allahu Akbar',
-        'arabic': 'ٱللَّٰهُ أَكْبَرُ',
+        'label': 'الله أكبر',
+        'arabic': 'ٱللَّهُ أَكْبَرُ',
         'target': 34,
       },
       {
         'name': 'Astaghfirullah',
-        'arabic': 'أَسْتَغْفِرُ ٱللَّٰهَ',
+        'label': 'أستغفر الله',
+        'arabic': 'أَسْتَغْفِرُ ٱللَّهَ',
         'target': 100,
       },
       {
         'name': 'La ilaha illallah',
-        'arabic': 'لَا إِلَٰهَ إِلَّا ٱللَّٰهُ',
+        'label': 'لا إله إلا الله',
+        'arabic': 'لَا إِلَٰهَ إِلَّا ٱللَّهُ',
         'target': 100,
       },
     ];
@@ -379,10 +393,10 @@ class _TasbihScreenState extends State<TasbihScreen>
   void _showTargetReachedNotification() {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        // The dhikr name is often Latin, so it sits on its own line. Inside the
-        // Arabic sentence the bidi run put the punctuation in front of it.
+        // The label sits on its own line, so a long one cannot push the
+        // sentence's punctuation out of order.
         content: Text(
-          'تم الوصول للهدف $_target\n$_currentDhikrName',
+          'تم الوصول للهدف $_target\n$_currentDhikrLabel',
           style: const TextStyle(color: Aya.textPrimary),
         ),
         backgroundColor: Color.alphaBlend(Aya.cardFill, Aya.ground),
@@ -467,7 +481,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                               ? ('أدخل عددًا صحيحًا من 1 إلى $maxTasbihTarget')
                               : null,
                           decoration: InputDecoration(
-                            labelText: 'العدد المستهدف',
+                            labelText: 'المطلوب',
                           ),
                         ),
                       ],
@@ -583,6 +597,30 @@ class _TasbihScreenState extends State<TasbihScreen>
     }
   }
 
+  Widget _presetChip(Map<String, dynamic> preset, ThemeData theme) {
+    final isSelected = _keyFor(preset) == _currentDhikrKey;
+    return GestureDetector(
+      key: _chipKeyFor(_keyFor(preset)),
+      onLongPress:
+          preset['id'] == null ? null : () => _deleteCustomDhikr(preset),
+      child: ChoiceChip(
+        selectedColor: Aya.gold.withValues(alpha: 0.2),
+        disabledColor: theme.cardColor,
+        label: Text(
+          (preset['label'] as String?) ?? preset['name'] as String,
+          style: TextStyle(
+            color: isSelected ? Aya.gold : theme.textTheme.bodyMedium?.color,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+          ),
+        ),
+        selected: isSelected,
+        onSelected: (val) {
+          if (val) _selectDhikr(preset);
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -612,67 +650,27 @@ class _TasbihScreenState extends State<TasbihScreen>
                     padding: const EdgeInsets.all(16.0),
                     child: Column(
                       children: [
-                        // Preset List (Horizontal selection)
-                        SizedBox(
-                          height: 48,
-                          child: ListView.builder(
-                            scrollDirection: Axis.horizontal,
-                            physics: const BouncingScrollPhysics(),
-                            itemCount: _presets.length + 1,
-                            itemBuilder: (context, index) {
-                              if (index == _presets.length) {
-                                return Padding(
-                                  padding: const EdgeInsetsDirectional.only(
-                                    end: 8.0,
-                                  ),
-                                  child: ActionChip(
-                                    avatar: const Icon(
-                                      Icons.add,
-                                      size: 16,
-                                      color: Aya.gold,
-                                    ),
-                                    label: Text('مخصص'),
-                                    onPressed: () => _showCustomDhikrDialog(),
-                                  ),
-                                );
-                              }
-
-                              final preset = _presets[index];
-                              final isSelected =
-                                  _keyFor(preset) == _currentDhikrKey;
-
-                              return Padding(
-                                key: _chipKeyFor(_keyFor(preset)),
-                                padding: const EdgeInsetsDirectional.only(
-                                  end: 8.0,
-                                ),
-                                child: GestureDetector(
-                                  onLongPress: preset['id'] == null
-                                      ? null
-                                      : () => _deleteCustomDhikr(preset),
-                                  child: ChoiceChip(
-                                  selectedColor: Aya.gold.withValues(alpha: 0.2),
-                                  disabledColor: theme.cardColor,
-                                  label: Text(
-                                    preset['name'],
-                                    style: TextStyle(
-                                      color: isSelected
-                                          ? Aya.gold
-                                          : theme.textTheme.bodyMedium?.color,
-                                      fontWeight: isSelected
-                                          ? FontWeight.bold
-                                          : FontWeight.normal,
-                                    ),
-                                  ),
-                                  selected: isSelected,
-                                  onSelected: (val) {
-                                    if (val) _selectDhikr(preset);
-                                  },
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
+                        // A wrapping row, not a sideways scroller: five
+                        // presets plus the custom chip are wider than a phone,
+                        // so the last one sat half off the edge and read as a
+                        // clipped word.
+                        Wrap(
+                          alignment: WrapAlignment.start,
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final preset in _presets)
+                              _presetChip(preset, theme),
+                            ActionChip(
+                              avatar: const Icon(
+                                Icons.add,
+                                size: 16,
+                                color: Aya.gold,
+                              ),
+                              label: Text('مخصص'),
+                              onPressed: () => _showCustomDhikrDialog(),
+                            ),
+                          ],
                         ),
                         if (_activeCustom != null)
                           Wrap(
@@ -731,13 +729,15 @@ class _TasbihScreenState extends State<TasbihScreen>
                         ),
                         SizedBox(height: isCompact ? 16 : 40),
 
-                        // The static gold orbit. The ring and the beads are
-                        // painted once; a tap only changes the number inside.
+                        // The orbit draws one bead per repetition and lights
+                        // them as the count passes, so it shows real progress.
                         GestureDetector(
                           onTap: _increment,
                           child: Center(
                             child: AyaTasbihOrbit(
                               size: 300,
+                              count: _count,
+                              goal: _target,
                               center: Container(
                                 width: 210,
                                 height: 210,
@@ -825,7 +825,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                             ),
                           ),
                           icon: const Icon(Icons.refresh, size: 18),
-                          label: Text('تصفير العداد'),
+                          label: Text('تصفير'),
                           onPressed: _reset,
                         ),
                         const SizedBox(height: 16),
