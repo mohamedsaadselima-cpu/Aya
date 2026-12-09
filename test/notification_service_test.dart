@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:aya_app/services/notification_service.dart';
 import 'package:aya_app/services/adhan_audio_service.dart';
-import 'package:aya_app/services/translation_service.dart';
 
 void main() {
   group('AdhanAudioService reciter mappings', () {
@@ -95,15 +94,9 @@ void main() {
       }
     });
 
-    test('resolveIsArabic correctly prioritizes notification_lang over app language', () {
-      TranslationService.setLanguage('en');
+    test('notifications are Arabic whatever language was stored', () {
       expect(NotificationService.resolveIsArabic('ar'), isTrue);
-      expect(NotificationService.resolveIsArabic('en'), isFalse);
-      expect(NotificationService.resolveIsArabic('follow_app'), isFalse);
-
-      TranslationService.setLanguage('ar');
-      expect(NotificationService.resolveIsArabic('ar'), isTrue);
-      expect(NotificationService.resolveIsArabic('en'), isFalse);
+      expect(NotificationService.resolveIsArabic('en'), isTrue);
       expect(NotificationService.resolveIsArabic('follow_app'), isTrue);
     });
 

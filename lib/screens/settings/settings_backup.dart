@@ -4,13 +4,13 @@ extension SettingsBackupSection on _SettingsScreenState {
   static const _platform = MethodChannel('com.quran.aya/system');
 
   List<Widget> _buildBackupSection(ThemeData theme) {
-    final isArabic = TranslationService.isArabic;
+    final isArabic = true;
     final primary = theme.colorScheme.primary;
     return [
       // Section Data & Backup
       SettingsSectionHeader(
         icon: Icons.storage_outlined,
-        title: isArabic ? "إدارة البيانات والنسخ الاحتياطي" : "Data & Backup Management",
+        title: "إدارة البيانات والنسخ الاحتياطي",
       ),
       Card(
         color: Aya.cardFill,
@@ -28,11 +28,9 @@ extension SettingsBackupSection on _SettingsScreenState {
             children: [
               ListTile(
                 leading: Icon(Icons.upload_outlined, color: primary),
-                title: Text(isArabic ? "تصدير البيانات" : "Export Data"),
+                title: Text("تصدير البيانات"),
                 subtitle: Text(
-                  isArabic
-                      ? "مشاركة نسخة احتياطية من الإشارات والإعدادات"
-                      : "Share backup of bookmarks, settings & tracker",
+                  "مشاركة نسخة احتياطية من الإشارات والإعدادات",
                   style: const TextStyle(fontSize: 12),
                 ),
                 onTap: () async {
@@ -41,7 +39,7 @@ extension SettingsBackupSection on _SettingsScreenState {
                   } catch (e) {
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('${isArabic ? "فشل" : "Failed"}: $e')),
+                        SnackBar(content: Text('${"فشل"}: $e')),
                       );
                     }
                   }
@@ -53,11 +51,9 @@ extension SettingsBackupSection on _SettingsScreenState {
               ),
               ListTile(
                 leading: Icon(Icons.download_outlined, color: primary),
-                title: Text(isArabic ? "استيراد البيانات" : "Import Data"),
+                title: Text("استيراد البيانات"),
                 subtitle: Text(
-                  isArabic
-                      ? "استعادة من نسخة احتياطية سابقة"
-                      : "Restore from a previous backup",
+                  "استعادة من نسخة احتياطية سابقة",
                   style: const TextStyle(fontSize: 12),
                 ),
                 onTap: () async {
@@ -73,9 +69,7 @@ extension SettingsBackupSection on _SettingsScreenState {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              isArabic
-                                  ? "تعذر فتح الملف. تأكد أنه ملف JSON صالح."
-                                  : "Could not open file. Make sure it's a valid JSON.",
+                              "تعذر فتح الملف. تأكد أنه ملف JSON صالح.",
                             ),
                           ),
                         );
@@ -86,9 +80,6 @@ extension SettingsBackupSection on _SettingsScreenState {
                     final data =
                         jsonDecode(content) as Map<String, dynamic>;
                     final count = await BackupService.importData(data);
-                    TranslationService.setLanguage(
-                      widget.storage.getString('lang_code', defaultValue: 'ar'),
-                    );
                     await _rescheduleAlarms();
                     await NotificationService().scheduleDailyReminders(
                       widget.storage,
@@ -98,9 +89,7 @@ extension SettingsBackupSection on _SettingsScreenState {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
-                            isArabic
-                                ? "✅ تم استيراد $count عنصر بنجاح"
-                                : "✅ $count items imported successfully",
+                            "✅ تم استيراد $count عنصر بنجاح",
                           ),
                           backgroundColor: Aya.gold,
                         ),
@@ -111,7 +100,7 @@ extension SettingsBackupSection on _SettingsScreenState {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
-                            '${isArabic ? "فشل" : "Failed"}: $e',
+                            '${"فشل"}: $e',
                           ),
                         ),
                       );
@@ -125,11 +114,9 @@ extension SettingsBackupSection on _SettingsScreenState {
               ),
               ListTile(
                 leading: Icon(Icons.cleaning_services_outlined, color: primary),
-                title: Text(isArabic ? "إدارة التخزين والتخزين المؤقت" : "Storage & Cache Management"),
+                title: Text("إدارة التخزين والتخزين المؤقت"),
                 subtitle: Text(
-                  isArabic
-                      ? "مسح الملفات المؤقتة وذاكرة التخزين التلقائية"
-                      : "Clear temporary audio & system cache files",
+                  "مسح الملفات المؤقتة وذاكرة التخزين التلقائية",
                   style: const TextStyle(fontSize: 12),
                 ),
                 onTap: () async {
@@ -138,25 +125,23 @@ extension SettingsBackupSection on _SettingsScreenState {
                     builder: (ctx) => AlertDialog(
                       backgroundColor: Theme.of(context).cardColor,
                       title: Text(
-                        isArabic ? "مسح ذاكرة التخزين؟" : "Clear Cache?",
+                        "مسح ذاكرة التخزين؟",
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       content: Text(
-                        isArabic
-                            ? "سيتم حذف الملفات المؤقتة فقط. لن تفقد إشاراتك أو إعداداتك."
-                            : "This will only delete temporary files. Your bookmarks and settings will remain safe.",
+                        "سيتم حذف الملفات المؤقتة فقط. لن تفقد إشاراتك أو إعداداتك.",
                       ),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(ctx, false),
-                          child: Text(TranslationService.t('cancel')),
+                          child: Text('إلغاء'),
                         ),
                         ElevatedButton(
                           onPressed: () => Navigator.pop(ctx, true),
                           child: Text(
-                            isArabic ? "مسح" : "Clear",
+                            "مسح",
                           ),
                         ),
                       ],
@@ -177,9 +162,7 @@ extension SettingsBackupSection on _SettingsScreenState {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              isArabic
-                                  ? "✅ تم مسح ذاكرة التخزين المؤقت."
-                                  : "✅ Temporary cache cleared.",
+                              "✅ تم مسح ذاكرة التخزين المؤقت.",
                             ),
                             backgroundColor: Aya.gold,
                           ),
@@ -189,7 +172,7 @@ extension SettingsBackupSection on _SettingsScreenState {
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('${isArabic ? "فشل" : "Failed"}: $e'),
+                            content: Text('${"فشل"}: $e'),
                           ),
                         );
                       }
@@ -216,33 +199,31 @@ extension SettingsBackupSection on _SettingsScreenState {
         child: ListTile(
           leading: const Icon(Icons.restart_alt, color: Aya.danger),
           title: Text(
-            TranslationService.t('reset_settings'),
+            'إعادة ضبط الإعدادات',
             style: const TextStyle(color: Aya.danger, fontWeight: FontWeight.bold),
           ),
           subtitle: Text(
-            isArabic ? "إعادة ضبط جميع الإعدادات إلى وضعها الافتراضي الاصلي" : "Reset all app preferences to original factory defaults",
+            "إعادة ضبط جميع الإعدادات إلى وضعها الافتراضي الاصلي",
             style: const TextStyle(fontSize: 12),
           ),
           onTap: () async {
             final confirm = await showDialog<bool>(
               context: context,
               builder: (ctx) => AlertDialog(
-                title: Text(TranslationService.t('reset_settings')),
+                title: Text('إعادة ضبط الإعدادات'),
                 content: Text(
-                  isArabic
-                      ? "هل أنت أصلًا متأكد من إعادة ضبط كافة الإعدادات؟"
-                      : "Are you sure you want to reset all settings to defaults?",
+                  "هل أنت أصلًا متأكد من إعادة ضبط كافة الإعدادات؟",
                 ),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(ctx, false),
-                    child: Text(TranslationService.t('cancel')),
+                    child: Text('إلغاء'),
                   ),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(backgroundColor: Aya.danger),
                     onPressed: () => Navigator.pop(ctx, true),
                     child: Text(
-                      isArabic ? "إعادة ضبط" : "Reset",
+                      "إعادة ضبط",
                       style: const TextStyle(color: Aya.textPrimary),
                     ),
                   ),
@@ -252,7 +233,6 @@ extension SettingsBackupSection on _SettingsScreenState {
             if (confirm == true) {
               await NotificationService().cancelAllNotifications();
               await widget.storage.clearAll();
-              TranslationService.setLanguage('ar');
               if (mounted) {
                 widget.onThemeChanged();
                 Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);

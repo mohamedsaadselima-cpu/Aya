@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../services/translation_service.dart';
 import '../../theme/aya_design.dart';
 
 enum SahwCause { addition, omission, pillarOmission, doubt }
@@ -22,7 +21,7 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
   @override
   void initState() {
     super.initState();
-    _isEnglish = widget.isEnglish ?? !TranslationService.isArabic;
+    _isEnglish = widget.isEnglish ?? true;
   }
 
   void _toggleLanguage() {

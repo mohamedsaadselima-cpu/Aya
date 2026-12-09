@@ -6,7 +6,6 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:aya_app/screens/tasbih_screen.dart';
 import 'package:aya_app/services/database_service.dart';
 import 'package:aya_app/services/storage_service.dart';
-import 'package:aya_app/services/translation_service.dart';
 import 'package:aya_app/widgets/aya_tasbih_orbit.dart';
 
 /// Settles the screen without the unbounded wait of pumpAndSettle: the
@@ -54,7 +53,6 @@ void main() {
       'active_dhikr_name': 'Same name',
       'tasbih_count_Same name': 7,
     });
-    TranslationService.setLanguage('en');
 
     final longArabic = List.filled(
       50,
@@ -79,7 +77,6 @@ void main() {
         id: 'a',
         name: 'Same name',
         arabic: longArabic,
-        translation: longTranslation,
         target: 100,
       );
       await db.addCustomDhikr(
@@ -94,7 +91,6 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(320, 640));
     addTearDown(() async {
       await tester.binding.setSurfaceSize(null);
-      TranslationService.setLanguage('ar');
       await tester.runAsync(() async {
         // The DatabaseService singleton owns its handle until process exit.
         // Close it through the SQLite factory before removing the temp files.
@@ -124,7 +120,9 @@ void main() {
     }
     expect(tester.takeException(), isNull);
     expect(find.text(longArabic), findsOneWidget);
-    expect(find.text(longTranslation), findsOneWidget);
+    // The translation is gone from the screen: the dhikr text stays, nothing
+    // English is rendered under it.
+    expect(find.text(longTranslation), findsNothing);
     final arabicRect = tester.getRect(find.text(longArabic));
     expect(arabicRect.height, greaterThan(90));
     // The counter orbit replaced the old CircularProgressIndicator ring; it
@@ -145,20 +143,20 @@ void main() {
     await settle(tester);
     expect(storage.getInt('tasbih_count_custom:a'), 8);
     expect(storage.getInt('tasbih_count_custom:b'), 7);
-    await tester.ensureVisible(find.text('Edit'));
-    await tester.tap(find.text('Edit'));
+    await tester.ensureVisible(find.text('تعديل'));
+    await tester.tap(find.text('تعديل'));
     await settle(tester);
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'Renamed');
     await tester.enterText(fields.at(1), 'سبحان الله');
-    await tester.enterText(fields.at(3), '٠');
-    await tester.ensureVisible(find.text('Save'));
-    await tester.tap(find.text('Save'));
+    await tester.enterText(fields.at(2), '٠');
+    await tester.ensureVisible(find.text('حفظ'));
+    await tester.tap(find.text('حفظ'));
     await settle(tester);
-    expect(find.text('Enter a whole number from 1 to 1000000'), findsOneWidget);
-    await tester.enterText(fields.at(3), '۱۲۳');
-    await tester.ensureVisible(find.text('Save'));
-    await tester.tap(find.text('Save'));
+    expect(find.text('أدخل عددًا صحيحًا من 1 إلى 1000000'), findsOneWidget);
+    await tester.enterText(fields.at(2), '۱۲۳');
+    await tester.ensureVisible(find.text('حفظ'));
+    await tester.tap(find.text('حفظ'));
     await settleWithIo(tester);
     final edited = (await tester.runAsync(() => db.getCustomDhikrs()))!
         .firstWhere((d) => d['id'] == 'a');
@@ -168,15 +166,15 @@ void main() {
     expect(storage.getString('active_dhikr_key'), 'custom:a');
 
     // Cancel must preserve the row; confirmation removes only that ID.
-    await tester.ensureVisible(find.text('Delete'));
-    await tester.tap(find.text('Delete'));
+    await tester.ensureVisible(find.text('حذف'));
+    await tester.tap(find.text('حذف'));
     await settle(tester);
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(find.text('إلغاء'));
     await settle(tester);
     expect((await tester.runAsync(() => db.getCustomDhikrs()))!.length, 2);
-    await tester.tap(find.text('Delete'));
+    await tester.tap(find.text('حذف'));
     await settle(tester);
-    await tester.tap(find.widgetWithText(TextButton, 'Delete').last);
+    await tester.tap(find.widgetWithText(TextButton, 'حذف').last);
     await settleWithIo(tester);
     expect(
       (await tester.runAsync(() => db.getCustomDhikrs()))!.single['id'],
@@ -188,7 +186,7 @@ void main() {
       'tasbih_count_SubhanAllah',
     );
     expect(StorageService.prefs.containsKey('tasbih_count_custom:a'), isFalse);
-    expect(find.text('Edit'), findsNothing);
+    expect(find.text('تعديل'), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await settle(tester);

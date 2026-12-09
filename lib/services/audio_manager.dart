@@ -6,7 +6,6 @@ import 'package:audioplayers/audioplayers.dart';
 import '../models/quran_models.dart';
 import 'api_service.dart';
 import 'storage_service.dart';
-import 'translation_service.dart';
 import '../models/offline_surahs.dart';
 import 'qdc_audio_service.dart';
 import 'audio_cache_service.dart';
@@ -84,7 +83,7 @@ class AudioManager {
       return fallbackTitle.isNotEmpty ? fallbackTitle : surah.englishName;
     }
     if (fallbackTitle.isNotEmpty) return fallbackTitle;
-    return isArabic ? 'القرآن الكريم' : 'Al Nada Quran Recitation';
+    return 'القرآن الكريم';
   }
 
   /// Format the Artist Name (Reciter) shown by native OS media controls.
@@ -100,7 +99,7 @@ class AudioManager {
     if (reciterName.isNotEmpty) {
       return reciterName;
     }
-    return isArabic ? 'القرآن الكريم' : 'Holy Quran';
+    return 'القرآن الكريم';
   }
 
   void init(StorageService storage) {
@@ -114,9 +113,7 @@ class AudioManager {
       _surahName = lastAudio['surahName'];
       if (_surahName.startsWith("Surah ") || _surahName.trim().isEmpty) {
         try {
-          _surahName = TranslationService.isArabic
-              ? allOfflineSurahs[_surahNum - 1].name
-              : allOfflineSurahs[_surahNum - 1].englishName;
+          _surahName = allOfflineSurahs[_surahNum - 1].name;
         } catch (_) {}
       }
     }
@@ -168,7 +165,7 @@ class AudioManager {
     _activeReciterId = id;
     final resolved = RecitersCacheService.resolveCachedReciterName(
       id,
-      isArabic: TranslationService.isArabic,
+      isArabic: true,
     );
     if (resolved != null && resolved.isNotEmpty) {
       _activeReciterName = resolved;
@@ -183,7 +180,7 @@ class AudioManager {
   Future<void> _resolveDynamicReciterAndSync(String reciterId) async {
     final resolved = await RecitersCacheService.resolveReciterName(
       reciterId,
-      isArabic: TranslationService.isArabic,
+      isArabic: true,
     );
     if (resolved == null || resolved.isEmpty) return;
     if (_activeReciterId != reciterId || playState.value.surahNum <= 0) return;
@@ -221,7 +218,7 @@ class AudioManager {
 
   void _syncNativeMediaService(AudioPlayState state) {
     if (!Platform.isAndroid) return;
-    final isAr = TranslationService.isArabic;
+    final isAr = true;
     final trackTitle = resolveNativeTrackTitle(
       surahNum: state.surahNum,
       fallbackTitle: state.title,
@@ -313,9 +310,7 @@ class AudioManager {
         isPlaying: isPlaying,
         title: _surahName,
         subtitle: isTimestampSyncMode
-            ? (TranslationService.isArabic
-                  ? "الآية $currentAyah"
-                  : "Ayah $currentAyah")
+            ? ("الآية $currentAyah")
             : "Full Surah Recitation",
       );
     });
@@ -349,9 +344,7 @@ class AudioManager {
             ayahNum: detectedAyah,
             isPlaying: playState.value.isPlaying,
             title: _surahName,
-            subtitle: TranslationService.isArabic
-                ? "الآية $detectedAyah"
-                : "Ayah $detectedAyah",
+            subtitle: "الآية $detectedAyah",
           );
 
           _handleAutoBookmark(detectedAyah);
@@ -384,9 +377,7 @@ class AudioManager {
       return;
     }
     final nextSurah = allOfflineSurahs[nextNum - 1];
-    final nextName = TranslationService.isArabic
-        ? nextSurah.name
-        : nextSurah.englishName;
+    final nextName = nextSurah.name;
     _refreshActiveReciter();
     final reciter = _activeReciterId;
 
@@ -434,9 +425,7 @@ class AudioManager {
       ayahNum: ayah.numberInSurah,
       isPlaying: true,
       title: _surahName,
-      subtitle: TranslationService.isArabic
-          ? "الآية ${ayah.numberInSurah}"
-          : "Ayah ${ayah.numberInSurah}",
+      subtitle: "الآية ${ayah.numberInSurah}",
     );
 
     final ayahCacheKey = 'ayah_${_surahNum}_${ayah.numberInSurah}_${reciter}_$quranScriptType.mp3';
@@ -475,9 +464,7 @@ class AudioManager {
           ayahNum: targetAyahNum,
           isPlaying: playState.value.isPlaying,
           title: _surahName,
-          subtitle: TranslationService.isArabic
-              ? 'الآية $targetAyahNum'
-              : 'Ayah $targetAyahNum',
+          subtitle: 'الآية $targetAyahNum',
         );
         _handleAutoBookmark(targetAyahNum);
       }
@@ -729,9 +716,7 @@ class AudioManager {
           ayahNum: targetAyah,
           isPlaying: playState.value.isPlaying,
           title: _surahName,
-          subtitle: TranslationService.isArabic
-              ? "الآية $targetAyah"
-              : "Ayah $targetAyah",
+          subtitle: "الآية $targetAyah",
         );
         _handleAutoBookmark(targetAyah);
       }
@@ -772,9 +757,7 @@ class AudioManager {
             ayahNum: targetAyah,
             isPlaying: playState.value.isPlaying,
             title: _surahName,
-            subtitle: TranslationService.isArabic
-                ? "الآية $targetAyah"
-                : "Ayah $targetAyah",
+            subtitle: "الآية $targetAyah",
           );
           _handleAutoBookmark(targetAyah);
         }

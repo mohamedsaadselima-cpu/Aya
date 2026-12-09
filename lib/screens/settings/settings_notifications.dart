@@ -74,11 +74,9 @@ extension SettingsNotificationsSection on _SettingsScreenState {
   }
 
   List<Widget> _buildNotificationsSection(ThemeData theme) {
-    final isAr = TranslationService.isArabic;
     final primary = theme.colorScheme.primary;
 
-    final standardReciters = isAr
-        ? {
+    final standardReciters = {
             'mishary': 'مشاري العفاسي (الكويت)',
             'abdul_basit': 'عبد الباسط عبد الصمد (مصر)',
             'manssour': 'منصور الزهراني (السعودية)',
@@ -86,22 +84,13 @@ extension SettingsNotificationsSection on _SettingsScreenState {
             'kazabri': 'عمر القزابري (المغرب)',
             'riad': 'رياض الجزائري (الجزائر)',
             'nakshabandi': 'سيد النقشبندي (مصر)',
-          }
-        : {
-            'mishary': 'Mishary Al-Afasy (Kuwait)',
-            'abdul_basit': 'Abdul Basit (Egypt)',
-            'manssour': 'Manssour Al-Zahrani (Saudi Arabia)',
-            'maghriby': 'Nurdin Al-Maghriby (Al-Quds)',
-            'kazabri': 'Omar Al-Kazabri (Morocco)',
-            'riad': 'Riad Al-Djazairi (Algeria)',
-            'nakshabandi': 'Sayed Al-Nakshabandi (Egypt)',
           };
 
     return [
       // === SECTION 1: ADHAN & ALERTS ===
       SettingsSectionHeader(
         icon: Icons.notifications_active_outlined,
-        title: isAr ? 'الأذان والتنبيهات' : 'Adhan & Alerts',
+        title: 'الأذان والتنبيهات',
       ),
       Card(
         color: Aya.cardFill,
@@ -123,29 +112,27 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                 ListTile(
                   leading: Icon(Icons.language_outlined, color: primary),
                   title: Text(
-                    isAr ? "لغة الإشعارات والتنبيهات" : "Notification Language",
+                    "لغة الإشعارات والتنبيهات",
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   subtitle: Text(
-                    isAr
-                        ? "تحديد لغة نصوص الأذان والتنبيهات بشكل مستقل"
-                        : "Alert & reminder language independent of app language",
+                    "تحديد لغة نصوص الأذان والتنبيهات بشكل مستقل",
                   ),
                   trailing: SettingsValueChip<String>(
                     value: _notificationLang,
-                    label: isAr ? 'لغة الإشعارات' : 'Notification Language',
+                    label: 'لغة الإشعارات',
                     items: [
                       DropdownMenuItem(
                         value: 'follow_app',
-                        child: Text(isAr ? "حسب لغة التطبيق" : "Follow App Language"),
+                        child: Text("حسب لغة التطبيق"),
                       ),
                       DropdownMenuItem(
                         value: 'ar',
-                        child: Text(isAr ? "العربية (Arabic)" : "Arabic (العربية)"),
+                        child: Text("العربية (Arabic)"),
                       ),
                       DropdownMenuItem(
                         value: 'en',
-                        child: Text(isAr ? "الإنجليزية (English)" : "English"),
+                        child: Text("الإنجليزية (English)"),
                       ),
                     ],
                     onChanged: (val) {
@@ -164,17 +151,15 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                 ListTile(
                   leading: Icon(Icons.record_voice_over_outlined, color: primary),
                   title: Text(
-                    isAr ? "صوت الأذان العام المفضل" : "Default Adhan Sound",
+                    "صوت الأذان العام المفضل",
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   subtitle: Text(
-                    isAr
-                        ? "المؤذن الافتراضي لجميع مواقيت الصلاة"
-                        : "Global reciter voice for all prayer times",
+                    "المؤذن الافتراضي لجميع مواقيت الصلاة",
                   ),
                   trailing: SettingsValueChip<String>(
                     value: standardReciters.containsKey(_adhanReciter) ? _adhanReciter : 'mishary',
-                    label: isAr ? 'صوت المؤذن' : 'Adhan Reciter',
+                    label: 'صوت المؤذن',
                     items: standardReciters.entries.map((e) {
                       return DropdownMenuItem<String>(
                         value: e.key,
@@ -197,15 +182,11 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                 ListTile(
                   leading: Icon(Icons.tune_outlined, color: primary),
                   title: Text(
-                    isAr
-                        ? "تخصيص الأذان والتنبيهات المتعددة (لكل صلاة)"
-                        : "Adhan & Multi-Reminder Customization",
+                    "تخصيص الأذان والتنبيهات المتعددة (لكل صلاة)",
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   subtitle: Text(
-                    isAr
-                        ? "تخصيص كل صلاة على حدة، تنبيهات مبكرة، وتنبيه الإقامة"
-                        : "Per-prayer reciters, early pre-alerts & iqamah reminders",
+                    "تخصيص كل صلاة على حدة، تنبيهات مبكرة، وتنبيه الإقامة",
                   ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
@@ -224,32 +205,30 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                 ListTile(
                   leading: Icon(Icons.gesture_outlined, color: primary),
                   title: Text(
-                    isAr ? "إيقاف الأذان بالإيماءات" : "Adhan Stop Gesture",
+                    "إيقاف الأذان بالإيماءات",
                   ),
                   subtitle: Text(
-                    isAr
-                        ? "إيقاف الأذان بأزرار الصوت أو قلب الهاتف"
-                        : "Stop adhan using volume buttons or flipping phone",
+                    "إيقاف الأذان بأزرار الصوت أو قلب الهاتف",
                   ),
                   trailing: SettingsValueChip<String>(
                     value: _athanStopGesture,
-                    label: isAr ? 'طريقة إيقاف الأذان' : 'Adhan Stop Gesture',
+                    label: 'طريقة إيقاف الأذان',
                     items: [
                       DropdownMenuItem(
                         value: 'both',
-                        child: Text(isAr ? "أزرار الصوت وقلب الشاشة" : "Volume Keys & Flip"),
+                        child: Text("أزرار الصوت وقلب الشاشة"),
                       ),
                       DropdownMenuItem(
                         value: 'volume_only',
-                        child: Text(isAr ? "أزرار الصوت فقط" : "Volume Keys Only"),
+                        child: Text("أزرار الصوت فقط"),
                       ),
                       DropdownMenuItem(
                         value: 'flip_only',
-                        child: Text(isAr ? "قلب الشاشة فقط" : "Flip Phone Only"),
+                        child: Text("قلب الشاشة فقط"),
                       ),
                       DropdownMenuItem(
                         value: 'none',
-                        child: Text(isAr ? "إيقاف من التطبيق فقط" : "App Button Only"),
+                        child: Text("إيقاف من التطبيق فقط"),
                       ),
                     ],
                     onChanged: (val) {
@@ -267,7 +246,7 @@ extension SettingsNotificationsSection on _SettingsScreenState {
       // === SECTION 2: DAILY REMINDERS ===
       SettingsSectionHeader(
         icon: Icons.notifications_paused_outlined,
-        title: isAr ? 'التذكيرات اليومية والإسلامية' : 'Daily & Islamic Reminders',
+        title: 'التذكيرات اليومية والإسلامية',
       ),
       Card(
         color: Aya.cardFill,
@@ -286,7 +265,7 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                 SwitchListTile(
                   secondary: Icon(Icons.wb_sunny_outlined, color: primary),
                   title: Text(
-                    isAr ? "تذكير أذكار الصباح" : "Morning Azkar Reminder",
+                    "تذكير أذكار الصباح",
                   ),
                   activeColor: primary,
                   value: _morningAzkarReminder,
@@ -299,7 +278,7 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                 SwitchListTile(
                   secondary: Icon(Icons.nights_stay_outlined, color: primary),
                   title: Text(
-                    isAr ? "تذكير أذكار المساء" : "Evening Azkar Reminder",
+                    "تذكير أذكار المساء",
                   ),
                   activeColor: primary,
                   value: _eveningAzkarReminder,
@@ -312,7 +291,7 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                 SwitchListTile(
                   secondary: Icon(Icons.menu_book_outlined, color: primary),
                   title: Text(
-                    isAr ? "تذكير آية اليوم" : "Today's Verse Reminder",
+                    "تذكير آية اليوم",
                   ),
                   activeColor: primary,
                   value: _todaysVerseReminder,
@@ -325,12 +304,10 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                 SwitchListTile(
                   secondary: Icon(Icons.event_outlined, color: primary),
                   title: Text(
-                    isAr ? "تنبيهات المناسبات الإسلامية" : "Islamic Event Reminders",
+                    "تنبيهات المناسبات الإسلامية",
                   ),
                   subtitle: Text(
-                    isAr
-                        ? "تنبيه يوم الجمعة والأعياد ونهار الأيام المباركة"
-                        : "Alerts for Friday, Eids, and blessed days",
+                    "تنبيه يوم الجمعة والأعياد ونهار الأيام المباركة",
                   ),
                   activeColor: primary,
                   value: _islamicEventsEnabled,
@@ -343,12 +320,10 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                 SwitchListTile(
                   secondary: Icon(Icons.task_alt_outlined, color: primary),
                   title: Text(
-                    isAr ? "تذكير متتبع الصلوات" : "Prayer Tracker Reminder",
+                    "تذكير متتبع الصلوات",
                   ),
                   subtitle: Text(
-                    isAr
-                        ? "سؤال سريع قبل الصلاة التالية لتسجيل صلاتك"
-                        : "Quick prompt before the next prayer to log your prayer",
+                    "سؤال سريع قبل الصلاة التالية لتسجيل صلاتك",
                   ),
                   activeColor: primary,
                   value: _prayerTrackerReminder,
@@ -361,12 +336,10 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                 ListTile(
                   leading: Icon(Icons.brightness_3_outlined, color: primary),
                   title: Text(
-                    isAr ? "تنبيهات شهر رمضان (الإمساك والإفطار)" : "Ramadan Reminders (Imsak & Iftar)",
+                    "تنبيهات شهر رمضان (الإمساك والإفطار)",
                   ),
                   subtitle: Text(
-                    isAr
-                        ? "ضبط وقت التنبيه قبل السحور والإفطار"
-                        : "Configure Imsak suhoor and Iftar alert timings",
+                    "ضبط وقت التنبيه قبل السحور والإفطار",
                   ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {

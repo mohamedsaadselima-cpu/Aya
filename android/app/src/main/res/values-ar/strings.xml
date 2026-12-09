@@ -15,9 +15,6 @@
     <string name="widget_dhikr_title">أذكار اليوم</string>
     <string name="widget_dhikr_description">يعرض الأدعية والأذكار اليومية المأثورة.</string>
     
-    <string name="widget_hadith_label">الندى - حديث اليوم</string>
-    <string name="widget_hadith_title">حديث اليوم</string>
-    <string name="widget_hadith_description">يعرض حديثاً شريفاً مأثوراً يومياً.</string>
     
     <string name="widget_tasbih_label">الندى - مسبحة الأذكار</string>
     <string name="widget_tasbih_title">السبحة الإلكترونية</string>

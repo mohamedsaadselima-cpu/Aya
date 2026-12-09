@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../data/wudu_teaching_data.dart';
 import '../../models/teaching_model.dart';
-import '../../services/translation_service.dart';
 import '../../theme/aya_design.dart';
 import '../../utils/arabic_reference.dart';
 
@@ -28,7 +27,7 @@ class _WuduTeachingScreenState extends State<WuduTeachingScreen> {
   @override
   void initState() {
     super.initState();
-    _isEnglish = widget.isEnglish ?? !TranslationService.isArabic;
+    _isEnglish = widget.isEnglish ?? true;
   }
 
   @override

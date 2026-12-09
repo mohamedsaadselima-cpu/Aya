@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import '../services/database_service.dart';
 import '../services/storage_service.dart';
-import '../services/translation_service.dart';
 import 'welcome_screen.dart';
 import 'main_scaffold.dart';
 import '../widgets/islamic_logo_painter.dart';
@@ -97,21 +96,6 @@ class _SplashScreenState extends State<SplashScreen>
         'first_time_v2',
         defaultValue: true,
       );
-      if (_isFirstTime && widget.storage.getString('lang_code').isEmpty) {
-        // Auto-detect language
-        final locale = Platform.localeName.toLowerCase();
-        final detectedLang = locale.startsWith('ar') ? 'ar' : 'en';
-        // Fire and forget: the language is applied in memory on the next line
-        // and the write is read back from prefs later, so it must never gate
-        // the handoff.
-        unawaited(
-          widget.storage
-              .setString('lang_code', detectedLang)
-              .catchError((Object _) => false),
-        );
-        TranslationService.setLanguage(detectedLang);
-        widget.onThemeChanged(); // Update main directionality instantly
-      }
     } finally {
       _ready = true;
       _leaveSplash();
@@ -204,7 +188,7 @@ class _SplashScreenState extends State<SplashScreen>
                         child: Align(
                           alignment: const Alignment(0, 0.20),
                           child: Text(
-                            TranslationService.t('app_title'),
+                            'الندى',
                             style: const TextStyle(
                               // The one exception to the scripture rule: the
                               // wordmark, «الندى», carries no harakat, so the
@@ -229,7 +213,7 @@ class _SplashScreenState extends State<SplashScreen>
               FadeTransition(
                 opacity: _textFadeAnimation,
                 child: Text(
-                  TranslationService.t('welcome_spiritual_companion'),
+                  'قطرة طمأنينة كل يوم',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 13,

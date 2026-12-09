@@ -5,8 +5,8 @@ extension SurahReaderUi on _SurahReaderScreenState {
     if (hizb == 0 && juz == 0) return const SizedBox.shrink();
 
     final text = hizb == 0
-        ? "${TranslationService.t('juz')} $juz"
-        : "${TranslationService.t('hizb')} $hizb";
+        ? "${'الجزء'} $juz"
+        : "${'الحزب'} $hizb";
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
       child: Row(
@@ -97,8 +97,8 @@ extension SurahReaderUi on _SurahReaderScreenState {
           ),
           Text(
             "${_currentSurah.englishNameTranslation} • "
-            "${TranslationService.isArabic ? toArabicDigits(_ayahList.isNotEmpty ? _ayahList.length : _currentSurah.numberOfAyahs) : (_ayahList.isNotEmpty ? _ayahList.length : _currentSurah.numberOfAyahs)} "
-            "${TranslationService.t('verses')}",
+            "${toArabicDigits(_ayahList.isNotEmpty ? _ayahList.length : _currentSurah.numberOfAyahs)} "
+            "${'آيات'}",
             style: TextStyle(
               fontSize: 11,
               // ignore: deprecated_member_use
@@ -206,7 +206,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                           onPressed: () {
                             _showTafseerDialog(ayah);
                           },
-                          tooltip: TranslationService.t('read_tafseer'),
+                          tooltip: 'قراءة التفسير',
                         ),
                         IconButton(
                           icon: Icon(
@@ -219,7 +219,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                           onPressed: () {
                             _bookmarkAyah(ayah.numberInSurah);
                           },
-                          tooltip: TranslationService.t('bookmark_verse'),
+                          tooltip: 'حفظ علامة للآية',
                         ),
                         IconButton(
                           icon:
@@ -248,7 +248,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                               ayahIndex: _ayahList.indexOf(ayah),
                             );
                           },
-                          tooltip: TranslationService.t('play_verse_audio'),
+                          tooltip: 'تشغيل تلاوة الآية',
                         ),
                       ],
                     ),
@@ -328,9 +328,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                   Text(
                     ayah.tafseer.isNotEmpty
                         ? ayah.tafseer
-                        : (TranslationService.isArabic
-                              ? 'التفسير غير متوفر حالياً لهذه الآية.'
-                              : 'Tafseer is not available for this verse.'),
+                        : ('التفسير غير متوفر حالياً لهذه الآية.'),
                     textDirection: TextDirection.rtl,
                     style: _getArabicTextStyle(
                       16 * _fontSizeMultiplier,
@@ -635,7 +633,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
             ),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
-            tooltip: TranslationService.isArabic ? "الآية السابقة" : "Previous Verse",
+            tooltip: "الآية السابقة",
             onPressed: () => AudioManager.instance.previousAyah(),
           ),
           const SizedBox(width: 8),
@@ -648,8 +646,8 @@ extension SurahReaderUi on _SurahReaderScreenState {
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
             tooltip: playState.isPlaying
-                ? (TranslationService.isArabic ? "إيقاف مؤقت" : "Pause")
-                : (TranslationService.isArabic ? "تشغيل" : "Play"),
+                ? ("إيقاف مؤقت")
+                : ("تشغيل"),
             onPressed: () => AudioManager.instance.togglePlayPause(),
           ),
           const SizedBox(width: 8),
@@ -661,7 +659,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
             ),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
-            tooltip: TranslationService.isArabic ? "الآية التالية" : "Next Verse",
+            tooltip: "الآية التالية",
             onPressed: () => AudioManager.instance.nextAyah(),
           ),
           if (playState.ayahNum > 0) ...[
@@ -673,9 +671,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
-                TranslationService.isArabic
-                    ? "آية ${playState.ayahNum}"
-                    : "Ayah ${playState.ayahNum}",
+                "آية ${playState.ayahNum}",
                 style: const TextStyle(
                   color: Aya.gold,
                   fontSize: 10,
@@ -785,7 +781,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
             ),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
-            tooltip: TranslationService.isArabic ? "إيقاف الصوت" : "Stop Recitation",
+            tooltip: "إيقاف الصوت",
             onPressed: () => AudioManager.instance.stop(),
           ),
         ],

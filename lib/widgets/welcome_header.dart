@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../services/translation_service.dart';
 import '../services/quran_verses.dart';
 import '../theme/aya_design.dart';
 
@@ -39,7 +38,7 @@ class WelcomeHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            TranslationService.t('welcome'),
+            'السلام عليكم',
             style: TextStyle(
               color: isDark
                   ? Aya.gold
@@ -51,7 +50,7 @@ class WelcomeHeader extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            TranslationService.t('blessed_day'),
+            'أتمنى لك يوماً مباركاً',
             style: const TextStyle(
               color: Aya.textPrimary,
               fontSize: 26,
@@ -72,11 +71,7 @@ class WelcomeHeader extends StatelessWidget {
                   ),
                 ),
                 TextSpan(
-                  text: TranslationService.isArabic
-                      ? '\n\n— سورة ${_randomVerse.surahNameAr} '
-                            '(${_randomVerse.surahNumber}:${_randomVerse.ayahNumber})'
-                      : '\n\n${_randomVerse.translation}\n— Surah '
-                            '${_randomVerse.surahNameEn} '
+                  text: '\n\n— سورة ${_randomVerse.surahNameAr} '
                             '(${_randomVerse.surahNumber}:${_randomVerse.ayahNumber})',
                   style: TextStyle(
                     color: Aya.textPrimary.withValues(alpha: 0.7),

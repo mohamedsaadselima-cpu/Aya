@@ -73,7 +73,7 @@ void main() {
 
   final row = find.byKey(const Key('azkar-toolbar'));
 
-  testWidgets('the chip row sits below a notch, pushed as its own route',
+  testWidgets('the tab row sits below a notch, pushed as its own route',
       (tester) async {
     const notch = EdgeInsets.only(top: 47);
     await pumpAzkar(tester,
@@ -85,7 +85,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the chip row sits below a notch inside a Scaffold',
+  testWidgets('the tab row sits below a notch inside a Scaffold',
       (tester) async {
     const notch = EdgeInsets.only(top: 47);
     await pumpAzkar(tester,
@@ -116,7 +116,7 @@ void main() {
         padding: sideNotch, logicalSize: const Size(640, 320));
 
     expect(tester.getTopLeft(row).dx, greaterThanOrEqualTo(sideNotch.left),
-        reason: 'a notch on the side must not sit over the first chip');
+        reason: 'a notch on the side must not sit over the first tab');
     expect(tester.takeException(), isNull);
   });
 }

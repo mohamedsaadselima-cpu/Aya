@@ -99,9 +99,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            TranslationService.isArabic
-                ? 'تم إيقاف المزامنة والتمرير التلقائي'
-                : 'Auto-scroll & Sync disabled',
+            'تم إيقاف المزامنة والتمرير التلقائي',
           ),
           duration: const Duration(seconds: 1),
         ),
@@ -250,9 +248,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                   }
                   final int min = remainingSeconds ~/ 60;
                   final int sec = (remainingSeconds % 60).toInt();
-                  final timeText = TranslationService.isArabic
-                      ? "باقي $min د $sec ث"
-                      : "$min m $sec s left";
+                  final timeText = "باقي $min د $sec ث";
 
                   return Row(
                     children: [
@@ -271,7 +267,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                         child: Text(
                           _isAutoScrolling
                               ? timeText
-                              : TranslationService.t('auto_scroll'),
+                              : 'التمرير التلقائي',
                           style: const TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: 11,
@@ -294,7 +290,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
-                            TranslationService.isArabic ? 'موقوف' : 'Paused',
+                            'موقوف',
                             style: const TextStyle(
                               fontSize: 8,
                               color: Aya.gold,
@@ -334,7 +330,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        TranslationService.isArabic ? "مزامنة" : "Sync",
+                        "مزامنة",
                         style: const TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
@@ -376,9 +372,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    TranslationService.isArabic
-                        ? "×${toArabicDigits(_speedLevel)}"
-                        : "x$_speedLevel",
+                    "×${toArabicDigits(_speedLevel)}",
                     style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,

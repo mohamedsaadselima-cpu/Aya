@@ -18,7 +18,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
       loadedTafsirs[activeTafsirId] = ayah.tafseer;
     }
 
-    String selectedLang = TranslationService.isArabic ? 'ar' : 'en'; // 'ar' or 'en'
+    String selectedLang = 'ar'; // 'ar' or 'en'
 
     showModalBottomSheet(
       context: context,
@@ -27,7 +27,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (context) {
-        final isAr = TranslationService.isArabic;
+        final isAr = true;
         final theme = Theme.of(context);
 
         return StatefulBuilder(
@@ -50,7 +50,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "${_currentSurah.name} - ${isAr ? 'آية' : 'Ayah'} ${ayah.numberInSurah}",
+                            "${_currentSurah.name} - ${'آية'} ${ayah.numberInSurah}",
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -58,7 +58,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                             ),
                           ),
                           Text(
-                            isAr ? 'التفاسير المتاحة' : 'Available Tafsirs',
+                            'التفاسير المتاحة',
                             style: TextStyle(
                               fontSize: 12,
                               color: Aya.textSecondary,
@@ -79,7 +79,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       ChoiceChip(
-                        label: Text(isAr ? 'العربية' : 'Arabic'),
+                        label: Text('العربية'),
                         selected: selectedLang == 'ar',
                         selectedColor: Aya.gold,
                         onSelected: (val) {
@@ -184,7 +184,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                                       child: Text(
                                         edition.language == 'en'
                                             ? edition.name
-                                            : (isAr ? edition.name : edition.mufassirEn),
+                                            : (edition.name),
                                         style: TextStyle(
                                           fontSize: 15,
                                           fontWeight: FontWeight.bold,
@@ -198,7 +198,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                                 Text(
                                   edition.language == 'en'
                                       ? edition.mufassirEn
-                                      : (isAr ? edition.mufassir : edition.mufassirEn),
+                                      : (edition.mufassir),
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: Aya.textSecondary,
@@ -223,9 +223,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                                   Text(
                                     tafsirText.isNotEmpty
                                         ? tafsirText
-                                        : (isAr
-                                              ? 'التفسير غير متوفر لهذه الآية'
-                                              : 'Tafsir not available'),
+                                        : ('التفسير غير متوفر لهذه الآية'),
                                     textDirection: edition.language == 'en'
                                         ? TextDirection.ltr
                                         : TextDirection.rtl,
@@ -251,7 +249,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                                         },
                                         icon: const Icon(Icons.refresh, size: 16, color: Aya.gold),
                                         label: Text(
-                                          isAr ? 'إعادة المحاولة' : 'Retry',
+                                          'إعادة المحاولة',
                                           style: const TextStyle(color: Aya.gold),
                                         ),
                                       ),
@@ -382,9 +380,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                TranslationService.isArabic
-                    ? "${_currentSurah.name} : الآية ${ayah.numberInSurah}"
-                    : "${_currentSurah.englishName} : Verse ${ayah.numberInSurah}",
+                "${_currentSurah.name} : الآية ${ayah.numberInSurah}",
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
@@ -396,7 +392,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                   Icons.play_circle_outline,
                   color: Aya.gold,
                 ),
-                title: Text(TranslationService.t('play_recitation')),
+                title: Text('تشغيل التلاوة'),
                 onTap: () {
                   Navigator.pop(context);
                   final idx = _ayahList.indexOf(ayah);
@@ -405,7 +401,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
               ),
               ListTile(
                 leading: const Icon(Icons.menu_book, color: Aya.gold),
-                title: Text(TranslationService.isArabic ? "التفسير" : "Tafsir"),
+                title: Text("التفسير"),
                 onTap: () {
                   Navigator.pop(context);
                   _showTafseerDialog(ayah);
@@ -420,10 +416,8 @@ extension SurahReaderActions on _SurahReaderScreenState {
                 ),
                 title: Text(
                   _isBookmarked && _bookmarkedAyahNumber == ayah.numberInSurah
-                      ? (TranslationService.isArabic
-                            ? "إزالة العلامة"
-                            : "Remove Bookmark")
-                      : TranslationService.t('bookmark_verse'),
+                      ? ("إزالة العلامة")
+                      : 'حفظ علامة للآية',
                 ),
                 onTap: () {
                   Navigator.pop(context);
@@ -433,7 +427,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
               ListTile(
                 leading: const Icon(Icons.share, color: Aya.gold),
                 title: Text(
-                  TranslationService.isArabic ? "مشاركة كنص" : "Share Text",
+                  "مشاركة كنص",
                 ),
                 onTap: () {
                   Navigator.pop(context);
@@ -450,7 +444,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
               ListTile(
                 leading: const Icon(Icons.image_outlined, color: Aya.gold),
                 title: Text(
-                  TranslationService.isArabic ? "مشاركة كصورة" : "Share as Image",
+                  "مشاركة كصورة",
                 ),
                 onTap: () {
                   Navigator.pop(context);
@@ -459,13 +453,13 @@ extension SurahReaderActions on _SurahReaderScreenState {
               ),
               ListTile(
                 leading: const Icon(Icons.copy, color: Aya.gold),
-                title: Text(TranslationService.t('copy_verse')),
+                title: Text('نسخ نص الآية'),
                 onTap: () {
                   Navigator.pop(context);
                   copyAyahToClipboard(ayah.text);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(TranslationService.t('verse_copied')),
+                      content: Text('تم نسخ الآية إلى الحافظة'),
                       duration: const Duration(seconds: 1),
                     ),
                   );
@@ -557,9 +551,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          TranslationService.isArabic
-              ? "تم نسخ الآيات المحددة"
-              : "Selected verses copied",
+          "تم نسخ الآيات المحددة",
         ),
         duration: const Duration(seconds: 1),
       ),
@@ -568,7 +560,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
 
   void _shareSelectedAyahsText() {
     if (_selectedAyahs.isEmpty) return;
-    final isAr = TranslationService.isArabic;
+    final isAr = true;
     final sorted = _selectedAyahs.toList()..sort();
 
     showModalBottomSheet(
@@ -584,7 +576,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
             children: [
               ListTile(
                 leading: const Icon(Icons.image_outlined, color: Aya.gold),
-                title: Text(isAr ? "مشاركة كصورة" : "Share as Image"),
+                title: Text("مشاركة كصورة"),
                 onTap: () {
                   Navigator.pop(ctx);
                   _shareSelectedAyahsAsImage();
@@ -592,7 +584,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
               ),
               ListTile(
                 leading: const Icon(Icons.article_outlined, color: Aya.gold),
-                title: Text(isAr ? "مشاركة كنص" : "Share as Text"),
+                title: Text("مشاركة كنص"),
                 onTap: () {
                   Navigator.pop(ctx);
                   final selectedTextList = _ayahList

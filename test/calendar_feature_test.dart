@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:aya_app/screens/prayer_times_screen.dart';
-import 'package:aya_app/services/translation_service.dart';
 import 'package:hijri/hijri_calendar.dart';
 
 void main() {
@@ -76,18 +75,6 @@ void main() {
       for (int i = 0; i < upcoming.length - 1; i++) {
         expect(upcoming[i]['daysRemaining'] <= upcoming[i + 1]['daysRemaining'], isTrue);
       }
-    });
-
-    test('Translation keys for upcoming holy days exist in both English and Arabic', () {
-      TranslationService.setLanguage('en');
-      expect(TranslationService.t('upcoming_holy_days'), equals('UPCOMING HOLY DAYS'));
-      expect(TranslationService.t('view_table'), equals('Full Month Table'));
-      expect(TranslationService.t('view_calendar'), equals('Calendar Grid'));
-
-      TranslationService.setLanguage('ar');
-      expect(TranslationService.t('upcoming_holy_days'), equals('المناسبات الإسلامية القادمة'));
-      expect(TranslationService.t('view_table'), equals('جدول الشهر بالكامل'));
-      expect(TranslationService.t('view_calendar'), equals('تقويم الأيام'));
     });
   });
 }

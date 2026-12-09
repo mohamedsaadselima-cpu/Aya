@@ -2,14 +2,13 @@ part of 'settings_screen.dart';
 
 extension SettingsAudioSection on _SettingsScreenState {
   List<Widget> _buildAudioSection(ThemeData theme) {
-    final isAr = TranslationService.isArabic;
     final primary = theme.colorScheme.primary;
 
     return [
       // Section Quran & Audio
       SettingsSectionHeader(
         icon: Icons.menu_book_outlined,
-        title: isAr ? 'القرآن والتلاوة والصوت' : 'Quran, Audio & Reading',
+        title: 'القرآن والتلاوة والصوت',
       ),
       Card(
         color: Aya.cardFill,
@@ -29,12 +28,10 @@ extension SettingsAudioSection on _SettingsScreenState {
               ListTile(
                 leading: Icon(Icons.record_voice_over_outlined, color: primary),
                 title: Text(
-                  isAr ? 'تلاوات القراءات' : "Qira'at Recitations",
+                  'تلاوات القراءات',
                 ),
                 subtitle: Text(
-                  isAr
-                      ? 'الاستماع للروايات المختلفة مثل ورش وقالون'
-                      : 'Listen to different readings like Warsh and Qalun',
+                  'الاستماع للروايات المختلفة مثل ورش وقالون',
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () {
@@ -54,8 +51,8 @@ extension SettingsAudioSection on _SettingsScreenState {
               // Quran Downloads Tile
               ListTile(
                 leading: Icon(Icons.download_for_offline_outlined, color: primary),
-                title: Text(TranslationService.t('quran_downloads')),
-                subtitle: Text(TranslationService.t('quran_downloads_sub')),
+                title: Text('إدارة التحميلات'),
+                subtitle: Text('تحميل سور القرآن للاستماع بدون إنترنت'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () {
                   Navigator.push(
@@ -74,8 +71,8 @@ extension SettingsAudioSection on _SettingsScreenState {
               // Continuous Recitation
               SwitchListTile(
                 secondary: Icon(Icons.play_circle_outline, color: primary),
-                title: Text(TranslationService.t('continuous_rec_label')),
-                subtitle: Text(TranslationService.t('continuous_rec_sub')),
+                title: Text('تلاوة متواصلة'),
+                subtitle: Text('تشغيل الآية التالية تلقائياً'),
                 activeColor: primary,
                 value: _continuousPlay,
                 onChanged: _toggleContinuousPlay,
@@ -87,12 +84,10 @@ extension SettingsAudioSection on _SettingsScreenState {
               SwitchListTile(
                 secondary: Icon(Icons.border_clear_outlined, color: primary),
                 title: Text(
-                  isAr ? "إخفاء حدود القراءة المتواصلة" : "Hide Continuous Mode Borders",
+                  "إخفاء حدود القراءة المتواصلة",
                 ),
                 subtitle: Text(
-                  isAr
-                      ? "إزالة الحواف والظلال لتصبح الصفحات متصلة تماماً"
-                      : "Remove section borders and shadows for seamless reading",
+                  "إزالة الحواف والظلال لتصبح الصفحات متصلة تماماً",
                 ),
                 activeColor: primary,
                 value: _hideContinuousBorders,
@@ -107,12 +102,10 @@ extension SettingsAudioSection on _SettingsScreenState {
               SwitchListTile(
                 secondary: Icon(Icons.bookmark_add_outlined, color: primary),
                 title: Text(
-                  isAr ? "حفظ المرجعية تلقائياً" : "Auto-Bookmark on Play",
+                  "حفظ المرجعية تلقائياً",
                 ),
                 subtitle: Text(
-                  isAr
-                      ? "حفظ الآية الحالية كعلامة مرجعية تلقائياً عند البدء بتشغيل التلاوة"
-                      : "Automatically save current verse as bookmark when playback starts",
+                  "حفظ الآية الحالية كعلامة مرجعية تلقائياً عند البدء بتشغيل التلاوة",
                 ),
                 activeColor: primary,
                 value: _autoBookmark,
@@ -127,12 +120,10 @@ extension SettingsAudioSection on _SettingsScreenState {
               SwitchListTile(
                 secondary: Icon(Icons.fullscreen_outlined, color: primary),
                 title: Text(
-                  isAr ? "وضع القارئ الغامر" : "Immersive Reader Mode",
+                  "وضع القارئ الغامر",
                 ),
                 subtitle: Text(
-                  isAr
-                      ? "إخفاء أشرطة النظام أثناء قراءة القرآن لتقليل التشتيت"
-                      : "Hide status and navigation bars while reading",
+                  "إخفاء أشرطة النظام أثناء قراءة القرآن لتقليل التشتيت",
                 ),
                 activeColor: primary,
                 value: _immersiveReader,
@@ -159,12 +150,10 @@ extension SettingsAudioSection on _SettingsScreenState {
                           )
                         : Icon(Icons.refresh, color: primary),
                     title: Text(
-                      isAr ? 'تحديث قائمة القراء' : 'Refresh Reciters List',
+                      'تحديث قائمة القراء',
                     ),
                     subtitle: Text(
-                      isAr
-                          ? 'جلب أحدث قائمة القراء من الخادم'
-                          : 'Fetch the latest reciter list from the server',
+                      'جلب أحدث قائمة القراء من الخادم',
                     ),
                     onTap: loading
                         ? null
@@ -176,9 +165,7 @@ extension SettingsAudioSection on _SettingsScreenState {
                                 messenger.showSnackBar(
                                   SnackBar(
                                     content: Text(
-                                      isAr
-                                          ? 'تم تحديث قائمة القراء بنجاح'
-                                          : 'Reciters list refreshed successfully',
+                                      'تم تحديث قائمة القراء بنجاح',
                                     ),
                                     backgroundColor: Aya.gold,
                                   ),
@@ -189,9 +176,7 @@ extension SettingsAudioSection on _SettingsScreenState {
                                 messenger.showSnackBar(
                                   SnackBar(
                                     content: Text(
-                                      isAr
-                                          ? 'فشل تحديث قائمة القراء'
-                                          : 'Failed to refresh reciters list',
+                                      'فشل تحديث قائمة القراء',
                                     ),
                                     backgroundColor: Aya.danger,
                                   ),

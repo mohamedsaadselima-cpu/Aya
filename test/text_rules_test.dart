@@ -3,23 +3,13 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:aya_app/services/azkar_data.dart';
-import 'package:aya_app/services/translation_service.dart';
 import 'package:aya_app/theme/aya_design.dart';
 
 void main() {
   test('Aya.tracking is zero under Arabic, whatever value is passed', () {
-    final before = TranslationService.currentLanguage;
-    addTearDown(() => TranslationService.setLanguage(before));
-
-    TranslationService.setLanguage('ar');
     for (final value in <double>[0.2, 0.5, 1.0, 1.2, 1.5, 2.0, 4.0, 12.5]) {
       expect(Aya.tracking(value), 0.0,
           reason: 'Arabic is cursive; $value would break the joins');
-    }
-
-    TranslationService.setLanguage('en');
-    for (final value in <double>[0.2, 1.0, 1.5, 4.0]) {
-      expect(Aya.tracking(value), value);
     }
   });
 

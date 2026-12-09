@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../services/translation_service.dart';
 import '../theme/aya_design.dart';
 
 class QuickAccessPill extends StatelessWidget {
@@ -71,9 +70,7 @@ class QuickAccessPill extends StatelessWidget {
                 ),
               ),
               Icon(
-                TranslationService.isArabic
-                    ? Icons.chevron_left
-                    : Icons.chevron_right,
+                Icons.chevron_left,
                 size: 16,
                 color: Aya.textTertiary,
               ),

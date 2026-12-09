@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../services/translation_service.dart';
 import '../theme/aya_design.dart';
 export 'arabic_normalizer.dart';
 
@@ -20,8 +19,8 @@ String formatPrayerTime(String rawTime, {bool use24h = false}) {
   final displayHour = hour % 12 == 0 ? 12 : hour % 12;
   final displayMinute = minute.toString().padLeft(2, '0');
   final suffix = isPm
-      ? (TranslationService.isArabic ? 'م' : 'PM')
-      : (TranslationService.isArabic ? 'ص' : 'AM');
+      ? ('م')
+      : ('ص');
   return '$displayHour:$displayMinute $suffix';
 }
 

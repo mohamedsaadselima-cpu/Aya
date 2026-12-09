@@ -2,14 +2,13 @@ part of 'settings_screen.dart';
 
 extension SettingsPermissionsSection on _SettingsScreenState {
   List<Widget> _buildPermissionsSection(ThemeData theme) {
-    final isAr = TranslationService.isArabic;
     final allGranted = _exactAlarmPermitted && _notificationPermitted && _locationPermitted;
 
     return [
       // Section Permissions & Health Diagnostics
       SettingsSectionHeader(
         icon: Icons.health_and_safety_outlined,
-        title: isAr ? 'الأذونات واعتمادية التنبيهات' : 'Permissions & Reliability',
+        title: 'الأذونات واعتمادية التنبيهات',
         iconColor: allGranted ? Aya.goldMid : Aya.danger,
       ),
 
@@ -39,15 +38,15 @@ extension SettingsPermissionsSection on _SettingsScreenState {
                   children: [
                     Text(
                       allGranted
-                          ? (isAr ? 'الأذونات والمنبهات في حالة ممتازة 🟢' : 'Permissions & Alarms Healthy 🟢')
-                          : (isAr ? 'بعض الأذونات تتطلب الضبط 🟡' : 'Permission Action Required 🟡'),
+                          ? ('الأذونات والمنبهات في حالة ممتازة 🟢')
+                          : ('بعض الأذونات تتطلب الضبط 🟡'),
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       allGranted
-                          ? (isAr ? 'تأكد من ضبط التشغيل التلقائي في أجهزة شاومي وهواوي وسامسونج' : 'Ensure autostart is allowed on OEM devices')
-                          : (isAr ? 'انقر على الأذونات المتبقية لتفعيلها لضمان وصول الأذان' : 'Tap missing permissions to ensure reliable adhan'),
+                          ? ('تأكد من ضبط التشغيل التلقائي في أجهزة شاومي وهواوي وسامسونج')
+                          : ('انقر على الأذونات المتبقية لتفعيلها لضمان وصول الأذان'),
                       style: const TextStyle(fontSize: 12, color: Aya.textTertiary),
                     ),
                   ],
@@ -75,28 +74,24 @@ extension SettingsPermissionsSection on _SettingsScreenState {
             children: [
               _buildPermissionStatusTile(
                 icon: Icons.alarm_on_outlined,
-                title: TranslationService.t('exact_alarms'),
-                subtitle: TranslationService.t('exact_alarms_sub'),
+                title: 'المنبهات الدقيقة (دقة الأذان)',
+                subtitle: 'مطلوب للتنبيه الدقيق على أندرويد 12+',
                 isGranted: _exactAlarmPermitted,
                 onTap: _requestExactAlarm,
               ),
               _buildDivider(),
               _buildPermissionStatusTile(
                 icon: Icons.notifications_active_outlined,
-                title: isAr ? "الإشعارات" : "Notifications",
-                subtitle: isAr
-                    ? "إشعارات الأذان والتهجُّد والأذكار اليومية"
-                    : "Adhan & daily dhikr notifications",
+                title: "الإشعارات",
+                subtitle: "إشعارات الأذان والتهجُّد والأذكار اليومية",
                 isGranted: _notificationPermitted,
                 onTap: _requestNotificationPermission,
               ),
               _buildDivider(),
               _buildPermissionStatusTile(
                 icon: Icons.location_on_outlined,
-                title: isAr ? "خدمات الموقع" : "Location Services",
-                subtitle: isAr
-                    ? "حساب مواقيت الصلاة واتجاه القبلة تلقائياً"
-                    : "Auto-calculate prayer times and Qibla direction",
+                title: "خدمات الموقع",
+                subtitle: "حساب مواقيت الصلاة واتجاه القبلة تلقائياً",
                 isGranted: _locationPermitted,
                 onTap: _requestLocationPermission,
               ),
@@ -104,12 +99,8 @@ extension SettingsPermissionsSection on _SettingsScreenState {
                 _buildDivider(),
                 _buildPermissionStatusTile(
                   icon: Icons.open_in_full_rounded,
-                  title: isAr
-                      ? "شاشة الأذان الكاملة"
-                      : "Full-Screen Adhan Alert",
-                  subtitle: isAr
-                      ? "إظهار شاشة الأذان فوق شاشة القفل. بدونها يظهر الأذان كتنبيه عادي فقط"
-                      : "Show the adhan screen over the lock screen. Without it adhan still plays as a normal alert",
+                  title: "شاشة الأذان الكاملة",
+                  subtitle: "إظهار شاشة الأذان فوق شاشة القفل. بدونها يظهر الأذان كتنبيه عادي فقط",
                   isGranted: _fullScreenIntentPermitted!,
                   onTap: _requestFullScreenIntentPermission,
                 ),
@@ -117,10 +108,8 @@ extension SettingsPermissionsSection on _SettingsScreenState {
               _buildDivider(),
               _buildPermissionStatusTile(
                 icon: Icons.do_not_disturb_outlined,
-                title: isAr ? "وصول وضع عدم الإزعاج" : "Do Not Disturb Access",
-                subtitle: isAr
-                    ? "كتم صوت الهاتف تلقائياً أثناء وقت الصلاة"
-                    : "Auto-silence ringer during prayer times",
+                title: "وصول وضع عدم الإزعاج",
+                subtitle: "كتم صوت الهاتف تلقائياً أثناء وقت الصلاة",
                 isGranted: _dndPolicyPermitted,
                 onTap: _requestDndPermission,
               ),
@@ -128,12 +117,10 @@ extension SettingsPermissionsSection on _SettingsScreenState {
               ListTile(
                 leading: const Icon(Icons.launch_outlined, color: Aya.goldMid),
                 title: Text(
-                  isAr ? "إعدادات التشغيل التلقائي (OEM)" : "OEM Autostart Settings",
+                  "إعدادات التشغيل التلقائي (OEM)",
                 ),
                 subtitle: Text(
-                  isAr
-                      ? "حماية الأذان من الإغلاق في هواتف (Xiaomi, Samsung, Huawei, Oppo...)"
-                      : "Protect adhan from being killed on OEM battery savers",
+                  "حماية الأذان من الإغلاق في هواتف (Xiaomi, Samsung, Huawei, Oppo...)",
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () {
@@ -167,8 +154,8 @@ extension SettingsPermissionsSection on _SettingsScreenState {
       subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
       trailing: PermissionStatusBadge(
         isGranted: isGranted,
-        grantedLabel: TranslationService.isArabic ? "مفعل" : "Granted",
-        requiredLabel: TranslationService.isArabic ? "إعداد مطلوب" : "Required",
+        grantedLabel: "مفعل",
+        requiredLabel: "إعداد مطلوب",
       ),
       onTap: isGranted ? null : onTap,
     );

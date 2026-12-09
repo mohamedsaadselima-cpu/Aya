@@ -6,7 +6,6 @@ import '../models/quran_models.dart';
 import '../services/api_service.dart';
 import '../services/audio_manager.dart';
 import '../services/reciters_cache_service.dart';
-import '../services/translation_service.dart';
 import '../theme/aya_design.dart';
 
 class QiraatScreen extends StatefulWidget {
@@ -71,7 +70,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
       });
     }
     try {
-      final lang = TranslationService.isArabic ? 'ar' : 'en';
+      final lang = 'ar';
       final res = await http
           .get(Uri.parse('https://mp3quran.net/api/v3/riwayat?language=$lang'))
           .timeout(const Duration(seconds: 10));
@@ -91,9 +90,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
     if (mounted) {
       setState(() {
         _isLoadingRiwayat = false;
-        _errorMessage = TranslationService.isArabic
-            ? 'تعذر تحميل القراءات. تحقق من الاتصال بالإنترنت وأعد المحاولة.'
-            : 'Unable to load Qira\'at. Check your internet connection and retry.';
+        _errorMessage = 'تعذر تحميل القراءات. تحقق من الاتصال بالإنترنت وأعد المحاولة.';
       });
     }
   }
@@ -107,7 +104,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
       _stopAudio();
     });
     try {
-      final lang = TranslationService.isArabic ? 'ar' : 'en';
+      final lang = 'ar';
       final res = await http
           .get(
             Uri.parse(
@@ -138,9 +135,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
           _reciters = cached;
           _isLoadingReciters = false;
           if (cached.isEmpty) {
-            _errorMessage = TranslationService.isArabic
-                ? 'لا يوجد قراء متاحون دون إنترنت لهذه الرواية.'
-                : 'No cached reciters available offline for this Qira\'ah.';
+            _errorMessage = 'لا يوجد قراء متاحون دون إنترنت لهذه الرواية.';
           }
         });
       }
@@ -195,9 +190,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              TranslationService.isArabic
-                  ? 'تعذر تشغيل التلاوة. تحقق من الاتصال بالإنترنت.'
-                  : 'Unable to play recitation. Check your internet connection.',
+              'تعذر تشغيل التلاوة. تحقق من الاتصال بالإنترنت.',
             ),
           ),
         );
@@ -222,9 +215,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          TranslationService.isArabic
-              ? "تلاوات القراءات"
-              : "Qira'at Recitations",
+          "تلاوات القراءات",
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -241,9 +232,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
               padding: const EdgeInsets.all(16),
               child: DropdownButtonFormField<Map<String, dynamic>>(
                 decoration: InputDecoration(
-                  labelText: TranslationService.isArabic
-                      ? "اختر الرواية"
-                      : "Select Qira'ah",
+                  labelText: "اختر الرواية",
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -276,9 +265,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: DropdownButtonFormField<Map<String, dynamic>>(
                 decoration: InputDecoration(
-                  labelText: TranslationService.isArabic
-                      ? "اختر القارئ"
-                      : "Select Reciter",
+                  labelText: "اختر القارئ",
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -319,7 +306,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
                         : _fetchRiwayat,
                     icon: const Icon(Icons.refresh, color: Aya.gold, size: 18),
                     label: Text(
-                      TranslationService.isArabic ? 'إعادة' : 'Retry',
+                      'إعادة',
                       style: const TextStyle(color: Aya.gold),
                     ),
                   ),
@@ -330,9 +317,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
             child: _selectedReciter == null
                 ? Center(
                     child: Text(
-                      TranslationService.isArabic
-                          ? "يرجى اختيار الرواية والقارئ"
-                          : "Please select Qira'ah and Reciter",
+                      "يرجى اختيار الرواية والقارئ",
                     ),
                   )
                 : Builder(
@@ -357,9 +342,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
                               ),
                             ),
                             title: Text(
-                              TranslationService.isArabic
-                                  ? surah.name
-                                  : surah.englishName,
+                              surah.name,
                             ),
                             trailing: IconButton(
                               icon: Icon(
@@ -400,9 +383,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    TranslationService.isArabic
-                        ? "جاري التشغيل: سورة ${_surahs.firstWhere((s) => s.number == _playingSurah).name}"
-                        : "Playing: ${_surahs.firstWhere((s) => s.number == _playingSurah).englishName}",
+                    "جاري التشغيل: سورة ${_surahs.firstWhere((s) => s.number == _playingSurah).name}",
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   Builder(

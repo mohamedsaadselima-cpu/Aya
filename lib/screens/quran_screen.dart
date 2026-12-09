@@ -2,7 +2,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../models/quran_models.dart';
 import '../services/storage_service.dart';
-import '../services/translation_service.dart';
 import '../services/database_service.dart';
 import '../utils/text_helpers.dart';
 import 'dart:async';
@@ -67,9 +66,7 @@ class _QuranScreenState extends State<QuranScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              TranslationService.isArabic
-                  ? 'فشل تحميل قائمة السور: $e'
-                  : 'Failed to load Surah list: $e',
+              'فشل تحميل قائمة السور: $e',
             ),
           ),
         );
@@ -105,9 +102,7 @@ class _QuranScreenState extends State<QuranScreen> {
       if (mounted) {
         setState(() {
           _isSearchingAyahs = false;
-          _ayahSearchError = TranslationService.isArabic
-              ? "حدث خطأ أثناء البحث"
-              : "Error occurred while searching";
+          _ayahSearchError = "حدث خطأ أثناء البحث";
         });
       }
     }
@@ -164,7 +159,7 @@ class _QuranScreenState extends State<QuranScreen> {
             onChanged: _filterSurahs,
             style: const TextStyle(fontSize: 15),
             decoration: InputDecoration(
-              hintText: TranslationService.t('search_placeholder'),
+              hintText: 'ابحث عن اسم السورة أو رقمها...',
               prefixIcon: const Icon(
                 Icons.search,
                 size: 20,
@@ -233,7 +228,7 @@ class _QuranScreenState extends State<QuranScreen> {
                       ),
                       child: Center(
                         child: Text(
-                          TranslationService.isArabic ? "السور" : "Surahs",
+                          "السور",
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: _activeSearchTab == 0
@@ -261,7 +256,7 @@ class _QuranScreenState extends State<QuranScreen> {
                       ),
                       child: Center(
                         child: Text(
-                          TranslationService.isArabic ? "الآيات" : "Verses",
+                          "الآيات",
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: _activeSearchTab == 1
@@ -295,9 +290,7 @@ class _QuranScreenState extends State<QuranScreen> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        TranslationService.isArabic
-                            ? "فشل تحميل قائمة السور"
-                            : "Failed to load Surah list",
+                        "فشل تحميل قائمة السور",
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -311,9 +304,7 @@ class _QuranScreenState extends State<QuranScreen> {
                         ),
                         onPressed: _loadSurahs,
                         child: Text(
-                          TranslationService.isArabic
-                              ? "إعادة المحاولة"
-                              : "Retry",
+                          "إعادة المحاولة",
                         ),
                       ),
                     ],
@@ -333,7 +324,7 @@ class _QuranScreenState extends State<QuranScreen> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        TranslationService.t('no_surah_match'),
+                        'لم يتم العثور على سورة مطابقة لبحثك',
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -428,7 +419,7 @@ class _QuranScreenState extends State<QuranScreen> {
             ),
             Icon(Icons.circle, size: 4, color: theme.dividerColor),
             Text(
-              "${surah.numberOfAyahs} ${TranslationService.t('verses')}",
+              "${surah.numberOfAyahs} ${'آيات'}",
               style: TextStyle(
                 fontSize: 10,
                 color: Aya.textSecondary,
@@ -436,7 +427,7 @@ class _QuranScreenState extends State<QuranScreen> {
             ),
             Icon(Icons.circle, size: 4, color: theme.dividerColor),
             Text(
-              "${TranslationService.t('juz')} ${surah.startingJuz} • ${TranslationService.t('hizb')} ${surah.startingHizb}",
+              "${'الجزء'} ${surah.startingJuz} • ${'الحزب'} ${surah.startingHizb}",
               style: TextStyle(
                 fontSize: 10,
                 color: Aya.textSecondary,
@@ -497,9 +488,7 @@ class _QuranScreenState extends State<QuranScreen> {
             Icon(Icons.search_off, size: 48, color: theme.disabledColor),
             const SizedBox(height: 12),
             Text(
-              TranslationService.isArabic
-                  ? "لا توجد نتائج"
-                  : "No matches found",
+              "لا توجد نتائج",
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
           ],
@@ -571,9 +560,7 @@ class _QuranScreenState extends State<QuranScreen> {
             subtitle: Padding(
               padding: const EdgeInsets.only(top: 8.0),
               child: Text(
-                TranslationService.isArabic
-                    ? "$surahName - الآية $numberInSurah"
-                    : "$englishName - Verse $numberInSurah",
+                "$surahName - الآية $numberInSurah",
                 style: const TextStyle(
                   color: Aya.gold,
                   fontWeight: FontWeight.bold,

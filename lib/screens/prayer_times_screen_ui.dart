@@ -34,7 +34,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
                 children: [
                   if (_selectedSubTab == 0) ...[
                     Text(
-                      TranslationService.t('daily_schedule'),
+                      'مواقيت اليوم',
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -53,9 +53,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
                         : _prayerData == null
                         ? Center(
                             child: Text(
-                              TranslationService.isArabic
-                                  ? "لم يتم تحميل مواقيت الصلاة بعد."
-                                  : "No schedule details loaded.",
+                              "لم يتم تحميل مواقيت الصلاة بعد.",
                             ),
                           )
                         : Column(
@@ -154,7 +152,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
               const Icon(Icons.location_on, color: Aya.gold),
               const SizedBox(width: 8),
               Text(
-                TranslationService.t('location_settings'),
+                'إعدادات الموقع',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -165,7 +163,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
           ),
           const SizedBox(height: 12),
           Text(
-            "${TranslationService.t('current_location')}: ${loc['city']}, ${loc['country']}",
+            "${'الموقع الحالي'}: ${loc['city']}, ${loc['country']}",
             style: const TextStyle(
               fontWeight: FontWeight.w600,
               fontSize: 14,
@@ -173,7 +171,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
           ),
           const SizedBox(height: 2),
           Text(
-            "${TranslationService.isArabic ? 'الطريقة: الإحداثيات' : 'Method: Lat/Lng'} (${loc['latitude']?.toStringAsFixed(4) ?? '--'}, ${loc['longitude']?.toStringAsFixed(4) ?? '--'})",
+            "${'الطريقة: الإحداثيات'} (${loc['latitude']?.toStringAsFixed(4) ?? '--'}, ${loc['longitude']?.toStringAsFixed(4) ?? '--'})",
             style: TextStyle(
               fontSize: 12,
               color: Aya.textTertiary,
@@ -189,7 +187,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
                     foregroundColor: Aya.ground,
                   ),
                   icon: const Icon(Icons.my_location, size: 18),
-                  label: Text(TranslationService.t('use_gps')),
+                  label: Text('استخدام GPS'),
                   onPressed: _updateLocationWithGPS,
                 ),
               ),
@@ -201,7 +199,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
                     foregroundColor: Aya.gold,
                   ),
                   icon: const Icon(Icons.keyboard, size: 18),
-                  label: Text(TranslationService.t('set_manually')),
+                  label: Text('تحديد يدوي'),
                   onPressed: _showManualLocationDialog,
                 ),
               ),
@@ -226,17 +224,17 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
         children: [
           _buildSubTabButton(
             0,
-            TranslationService.isArabic ? 'اليوم' : 'Today',
+            'اليوم',
             theme,
           ),
           _buildSubTabButton(
             1,
-            TranslationService.isArabic ? 'جدول الصلوات' : 'Prayer Calendar',
+            'جدول الصلوات',
             theme,
           ),
           _buildSubTabButton(
             2,
-            TranslationService.isArabic ? 'التقويم الهجري' : 'Hijri Calendar',
+            'التقويم الهجري',
             theme,
           ),
         ],

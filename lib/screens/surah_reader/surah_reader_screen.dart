@@ -13,7 +13,6 @@ import '../../services/local_quran_service.dart';
 import '../../models/offline_surahs.dart';
 import '../../services/reciters_cache_service.dart';
 import '../../services/storage_service.dart';
-import '../../services/translation_service.dart';
 import '../../services/audio_manager.dart';
 import '../../services/tajweed_service.dart';
 import '../../utils/text_helpers.dart';
@@ -312,9 +311,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
         _quranScriptType == 'hafs' || _ayahList.any((e) => e.hizb > 0);
     if (_ayahList.isEmpty) {
       final String juzText =
-          "${TranslationService.t('juz')} ${_currentSurah.startingJuz}";
+          "${'الجزء'} ${_currentSurah.startingJuz}";
       _hizbRangeText = hizbKnown
-          ? "$juzText • ${TranslationService.t('hizb')} ${_currentSurah.startingHizb}"
+          ? "$juzText • ${'الحزب'} ${_currentSurah.startingHizb}"
           : juzText;
       return;
     }
@@ -327,8 +326,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
       ..sort();
 
     final String juzText = uniqueJuz.length == 1
-        ? "${TranslationService.t('juz')} ${uniqueJuz.first}"
-        : "${TranslationService.t('juz')} ${uniqueJuz.first}-${uniqueJuz.last}";
+        ? "${'الجزء'} ${uniqueJuz.first}"
+        : "${'الجزء'} ${uniqueJuz.first}-${uniqueJuz.last}";
 
     if (uniqueHizb.isEmpty) {
       _hizbRangeText = juzText;
@@ -336,8 +335,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
     }
 
     final String hizbText = uniqueHizb.length == 1
-        ? "${TranslationService.t('hizb')} ${uniqueHizb.first}"
-        : "${TranslationService.t('hizb')} ${uniqueHizb.first}-${uniqueHizb.last}";
+        ? "${'الحزب'} ${uniqueHizb.first}"
+        : "${'الحزب'} ${uniqueHizb.first}-${uniqueHizb.last}";
 
     _hizbRangeText = "$juzText • $hizbText";
   }
@@ -461,7 +460,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                     : (Theme.of(context).textTheme.bodyLarge?.color ?? Aya.textPrimary).withValues(alpha: 0.7),
               ),
               onPressed: _toggleHifzMode,
-              tooltip: TranslationService.isArabic ? "وضع التسميع والحفظ" : "Hifz / Memorization Mode",
+              tooltip: "وضع التسميع والحفظ",
             ),
           ),
           IconButton(
@@ -477,7 +476,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                 ),
               );
             },
-            tooltip: TranslationService.isArabic ? 'دليل أحكام التجويد والتشكيل' : 'Tajweed & Tashkeel Guide',
+            tooltip: 'دليل أحكام التجويد والتشكيل',
           ),
           PopupMenuButton<String>(
             icon: Icon(
@@ -486,9 +485,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                   (Theme.of(context).textTheme.bodyLarge?.color ??
                   Aya.textPrimary),
             ),
-            tooltip: TranslationService.isArabic
-                ? "تغيير نمط العرض"
-                : "Change View Mode",
+            tooltip: "تغيير نمط العرض",
             color: theme.cardColor,
             onSelected: (mode) async {
               setState(() {
@@ -512,9 +509,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      TranslationService.isArabic
-                          ? "المصحف المتصل"
-                          : "Continuous",
+                      "المصحف المتصل",
                       style: TextStyle(
                         color: _readingMode == 'continuous'
                             ? Aya.gold
@@ -539,9 +534,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      TranslationService.isArabic
-                          ? "العربية فقط"
-                          : "Arabic Only",
+                      "العربية فقط",
                       style: TextStyle(
                         color: _readingMode == 'arabic_only'
                             ? Aya.gold
@@ -566,7 +559,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      TranslationService.isArabic ? "الترجمة" : "Translation",
+                      "الترجمة",
                       style: TextStyle(
                         color: _readingMode == 'translation'
                             ? Aya.gold
@@ -591,7 +584,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      TranslationService.isArabic ? "التفسير" : "Tafsir",
+                      "التفسير",
                       style: TextStyle(
                         color: _readingMode == 'tafseer'
                             ? Aya.gold
@@ -631,7 +624,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                           Text(
-                            TranslationService.t('reading_settings'),
+                            'إعدادات القراءة',
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 18,
@@ -665,18 +658,14 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                         : theme.disabledColor,
                                   ),
                                   title: Text(
-                                    TranslationService.isArabic
-                                        ? 'تلوين أحكام التجويد'
-                                        : 'Color Tajweed Highlights',
+                                    'تلوين أحكام التجويد',
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w700,
                                       fontSize: 14,
                                     ),
                                   ),
                                   subtitle: Text(
-                                    TranslationService.isArabic
-                                        ? 'تلوين أحرف التجويد (غنة، قلقلة، مد...)'
-                                        : 'Highlight Ghunnah, Qalqalah, Madd…',
+                                    'تلوين أحرف التجويد (غنة، قلقلة، مد...)',
                                     style: TextStyle(
                                       fontSize: 11,
                                       color: Aya.textSecondary,
@@ -697,7 +686,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  TranslationService.isArabic ? 'خط المصحف' : 'Arabic Font',
+                                  'خط المصحف',
                                   style: TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 13,
@@ -736,9 +725,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                TranslationService.isArabic
-                                    ? 'الرواية'
-                                    : "Qira'ah",
+                                'الرواية',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13,
@@ -763,9 +750,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                           value: v,
                                           child: Text(
                                             LocalQuranService.scriptLabels[v]![
-                                                TranslationService.isArabic
-                                                    ? 0
-                                                    : 1],
+                                                0],
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
@@ -808,9 +793,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                TranslationService.isArabic
-                                    ? 'القارئ'
-                                    : 'Reciter',
+                                'القارئ',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   color: Aya.textSecondary,
@@ -848,19 +831,13 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                     items:
                                         (List.from(availableReciters)..sort(
                                               (a, b) =>
-                                                  TranslationService.isArabic
-                                                  ? a.nameAr.compareTo(b.nameAr)
-                                                  : a.nameEn.compareTo(
-                                                      b.nameEn,
-                                                    ),
+                                                  a.nameAr.compareTo(b.nameAr),
                                             ))
                                             .map<DropdownMenuItem<String>>((r) {
                                               return DropdownMenuItem(
                                                 value: r.id,
                                                 child: Text(
-                                                  TranslationService.isArabic
-                                                      ? r.nameAr
-                                                      : r.nameEn,
+                                                  r.nameAr,
                                                   overflow:
                                                       TextOverflow.ellipsis,
                                                 ),
@@ -873,20 +850,14 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                                 availableReciters,
                                               )..sort(
                                                 (a, b) =>
-                                                    TranslationService.isArabic
-                                                    ? a.nameAr.compareTo(
+                                                    a.nameAr.compareTo(
                                                         b.nameAr,
-                                                      )
-                                                    : a.nameEn.compareTo(
-                                                        b.nameEn,
                                                       ),
                                               ))
                                               .map((r) {
                                                 return Transform.translate(
                                                   offset: Offset(
-                                                    TranslationService.isArabic
-                                                        ? 8
-                                                        : -8,
+                                                    8,
                                                     0,
                                                   ),
                                                   child: Align(
@@ -894,10 +865,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                                         AlignmentDirectional
                                                             .centerStart,
                                                     child: Text(
-                                                      TranslationService
-                                                              .isArabic
-                                                          ? r.nameAr
-                                                          : r.nameEn,
+                                                      r.nameAr,
                                                       overflow:
                                                           TextOverflow.ellipsis,
                                                     ),
@@ -981,9 +949,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                               return const SizedBox.shrink();
                                             return Transform.translate(
                                               offset: Offset(
-                                                TranslationService.isArabic
-                                                    ? 8
-                                                    : -8,
+                                                8,
                                                 0,
                                               ),
                                               child: Align(
@@ -1021,9 +987,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                TranslationService.isArabic
-                                    ? "ترجمة المعاني"
-                                    : "Translation",
+                                "ترجمة المعاني",
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13,
@@ -1058,9 +1022,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                     return DropdownMenuItem(
                                       value: t.identifier,
                                       child: Text(
-                                        TranslationService.isArabic
-                                            ? t.nameAr
-                                            : t.name,
+                                        t.nameAr,
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     );
@@ -1086,7 +1048,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                TranslationService.t('arabic_font_size'),
+                                'حجم الخط العربي',
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13,
@@ -1106,9 +1068,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                     },
                                   ),
                                   Text(
-                                    TranslationService.isArabic
-                                        ? "${toArabicDigits((_fontSizeMultiplier * 100).toInt())}٪"
-                                        : "${(_fontSizeMultiplier * 100).toInt()}%",
+                                    "${toArabicDigits((_fontSizeMultiplier * 100).toInt())}٪",
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -1232,12 +1192,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                           IconButton(
                                             icon: const Icon(Icons.close, color: Aya.ground),
                                             onPressed: _clearAyahSelection,
-                                            tooltip: TranslationService.isArabic ? "إلغاء التحديد" : "Clear Selection",
+                                            tooltip: "إلغاء التحديد",
                                           ),
                                           Text(
-                                            TranslationService.isArabic
-                                                ? "${toArabicDigits(_selectedAyahs.length)} آيات محددة"
-                                                : "${_selectedAyahs.length} Selected",
+                                            "${toArabicDigits(_selectedAyahs.length)} آيات محددة",
                                             style: const TextStyle(
                                               color: Aya.ground,
                                               fontWeight: FontWeight.bold,
@@ -1248,12 +1206,12 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                           IconButton(
                                             icon: const Icon(Icons.copy, color: Aya.ground),
                                             onPressed: _copySelectedAyahsText,
-                                            tooltip: TranslationService.isArabic ? "نسخ" : "Copy",
+                                            tooltip: "نسخ",
                                           ),
                                           IconButton(
                                             icon: const Icon(Icons.share, color: Aya.ground),
                                             onPressed: _shareSelectedAyahsText,
-                                            tooltip: TranslationService.isArabic ? "مشاركة" : "Share",
+                                            tooltip: "مشاركة",
                                           ),
                                         ],
                                       ),
@@ -1280,9 +1238,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                           ),
                                           const SizedBox(width: 12),
                                           Text(
-                                            TranslationService.t(
-                                              'listen_full_surah',
-                                            ),
+                                            'الاستماع للسورة كاملة',
                                             style: const TextStyle(
                                               fontWeight: FontWeight.w600,
                                               fontSize: 13,
@@ -1334,19 +1290,13 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                                           _currentSurah
                                                               .number &&
                                                       playState.ayahNum == 0)
-                                                  ? (TranslationService.isArabic
-                                                        ? 'تحميل...'
-                                                        : 'Loading...')
+                                                  ? ('تحميل...')
                                                   : (playState.isPlaying &&
                                                         playState.surahNum ==
                                                             _currentSurah
                                                                 .number)
-                                                  ? (TranslationService.isArabic
-                                                        ? 'إيقاف'
-                                                        : 'Pause')
-                                                  : TranslationService.t(
-                                                      'play',
-                                                    ),
+                                                  ? ('إيقاف')
+                                                  : 'تشغيل',
                                             ),
                                             onPressed: () {
                                               if (playState.isPlaying &&
@@ -1361,10 +1311,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                                 ).showSnackBar(
                                                   SnackBar(
                                                     content: Text(
-                                                      TranslationService
-                                                              .isArabic
-                                                          ? 'جاري تشغيل سورة ${_currentSurah.name}...'
-                                                          : 'Streaming Surah ${_currentSurah.englishName}...',
+                                                      'جاري تشغيل سورة ${_currentSurah.name}...',
                                                     ),
                                                     duration: const Duration(
                                                       seconds: 2,
@@ -1492,9 +1439,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                         ),
                                         const SizedBox(width: 8),
                                         Text(
-                                          TranslationService.isArabic
-                                              ? 'يتم الآن تشغيل سورة أخرى'
-                                              : 'Playing a different Surah',
+                                          'يتم الآن تشغيل سورة أخرى',
                                           style: const TextStyle(
                                             color: Aya.textPrimary,
                                             fontWeight: FontWeight.bold,

@@ -5,7 +5,6 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 import '../models/quran_models.dart';
-import '../services/translation_service.dart';
 
 /// Fetches the full reciter list from mp3quran.net API v3 once,
 /// caches it to disk, and serves filtered results by riwayah.
@@ -95,13 +94,13 @@ class RecitersCacheService {
     String reciterId, {
     bool? isArabic,
   }) {
-    final ar = isArabic ?? TranslationService.isArabic;
+    final ar = true;
     if (!reciterId.startsWith('mp3quran_server_')) {
       final staticReciter = availableReciters
           .where((r) => r.id == reciterId)
           .firstOrNull;
       if (staticReciter == null) return null;
-      return ar ? staticReciter.nameAr : staticReciter.nameEn;
+      return staticReciter.nameAr;
     }
 
     final cached = _allReciters;
@@ -183,7 +182,7 @@ class RecitersCacheService {
   }
 
   static Future<List<Map<String, dynamic>>> _fetchAll() async {
-    final lang = TranslationService.isArabic ? 'ar' : 'en';
+    final lang = 'ar';
     final client = http.Client();
     final all = <Map<String, dynamic>>[];
 

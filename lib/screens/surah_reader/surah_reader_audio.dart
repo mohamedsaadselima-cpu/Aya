@@ -48,7 +48,7 @@ extension SurahReaderAudio on _SurahReaderScreenState {
                 borderRadius: BorderRadius.circular(16),
               ),
               title: Text(
-                TranslationService.isArabic ? 'تنبيه' : 'Notice',
+                'تنبيه',
                 style: const TextStyle(
                   color: Aya.gold,
                   fontWeight: FontWeight.bold,
@@ -59,9 +59,7 @@ extension SurahReaderAudio on _SurahReaderScreenState {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    TranslationService.isArabic
-                        ? 'هذه الرواية لا تدعم التزامن آية بآية وسيتم تشغيل السورة كاملة.'
-                        : 'This Rewayah does not support Ayah-by-Ayah synchronization. The full Surah will be played.',
+                    'هذه الرواية لا تدعم التزامن آية بآية وسيتم تشغيل السورة كاملة.',
                   ),
                   const SizedBox(height: 16),
                   Row(
@@ -77,9 +75,7 @@ extension SurahReaderAudio on _SurahReaderScreenState {
                       ),
                       Expanded(
                         child: Text(
-                          TranslationService.isArabic
-                              ? 'لا تظهر هذه الرسالة مرة أخرى'
-                              : 'Do not show this again',
+                          'لا تظهر هذه الرسالة مرة أخرى',
                           style: const TextStyle(fontSize: 14),
                         ),
                       ),
@@ -91,7 +87,7 @@ extension SurahReaderAudio on _SurahReaderScreenState {
                 TextButton(
                   onPressed: () => Navigator.pop(context),
                   child: Text(
-                    TranslationService.isArabic ? 'إلغاء' : 'Cancel',
+                    'إلغاء',
                     style: TextStyle(
                       color: Theme.of(context).textTheme.bodyMedium?.color,
                     ),
@@ -125,7 +121,7 @@ extension SurahReaderAudio on _SurahReaderScreenState {
                     backgroundColor: Aya.gold,
                   ),
                   child: Text(
-                    TranslationService.isArabic ? 'تشغيل' : 'Play',
+                    'تشغيل',
                     style: const TextStyle(
                       color: Aya.ground,
                       fontWeight: FontWeight.bold,

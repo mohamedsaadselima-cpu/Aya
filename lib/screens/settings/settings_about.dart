@@ -2,14 +2,13 @@ part of 'settings_screen.dart';
 
 extension SettingsAboutSection on _SettingsScreenState {
   List<Widget> _buildAboutSection(ThemeData theme) {
-    final isAr = TranslationService.isArabic;
     final primary = theme.colorScheme.primary;
 
     return [
       // Section About & Support
       SettingsSectionHeader(
         icon: Icons.info_outline,
-        title: isAr ? "عن التطبيق والدعم" : "About & Support",
+        title: "عن التطبيق والدعم",
       ),
       Card(
         color: Aya.cardFill,
@@ -28,11 +27,11 @@ extension SettingsAboutSection on _SettingsScreenState {
               ListTile(
                 leading: Icon(Icons.info_outline, color: primary),
                 title: Text(
-                  isAr ? "حول تطبيق الندى" : "About Al Nada App",
+                  "حول تطبيق الندى",
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(
-                  isAr ? "معلومات الإصدار والتطوير" : "App version and development credits",
+                  "معلومات الإصدار والتطوير",
                   style: const TextStyle(fontSize: 12),
                 ),
                 trailing: const Icon(Icons.chevron_right),
@@ -46,19 +45,17 @@ extension SettingsAboutSection on _SettingsScreenState {
               ListTile(
                 leading: Icon(Icons.description_outlined, color: primary),
                 title: Text(
-                  isAr ? "التراخيص مفتوحة المصدر" : "Open-source licences",
+                  "التراخيص مفتوحة المصدر",
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(
-                  isAr
-                      ? "نصوص تراخيص التطبيق والمكتبات المستخدمة"
-                      : "Licence texts for the app and the libraries it uses",
+                  "نصوص تراخيص التطبيق والمكتبات المستخدمة",
                   style: const TextStyle(fontSize: 12),
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => showLicensePage(
                   context: context,
-                  applicationName: isAr ? 'الندى' : 'Al Nada',
+                  applicationName: 'الندى',
                   applicationVersion: appVersion,
                 ),
               ),

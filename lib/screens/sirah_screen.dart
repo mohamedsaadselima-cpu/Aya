@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import '../data/sirah_data.dart';
 import '../models/islamic_library_models.dart';
 import '../services/storage_service.dart';
-import '../services/translation_service.dart';
 import 'full_book_reader_screen.dart';
 import '../theme/aya_design.dart';
 
@@ -148,9 +147,7 @@ class _SirahScreenState extends State<SirahScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          TranslationService.isArabic
-              ? 'السيرة النبوية الشريفة'
-              : 'Prophetic Biography (Sīrah)',
+          'السيرة النبوية الشريفة',
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         elevation: 0,
@@ -187,8 +184,10 @@ class _SirahScreenState extends State<SirahScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
+                    Flexible(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
@@ -202,17 +201,20 @@ class _SirahScreenState extends State<SirahScreen> {
                           ),
                         ),
                         const SizedBox(width: 12),
-                        Text(
-                          TranslationService.isArabic
-                              ? 'الرحيق المختوم وسيرة المصطفى'
-                              : 'The Sealed Nectar Timeline',
-                          style: const TextStyle(
-                            color: Aya.textPrimary,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                        Flexible(
+                          child: Text(
+                            'الرحيق المختوم وسيرة المصطفى',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Aya.textPrimary,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
-                      ],
+                        ],
+                      ),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -251,9 +253,7 @@ class _SirahScreenState extends State<SirahScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  TranslationService.isArabic
-                      ? 'محطات تاريخية خالدة من مولد الحبيب ﷺ حتى الرفيق الأعلى'
-                      : 'Chronological epochs from the blessed birth to the highest companion',
+                  'محطات تاريخية خالدة من مولد الحبيب ﷺ حتى الرفيق الأعلى',
                   style: TextStyle(
                     color: Aya.textPrimary.withAlpha(200),
                     fontSize: 12,
@@ -271,21 +271,17 @@ class _SirahScreenState extends State<SirahScreen> {
               children: [
                 _buildPeriodFilterChip(
                   0,
-                  TranslationService.isArabic ? 'جميع المحطات' : 'All Epochs',
+                  'جميع المحطات',
                 ),
                 const SizedBox(width: 8),
                 _buildPeriodFilterChip(
                   1,
-                  TranslationService.isArabic
-                      ? 'العهد المكي (١-١١)'
-                      : 'Makkan (1-11)',
+                  'العهد المكي (١-١١)',
                 ),
                 const SizedBox(width: 8),
                 _buildPeriodFilterChip(
                   2,
-                  TranslationService.isArabic
-                      ? 'العهد المدني (١٢-٢٢)'
-                      : 'Madinan (12-22)',
+                  'العهد المدني (١٢-٢٢)',
                 ),
               ],
             ),
@@ -299,9 +295,7 @@ class _SirahScreenState extends State<SirahScreen> {
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: TranslationService.isArabic
-                    ? 'ابحث في محطات وغزوات وأحداث السيرة...'
-                    : 'Search events, battles, or periods...',
+                hintText: 'ابحث في محطات وغزوات وأحداث السيرة...',
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
@@ -341,9 +335,7 @@ class _SirahScreenState extends State<SirahScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          TranslationService.isArabic
-                              ? 'لم يتم العثور على محطات مطابقة'
-                              : 'No chapters match your search',
+                          'لم يتم العثور على محطات مطابقة',
                           style: TextStyle(
                             color: theme.colorScheme.onSurface.withAlpha(150),
                           ),
@@ -425,9 +417,7 @@ class _SirahScreenState extends State<SirahScreen> {
                                         children: [
                                           Expanded(
                                             child: Text(
-                                              TranslationService.isArabic
-                                                  ? chapter.titleAr
-                                                  : chapter.titleEn,
+                                              chapter.titleAr,
                                               style: const TextStyle(
                                                 fontSize: 16,
                                                 fontWeight: FontWeight.bold,
@@ -468,9 +458,7 @@ class _SirahScreenState extends State<SirahScreen> {
                                                   BorderRadius.circular(6),
                                             ),
                                             child: Text(
-                                              TranslationService.isArabic
-                                                  ? chapter.periodAr
-                                                  : chapter.periodEn,
+                                              chapter.periodAr,
                                               style: TextStyle(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.bold,
@@ -486,9 +474,7 @@ class _SirahScreenState extends State<SirahScreen> {
                                           const SizedBox(width: 8),
                                           Expanded(
                                             child: Text(
-                                              TranslationService.isArabic
-                                                  ? chapter.yearAr
-                                                  : chapter.yearEn,
+                                              chapter.yearAr,
                                               style: TextStyle(
                                                 fontSize: 11,
                                                 color: theme
@@ -503,9 +489,7 @@ class _SirahScreenState extends State<SirahScreen> {
                                       ),
                                       const SizedBox(height: 6),
                                       Text(
-                                        TranslationService.isArabic
-                                            ? chapter.summaryAr
-                                            : chapter.summaryEn,
+                                        chapter.summaryAr,
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
@@ -525,14 +509,16 @@ class _SirahScreenState extends State<SirahScreen> {
                                                 .withAlpha(140),
                                           ),
                                           const SizedBox(width: 4),
-                                          Text(
-                                            TranslationService.isArabic
-                                                ? '${chapter.readTimeMinutes} دقيقة للقراءة'
-                                                : '${chapter.readTimeMinutes} min read',
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              color: theme.colorScheme.onSurface
-                                                  .withAlpha(140),
+                                          Flexible(
+                                            child: Text(
+                                              '${chapter.readTimeMinutes} دقيقة للقراءة',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                color: theme.colorScheme.onSurface
+                                                    .withAlpha(140),
+                                              ),
                                             ),
                                           ),
                                           const Spacer(),
@@ -549,14 +535,16 @@ class _SirahScreenState extends State<SirahScreen> {
                                                 children: [
                                                   const Icon(Icons.menu_book, color: Aya.gold, size: 12),
                                                   const SizedBox(width: 4),
-                                                  Text(
-                                                    TranslationService.isArabic
-                                                        ? 'الرحيق المختوم (${chapter.bookEndPage! - chapter.bookStartPage! + 1} ص)'
-                                                        : 'Sealed Nectar (${chapter.bookEndPage! - chapter.bookStartPage! + 1}p)',
-                                                    style: const TextStyle(
-                                                      color: Aya.goldDim,
-                                                      fontSize: 11,
-                                                      fontWeight: FontWeight.bold,
+                                                  Flexible(
+                                                    child: Text(
+                                                      'الرحيق المختوم (${chapter.bookEndPage! - chapter.bookStartPage! + 1} ص)',
+                                                      maxLines: 1,
+                                                      overflow: TextOverflow.ellipsis,
+                                                      style: const TextStyle(
+                                                        color: Aya.goldDim,
+                                                        fontSize: 11,
+                                                        fontWeight: FontWeight.bold,
+                                                      ),
                                                     ),
                                                   ),
                                                 ],
@@ -656,9 +644,7 @@ class _SirahScreenState extends State<SirahScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            TranslationService.isArabic
-                                ? 'مقدمة كتاب الرحيق المختوم'
-                                : 'Introduction to The Sealed Nectar',
+                            'مقدمة كتاب الرحيق المختوم',
                             style: const TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.bold,
@@ -679,9 +665,7 @@ class _SirahScreenState extends State<SirahScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      TranslationService.isArabic
-                          ? 'تصدير رابطة العالم الإسلامي ومقدمة الشيخ صفي الرحمن المباركفوري'
-                          : 'Muslim World League Address & Author Preface',
+                      'تصدير رابطة العالم الإسلامي ومقدمة الشيخ صفي الرحمن المباركفوري',
                       style: TextStyle(
                         fontSize: 13,
                         color: theme.colorScheme.primary,
@@ -690,9 +674,7 @@ class _SirahScreenState extends State<SirahScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      TranslationService.isArabic
-                          ? 'المدخل التمهيدي لكتاب الرحيق المختوم الفائز بالجائزة الأولى لرابطة العالم الإسلامي في مسابقة السيرة النبوية العالمية.'
-                          : 'The opening address and author\'s introduction to the premier prize-winning prophetic biography.',
+                      'المدخل التمهيدي لكتاب الرحيق المختوم الفائز بالجائزة الأولى لرابطة العالم الإسلامي في مسابقة السيرة النبوية العالمية.',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -716,9 +698,7 @@ class _SirahScreenState extends State<SirahScreen> {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            TranslationService.isArabic
-                                ? 'تصدير وتمهيد'
-                                : 'Prologue & Preface',
+                            'تصدير وتمهيد',
                             style: const TextStyle(
                               color: Aya.panelTop,
                               fontSize: 11,
@@ -748,9 +728,7 @@ class _SirahScreenState extends State<SirahScreen> {
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                TranslationService.isArabic
-                                    ? 'الرحيق المختوم (٦ ص)'
-                                    : 'Sealed Nectar (6p)',
+                                'الرحيق المختوم (٦ ص)',
                                 style: const TextStyle(
                                   color: Aya.goldDim,
                                   fontSize: 11,

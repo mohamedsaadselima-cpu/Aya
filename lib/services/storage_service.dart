@@ -30,7 +30,6 @@ class StorageService {
       _instance = StorageService._();
       _prefs = await SharedPreferences.getInstance();
       await _lockAyahFont();
-      await _dropEnglishHadithBookmarks();
       await _dropEnglishFiqhEdition();
       _instance!.prayer = PrayerPreferences(_prefs!);
       try {
@@ -63,28 +62,6 @@ class StorageService {
       await _prefs!.remove('quran_arabic_font');
     }
     await _prefs!.setBool('ayah_font_locked_v1', true);
-  }
-
-  /// Hadith bookmarks saved by builds that still shipped the English books are
-  /// dead now: those bundles are gone and the screen is Arabic only. Remove
-  /// them once, so the bookmarks screen does not offer a hadith that can never
-  /// open. Anything that cannot be parsed is kept, exactly as before.
-  static Future<void> _dropEnglishHadithBookmarks() async {
-    if (_prefs!.getBool('eng_hadith_bookmarks_purged_v1') ?? false) return;
-    final stored = _prefs!.getStringList('hadith_bookmarks') ?? const <String>[];
-    final kept = stored.where((entry) {
-      try {
-        final decoded = jsonDecode(entry) as Map<String, dynamic>;
-        final bookId = decoded['bookId']?.toString() ?? '';
-        return !bookId.startsWith('eng_');
-      } catch (_) {
-        return true;
-      }
-    }).toList();
-    if (kept.length != stored.length) {
-      await _prefs!.setStringList('hadith_bookmarks', kept);
-    }
-    await _prefs!.setBool('eng_hadith_bookmarks_purged_v1', true);
   }
 
   /// The English Fiqh al-Muyassar bundle is gone: the book ships in Arabic
@@ -129,7 +106,6 @@ class StorageService {
               id: d['id'] ?? DateTime.now().millisecondsSinceEpoch.toString(),
               name: d['name'] ?? '',
               arabic: d['arabic'] ?? '',
-              translation: d['translation'] ?? '',
               target: d['target'] ?? 33,
             );
           }
@@ -251,7 +227,6 @@ class StorageService {
             'id': d['id'],
             'name': d['name'],
             'arabic': d['arabic'],
-            'translation': d['translation'],
             'target': d['target'],
             'currentCount': d['current_count'],
           },
@@ -262,7 +237,6 @@ class StorageService {
   Future<void> addCustomDhikr(
     String name,
     String arabic,
-    String translation,
     int target,
   ) async {
     final id = DateTime.now().microsecondsSinceEpoch.toString();
@@ -270,7 +244,6 @@ class StorageService {
       id: id,
       name: name,
       arabic: arabic,
-      translation: translation,
       target: target,
     );
     // New entries must not inherit an unrelated legacy name-based count.
@@ -278,9 +251,9 @@ class StorageService {
   }
 
   Future<void> updateCustomDhikr(
-    String id, String name, String arabic, String translation, int target,
+    String id, String name, String arabic, int target,
   ) => _db!.updateCustomDhikr(
-    id: id, name: name, arabic: arabic, translation: translation, target: target,
+    id: id, name: name, arabic: arabic, target: target,
   );
 
   Future<void> deleteCustomDhikr(String id) => _db!.deleteCustomDhikr(id);

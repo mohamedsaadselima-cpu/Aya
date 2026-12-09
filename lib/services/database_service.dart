@@ -6,13 +6,12 @@ import 'package:flutter/services.dart';
 import 'dart:io';
 import '../models/offline_surahs.dart';
 import '../utils/text_helpers.dart';
-import 'hadith_database_service.dart';
 
 class DatabaseService {
   static DatabaseService? _instance;
   static Database? _database;
   static Future<DatabaseService>? _initFuture;
-  static const int _version = 17;
+  static const int _version = 18;
 
   /// What the bundled mushaf must contain, plus a fingerprint of the text:
   /// FNV-1a over the ayah text in mushaf order. Recomputed from
@@ -38,11 +37,6 @@ class DatabaseService {
   // Keep in sync with android/app/build.gradle.kts applicationId
   static const String _packageName = 'com.mohamedsaad.alnada';
 
-  HadithDatabaseService? _hadith;
-
-  /// Hadith-specific operations. Available after [getInstance].
-  HadithDatabaseService get hadith => _hadith!;
-
   DatabaseService._();
 
   static Future<DatabaseService> getInstance() {
@@ -58,10 +52,59 @@ class DatabaseService {
   static Future<DatabaseService> _createInstance() async {
     final instance = DatabaseService._();
     final db = await _initDatabase();
-    instance._hadith = HadithDatabaseService(db);
     _database = db;
     _instance = instance;
     return instance;
+  }
+
+  /// Drops the hadith tables an older install still carries and gives the
+  /// space back to the file system, then reports the bytes it actually freed.
+  ///
+  /// The tables left the schema in this release, so a fresh install never has
+  /// them; an install that upgraded still does. This runs after the database
+  /// is open and the app is usable, never inside the upgrade, and every
+  /// failure is swallowed: a table that cannot be dropped simply stays.
+  static Future<int> reclaimHadithTableSpace() async {
+    final db = _database;
+    if (db == null) return 0;
+    return reclaimHadithTableSpaceIn(db);
+  }
+
+  /// The same work against a database handed in, for tests.
+  @visibleForTesting
+  static Future<int> reclaimHadithTableSpaceIn(Database db) async {
+    int sizeOf() {
+      try {
+        return File(db.path).lengthSync();
+      } catch (_) {
+        return 0;
+      }
+    }
+
+    try {
+      final existing = await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type='table' "
+        "AND name IN ('hadiths', 'hadith_books', 'hadith_translations', "
+        "'hadiths_fts')",
+      );
+      if (existing.isEmpty) return 0;
+
+      final before = sizeOf();
+      // The full-text index goes first: dropping a plain table under an FTS
+      // index leaves the index and its shadow tables behind, and those are
+      // the largest part of what an install is carrying.
+      await db.execute('DROP TABLE IF EXISTS hadiths_fts');
+      await db.execute('DROP TABLE IF EXISTS hadith_translations');
+      await db.execute('DROP TABLE IF EXISTS hadiths');
+      await db.execute('DROP TABLE IF EXISTS hadith_books');
+      // A drop frees pages inside the file but does not shrink it; VACUUM is
+      // what turns the drop into space the device can use again.
+      await db.execute('VACUUM');
+      final after = sizeOf();
+      return before > after ? before - after : 0;
+    } catch (_) {
+      return 0;
+    }
   }
 
   /// Resolves the databases directory path.
@@ -335,7 +378,6 @@ class DatabaseService {
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
         arabic TEXT NOT NULL,
-        translation TEXT,
         target INTEGER DEFAULT 33,
         current_count INTEGER DEFAULT 0,
         created_at INTEGER NOT NULL
@@ -406,37 +448,7 @@ class DatabaseService {
       'CREATE INDEX IF NOT EXISTS idx_monthly_date ON monthly_prayer_cache(year, month)',
     );
 
-    // Hadith books table
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS hadith_books (
-        book_id TEXT PRIMARY KEY,
-        lang TEXT NOT NULL,
-        downloaded_at INTEGER NOT NULL
-      )
-    ''');
-
-    // Hadiths table
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS hadiths (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        book_id TEXT NOT NULL,
-        hadith_number INTEGER,
-        arabic TEXT NOT NULL,
-        english TEXT NOT NULL,
-        grades TEXT NOT NULL,
-        FOREIGN KEY(book_id) REFERENCES hadith_books(book_id)
-      )
-    ''');
-    await db.execute('CREATE INDEX IF NOT EXISTS idx_hadiths_book ON hadiths(book_id)');
-
     // ── FTS5 full-text search (guaranteed by bundled SQLite via FFI) ──
-    await db.execute('''
-      CREATE VIRTUAL TABLE IF NOT EXISTS hadiths_fts USING fts5(
-        arabic, english,
-        content='hadiths', content_rowid='id',
-        tokenize='unicode61 remove_diacritics 2'
-      )
-    ''');
     await db.execute('''
       CREATE VIRTUAL TABLE IF NOT EXISTS ayahs_fts USING fts5(
         text_arabic_clean, text_english,
@@ -459,15 +471,6 @@ class DatabaseService {
     await db.execute(
       'CREATE INDEX IF NOT EXISTS idx_prayer_tracker_date ON prayer_tracker(date)',
     );
-    await db.execute('''
-      CREATE TABLE IF NOT EXISTS hadith_translations (
-        text_hash TEXT PRIMARY KEY,
-        source_text TEXT NOT NULL,
-        translated_text TEXT NOT NULL,
-        target_lang TEXT NOT NULL,
-        created_at INTEGER NOT NULL
-      )
-    ''');
   }
 
   static Future<void> _onUpgrade(
@@ -553,83 +556,6 @@ class DatabaseService {
       } catch (e) {
         // v4 upgrade error — non-critical
       }
-    }
-
-    if (oldVersion < 5) {
-      try {
-        await db.execute('''
-          CREATE TABLE hadith_books (
-            book_id TEXT PRIMARY KEY,
-            lang TEXT NOT NULL,
-            downloaded_at INTEGER NOT NULL
-          )
-        ''');
-
-        await db.execute('''
-          CREATE TABLE hadiths (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            book_id TEXT NOT NULL,
-            hadith_number INTEGER,
-            arabic TEXT NOT NULL,
-            english TEXT NOT NULL,
-            search_arabic TEXT NOT NULL,
-            search_english TEXT NOT NULL,
-            grades TEXT NOT NULL,
-            FOREIGN KEY(book_id) REFERENCES hadith_books(book_id)
-          )
-        ''');
-        await db.execute('CREATE INDEX idx_hadiths_book ON hadiths(book_id)');
-      } catch (_) {
-        // Ignore if v5 tables already exist
-      }
-    }
-
-    if (oldVersion < 6) {
-      try {
-        await db.execute('''
-          CREATE TABLE IF NOT EXISTS hadith_translations (
-            text_hash TEXT PRIMARY KEY,
-            source_text TEXT NOT NULL,
-            translated_text TEXT NOT NULL,
-            target_lang TEXT NOT NULL,
-            created_at INTEGER NOT NULL
-          )
-        ''');
-        await db.execute('''
-          DELETE FROM hadith_books WHERE book_id NOT IN (
-            SELECT DISTINCT book_id FROM hadiths
-          )
-        ''');
-      } catch (_) {
-        // Ignore best-effort v6 cleanup
-      }
-    }
-
-    if (oldVersion < 7) {
-      try {
-        await db.execute(
-          "DELETE FROM hadiths WHERE book_id IN ('ara_muslim', 'eng_muslim')",
-        );
-        await db.execute(
-          "DELETE FROM hadith_books WHERE book_id IN ('ara_muslim', 'eng_muslim')",
-        );
-      } catch (_) {
-        // Ignore best-effort v7 cleanup
-      }
-    }
-
-    if (oldVersion < 8) {
-      await db.execute('''
-        CREATE VIRTUAL TABLE IF NOT EXISTS hadiths_fts USING fts5(
-          search_arabic, search_english,
-          tokenize='unicode61 remove_diacritics 2'
-        )
-      ''');
-      await db.execute('DELETE FROM hadiths_fts');
-      await db.execute(
-        'INSERT INTO hadiths_fts(rowid, search_arabic, search_english) '
-        'SELECT id, search_arabic, search_english FROM hadiths',
-      );
     }
 
     if (oldVersion < 9) {
@@ -724,31 +650,6 @@ class DatabaseService {
           );
         }
       } catch (_) {}
-
-      // Rebuild hadiths_fts with explicit rowid mapping to prevent stale FTS drift.
-      try {
-        await db.execute('DELETE FROM hadiths_fts');
-        await db.execute(
-          'INSERT INTO hadiths_fts(rowid, search_arabic, search_english) '
-          'SELECT id, search_arabic, search_english FROM hadiths',
-        );
-      } catch (_) {}
-    }
-
-    if (oldVersion < 15) {
-      // The English hadith bundles are no longer shipped: the screen is Arabic
-      // only and no eng- asset exists. Drop what earlier builds stored, so the
-      // books table cannot list a book that will not open and the search index
-      // keeps no rows pointing at a hadith that is gone.
-      try {
-        await db.execute("DELETE FROM hadiths WHERE book_id GLOB 'eng_*'");
-        await db.execute("DELETE FROM hadith_books WHERE book_id GLOB 'eng_*'");
-        await db.execute(
-          'DELETE FROM hadiths_fts WHERE rowid NOT IN (SELECT id FROM hadiths)',
-        );
-      } catch (_) {
-        // Best effort: a copy that cannot be cleaned still opens and reads.
-      }
     }
 
     if (oldVersion < 14) {
@@ -773,49 +674,6 @@ class DatabaseService {
       }
     }
 
-    if (oldVersion < 16) {
-      // Hadith books ship as prebuilt databases now (tools/generate_hadith_databases.py),
-      // with the search text indexed in place instead of copied into two more
-      // columns. An older copy is dropped rather than converted: the rows are
-      // rebuilt from the bundled database the next time a book is opened, and
-      // the app has never shipped to a store, so there is no user database in
-      // the world whose contents only exist here. A failure leaves the old
-      // tables alone and the book reseeds itself on open.
-      try {
-        await db.execute('DROP TABLE IF EXISTS hadiths_fts');
-        await db.execute('DROP TABLE IF EXISTS hadiths');
-        await db.execute('DROP TABLE IF EXISTS hadith_books');
-        await db.execute('''
-          CREATE TABLE hadith_books (
-            book_id TEXT PRIMARY KEY,
-            lang TEXT NOT NULL,
-            downloaded_at INTEGER NOT NULL
-          )
-        ''');
-        await db.execute('''
-          CREATE TABLE hadiths (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            book_id TEXT NOT NULL,
-            hadith_number INTEGER,
-            arabic TEXT NOT NULL,
-            english TEXT NOT NULL,
-            grades TEXT NOT NULL,
-            FOREIGN KEY(book_id) REFERENCES hadith_books(book_id)
-          )
-        ''');
-        await db.execute('CREATE INDEX IF NOT EXISTS idx_hadiths_book ON hadiths(book_id)');
-        await db.execute('''
-          CREATE VIRTUAL TABLE hadiths_fts USING fts5(
-            arabic, english,
-            content='hadiths', content_rowid='id',
-            tokenize='unicode61 remove_diacritics 2'
-          )
-        ''');
-      } catch (_) {
-        // The book screen reseeds from the bundled database on open.
-      }
-    }
-
     if (oldVersion < 17) {
       // Surah names are titles, not scripture: one spelling for the list and
       // the reader header. An installed copy was created with the older
@@ -824,8 +682,60 @@ class DatabaseService {
       // fingerprint are the same before and after.
       try {
         await _refreshSurahNames(db);
+        // A bookmark carries its own copy of the surah name, written when the
+        // reader saved it, so a stored copy would keep the old spelling while
+        // the reader header shows the new one. Refresh it from the table the
+        // name now lives in. Idempotent, and it touches no other column.
+        await db.execute('''
+          UPDATE bookmarks
+          SET surah_name = (
+            SELECT name FROM surahs WHERE number = bookmarks.surah_number
+          )
+          WHERE EXISTS (
+            SELECT 1 FROM surahs WHERE number = bookmarks.surah_number
+          )
+        ''');
       } catch (_) {
         // A name is a title: a copy that cannot be rewritten still opens.
+      }
+    }
+
+    if (oldVersion < 18) {
+      // A custom dhikr no longer carries a translation, so the column goes.
+      // The reader's own dhikr text, target and count are carried across in
+      // full; only the translation is dropped. The copy is checked against the
+      // row count before the old table is removed, and a copy that cannot be
+      // rebuilt keeps the table it already has, column and all.
+      try {
+        await db.execute('''
+          CREATE TABLE custom_dhikrs_v18 (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            arabic TEXT NOT NULL,
+            target INTEGER DEFAULT 33,
+            current_count INTEGER DEFAULT 0,
+            created_at INTEGER NOT NULL
+          )
+        ''');
+        await db.execute('''
+          INSERT INTO custom_dhikrs_v18
+            (id, name, arabic, target, current_count, created_at)
+          SELECT id, name, arabic, target, current_count, created_at
+          FROM custom_dhikrs
+        ''');
+        final before = Sqflite.firstIntValue(
+          await db.rawQuery('SELECT COUNT(*) FROM custom_dhikrs'),
+        );
+        final after = Sqflite.firstIntValue(
+          await db.rawQuery('SELECT COUNT(*) FROM custom_dhikrs_v18'),
+        );
+        if (before != after) {
+          throw StateError('custom_dhikrs copy lost rows: $before -> $after');
+        }
+        await db.execute('DROP TABLE custom_dhikrs');
+        await db.execute('ALTER TABLE custom_dhikrs_v18 RENAME TO custom_dhikrs');
+      } catch (_) {
+        await db.execute('DROP TABLE IF EXISTS custom_dhikrs_v18');
       }
     }
   }
@@ -1110,7 +1020,6 @@ class DatabaseService {
     required String id,
     required String name,
     required String arabic,
-    String? translation,
     int target = 33,
     int currentCount = 0,
   }) async {
@@ -1119,7 +1028,6 @@ class DatabaseService {
       'id': id,
       'name': name,
       'arabic': arabic,
-      'translation': translation,
       'target': target,
       'current_count': currentCount,
       'created_at': DateTime.now().millisecondsSinceEpoch,
@@ -1130,12 +1038,11 @@ class DatabaseService {
     required String id,
     required String name,
     required String arabic,
-    required String translation,
     required int target,
   }) async {
     final changed = await _database!.update(
       'custom_dhikrs',
-      {'name': name, 'arabic': arabic, 'translation': translation, 'target': target},
+      {'name': name, 'arabic': arabic, 'target': target},
       where: 'id = ?',
       whereArgs: [id],
     );

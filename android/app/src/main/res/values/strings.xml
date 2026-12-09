@@ -15,9 +15,6 @@
     <string name="widget_dhikr_title">Daily Remembrance</string>
     <string name="widget_dhikr_description">Displays daily Islamic supplications and remembrances.</string>
     
-    <string name="widget_hadith_label">Al Nada - Daily Hadith</string>
-    <string name="widget_hadith_title">Hadith of the Day</string>
-    <string name="widget_hadith_description">Displays a daily narration from the Prophet (PBUH).</string>
     
     <string name="widget_tasbih_label">Al Nada - Tasbih Counter</string>
     <string name="widget_tasbih_title">Tasbih Counter</string>

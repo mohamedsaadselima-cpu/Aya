@@ -2,7 +2,7 @@ part of 'settings_screen.dart';
 
 extension SettingsCalculationsSection on _SettingsScreenState {
   List<Widget> _buildCalculationsSection(ThemeData theme) {
-    final isAr = TranslationService.isArabic;
+    final isAr = true;
 
     final primary = theme.colorScheme.primary;
 
@@ -10,7 +10,7 @@ extension SettingsCalculationsSection on _SettingsScreenState {
       // Section Prayer Times
       SettingsSectionHeader(
         icon: Icons.mosque_outlined,
-        title: isAr ? 'مواقيت الصلاة والحساب' : 'Prayer Times & Calculation',
+        title: 'مواقيت الصلاة والحساب',
       ),
       Card(
         color: Aya.cardFill,
@@ -30,124 +30,100 @@ extension SettingsCalculationsSection on _SettingsScreenState {
               // Calculation Method
               ListTile(
                 leading: Icon(Icons.calculate_outlined, color: primary),
-                title: Text(TranslationService.t('calc_method')),
+                title: Text('طريقة الحساب'),
                 subtitle: Text(
                   _calcMethod == 0
-                      ? (isAr
-                            ? 'تلقائي: ${_getSmartMethodName(isAr)}'
-                            : 'Auto: ${_getSmartMethodName(isAr)}')
+                      ? ('تلقائي: ${_getSmartMethodName(isAr)}')
                       : _calcMethod == -1
-                      ? (isAr
-                            ? 'فجر: ${_customFajrAngle.toStringAsFixed(1)}° • عشاء: ${_customIshaAngle.toStringAsFixed(1)}°'
-                            : 'Fajr: ${_customFajrAngle.toStringAsFixed(1)}° • Isha: ${_customIshaAngle.toStringAsFixed(1)}°')
-                      : TranslationService.t('calc_settings'),
+                      ? ('فجر: ${_customFajrAngle.toStringAsFixed(1)}° • عشاء: ${_customIshaAngle.toStringAsFixed(1)}°')
+                      : 'إعدادات الحساب',
                 ),
                 trailing: SettingsValueChip<int>(
                   value: _calcMethod,
-                  label: isAr ? 'طريقة الحساب' : 'Calculation Method',
+                  label: 'طريقة الحساب',
                   items: [
                     DropdownMenuItem(
                       value: 0,
                       child: Text(
-                        isAr
-                            ? "تلقائي (حسب الموقع)"
-                            : "Auto (Based on Location)",
+                        "تلقائي (حسب الموقع)",
                       ),
                     ),
                     DropdownMenuItem(
                       value: 1,
                       child: Text(
-                        isAr
-                            ? "جامعة العلوم الإسلامية بكراتشي"
-                            : "Karachi (UISK)",
+                        "جامعة العلوم الإسلامية بكراتشي",
                       ),
                     ),
                     DropdownMenuItem(
                       value: 2,
                       child: Text(
-                        isAr
-                            ? "أمريكا الشمالية (ISNA)"
-                            : "ISNA (North America)",
+                        "أمريكا الشمالية (ISNA)",
                       ),
                     ),
                     DropdownMenuItem(
                       value: 3,
                       child: Text(
-                        isAr
-                            ? "رابطة العالم الإسلامي"
-                            : "Muslim World League",
+                        "رابطة العالم الإسلامي",
                       ),
                     ),
                     DropdownMenuItem(
                       value: 4,
                       child: Text(
-                        isAr
-                            ? "جامعة أم القرى (مكة)"
-                            : "Umm Al-Qura (Makkah)",
+                        "جامعة أم القرى (مكة)",
                       ),
                     ),
                     DropdownMenuItem(
                       value: 5,
                       child: Text(
-                        isAr
-                            ? "الهيئة المصرية العامة للمساحة"
-                            : "Egyptian Survey",
+                        "الهيئة المصرية العامة للمساحة",
                       ),
                     ),
                     DropdownMenuItem(
                       value: 6,
                       child: Text(
-                        isAr
-                            ? "ديوان الوقف السني (العراق)"
-                            : "Sunni Endowment (Iraq)",
+                        "ديوان الوقف السني (العراق)",
                       ),
                     ),
                     DropdownMenuItem(
                       value: 10,
                       child: Text(
-                        isAr ? "وزارة الأوقاف (قطر)" : "Qatar Awqaf",
+                        "وزارة الأوقاف (قطر)",
                       ),
                     ),
                     DropdownMenuItem(
                       value: 11,
                       child: Text(
-                        isAr
-                            ? "المجلس الإسلامي السنغافوري"
-                            : "Singapore (MUIS)",
+                        "المجلس الإسلامي السنغافوري",
                       ),
                     ),
                     DropdownMenuItem(
                       value: 12,
                       child: Text(
-                        isAr ? "اتحاد المنظمات (فرنسا)" : "France (UOIF)",
+                        "اتحاد المنظمات (فرنسا)",
                       ),
                     ),
                     DropdownMenuItem(
                       value: 13,
                       child: Text(
-                        isAr ? "تركيا (الشؤون الدينية)" : "Turkey (Diyanet)",
+                        "تركيا (الشؤون الدينية)",
                       ),
                     ),
                     DropdownMenuItem(
                       value: 14,
                       child: Text(
-                        isAr ? "الإدارة الدينية (روسيا)" : "Russia (SAMR)",
+                        "الإدارة الدينية (روسيا)",
                       ),
                     ),
                     DropdownMenuItem(
                       value: 16,
                       child: Text(
-                        isAr
-                            ? "الهيئة العامة للأوقاف (الإمارات)"
-                            : "UAE (GAIAE)",
+                        "الهيئة العامة للأوقاف (الإمارات)",
                       ),
                     ),
                     DropdownMenuItem(
                       value: -1,
                       child: Text(
-                        isAr
-                            ? "مخصص (زوايا الفجر والعشاء)"
-                            : "Custom (Fajr & Isha Angles)",
+                        "مخصص (زوايا الفجر والعشاء)",
                       ),
                     ),
                   ],
@@ -184,9 +160,7 @@ extension SettingsCalculationsSection on _SettingsScreenState {
                           Icon(Icons.tune, size: 18, color: primary),
                           const SizedBox(width: 8),
                           Text(
-                            isAr
-                                ? 'ضبط الزوايا الفلكية المخصصة'
-                                : 'Custom Astronomical Angles',
+                            'ضبط الزوايا الفلكية المخصصة',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
@@ -198,7 +172,7 @@ extension SettingsCalculationsSection on _SettingsScreenState {
                       const SizedBox(height: 12),
                       _buildAngleSlider(
                         context: context,
-                        label: isAr ? 'زاوية الفجر (درجة)' : 'Fajr Angle (°)',
+                        label: 'زاوية الفجر (درجة)',
                         value: _customFajrAngle,
                         min: 10.0,
                         max: 22.0,
@@ -208,9 +182,7 @@ extension SettingsCalculationsSection on _SettingsScreenState {
                       const SizedBox(height: 10),
                       _buildAngleSlider(
                         context: context,
-                        label: isAr
-                            ? 'زاوية العشاء (درجة)'
-                            : 'Isha Angle (°)',
+                        label: 'زاوية العشاء (درجة)',
                         value: _customIshaAngle,
                         min: 10.0,
                         max: 22.0,
@@ -232,23 +204,21 @@ extension SettingsCalculationsSection on _SettingsScreenState {
                   Icons.access_time_filled_outlined,
                   color: primary,
                 ),
-                title: Text(TranslationService.t('asr_calc_label')),
-                subtitle: Text(TranslationService.t('asr_calc_sub')),
+                title: Text('حساب العصر'),
+                subtitle: Text('اختر المذهب الفقهي للحساب'),
                 trailing: SettingsValueChip<int>(
                   value: _asrMethod,
-                  label: isAr ? 'مذهب صلاة العصر' : 'Asr Method',
+                  label: 'مذهب صلاة العصر',
                   items: [
                     DropdownMenuItem(
                       value: 0,
                       child: Text(
-                        isAr
-                            ? "جمهور العلماء (الشافعي/المالكي/الحنبلي)"
-                            : "Standard (Shafi'i, Maliki, Hanbali)",
+                        "جمهور العلماء (الشافعي/المالكي/الحنبلي)",
                       ),
                     ),
                     DropdownMenuItem(
                       value: 1,
-                      child: Text(isAr ? "المذهب الحنفي" : "Hanafi School"),
+                      child: Text("المذهب الحنفي"),
                     ),
                   ],
                   onChanged: (val) {
@@ -267,14 +237,10 @@ extension SettingsCalculationsSection on _SettingsScreenState {
               ListTile(
                 leading: Icon(Icons.tune_outlined, color: primary),
                 title: Text(
-                  isAr
-                      ? 'تعديل مواقيت الصلاة (بالدقائق)'
-                      : 'Fine-Tune Prayer Times',
+                  'تعديل مواقيت الصلاة (بالدقائق)',
                 ),
                 subtitle: Text(
-                  isAr
-                      ? 'تقديم أو تأخير دقائق لضبط المواعيد حسب مسجدك المحلي'
-                      : 'Adjust minutes to match your local mosque',
+                  'تقديم أو تأخير دقائق لضبط المواعيد حسب مسجدك المحلي',
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () {

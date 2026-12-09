@@ -3,10 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:dorar_hadith_flutter/dorar_hadith_flutter.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'services/storage_service.dart';
-import 'services/translation_service.dart';
 import 'services/notification_service.dart';
 import 'services/api_service.dart';
 import 'services/audio_manager.dart';
@@ -28,24 +26,10 @@ void main() async {
     ], license);
   });
 
-  final supportDir = await getApplicationSupportDirectory();
-  final dbDir = Directory('${supportDir.path}/dorar_databases');
-  if (!dbDir.existsSync()) {
-    dbDir.createSync(recursive: true);
-  }
-
-  // Workaround for dorar_hadith package bug where CacheDatabase tries to use Directory.current
-  Directory.current = dbDir.path;
-
-  await DorarHadithFlutter.ensureInitialized(databaseDirectory: dbDir);
-
   // Migrate huge caches from SharedPreferences to Files to fix startup memory lag
   await ApiService.migrateCacheToFiles();
 
   final storage = await StorageService.getInstance();
-  TranslationService.setLanguage(
-    storage.getString('lang_code', defaultValue: 'ar'),
-  );
 
   // Initialize Notification Service
   final notifications = NotificationService();
@@ -78,20 +62,8 @@ class AyaApp extends StatefulWidget {
 }
 
 class _AyaAppState extends State<AyaApp> {
-  String _langCode = 'ar';
-
-  @override
-  void initState() {
-    super.initState();
-    _langCode = widget.storage.getString('lang_code', defaultValue: 'ar');
-    TranslationService.setLanguage(_langCode);
-  }
-
   void _updateTheme() {
-    setState(() {
-      _langCode = widget.storage.getString('lang_code', defaultValue: 'ar');
-      TranslationService.setLanguage(_langCode);
-    });
+    setState(() {});
   }
 
   @override
@@ -111,11 +83,11 @@ class _AyaAppState extends State<AyaApp> {
         );
 
         return MaterialApp(
-          title: 'Al Nada - Islamic App',
+          title: 'الندى',
           debugShowCheckedModeBanner: false,
           theme: themeData,
-          locale: Locale(TranslationService.currentLanguage),
-          supportedLocales: const [Locale('ar'), Locale('en')],
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar')],
           localizationsDelegates: const [
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
@@ -133,9 +105,7 @@ class _AyaAppState extends State<AyaApp> {
                 ),
               ),
               child: Directionality(
-                textDirection: TranslationService.isArabic
-                    ? TextDirection.rtl
-                    : TextDirection.ltr,
+                textDirection: TextDirection.rtl,
                 child: child ?? const SizedBox.shrink(),
               ),
             );

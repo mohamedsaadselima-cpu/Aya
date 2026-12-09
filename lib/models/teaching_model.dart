@@ -36,11 +36,11 @@ class TeachingCard {
 
   bool get isStep => number != null;
 
-  String getTitle(bool isArabic) => isArabic ? titleAr : titleEn;
-  String getBody(bool isArabic) => isArabic ? bodyAr : bodyEn;
-  List<String> getBullets(bool isArabic) => isArabic ? bulletsAr : bulletsEn;
-  String getSource(bool isArabic) => isArabic ? sourceAr : sourceEn;
-  String getKind(bool isArabic) => isArabic ? kindAr : kindEn;
+  String getTitle(bool isArabic) => titleAr;
+  String getBody(bool isArabic) => bodyAr;
+  List<String> getBullets(bool isArabic) => bulletsAr;
+  String getSource(bool isArabic) => sourceAr;
+  String getKind(bool isArabic) => kindAr;
 }
 
 /// One stage of the teaching path.
@@ -76,13 +76,13 @@ class TeachingStage {
     required this.cards,
   });
 
-  String getLabel(bool isArabic) => isArabic ? labelAr : labelEn;
-  String getTitle(bool isArabic) => isArabic ? titleAr : titleEn;
-  String getIntro(bool isArabic) => isArabic ? introAr : introEn;
+  String getLabel(bool isArabic) => labelAr;
+  String getTitle(bool isArabic) => titleAr;
+  String getIntro(bool isArabic) => introAr;
   String getReadHeading(bool isArabic) =>
-      isArabic ? readHeadingAr : readHeadingEn;
+      readHeadingAr;
   String getStepHeading(bool isArabic) =>
-      isArabic ? stepHeadingAr : stepHeadingEn;
+      stepHeadingAr;
 
   List<TeachingCard> get readCards =>
       cards.where((card) => !card.isStep).toList(growable: false);

@@ -45,7 +45,7 @@ List<ShareBlock> guideBlocks({
     blocks.add(
       ShareBlock([
         ShareLine(
-          '${isArabic ? "المصدر" : "Source"}: $source',
+          '${"المصدر"}: $source',
           ShareLineRole.small,
         ),
       ]),
@@ -104,7 +104,7 @@ Future<void> showShareGuideCard(
   required SalahStep step,
   required bool isArabic,
 }) {
-  final title = isArabic ? step.title : step.titleEn;
+  final title = step.title;
 
   return showDialog<void>(
     context: context,
@@ -114,9 +114,9 @@ Future<void> showShareGuideCard(
       categoryOrSource: title,
       cardBuilder: (theme) => GuideShareCard(
         title: title,
-        note: isArabic ? step.note : step.noteEn,
-        body: isArabic ? step.body : step.bodyEn,
-        diff: isArabic ? step.diff : step.diffEn,
+        note: step.note,
+        body: step.body,
+        diff: step.diff,
         source: step.source,
         items: step.items,
         isArabic: isArabic,

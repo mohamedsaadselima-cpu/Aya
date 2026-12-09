@@ -204,7 +204,7 @@ extension SurahReaderData on _SurahReaderScreenState {
         updateState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${TranslationService.t('failed_load_verses')}: $e'),
+            content: Text('${'فشل تحميل الآيات'}: $e'),
           ),
         );
       }

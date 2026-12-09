@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../services/tajweed_service.dart';
-import '../services/translation_service.dart';
 import '../services/storage_service.dart';
 import '../theme/aya_design.dart';
 
@@ -13,7 +12,7 @@ class TajweedGuideScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = storage.isDarkMode();
-    final isArabic = TranslationService.isArabic;
+    final isArabic = true;
 
     final rulesList = TajweedRuleInfo.rules.values.toList();
 
@@ -21,7 +20,7 @@ class TajweedGuideScreen extends StatelessWidget {
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
-          isArabic ? 'دليل أحكام التجويد' : 'Tajweed Rules Guide',
+          'دليل أحكام التجويد',
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         backgroundColor: theme.appBarTheme.backgroundColor,
@@ -71,7 +70,7 @@ class TajweedGuideScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isArabic ? 'أحكام تلاوة القرآن الكريم' : 'Rules of Quranic Recitation',
+                        'أحكام تلاوة القرآن الكريم',
                         style: const TextStyle(
                           color: Aya.textPrimary,
                           fontWeight: FontWeight.bold,
@@ -80,9 +79,7 @@ class TajweedGuideScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        isArabic
-                            ? 'تعرّف على دلالات الألوان المستخدمة في المصحف الملون'
-                            : 'Understand color codes used in Tajweed highlighted Quran',
+                        'تعرّف على دلالات الألوان المستخدمة في المصحف الملون',
                         style: TextStyle(
                           color: Aya.textPrimary.withValues(alpha: 0.85),
                           fontSize: 12,
@@ -98,7 +95,7 @@ class TajweedGuideScreen extends StatelessWidget {
 
           // Section Header
           Text(
-            isArabic ? 'الأحكام الأساسية' : 'Core Tajweed Rules',
+            'الأحكام الأساسية',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -149,7 +146,7 @@ class TajweedGuideScreen extends StatelessWidget {
                         ),
                         const SizedBox(width: 10),
                         Text(
-                          isArabic ? info.nameAr : info.nameEn,
+                          info.nameAr,
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
@@ -164,7 +161,7 @@ class TajweedGuideScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
-                            isArabic ? info.nameEn : info.nameAr,
+                            info.nameEn,
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
@@ -176,7 +173,7 @@ class TajweedGuideScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      isArabic ? info.descriptionAr : info.descriptionEn,
+                      info.descriptionAr,
                       style: TextStyle(
                         fontSize: 13,
                         height: 1.5,
@@ -212,7 +209,7 @@ class TajweedGuideScreen extends StatelessWidget {
           }),
           const SizedBox(height: 12),
           Text(
-            isArabic ? 'أحكام إضافية (دون تلوين)' : 'Additional Uncolored Rules',
+            'أحكام إضافية (دون تلوين)',
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.bold,
@@ -246,7 +243,7 @@ class TajweedGuideScreen extends StatelessWidget {
     required String descAr,
     required String descEn,
   }) {
-    final isArabic = TranslationService.isArabic;
+    final isArabic = true;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
@@ -259,7 +256,7 @@ class TajweedGuideScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            isArabic ? titleAr : titleEn,
+            titleAr,
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.bold,
@@ -268,7 +265,7 @@ class TajweedGuideScreen extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            isArabic ? descAr : descEn,
+            descAr,
             style: TextStyle(
               fontSize: 13,
               height: 1.5,

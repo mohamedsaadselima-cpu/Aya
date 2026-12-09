@@ -6,7 +6,6 @@ import 'package:flutter_compass/flutter_compass.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service.dart';
 import '../services/storage_service.dart';
-import '../services/translation_service.dart';
 import '../theme/aya_design.dart';
 
 class QiblaScreen extends StatefulWidget {
@@ -244,7 +243,7 @@ class _QiblaScreenState extends State<QiblaScreen>
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
-          TranslationService.t('qibla'),
+          'القبلة',
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
@@ -269,7 +268,7 @@ class _QiblaScreenState extends State<QiblaScreen>
               child: Row(
                 children: [
                   _buildStatColumn(
-                    TranslationService.t('your_location'),
+                    'موقعك',
                     _locationName,
                   ),
                   Container(
@@ -278,7 +277,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                     color: Theme.of(context).dividerColor.withValues(alpha: 0.12),
                   ),
                   _buildStatColumn(
-                    TranslationService.t('qibla_angle'),
+                    'زاوية القبلة',
                     "${_qiblaAngle.toStringAsFixed(1)}° N",
                   ),
                 ],
@@ -302,9 +301,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                         color: Aya.gold,
                       ),
                 label: Text(
-                  TranslationService.isArabic
-                      ? 'الموقع الافتراضي (القاهرة) — اضغط لتحديد موقعك'
-                      : 'Default location (Cairo) — Tap to detect GPS',
+                  'الموقع الافتراضي (القاهرة) — اضغط لتحديد موقعك',
                   style: const TextStyle(fontSize: 11),
                 ),
                 onPressed: _isUpdatingLocation ? null : _detectGpsLocation,
@@ -332,9 +329,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        TranslationService.isArabic
-                            ? 'دقة البوصلة منخفضة — حرّك الهاتف على شكل ∞ للمعايرة'
-                            : 'Low compass accuracy — move device in a figure-8 to calibrate',
+                        'دقة البوصلة منخفضة — حرّك الهاتف على شكل ∞ للمعايرة',
                         style: const TextStyle(fontSize: 11, color: Aya.danger),
                         textAlign: TextAlign.center,
                       ),
@@ -356,12 +351,8 @@ class _QiblaScreenState extends State<QiblaScreen>
                   children: [
                     Text(
                       isAligned
-                          ? (TranslationService.isArabic
-                                ? "محاذاة مع الكعبة!"
-                                : "Aligned with Kaaba!")
-                          : (TranslationService.isArabic
-                                ? "أدر الهاتف لمحاذاة الكعبة"
-                                : "Rotate device to align with Kaaba"),
+                          ? ("محاذاة مع الكعبة!")
+                          : ("أدر الهاتف لمحاذاة الكعبة"),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
@@ -506,7 +497,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                   children: [
                     Text(
                       _hasSensor
-                          ? "${TranslationService.t('compass_active')}: ${(heading % 360).toInt()}° N"
+                          ? "${'مستشعر البوصلة مفعّل'}: ${(heading % 360).toInt()}° N"
                           : "Compass Simulator (No sensor detected): ${(heading % 360).toInt()}°",
                       style: TextStyle(
                         fontSize: 12,
@@ -525,7 +516,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                         onChanged: _updateManualHeading,
                       ),
                       Text(
-                        TranslationService.t('drag_compass'),
+                        'اسحب البوصلة أو استخدم شريط التمرير للتدوير.',
                         style: TextStyle(
                           fontSize: 11,
                           color:
@@ -539,7 +530,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                         child: Text(
-                          TranslationService.t('qibla_align_device'),
+                          'وجّه أعلى الجهاز ناحية القبلة.',
                           style: TextStyle(
                             fontSize: 11,
                             color:
@@ -572,7 +563,7 @@ class _QiblaScreenState extends State<QiblaScreen>
               ),
               icon: const Icon(Icons.map, size: 20),
               label: Text(
-                TranslationService.t('show_map_makkah').toUpperCase(),
+                'عرض اتجاه مكة على الخريطة'.toUpperCase(),
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   letterSpacing: Aya.tracking(0.5),
@@ -594,9 +585,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          TranslationService.isArabic
-                              ? "خطأ في فتح الخرائط: $e"
-                              : "Error opening maps: $e",
+                          "خطأ في فتح الخرائط: $e",
                         ),
                       ),
                     );

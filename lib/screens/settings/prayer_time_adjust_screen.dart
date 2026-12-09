@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../services/storage_service.dart';
-import '../../services/translation_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/api_service.dart';
 import '../../models/prayer_models.dart';
@@ -94,38 +93,35 @@ class _PrayerTimeAdjustScreenState extends State<PrayerTimeAdjustScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isAr = TranslationService.isArabic;
     final theme = Theme.of(context);
     final primaryColor = theme.colorScheme.primary;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isAr ? 'تعديل مواقيت الصلاة' : 'Fine-Tune Prayer Times'),
+        title: Text('تعديل مواقيت الصلاة'),
         actions: [
           IconButton(
-            tooltip: isAr ? 'إعادة ضبط الكل' : 'Reset All',
+            tooltip: 'إعادة ضبط الكل',
             icon: const Icon(Icons.restart_alt),
             onPressed: () {
               showDialog(
                 context: context,
                 builder: (ctx) => AlertDialog(
-                  title: Text(isAr ? 'إعادة الضبط' : 'Reset Offsets'),
+                  title: Text('إعادة الضبط'),
                   content: Text(
-                    isAr
-                        ? 'هل تريد إعادة ضبط جميع تعديلات المواقيت إلى الصفر؟'
-                        : 'Do you want to reset all prayer time offsets back to 0?',
+                    'هل تريد إعادة ضبط جميع تعديلات المواقيت إلى الصفر؟',
                   ),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(ctx),
-                      child: Text(isAr ? 'إلغاء' : 'Cancel'),
+                      child: Text('إلغاء'),
                     ),
                     TextButton(
                       onPressed: () {
                         Navigator.pop(ctx);
                         _resetAll();
                       },
-                      child: Text(isAr ? 'تأكيد' : 'Confirm'),
+                      child: Text('تأكيد'),
                     ),
                   ],
                 ),
@@ -153,9 +149,7 @@ class _PrayerTimeAdjustScreenState extends State<PrayerTimeAdjustScreen> {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Text(
-                      isAr
-                          ? 'يمكنك ضبط مواقيت الصلاة بالزيادة أو النقصان حتى ٣٠ دقيقة لتتوافق تماماً مع توقيت مسجدك المحلي.'
-                          : 'Adjust prayer times by +/- 30 minutes to match your local mosque precisely.',
+                      'يمكنك ضبط مواقيت الصلاة بالزيادة أو النقصان حتى ٣٠ دقيقة لتتوافق تماماً مع توقيت مسجدك المحلي.',
                       style: TextStyle(
                         fontSize: 13.5,
                         height: 1.4,
@@ -172,9 +166,7 @@ class _PrayerTimeAdjustScreenState extends State<PrayerTimeAdjustScreen> {
           const SizedBox(height: 16),
 
           ..._prayers.map((prayer) {
-            final name = isAr
-                ? _prayerNamesAr[prayer]!
-                : _prayerNamesEn[prayer]!;
+            final name = _prayerNamesAr[prayer]!;
             final currentVal = _offsets[prayer] ?? 0;
 
             return Card(
@@ -230,8 +222,8 @@ class _PrayerTimeAdjustScreenState extends State<PrayerTimeAdjustScreen> {
                           ),
                           child: Text(
                             currentVal == 0
-                                ? (isAr ? 'بدون تعديل' : 'Exact Time')
-                                : '${currentVal > 0 ? "+$currentVal" : currentVal} ${isAr ? "دقيقة" : "mins"}',
+                                ? ('بدون تعديل')
+                                : '${currentVal > 0 ? "+$currentVal" : currentVal} ${"دقيقة"}',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,

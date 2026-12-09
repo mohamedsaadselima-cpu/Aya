@@ -5,7 +5,6 @@ import '../services/database_service.dart';
 import '../services/storage_service.dart';
 import '../services/offline_prayer_service.dart';
 import '../models/prayer_models.dart';
-import '../services/translation_service.dart';
 import '../services/prayer_tracker_stats_service.dart';
 import '../theme/aya_design.dart';
 
@@ -288,13 +287,11 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
   ) async {
     if (currentStatus == 0 && _isFuturePrayer(date, prayer)) {
       if (mounted) {
-        final isAr = TranslationService.isArabic;
+        final isAr = true;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              isAr
-                  ? 'لا يمكن تسجيل صلاة قبل دخول وقتها'
-                  : 'Cannot log a prayer before its time enters',
+              'لا يمكن تسجيل صلاة قبل دخول وقتها',
             ),
             duration: const Duration(seconds: 2),
           ),
@@ -327,14 +324,14 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isAr = TranslationService.isArabic;
+    final isAr = true;
     final theme = Theme.of(context);
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
-          isAr ? 'متتبع الصلوات' : 'Prayer Tracker',
+          'متتبع الصلوات',
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         elevation: 0,
@@ -348,9 +345,9 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
             0.5,
           ),
           tabs: [
-            Tab(text: isAr ? 'التقويم' : 'Monthly'),
-            Tab(text: isAr ? 'السنة' : 'Yearly'),
-            Tab(text: isAr ? 'إحصائيات' : 'Statistics'),
+            Tab(text: 'التقويم'),
+            Tab(text: 'السنة'),
+            Tab(text: 'إحصائيات'),
           ],
         ),
       ),
@@ -371,7 +368,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
     final days = _getDaysInMonth();
     final monthStr = DateFormat(
       'MMMM yyyy',
-      isAr ? 'ar' : 'en',
+      'ar',
     ).format(_selectedMonth);
 
     return Column(
@@ -433,9 +430,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                 (() {
                       final baseEn = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
                       final baseAr = ['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح'];
-                      final base = TranslationService.isArabic
-                          ? baseAr
-                          : baseEn;
+                      final base = baseAr;
                       final rotate = _firstDayOfWeek - 1;
                       return [
                         ...base.sublist(rotate),
@@ -574,7 +569,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
               Text(
                 DateFormat(
                   'EEEE, d MMMM',
-                  isAr ? 'ar' : 'en',
+                  'ar',
                 ).format(date).toUpperCase(),
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
@@ -597,7 +592,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
-                    isAr ? 'اليوم' : 'TODAY',
+                    'اليوم',
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
@@ -627,7 +622,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                     _loadPrayerTimesForSelectedDate();
                   },
                   child: Text(
-                    isAr ? 'اليوم' : 'TODAY',
+                    'اليوم',
                     style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
@@ -642,7 +637,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
           ..._prayers.asMap().entries.map((e) {
             final idx = e.key;
             final pKey = e.value;
-            final pName = isAr ? _prayersAr[idx] : _prayersEn[idx];
+            final pName = _prayersAr[idx];
             final status = data[pKey] as int? ?? 0;
 
             String supposedTime = '';
@@ -784,7 +779,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
               final monthDate = DateTime(_selectedYear, index + 1, 1);
               final monthStr = DateFormat(
                 'MMMM yyyy',
-                isAr ? 'ar' : 'en',
+                'ar',
               ).format(monthDate);
               final int daysInMonth = DateTime(
                 monthDate.year,
@@ -918,7 +913,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isAr ? 'سلسلة الالتزام الحالية' : 'Current Streak',
+                      'سلسلة الالتزام الحالية',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -927,9 +922,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      isAr
-                          ? '$_currentStreak ${_currentStreak == 1 ? "يوم" : "أيام"} مكتملة'
-                          : '$_currentStreak consecutive full ${_currentStreak == 1 ? "day" : "days"}',
+                      '$_currentStreak ${_currentStreak == 1 ? "يوم" : "أيام"} مكتملة',
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -963,9 +956,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    isAr
-                        ? 'سجّل صلواتك في تبويب اليوم لبدء تتبّع إحصاءاتك وتقدمك.'
-                        : 'Track your daily prayers in the Today tab to see your progress and statistics here.',
+                    'سجّل صلواتك في تبويب اليوم لبدء تتبّع إحصاءاتك وتقدمك.',
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.4,
@@ -979,21 +970,21 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
         ],
         _buildMinimalistStatCard(
           'weekly',
-          isAr ? 'هذا الأسبوع' : 'This Week',
+          'هذا الأسبوع',
           isAr,
           theme,
         ),
         const SizedBox(height: 32),
         _buildMinimalistStatCard(
           'monthly',
-          isAr ? 'هذا الشهر' : 'This Month',
+          'هذا الشهر',
           isAr,
           theme,
         ),
         const SizedBox(height: 32),
         _buildMinimalistStatCard(
           'yearly',
-          isAr ? 'هذا العام' : 'This Year',
+          'هذا العام',
           isAr,
           theme,
         ),
@@ -1060,19 +1051,19 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
             _buildMinimalStatItem(
-              isAr ? 'صلوات صُليت' : 'Prayers Done',
+              'صلوات صُليت',
               prayed,
               theme,
               color: prayed > 0 ? successColor : null,
             ),
             _buildMinimalStatItem(
-              isAr ? 'صلوات فائتة' : 'Prayers Missed',
+              'صلوات فائتة',
               missed,
               theme,
               color: missed > 0 ? errorColor : null,
             ),
             _buildMinimalStatItem(
-              isAr ? 'إجمالي المطلوب' : 'Total Due',
+              'إجمالي المطلوب',
               total,
               theme,
             ),

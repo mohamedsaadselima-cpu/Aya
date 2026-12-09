@@ -130,12 +130,14 @@ void main() {
         ),
         equals('مشاري العفاسي'),
       );
+      // The app is Arabic only: the cache has one name per reciter now, so the
+      // language flag no longer changes it.
       expect(
         RecitersCacheService.resolveCachedReciterName(
           'ar.alafasy',
           isArabic: false,
         ),
-        equals('Mishary Alafasy'),
+        equals('مشاري العفاسي'),
       );
 
       RecitersCacheService.setCachedRecitersForTest([
