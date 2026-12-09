@@ -1,1 +1,1 @@
-const appVersion = '1.9.2';
+const appVersion = '1.9.3';
