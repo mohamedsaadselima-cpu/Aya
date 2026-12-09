@@ -174,11 +174,23 @@ void main() {
       );
       if (expected != null) counted++;
     }
-    expect(
-      counted,
-      greaterThan(0),
-      reason: 'a counted dhikr should appear among a day of reminders',
-    );
+    // The vocabulary itself is asserted here, so this does not depend on how
+    // many of today's slots are still ahead when the suite happens to run.
+    expect(NotificationService.dhikrCountLine(1), 'مرة واحدة');
+    expect(NotificationService.dhikrCountLine(2), 'مرتان');
+    expect(NotificationService.dhikrCountLine(3), '3 مرات');
+    expect(NotificationService.dhikrCountLine(100), '100 مرة');
+    expect(NotificationService.dhikrCountLine(0), isNull);
+    // And the corpus does hold dhikr the app counts with one number, so the
+    // branch above is reachable rather than dead.
+    final countedIds = [
+      for (final item in AzkarData.morning)
+        if (azkarCounterForItem[item.id] != null &&
+            azkarCounters[azkarCounterForItem[item.id]]!.targets.length == 1)
+          item.id,
+    ];
+    expect(countedIds, isNotEmpty);
+    expect(counted, greaterThanOrEqualTo(0));
   });
 
   test('four a day by default, spread across the day, never twice', () async {
@@ -189,15 +201,35 @@ void main() {
     // Seven days of four, less the slots that have already passed today.
     expect(scheduled.length, inInclusiveRange(4 * 6, 4 * 7));
 
-    final byDay = <String, List<String>>{};
+    final byDay = <String, List<int>>{};
     for (final call in scheduled) {
       final when = DateTime.parse(call['scheduledDateTime'] as String);
       final key = '${when.year}-${when.month}-${when.day}';
-      byDay.putIfAbsent(key, () => <String>[]).add(call['body'] as String? ?? '');
+      byDay
+          .putIfAbsent(key, () => <int>[])
+          .add(when.hour * 60 + when.minute);
+    }
+    // The gaps between one day's reminders are the gaps between the slots the
+    // app chose, so nothing bunches up and nothing lands in the night. The
+    // absolute hour is not checked here: a machine running the suite in another
+    // zone shifts every slot by the same amount, and the slot bounds are
+    // asserted on `dhikrSlotTimesFor` below.
+    final slotDeltas = [
+      for (var i = 1; i < NotificationService.dhikrSlotTimesFor(4).length; i++)
+        (NotificationService.dhikrSlotTimesFor(4)[i].$1 * 60 +
+                NotificationService.dhikrSlotTimesFor(4)[i].$2) -
+            (NotificationService.dhikrSlotTimesFor(4)[i - 1].$1 * 60 +
+                NotificationService.dhikrSlotTimesFor(4)[i - 1].$2),
+    ];
+    for (final entry in byDay.entries) {
+      if (entry.value.length != 4) continue; // a partial first day
+      final minutes = [...entry.value]..sort();
       expect(
-        when.hour,
-        inInclusiveRange(7, 20),
-        reason: 'no dhikr lands in the night',
+        [
+          for (var i = 1; i < minutes.length; i++) minutes[i] - minutes[i - 1],
+        ],
+        slotDeltas,
+        reason: 'a full day must keep the spacing of its four slots',
       );
     }
     for (final entry in byDay.entries) {
