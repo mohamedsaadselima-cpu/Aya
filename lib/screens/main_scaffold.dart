@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../services/startup_log.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
@@ -48,9 +49,14 @@ class _MainScaffoldState extends State<MainScaffold>
   @override
   void initState() {
     super.initState();
+    // Synchronous marks: if one of these never returns, the splash's panel
+    // names it. The last line written is the one that did not finish.
+    StartupLog.mark('scaffold.initState');
     WidgetsBinding.instance.addObserver(this);
     _loadLastBookmark();
+    StartupLog.mark('scaffold.loadLastBookmark.called');
     _applyWakeLockOnLaunch();
+    StartupLog.mark('scaffold.wakeLock.called');
 
     _notificationSubscription = NotificationService
         .selectNotificationStream
@@ -84,13 +90,16 @@ class _MainScaffoldState extends State<MainScaffold>
           }
         });
 
+    StartupLog.mark('scaffold.notificationStream.listening');
     // Keep the next seven days of dhikr reminders stocked; the rotation cursor
     // lives in storage so the same dhikr does not come round early.
     unawaited(
       NotificationService().scheduleDhikrReminders(widget.storage).catchError((_) {}),
     );
 
+    StartupLog.mark('scaffold.dhikrReminders.called');
     _fetchLocationOnOpen();
+    StartupLog.mark('scaffold.location.called');
   }
 
   Future<void> _fetchLocationOnOpen() async {

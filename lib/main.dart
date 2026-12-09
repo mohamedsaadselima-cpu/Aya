@@ -1,20 +1,30 @@
-import 'dart:io';
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'services/storage_service.dart';
 import 'services/notification_service.dart';
 import 'services/api_service.dart';
 import 'services/audio_manager.dart';
 import 'services/reciters_cache_service.dart';
+import 'services/startup_log.dart';
+import 'services/database_service.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'theme/aya_theme.dart';
 import 'screens/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // The first frame is a bootstrap screen, not the app: it paints the brand
+  // green with a spinner and names the step startup is on, so a slow launch
+  // looks slow and a stuck one shows where it stopped instead of sitting on a
+  // green window with nothing on it.
+  final status = ValueNotifier<BootStatus>(const BootStatus('بدء التشغيل'));
+  runApp(BootstrapApp(status: status));
+
+  await StartupLog.start();
 
   // The upstream project's MIT notice travels with the app here, on the
   // licences page, instead of as a visible credit on the About screen.
@@ -26,30 +36,59 @@ void main() async {
     ], license);
   });
 
-  // Migrate huge caches from SharedPreferences to Files to fix startup memory lag
-  await ApiService.migrateCacheToFiles();
+  // The work runs behind the bootstrap screen, not in front of it: main
+  // returns as soon as the screen is up.
+  unawaited(_boot(status));
+}
 
-  final storage = await StorageService.getInstance();
+Future<void> _boot(ValueNotifier<BootStatus> status) async {
+  try {
+    status.value = const BootStatus('ترحيل الذاكرة المؤقتة');
+    await StartupLog.write('main.migrateCacheToFiles.start');
+    // Migrate huge caches from SharedPreferences to Files to fix startup memory lag
+    await ApiService.migrateCacheToFiles();
+    await StartupLog.write('main.migrateCacheToFiles.end');
 
-  // Initialize Notification Service
-  final notifications = NotificationService();
-  await notifications.init();
+    status.value = const BootStatus('تجهيز الإعدادات وقاعدة البيانات');
+    await StartupLog.write('main.storage.start');
+    final storage = await StorageService.getInstance();
+    await StartupLog.write('main.storage.end');
+    // The text check runs from here, behind the screen, not in front of it.
+    DatabaseService.startQuranCheck();
+    await StartupLog.write('main.quranCheck.started');
 
-  // The reader shows the Hafs text, so a reciter stored for another reading
-  // must not play against it. Disk-only, so startup stays offline.
-  for (final key in const ['default_reciter', 'default_reciter_hafs']) {
-    final stored = storage.getString(key);
-    if (stored.isEmpty) continue;
-    if (await RecitersCacheService.isHafsReciter(stored, diskOnly: true)) {
-      continue;
+    status.value = const BootStatus('تجهيز التنبيهات');
+    await StartupLog.write('main.notifications.start');
+    // Initialize Notification Service
+    final notifications = NotificationService();
+    await notifications.init();
+    await StartupLog.write('main.notifications.end');
+
+    status.value = const BootStatus('فحص القرّاء');
+    // The reader shows the Hafs text, so a reciter stored for another reading
+    // must not play against it. Disk-only, so startup stays offline.
+    for (final key in const ['default_reciter', 'default_reciter_hafs']) {
+      final stored = storage.getString(key);
+      if (stored.isEmpty) continue;
+      await StartupLog.write('main.reciter.check $key');
+      if (await RecitersCacheService.isHafsReciter(stored, diskOnly: true)) {
+        continue;
+      }
+      await storage.setString(key, 'ar.alafasy');
     }
-    await storage.setString(key, 'ar.alafasy');
+
+    // Initialize Audio Manager
+    AudioManager.instance.init(storage);
+
+    await StartupLog.write('main.runApp');
+    runApp(AyaApp(storage: storage));
+  } catch (e, stack) {
+    await StartupLog.write('main.error $e');
+    status.value = BootStatus(
+      'توقف التشغيل',
+      error: '$e\n\n${stack.toString().split('\n').take(8).join('\n')}',
+    );
   }
-
-  // Initialize Audio Manager
-  AudioManager.instance.init(storage);
-
-  runApp(AyaApp(storage: storage));
 }
 
 class AyaApp extends StatefulWidget {
@@ -152,6 +191,162 @@ class _FullSlidePageTransitionsBuilder extends PageTransitionsBuilder {
     return SlideTransition(
       position: leave,
       child: SlideTransition(position: enter, child: child),
+    );
+  }
+}
+
+/// What the bootstrap screen is doing, or the error that stopped it.
+class BootStatus {
+  final String step;
+  final String? error;
+
+  const BootStatus(this.step, {this.error});
+}
+
+/// The app before the app: a green ground, a spinner and the step name, so
+/// startup is never invisible. It hands over to [AyaApp] by a second runApp,
+/// and if startup throws it stays on screen with the error and a button that
+/// copies the breadcrumb file for sending on.
+class BootstrapApp extends StatelessWidget {
+  final ValueNotifier<BootStatus> status;
+
+  const BootstrapApp({super.key, required this.status});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'الندى',
+      debugShowCheckedModeBanner: false,
+      theme: buildAyaTheme(),
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      builder: (context, child) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: child ?? const SizedBox.shrink(),
+      ),
+      home: BootstrapScreen(status: status),
+    );
+  }
+}
+
+class BootstrapScreen extends StatelessWidget {
+  final ValueNotifier<BootStatus> status;
+
+  const BootstrapScreen({super.key, required this.status});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF138A6B), Color(0xFF073A2D)],
+          ),
+        ),
+        child: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: ValueListenableBuilder<BootStatus>(
+                valueListenable: status,
+                builder: (context, value, _) => value.error == null
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SizedBox(
+                            width: 34,
+                            height: 34,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 3,
+                              color: Color(0xFFD4AF37),
+                            ),
+                          ),
+                          const SizedBox(height: 22),
+                          Text(
+                            value.step,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Color(0xFFF4EBDD),
+                              fontSize: 15,
+                            ),
+                          ),
+                        ],
+                      )
+                    : SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text(
+                              'تعذّر تشغيل التطبيق',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Color(0xFFF4EBDD),
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            const Text(
+                              'انسخ السجل وأرسله، فيه آخر خطوة وصل إليها التطبيق.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Color(0xFFF4EBDD),
+                                fontSize: 13,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: const Color(0x33000000),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: const Color(0x55D4AF37),
+                                ),
+                              ),
+                              child: Text(
+                                value.error!,
+                                textDirection: TextDirection.ltr,
+                                style: const TextStyle(
+                                  color: Color(0xFFF4EBDD),
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFFD4AF37),
+                                foregroundColor: const Color(0xFF073A2D),
+                              ),
+                              onPressed: () async {
+                                final log = await StartupLog.readFile();
+                                await Clipboard.setData(ClipboardData(text: log));
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('تم نسخ السجل'),
+                                  ),
+                                );
+                              },
+                              icon: const Icon(Icons.copy_all, size: 18),
+                              label: const Text('نسخ السجل'),
+                            ),
+                          ],
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

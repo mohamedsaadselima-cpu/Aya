@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../services/startup_log.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -41,6 +42,7 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen>
     with WidgetsBindingObserver {
+  static bool _tracedFirstBuild = false;
   PrayerTimeData? _prayerData;
   bool _isLoading = true;
   bool _hasError = false;
