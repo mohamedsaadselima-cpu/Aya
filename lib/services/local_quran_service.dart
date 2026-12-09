@@ -6,7 +6,12 @@ import '../models/quran_models.dart';
 class LocalQuranService {
   static final Map<String, List<dynamic>> _data = {};
 
-  /// Canonical bundled Qira'ah/Riwayah scripts (all authentic KFGQPC texts).
+  /// The readings that have a bundled text file under assets/quran.
+  ///
+  /// Hafs is deliberately not here: its text is the King Fahd mushaf inside
+  /// assets/db/aya_seed.db, which is the app's one Quran source, and it never
+  /// goes through a JSON file. Asking this service for hafs throws rather than
+  /// reaching for an asset that does not exist.
   static const Set<String> supportedScripts = {
     'warsh',
     'qaloon',
@@ -105,7 +110,12 @@ class LocalQuranService {
   static Future<void> _loadData(String scriptType) async {
     if (_data.containsKey(scriptType)) return;
     if (!supportedScripts.contains(scriptType)) {
-      throw StateError('Unsupported offline Qira\'ah script: $scriptType');
+      // Hafs lands here: the reader sends it to the database, and a caller that
+      // asks this service for it gets a plain error instead of a missing asset.
+      throw StateError(
+        'No bundled text file for "$scriptType": Hafs is read from the '
+        'database, and the other readings are the ones in supportedScripts',
+      );
     }
 
     String jsonStr;
