@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The pre-adhan sounds are chosen at runtime by name, so nothing in the code
+     references them in a way the resource shrinker can see. Without this the
+     shrinker strips them from the release APK and the alert plays the system
+     default instead. Keep every sound the picker can select. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/pre_adhan_cut1,@raw/prayer_reminder_call,@raw/pre_adhan_ela_salati,@raw/adhan_meshary_al_fasy_kuwait" />

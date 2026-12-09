@@ -69,19 +69,20 @@ class PreAdhanBroadcastReceiver : BroadcastReceiver() {
         if (effectiveAlertMode == "off") return
 
         val isSound = effectiveAlertMode == "sound" || effectiveAlertMode == "real_reciter"
-        val soundTone = prefs.getString("flutter.notification_sound_tone", "chime") ?: "chime"
+        val soundTone = prefs.getString("flutter.notification_sound_tone", "cut1") ?: "cut1"
         val soundRawName = when (soundTone) {
+            "cut1" -> "pre_adhan_cut1"
             "call" -> "prayer_reminder_call"
             "takbeer" -> "adhan_meshary_al_fasy_kuwait"
             "salati" -> "pre_adhan_ela_salati"
             "system" -> null
-            else -> "prayer_reminder_call"
+            else -> "pre_adhan_cut1"
         }
         val channelId = if (!isSound) {
             "pre_adhan_silent_channel_v2"
         } else if (soundRawName != null) {
             when (soundTone) {
-                "call", "takbeer", "salati" -> "pre_adhan_tone_${soundTone}_v1"
+                "cut1", "call", "takbeer", "salati" -> "pre_adhan_tone_${soundTone}_v1"
                 else -> "pre_adhan_tone_chime_v2"
             }
         } else {
