@@ -356,14 +356,23 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                                   ),
                                 ),
                                 if (_includeAyahNumbers)
+                                  // The card is drawn with our own font, so the
+                                  // end-of-ayah mark is the printed rosette:
+                                  // U+06DD with its digits, in the mushaf face
+                                  // alone, which closes the ornament around
+                                  // them. The share *text* keeps the ornate
+                                  // parenthesis pair, because U+06DD in a
+                                  // recipient's own font is a missing glyph on
+                                  // most phones.
                                   TextSpan(
                                     text:
-                                        "﴿${toArabicDigits(_ayahList[i].numberInSurah)}﴾ ",
+                                        "\u06DD${toArabicDigits(_ayahList[i].numberInSurah)} ",
                                     style: TextStyle(
                                       fontFamily: widget.fontFamily,
+                                      fontFamilyFallback: const <String>[],
                                       fontSize: 20,
                                       height: 2.0,
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: FontWeight.normal,
                                       color: Aya.gold,
                                     ),
                                   ),
