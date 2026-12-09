@@ -19,6 +19,7 @@ class StartupLog {
   static final List<String> _lines = <String>[];
   static File? _file;
   static bool _resolved = false;
+  static String _lastStep = 'بدء التشغيل';
 
   /// Resolves the log file once, then writes the lines gathered so far.
   /// Called as the first thing startup does, so every later write is file I/O
@@ -40,6 +41,7 @@ class StartupLog {
     final line =
         '${DateTime.now().toIso8601String()} +${_clock.elapsedMilliseconds}ms $step';
     _lines.add(line);
+    if (!step.startsWith('heartbeat')) _lastStep = step;
     debugPrint('AYA-STARTUP $line');
     if (_resolved) await _flush();
   }
@@ -59,14 +61,20 @@ class StartupLog {
     final line =
         '${DateTime.now().toIso8601String()} +${_clock.elapsedMilliseconds}ms $step';
     _lines.add(line);
+    if (!step.startsWith('heartbeat')) _lastStep = step;
     debugPrint('AYA-STARTUP $line');
     try {
       _file?.writeAsStringSync('${_lines.join('\n')}\n', flush: true);
     } catch (_) {}
   }
 
-  /// The last step written, for showing on the splash.
-  static String get lastLine => _lines.isEmpty ? 'لا شيء بعد' : _lines.last;
+  /// The last step written, for showing on the splash. Heartbeats do not
+  /// count: they say the app is alive, not where it is.
+  static String get lastLine => _lastStep;
+
+  /// The last [n] lines, newest last, for the panel on the splash.
+  static List<String> tail(int n) =>
+      _lines.length <= n ? List<String>.from(_lines) : _lines.sublist(_lines.length - n);
 
   /// What is in memory right now, whether or not a file could be written.
   static String snapshot() => _lines.join('\n');

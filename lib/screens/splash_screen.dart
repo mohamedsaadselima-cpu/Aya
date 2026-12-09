@@ -38,6 +38,7 @@ class _SplashScreenState extends State<SplashScreen>
 
   bool _showDiagnostics = false;
   Timer? _diagnosticsTimer;
+  Timer? _heartbeatTimer;
   bool _introDone = false;
   bool _ready = false;
   bool _isFirstTime = false;
@@ -57,6 +58,13 @@ class _SplashScreenState extends State<SplashScreen>
       if (!mounted || _navigated) return;
       StartupLog.mark('splash.diagnostics.shown');
       setState(() => _showDiagnostics = true);
+    });
+    // One line a second. If these stop, the isolate is blocked and the step
+    // named on the last one is where; if they keep coming while the splash
+    // stays, nothing is blocked and the fault is the ticker or the handover.
+    _heartbeatTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      StartupLog.mark('heartbeat step=${StartupLog.lastLine}');
+      if (mounted && _showDiagnostics) setState(() {});
     });
 
     // Warm the Quran database while the splash is on screen, so opening the
@@ -90,12 +98,22 @@ class _SplashScreenState extends State<SplashScreen>
     });
     _controller.forward();
 
-    // Nothing may hold the splash: the intro hands over on its own even if a
-    // preference write or any other future stalls.
+    // Nothing may hold the splash, and that includes the animation itself. The
+    // handover needs both flags, and _introDone is only ever set by the
+    // controller's completed status, so a controller that never ticks made this
+    // timeout useless: the one case it exists for was the one case it could not
+    // cover. It now finishes the intro itself before it leaves.
     Future<void>.delayed(
-      _introDuration + const Duration(milliseconds: 700),
+      const Duration(seconds: 3),
       () {
         if (!mounted) return;
+        StartupLog.mark('splash.timeout');
+        if (!_introDone) {
+          _introDone = true;
+          // Paint the finished state, so a handover this way never leaves the
+          // wordmark at zero opacity for the frames it is still on screen.
+          if (_controller.value < 1.0) _controller.value = 1.0;
+        }
         _ready = true;
         _leaveSplash();
       },
@@ -159,6 +177,7 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void dispose() {
     _diagnosticsTimer?.cancel();
+    _heartbeatTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -272,15 +291,19 @@ class _SplashScreenState extends State<SplashScreen>
                       style: TextStyle(color: Color(0xFFF4EBDD), fontSize: 12),
                     ),
                     const SizedBox(height: 6),
-                    Text(
-                      StartupLog.lastLine,
-                      textDirection: TextDirection.ltr,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Color(0xFFBFE3D5),
-                        fontSize: 10,
+                    for (final line in StartupLog.tail(4))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 2),
+                        child: Text(
+                          line,
+                          textDirection: TextDirection.ltr,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Color(0xFFBFE3D5),
+                            fontSize: 9,
+                          ),
+                        ),
                       ),
-                    ),
                     const SizedBox(height: 6),
                     TextButton.icon(
                       style: TextButton.styleFrom(
