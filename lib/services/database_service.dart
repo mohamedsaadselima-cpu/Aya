@@ -4,6 +4,7 @@ import 'package:path/path.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'dart:io';
+import '../models/offline_surahs.dart';
 import '../utils/text_helpers.dart';
 import 'hadith_database_service.dart';
 
@@ -11,7 +12,7 @@ class DatabaseService {
   static DatabaseService? _instance;
   static Database? _database;
   static Future<DatabaseService>? _initFuture;
-  static const int _version = 16;
+  static const int _version = 17;
 
   /// What the bundled mushaf must contain, plus a fingerprint of the text:
   /// FNV-1a over the ayah text in mushaf order. Recomputed from
@@ -134,10 +135,7 @@ class DatabaseService {
     // checked first inside it, because they are cheap. If the text no longer
     // matches what shipped, the Quran tables are put back from the bundled
     // asset. Nothing else in the file is touched.
-    var quranIntact = await _quranTextIntact(db);
-    if (!quranIntact) {
-      await _restoreQuranText(db);
-    }
+    await ensureQuranIntact(db);
 
     return db;
   }
@@ -180,9 +178,31 @@ class DatabaseService {
   @visibleForTesting
   static int get quranTextHash => _quranTextHash;
 
+  /// Checks the text and puts the Quran tables back from the bundled seed when
+  /// it does not match. This is the whole of what a launch does about the text,
+  /// so a test can corrupt a copy and call exactly this.
+  ///
+  /// Returns true when the text was already intact.
+  static Future<bool> ensureQuranIntact(Database db) async {
+    final intact = await _quranTextIntact(db);
+    if (!intact) {
+      await _restoreQuranText(db);
+    }
+    return intact;
+  }
+
   /// Hooks so the integrity check and the repair can be exercised directly.
   @visibleForTesting
   static Future<bool> quranTextIntact(Database db) => _quranTextIntact(db);
+
+  /// Runs the real upgrade path against a database a test opened at version 16.
+  @visibleForTesting
+  static Future<void> upgradeForTesting(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) =>
+      _onUpgrade(db, oldVersion, newVersion);
 
   @visibleForTesting
   static Future<void> restoreQuranText(Database db) => _restoreQuranText(db);
@@ -795,6 +815,36 @@ class DatabaseService {
         // The book screen reseeds from the bundled database on open.
       }
     }
+
+    if (oldVersion < 17) {
+      // Surah names are titles, not scripture: one spelling for the list and
+      // the reader header. An installed copy was created with the older
+      // spelling and never re-copied, so it is rewritten here. Idempotent, and
+      // it touches surahs.name and nothing else, so the ayah text and its
+      // fingerprint are the same before and after.
+      try {
+        await _refreshSurahNames(db);
+      } catch (_) {
+        // A name is a title: a copy that cannot be rewritten still opens.
+      }
+    }
+  }
+
+  /// Rewrites the 114 surah names from the list the app shows.
+  ///
+  /// Names only. The ayah text, its fingerprint and every other table are left
+  /// exactly as they were.
+  static Future<void> _refreshSurahNames(Database db) async {
+    final batch = db.batch();
+    for (final surah in allOfflineSurahs) {
+      batch.update(
+        'surahs',
+        {'name': surah.name},
+        where: 'number = ?',
+        whereArgs: [surah.number],
+      );
+    }
+    await batch.commit(noResult: true);
   }
 
   /// Replaces the stored ayah text and page/juz/hizb columns with the ones in
