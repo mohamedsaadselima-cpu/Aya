@@ -16,8 +16,12 @@ const Set<String> kQuranicIds = <String>{
   'e1', 'e2', 'e9',
   'p7', 'p8',
   'ss39', 'ss5',
+  // The eight verse items copied byte-exact from the seed mushaf: they carry
+  // its U+06E1 and U+0671, so they are on the mushaf face.
+  'ss18', 'ss21', 'ss22', 'ss47', 'ss49',
   'd41', 'd42', 'd67', 'd68',
   'sw4', 'sw5', 'sw6', 'sw7',
+  'rn3', 'cl5', 'cl9',
   'pr3',
   'pd1', 'pd2', 'pd3',
 };
