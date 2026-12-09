@@ -671,10 +671,18 @@ class _AzkarScreenState extends State<AzkarScreen>
 
     return Material(
       color: Colors.transparent,
-      child: Column(
+      // This screen is hosted four ways: pushed as a route of its own, inside a
+      // Scaffold on the dashboard, inside one on the more tab, and as a tab body
+      // under a Scaffold with no app bar. None of those insets the top, so the
+      // inset is taken here, once, and the chip row stops drawing under the
+      // clock. Bottom is left alone: every host already sits above the nav bar.
+      child: SafeArea(
+        bottom: false,
+        child: Column(
         children: [
           // Language Option Chips
           Padding(
+            key: const Key('azkar-toolbar'),
             padding: const EdgeInsets.symmetric(
               horizontal: 16.0,
               vertical: 8.0,
@@ -859,6 +867,7 @@ class _AzkarScreenState extends State<AzkarScreen>
             ),
           ),
         ],
+        ),
       ),
     );
   }
