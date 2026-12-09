@@ -291,11 +291,11 @@ class ProphetsData {
       periodAr: 'مصر القديمة وتيه سيناء',
       periodEn: 'Egypt and the Sinai Wilderness',
       summaryAr:
-          'أخو موسى الأكبر، آتاه الله الفصاحة والبيان فجعله وزيراً لموسى وعضداً له في تبليغ الرسالة ومواجهة طغيان فرعون.',
+          'وليس لهارون باب مستقل في قصص الأنبياء لابن كثير، وإنما ذكره في أبواب موسى. أخو موسى الأكبر، آتاه الله الفصاحة والبيان فجعله وزيراً لموسى وعضداً له في تبليغ الرسالة ومواجهة طغيان فرعون.',
       summaryEn:
-          'The gifted, eloquent brother of Moses who served as his steadfast deputy and partner in delivering the message before the Egyptian royal court.',
-      bookStartPage: 417,
-      bookEndPage: 612,
+          'Ibn Kathir gives him no chapter of his own: he appears within the chapters on Moses. The gifted, eloquent brother of Moses who served as his steadfast deputy and partner in delivering the message before the Egyptian royal court.',
+      bookStartPage: null,
+      bookEndPage: null,
       bookStartPageEn: 101,
       bookEndPageEn: 136,
     ),

@@ -171,10 +171,21 @@ void main() {
       expect(SirahData.chapters.first.bookStartPage, equals(7));
     });
 
-    test('all 25 Prophets have valid non-null bookStartPage and bookEndPage', () {
+    test('every Prophet carries real book pages, or says why it has none', () {
+      var withPages = 0;
       for (final p in ProphetsData.prophets) {
-        expect(p.bookStartPage, isNotNull, reason: '${p.nameAr} missing bookStartPage');
-        expect(p.bookEndPage, isNotNull, reason: '${p.nameAr} missing bookEndPage');
+        if (p.bookStartPage == null || p.bookEndPage == null) {
+          expect(p.bookStartPage, isNull,
+              reason: '${p.nameAr} has one page bound but not the other');
+          expect(p.bookEndPage, isNull,
+              reason: '${p.nameAr} has one page bound but not the other');
+          // An absent locator is only acceptable when the card tells the reader why.
+          expect(p.summaryAr.contains('وليس له'),
+              isTrue,
+              reason: '${p.nameAr} has no book pages and no stated reason in its summary');
+          continue;
+        }
+        withPages++;
         expect(p.bookStartPage!, greaterThan(0));
         expect(p.bookEndPage!, greaterThanOrEqualTo(p.bookStartPage!));
         expect(p.bookStartPageEn, isNotNull, reason: '${p.nameEn} missing bookStartPageEn');
@@ -182,6 +193,8 @@ void main() {
         expect(p.bookStartPageEn!, greaterThan(0));
         expect(p.bookEndPageEn!, greaterThanOrEqualTo(p.bookStartPageEn!));
       }
+      // The relaxation is for a card that states its reason, never a licence to drop locators.
+      expect(withPages, greaterThanOrEqualTo(24));
     });
 
     test('all 22 Sirah chapters have valid non-null bookStartPage and bookEndPage', () {
