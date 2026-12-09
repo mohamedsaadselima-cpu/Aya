@@ -645,13 +645,14 @@ class _AzkarScreenState extends State<AzkarScreen>
     }
 
     if (counter.targets.length == 1) return button(0);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    // Three buttons and the chip share one row, so they wrap rather than run
+    // off the card on a narrow phone.
+    return Wrap(
+      alignment: WrapAlignment.end,
+      spacing: 4,
+      runSpacing: 4,
       children: [
-        for (var i = 0; i < counter.targets.length; i++) ...[
-          if (i > 0) const SizedBox(width: 4),
-          button(i),
-        ],
+        for (var i = 0; i < counter.targets.length; i++) button(i),
       ],
     );
   }
@@ -1197,7 +1198,9 @@ class _AzkarScreenState extends State<AzkarScreen>
                             if (item.freeCount)
                               _freeCounter(item, currentCount)
                             else if (counter != null)
-                              _countedControl(counter, token, theme)
+                              Flexible(
+                                child: _countedControl(counter, token, theme),
+                              )
                             // Interactive decrement counter
                             else
                               ElevatedButton.icon(
