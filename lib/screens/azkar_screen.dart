@@ -1166,6 +1166,20 @@ class _AzkarScreenState extends State<AzkarScreen>
     );
   }
 
+
+  /// The count pill on a card. A card with no note prints no count at all,
+  /// so nothing on screen reads as a claim about the source when there is
+  /// only the absence of a note.
+  String? _countChipLabel(AzkarItem item, AzkarCounter? counter) {
+    if (item.freeCount) {
+      return item.howMany.isEmpty ? null : item.howMany;
+    }
+    if (counter != null && counter.targets.length > 1) {
+      return counter.targets.join(' + ');
+    }
+    return 'العدد ${item.count}';
+  }
+
   Widget _buildAzkarList(List<AzkarItem> list, ThemeData theme) {
     return Column(
       children: [
@@ -1239,42 +1253,38 @@ class _AzkarScreenState extends State<AzkarScreen>
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: Aya.hairline),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    item.freeCount
-                                        ? 'بلا عدد محدد'
-                                        : counter != null &&
-                                                counter.targets.length > 1
-                                            ? counter.targets.join(' + ')
-                                            : "العدد ${item.count}",
-                                    style: const TextStyle(
-                                      color: Aya.textSecondary,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w600,
+                            if (_countChipLabel(item, counter) != null)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(color: Aya.hairline),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      _countChipLabel(item, counter)!,
+                                      style: const TextStyle(
+                                        color: Aya.textSecondary,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
-                                  ),
-                                  if (isDone) ...[
-                                    const SizedBox(width: 4),
-                                    Icon(
-                                      Icons.check_circle,
-                                      size: 12,
-                                      color: _doneInk(theme),
-                                    ),
+                                    if (isDone) ...[
+                                      const SizedBox(width: 4),
+                                      Icon(
+                                        Icons.check_circle,
+                                        size: 12,
+                                        color: _doneInk(theme),
+                                      ),
+                                    ],
                                   ],
-                                ],
+                                ),
                               ),
-                            ),
                             // Free counter: only goes up, no target, zeroed
                             // from its own control above it.
                             if (item.freeCount)
