@@ -43,15 +43,12 @@ UA = {
 }
 
 # Ayat where the seed and the reference differ by encoding rather than by
-# letter. Each entry names the ayah and both spellings; the test fails if one
-# of these stops being true, so the list cannot quietly go stale.
-KNOWN_DIFFERENCES = {
-    "35:43": (
-        "The seed writes the hamza on the yeh as ي followed by U+0655, the way "
-        "it does everywhere else in the corpus; quran.com writes the precomposed "
-        "ئ in this one place. Same letter, two encodings."
-    ),
-}
+# letter. Empty: 35:43 used to be the one entry, where the seed wrote the hamza
+# on the yeh as U+064A U+0654 and the reference wrote the precomposed U+0626.
+# The seed now carries U+0626 there too, so every ayah matches on letters alone.
+# The test fails if a recorded entry stops being different, so a new difference
+# cannot be waved through by leaving a stale entry here.
+KNOWN_DIFFERENCES = {}
 
 SPACE = re.compile(r"[\s\u00A0\u200B\u200E\u200F\u061C]+")
 DIGITS = re.compile(r"[\u0660-\u0669\u06F0-\u06F9]+")

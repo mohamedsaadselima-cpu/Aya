@@ -171,6 +171,30 @@ jobs:
           name: google-play-apks
           path: release_apks/
 
+      # Obfuscation renames Dart symbols, so a stack trace from the released APK
+      # reads as HXe and names nothing. These files are what turns it back into
+      # a real frame; they are uploaded here and attached to the release below,
+      # because an artifact expires and a release asset does not.
+      - name: Keep the Google Play debug symbols
+        run: |
+          VER="${{ needs.bump.outputs.new_version }}"
+          mkdir -p release_symbols
+          for f in build/debug-info/*.symbols; do
+            [ -e "$f" ] || continue
+            cp "$f" "release_symbols/AlNada-v${VER}-googleplay-$(basename "$f")"
+          done
+          if [ -z "$(ls -A release_symbols)" ]; then
+            echo "::error::the build produced no debug symbols, so a crash from this APK cannot be read"
+            exit 1
+          fi
+          ls -la release_symbols
+
+      - name: Upload Google Play debug symbols
+        uses: actions/upload-artifact@v6
+        with:
+          name: debug-symbols-googleplay
+          path: release_symbols/
+
   # ── Step 3: F-Droid / Open Source Build ──────────────────────────────
   fdroid:
     needs: bump
@@ -244,6 +268,30 @@ jobs:
           name: fdroid-apks
           path: release_apks/
 
+      # Obfuscation renames Dart symbols, so a stack trace from the released APK
+      # reads as HXe and names nothing. These files are what turns it back into
+      # a real frame; they are uploaded here and attached to the release below,
+      # because an artifact expires and a release asset does not.
+      - name: Keep the F-Droid debug symbols
+        run: |
+          VER="${{ needs.bump.outputs.new_version }}"
+          mkdir -p release_symbols
+          for f in build/debug-info/*.symbols; do
+            [ -e "$f" ] || continue
+            cp "$f" "release_symbols/AlNada-v${VER}-fdroid-$(basename "$f")"
+          done
+          if [ -z "$(ls -A release_symbols)" ]; then
+            echo "::error::the build produced no debug symbols, so a crash from this APK cannot be read"
+            exit 1
+          fi
+          ls -la release_symbols
+
+      - name: Upload F-Droid debug symbols
+        uses: actions/upload-artifact@v6
+        with:
+          name: debug-symbols-fdroid
+          path: release_symbols/
+
   # ── Step 4: Release (only after both builds succeed) ─────────────────
   release:
     needs: [bump, google-play, fdroid]
@@ -268,6 +316,23 @@ jobs:
         with:
           name: fdroid-apks
           path: apks/
+
+      - name: Download the APK debug symbols
+        uses: actions/download-artifact@v6
+        with:
+          pattern: debug-symbols-*
+          path: symbols/
+          merge-multiple: true
+
+      # The bundle builds in its own job, which this one does not wait for. Its
+      # symbols are wanted when they are there and must not hold up the APKs
+      # when they are not.
+      - name: Download the bundle debug symbols
+        continue-on-error: true
+        uses: actions/download-artifact@v6
+        with:
+          name: debug-symbols-aab
+          path: symbols/
 
       - name: Generate Changelog
         id: changelog
@@ -330,6 +395,7 @@ jobs:
           body_path: /tmp/changelog.md
           files: |
             apks/*.apk
+            symbols/*.symbols
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -396,3 +462,28 @@ jobs:
         with:
           name: google-play-aab
           path: release_aab/
+
+      # Obfuscation renames Dart symbols, so a stack trace from the released APK
+      # reads as HXe and names nothing. These files are what turns it back into
+      # a real frame; they are uploaded here and attached to the release below,
+      # because an artifact expires and a release asset does not.
+      - name: Keep the App Bundle debug symbols
+        run: |
+          VER="${{ needs.bump.outputs.new_version }}"
+          mkdir -p release_symbols
+          for f in build/debug-info/*.symbols; do
+            [ -e "$f" ] || continue
+            cp "$f" "release_symbols/AlNada-v${VER}-aab-$(basename "$f")"
+          done
+          if [ -z "$(ls -A release_symbols)" ]; then
+            echo "::error::the build produced no debug symbols, so a crash from this APK cannot be read"
+            exit 1
+          fi
+          ls -la release_symbols
+
+      - name: Upload App Bundle debug symbols
+        uses: actions/upload-artifact@v6
+        with:
+          name: debug-symbols-aab
+          path: release_symbols/
+

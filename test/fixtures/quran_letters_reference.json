@@ -6237,17 +6237,11 @@
   "9:98": "6285f69258ac47b0",
   "9:99": "9ad0920a429f95bb"
  },
- "known_differences": {
-  "35:43": {
-   "reference": "ٱستكبارافيٱلأرضومكرٱلسييولايحيقٱلمكرٱلسيئإلابأهلهۦفهلينظرونإلاسنتٱلأولينفلنتجدلسنتٱللهتبديلاولنتجدلسنتٱللهتحويلا",
-   "stored": "ٱستكبارافيٱلأرضومكرٱلسييولايحيقٱلمكرٱلسييإلابأهلهۦفهلينظرونإلاسنتٱلأولينفلنتجدلسنتٱللهتبديلاولنتجدلسنتٱللهتحويلا",
-   "why": "The seed writes the hamza on the yeh as ي followed by U+0655, the way it does everywhere else in the corpus; quran.com writes the precomposed ئ in this one place. Same letter, two encodings."
-  }
- },
+ "known_differences": {},
  "meta": {
   "ayat": 6236,
   "compared": "assets/db/aya_seed.db, ayahs.text_arabic",
-  "fetched": "2026-12-08",
+  "fetched": "2026-12-09",
   "kashida_note": "the reference stretches the word كلا with U+0640 in 33 ayat; that is a justification stretch, not a letter, so it is ignored",
   "known_differences_note": "ayat where the two sides differ by encoding rather than letter; spelled out below and asserted by the test",
   "rule": "letters only on both sides: combining marks (Mn), Arabic-Indic digits, whitespace and the kashida U+0640 removed",

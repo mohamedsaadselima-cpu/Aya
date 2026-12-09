@@ -67,6 +67,7 @@ dev_dependencies:
   rename: ^3.1.0
   flutter_launcher_icons: ^0.14.4
   crypto: ^3.0.7
+  unorm_dart: ^0.3.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

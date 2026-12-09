@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../services/storage_service.dart';
 import '../utils/tasbih_input.dart';
 import '../theme/aya_design.dart';
+import '../widgets/aya_tasbih_counter.dart';
 import '../widgets/aya_tasbih_orbit.dart';
 
 class TasbihScreen extends StatefulWidget {
@@ -624,10 +625,6 @@ class _TasbihScreenState extends State<TasbihScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    // The target is a goal, not a cap: the count keeps going past it, so the
-    // line under the number must stop reading like a limit once it is passed.
-    final targetReached = _target > 0 && _count >= _target;
-
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
@@ -738,69 +735,9 @@ class _TasbihScreenState extends State<TasbihScreen>
                               size: 300,
                               count: _count,
                               goal: _target,
-                              center: Container(
-                                width: 210,
-                                height: 210,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: RadialGradient(
-                                    colors: [
-                                      Aya.gold.withValues(alpha: 0.10),
-                                      Aya.gold.withValues(alpha: 0.02),
-                                    ],
-                                  ),
-                                  border: Border.all(
-                                    color: Aya.gold.withValues(alpha: 0.18),
-                                    width: 1,
-                                  ),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 26,
-                                  ),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      // The circle is a fixed 210 tall, so
-                                      // the number has to be able to give
-                                      // height back: a long count or a large
-                                      // system font shrinks inside it instead
-                                      // of overflowing it.
-                                      Flexible(
-                                        child: RepaintBoundary(
-                                          child: FittedBox(
-                                            fit: BoxFit.scaleDown,
-                                            child: ShaderMask(
-                                              shaderCallback: (rect) => Aya
-                                                  .numberGradient
-                                                  .createShader(rect),
-                                              blendMode: BlendMode.srcIn,
-                                              child: Text(
-                                                AyaNum.of(_count),
-                                                maxLines: 1,
-                                                softWrap: false,
-                                                style: Aya.tasbihCount,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Text(
-                                          targetReached
-                                              ? ('تم بلوغ الهدف ${AyaNum.of(_target)}')
-                                              : '${'الهدف:'} ${AyaNum.of(_target)}',
-                                          maxLines: 1,
-                                          softWrap: false,
-                                          style: Aya.caption,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                              center: AyaTasbihCounter(
+                                count: _count,
+                                goal: _target,
                               ),
                             ),
                           ),

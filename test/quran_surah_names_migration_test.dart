@@ -79,7 +79,7 @@ void main() {
     expect(namesAfter, namesBefore,
         reason: 'the migration must be a no-op on a correct copy');
     expect(textAfter, textBefore);
-    expect(textAfter, 1723247578,
+    expect(textAfter, 3911958812,
         reason: 'the ayah text must not move, so the fingerprint must not');
   });
 
@@ -119,7 +119,7 @@ void main() {
       expect(names[surah.number], surah.name,
           reason: 'surah ${surah.number} must carry the list spelling');
     }
-    expect(await _fingerprint(db), 1723247578);
+    expect(await _fingerprint(db), 3911958812);
   });
 
   test('running the migration twice changes nothing the second time',
@@ -139,6 +139,6 @@ void main() {
     addTearDown(second.close);
 
     expect(await _names(second), namesFirst);
-    expect(await _fingerprint(second), 1723247578);
+    expect(await _fingerprint(second), 3911958812);
   });
 }

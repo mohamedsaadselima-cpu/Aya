@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:unorm_dart/unorm_dart.dart' as unorm;
 
 import 'package:aya_app/services/azkar_ayah_numbers.dart';
 import 'package:aya_app/services/azkar_data.dart';
@@ -17,9 +18,12 @@ const String _ayahMark = '\u06DD';
 /// Trailing parentheticals and sentence punctuation sit after the ayah in a
 /// few cards ("(ثلاثَ مرَّاتٍ)."). They are not Quran text and are stripped
 /// before asking whether the segment ends with its ayah.
-/// Removes U+0651 SHADDA. Two copies of the same words whose only difference is
-/// where the shadda sits compare equal once it is gone.
-String _withoutShadda(String text) => text.replaceAll('\u0651', '');
+/// Unicode NFC. The seed was never normalised, so a row and a copy of it can
+/// carry the same marks in different byte order: fatha is combining class 30
+/// and shadda is 33, so canonical order puts the fatha first, and the seed
+/// holds the other order in places. NFC brings both sides to the same form
+/// without changing a single mark, a single letter or the reading.
+String _nfc(String text) => unorm.nfc(text);
 
 String _stripTrailingComment(String segment) {
   var x = segment.trim();
@@ -79,8 +83,10 @@ void main() {
 
           final row = rowText[source]!;
           expect(row, isNotNull, reason: '${item.id} mark $i: $source missing');
+          final rowNfc = _nfc(row);
+          final segmentNfc = _nfc(segment);
 
-          if (segment.contains(row)) {
+          if (segmentNfc.contains(rowNfc)) {
             // The whole ayah is quoted, exactly as the seed holds it.
             continue;
           }
@@ -89,10 +95,10 @@ void main() {
           // so a changed character anywhere near it shrinks the overlap and
           // fails here.
           var overlap = 0;
-          while (overlap < segment.length &&
-              overlap < row.length &&
-              segment[segment.length - 1 - overlap] ==
-                  row[row.length - 1 - overlap]) {
+          while (overlap < segmentNfc.length &&
+              overlap < rowNfc.length &&
+              segmentNfc[segmentNfc.length - 1 - overlap] ==
+                  rowNfc[rowNfc.length - 1 - overlap]) {
             overlap++;
           }
           expect(
@@ -109,7 +115,7 @@ void main() {
           final row = rowText[sources[i]]!;
           // A number is only drawn where the mark really ends that ayah.
           expect(
-            _stripTrailingComment(segments[i]).endsWith(row),
+            _nfc(_stripTrailingComment(segments[i])).endsWith(_nfc(row)),
             isTrue,
             reason: '${item.id} mark $i draws $drawn but does not end that ayah',
           );
@@ -120,50 +126,72 @@ void main() {
   });
 
   // The face predicate is a font rule, not a Quran detector: it fires on any
-  // Uthmani-only mark. These six items are the ones it flags that are not a
-  // whole ayah from the seed. Each is listed with its reason, and the set is
-  // asserted below, so a seventh cannot appear quietly.
-  const Map<String, String> unmarkedExceptions = <String, String>{
-    'cl5': 'quotes the end of 21:87; differs from the row only in where U+0651 '
-        'SHADDA sits among the marks of the same letter',
-    'e9': 'quotes the end of 9:129; same shadda-order difference',
-    'm9': 'quotes the end of 9:129; same shadda-order difference',
-    'pd3': 'quotes the first half of 71:28 and stops mid-ayah, so no whole row '
-        'is present',
-    'rn3': 'a dhikr sentence in plain Arabic that carries one Uthmani mark; it '
-        'is not a verse and has no seed row',
-    'ss39': 'a prostration duaa in plain Arabic that carries one Uthmani mark; '
-        'it is not a verse and has no seed row',
+  // Uthmani-only mark, so it also flags du'a text that carries one. Nothing
+  // here is keyed on an item id except the partial quotes, which are named
+  // because a partial is a decision, not a category.
+  const Map<String, String> partialQuotes = <String, String>{
+    'pd3': 'quotes the first half of 71:28 and stops mid-ayah by design',
   };
 
   test('every Quranic passage without marks quotes its seed row byte for byte',
       () {
     final checked = <String>[];
-    final neededException = <String>{};
+    final partialsSeen = <String>{};
+    final dua = <String>[];
     for (final category in AzkarData.allCategories) {
       for (final item in category) {
         if (item.arabic.contains(_ayahMark)) continue;
         if (!Aya.isQuranic(item.arabic)) continue;
         checked.add(item.id);
-        final quoted = _stripTrailingComment(item.arabic);
-        // Either a whole ayah sits in the text (Ayat al-Kursi, after the
-        // isti'adha), or the text is the tail of one (m9 and the two 9:129
-        // copies), and both must be byte-identical to the row.
+        final quoted = _nfc(_stripTrailingComment(item.arabic));
+
+        // A whole ayah inside the text (Ayat al-Kursi, after the isti'adha),
+        // or the text as the tail of one (the 9:129 and 21:87 copies).
         final exact = rowTextsByLengthDesc.any(
-          (row) => item.arabic.contains(row) || row.endsWith(quoted),
+          (row) => _nfc(item.arabic).contains(_nfc(row)) ||
+              _nfc(row).endsWith(quoted),
         );
         if (exact) continue;
-        neededException.add(item.id);
+
+        final partial = partialQuotes[item.id];
+        if (partial != null) {
+          partialsSeen.add(item.id);
+          final prefix = rowTextsByLengthDesc.any(
+            (row) => _nfc(row).startsWith(quoted),
+          );
+          expect(prefix, isTrue, reason: '${item.id} ($partial) is no longer a '
+              'byte-identical opening of the ayah it quotes');
+          continue;
+        }
+
+        // Not a verse copy: du'a text that merely carries an Uthmani mark. The
+        // claim is that it quotes no ending of any ayah, so it is checked as a
+        // fact about the text, not waved through: the longest run of characters
+        // it shares with the end of any ayah must stay short.
+        var longestTail = 0;
+        for (final row in rowTextsByLengthDesc) {
+          final rowNfc = _nfc(row);
+          var k = 0;
+          while (k < quoted.length &&
+              k < rowNfc.length &&
+              quoted[quoted.length - 1 - k] == rowNfc[rowNfc.length - 1 - k]) {
+            k++;
+          }
+          if (k > longestTail) longestTail = k;
+        }
         expect(
-          unmarkedExceptions.containsKey(item.id),
-          isTrue,
-          reason: '${item.id} carries Uthmani text that no ayah row holds '
-              'byte for byte, and it is not a recorded exception',
+          longestTail,
+          lessThan(60),
+          reason: '${item.id} is not a du\'a after all: it shares '
+              '$longestTail trailing characters with an ayah, which is long '
+              'enough to be a verse copy and must be checked as one',
         );
+        dua.add(item.id);
       }
     }
     // Ayat al-Kursi, carried by four cards.
     expect(checked, containsAll(<String>['m1', 'e1', 'p7', 'sw6']));
-    expect(neededException, unmarkedExceptions.keys.toSet());
+    expect(partialsSeen, partialQuotes.keys.toSet());
+    expect(dua, isNotEmpty);
   });
 }
