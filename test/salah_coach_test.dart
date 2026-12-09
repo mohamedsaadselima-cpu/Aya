@@ -31,7 +31,14 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      MaterialApp(home: SalahCoachScreen(isEnglish: isEnglish)),
+      MaterialApp(
+        home: SalahCoachScreen(
+          steps: AzkarData.salahSteps,
+          title: 'كيفية الصلاة',
+          titleEn: 'How to pray',
+          isEnglish: isEnglish,
+        ),
+      ),
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
@@ -150,5 +157,43 @@ void main() {
 
   testWidgets('the coach walks every step at 320px in English', (tester) async {
     await walk(tester, isEnglish: true);
+  });
+
+  // The coach is the same screen for every prayer, so it must walk the list it
+  // is handed. Handing it a non-fard prayer is the check: the counter, the
+  // title and the step on screen all come from that list, not the fard one.
+  testWidgets('the coach walks the list it is given, not the fard list',
+      (tester) async {
+    final steps = AzkarData.salahStepsIn('qiyam');
+    expect(steps, isNotEmpty);
+    expect(steps.length, isNot(AzkarData.salahSteps.length));
+
+    tester.view.physicalSize = const Size(320 * 3, 640 * 3);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SalahCoachScreen(
+          steps: steps,
+          title: 'قيام الليل',
+          titleEn: 'Qiyam al-layl',
+          isEnglish: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    expect(
+        find.descendant(
+            of: find.byType(AppBar), matching: find.text('قيام الليل')),
+        findsOneWidget,
+        reason: 'the title is the caller\'s, not a fixed one');
+    expect(find.text(digits('1 / ${steps.length}', true)), findsOneWidget,
+        reason: 'the counter counts the list it was given');
+    expect(find.text(steps.first.title), findsWidgets,
+        reason: 'the first step on screen is that list\'s first step');
+    expect(tester.takeException(), isNull);
   });
 }
