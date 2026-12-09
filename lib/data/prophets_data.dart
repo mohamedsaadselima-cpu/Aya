@@ -32,7 +32,7 @@ class ProphetsData {
       periodAr: 'العصور الأولى بعد آدم',
       periodEn: 'Early Generations of Humanity',
       summaryAr:
-          'نبي كريم من أوائل الرسل، وصفه الله بالصديق الصابر، ورفعه مكاناً علياً.',
+          'نبي كريم، وصفه الله بالصديق الصابر، ورفعه مكاناً علياً.',
       summaryEn:
           'A noble prophet known for steadfast patience, truthfulness, devotion to Allah, and being raised to an exalted station.',
       bookStartPage: 88,
@@ -126,7 +126,7 @@ class ProphetsData {
       id: 7,
       nameAr: 'لوط عليه السلام',
       nameEn: 'Lut (Lot)',
-      titleAr: 'ابن أخي إبراهيم ونبي سدوم وعمورة',
+      titleAr: 'ابن أخي إبراهيم ونبي سدوم',
       titleEn: 'Prophet to the Cities of the Plain (Sodom)',
       quranMentions: 27,
       keySurahs: ['Al-A\'raf', 'Hud', 'Al-Hijr', 'Al-Shu\'ara', 'Al-Ankabut'],
@@ -193,8 +193,8 @@ class ProphetsData {
           'صبر على فراق أحب أبنائه يوسف عقوداً طويلة دون أن يفقد حسن الظن بربه، حتى رد الله عليه بصره وجمع شمله بأهله.',
       summaryEn:
           'Endured the heartbreaking separation from his beloved son Yusuf for decades with unshakeable reliance upon Allah until his sight and family were restored.',
-      bookStartPage: 314,
-      bookEndPage: 322,
+      bookStartPage: 323,
+      bookEndPage: 391,
       bookStartPageEn: 56,
       bookEndPageEn: 62,
     ),
@@ -228,9 +228,9 @@ class ProphetsData {
       periodAr: 'أرض حوران بالشام',
       periodEn: 'Hauran and the Levant',
       summaryAr:
-          'ابتلاه الله بفقد أهله وماله ومرض جسده سنوات طوالاً، فلم يزدد إلا شكراً وتضرعاً حتى كشف الله ضره وعوضه خيراً.',
+          'ابتلاه الله بفقد أهله وماله ومرض جسده سنوات طوالاً، فلم يزدد إلا شكراً وتضرعاً حتى كشف الله ضره وعوضه خيراً. وفي قصص الأنبياء: «وقد اختلفوا في مدة بلواه على أقوال: فزعم وهب أن ابتلي ثلاث سنين لا تزيد ولا تنقص، وقال أنس: سبعاً، وجاء في الحديث: ثماني عشرة سنة».',
       summaryEn:
-          'Tested with catastrophic loss of wealth, children, and agonizing physical illness, his tongue remained moist with praise until Allah cured him completely.',
+          'Tested with catastrophic loss of wealth, children, and agonizing physical illness, his tongue remained moist with praise until Allah cured him completely. Ibn Kathir records conflicting reports for how long the affliction lasted: Wahb said three years, Anas said seven, and the hadith says eighteen.',
       bookStartPage: 377,
       bookEndPage: 386,
       bookStartPageEn: 92,
@@ -367,9 +367,9 @@ class ProphetsData {
       periodAr: 'بعلبك وبلاد الشام',
       periodEn: 'Baalbek and Ancient Phoenicia/Levant',
       summaryAr:
-          'بُعث إلى بني إسرائيل في بعلبك بعد انحرافهم وعبادتهم لصنم بعل، فنهاهم ودعاهم لعبادة أحسن الخالقين.',
+          'بُعث إلى بني إسرائيل في بعلبك بعد انحرافهم وعبادتهم لصنم بعل، فنهاهم ودعاهم لعبادة أحسن الخالقين. وفي قصص الأنبياء لابن كثير: «قالوا وكان إرساله إلى أهل بعلبك غربي دمشق».',
       summaryEn:
-          'Sent to the Israelites in Baalbek when they fell into idolatry worshiping the idol Baal, challenging them to return to the Best of Creators.',
+          'Sent to the Israelites in Baalbek when they fell into idolatry worshiping the idol Baal, challenging them to return to the Best of Creators. Ibn Kathir reports it with «they said»: that his mission was to the people of Baalbek, west of Damascus.',
       bookStartPage: 628,
       bookEndPage: 660,
       bookStartPageEn: 139,
@@ -386,9 +386,9 @@ class ProphetsData {
       periodAr: 'أرض الشام وفلسطين',
       periodEn: 'The Levant',
       summaryAr:
-          'صاحب إلياس وخلفه في بني إسرائيل، فضله الله على العالمين وجعله من الأخيار الأبرار.',
+          'صاحب إلياس وخلفه في بني إسرائيل، فضله الله على العالمين وجعله من الأخيار الأبرار. وفي قصص الأنبياء: «ويقال هو ابن عم إلياس، فلما رفع إلياس خلفه اليسع في قومه».',
       summaryEn:
-          'Companion and successor to Ilyas among the Children of Israel, favored by Allah and recorded among the foremost righteous servants.',
+          'Companion and successor to Ilyas among the Children of Israel, favored by Allah and recorded among the foremost righteous servants. Ibn Kathir says it with «it is said»: that he was a cousin of Elijah, and that when Elijah was raised up Elisha succeeded him among his people.',
       bookStartPage: 666,
       bookEndPage: 668,
       bookStartPageEn: 139,
@@ -405,9 +405,9 @@ class ProphetsData {
       periodAr: 'نينوى بالعراق (الموصل القديمة)',
       periodEn: 'Nineveh (Ancient Mesopotamia / Iraq)',
       summaryAr:
-          'أُرسل إلى نينوى، فخرج مغاضباً فالتقمه الحوت في ظلمات ثلاث، فنادى بالتسبيح والتوحيد فنجاه الله وآمن قومه مائة ألف أو يزيدون.',
+          'أُرسل إلى نينوى، فخرج مغاضباً فالتقمه الحوت في ظلمات ثلاث، فنادى بالتسبيح والتوحيد فنجاه الله وآمن قومه مائة ألف أو يزيدون. وفي قصص الأنبياء: «قال أهل التفسير: بعث الله يونس عليه السلام إلى أهل نينوى».',
       summaryEn:
-          'Sent to Nineveh; swallowed by a gigantic whale in three depths of darkness, his sincere invocation of repentance secured miraculous salvation.',
+          'Sent to Nineveh; swallowed by a gigantic whale in three depths of darkness, his sincere invocation of repentance secured miraculous salvation. Ibn Kathir attributes it to the commentators: «The people of tafsir said: Allah sent Jonah to the people of Nineveh».',
       bookStartPage: 403,
       bookEndPage: 416,
       bookStartPageEn: 98,

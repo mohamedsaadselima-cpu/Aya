@@ -537,7 +537,7 @@ class _SirahScreenState extends State<SirahScreen> {
                                                   const SizedBox(width: 4),
                                                   Flexible(
                                                     child: Text(
-                                                      'الرحيق المختوم (${chapter.bookEndPage! - chapter.bookStartPage! + 1} ص)',
+                                                      'الرحيق المختوم ص ${chapter.bookStartPage!}–${chapter.bookEndPage!}',
                                                       maxLines: 1,
                                                       overflow: TextOverflow.ellipsis,
                                                       style: const TextStyle(

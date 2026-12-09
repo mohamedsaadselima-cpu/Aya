@@ -504,8 +504,8 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                                   const SizedBox(width: 4),
                                                   Text(
                                                     story.id == 25
-                                                        ? ('السيرة النبوية (٢٢ فصلاً)')
-                                                        : ('ابن كثير (${story.bookEndPage! - story.bookStartPage! + 1} ص)'),
+                                                        ? ('الرحيق المختوم ص ${story.bookStartPage!}–${story.bookEndPage!}')
+                                                        : ('ابن كثير ص ${story.bookStartPage!}–${story.bookEndPage!}'),
                                                     style: const TextStyle(
                                                       color: Aya.goldDim,
                                                       fontSize: 11,

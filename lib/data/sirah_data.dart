@@ -359,7 +359,7 @@ class SirahData {
           'After Quraish violated the pact, the Prophet entered Makkah with 10,000 believers without bloodshed, demolished the 360 idols surrounding the Kaaba, and pardoned his lifelong enemies: "Go, you are free."',
       readTimeMinutes: 5,
       bookStartPage: 355,
-      bookEndPage: 378,
+      bookEndPage: 372,
       bookStartPageEn: 195,
       bookEndPageEn: 201,
     ),
@@ -377,7 +377,7 @@ class SirahData {
       summaryEn:
           'Tested in the gorge of Hunayn when overconfidence in numbers faltered, followed by the testing desert march to Tabuk during extreme summer heat, funded by generous sacrifice.',
       readTimeMinutes: 5,
-      bookStartPage: 379,
+      bookStartPage: 373,
       bookEndPage: 412,
       bookStartPageEn: 202,
       bookEndPageEn: 233,
