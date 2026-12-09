@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import '../services/storage_service.dart';
-import '../services/translation_service.dart';
 import '../services/notification_service.dart';
 import '../services/api_service.dart';
 import '../services/offline_prayer_service.dart';
@@ -108,7 +107,7 @@ class _MainScaffoldState extends State<MainScaffold>
         final address = await ApiService.reverseGeocode(lat, lon);
         final city =
             address['city'] ??
-            (TranslationService.isArabic ? 'موقعي' : 'My Location');
+            ('موقعي');
         final country = address['country'] ?? 'GPS';
 
         await widget.storage.setLocation(city, country, lat, lon, 'gps');
@@ -267,9 +266,7 @@ class _MainScaffoldState extends State<MainScaffold>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              TranslationService.isArabic
-                  ? 'فشل تحميل الإشارة المرجعية: $e'
-                  : 'Failed to load bookmark: $e',
+              'فشل تحميل الإشارة المرجعية: $e',
             ),
           ),
         );
@@ -325,10 +322,10 @@ class _MainScaffoldState extends State<MainScaffold>
     ];
 
     final List<String> tabTitles = [
-      TranslationService.t('app_title'),
-      TranslationService.t('prayer'),
-      TranslationService.isArabic ? "المسبحة" : "Tasbih",
-      TranslationService.isArabic ? "المزيد" : "More",
+      'الندى',
+      'الصلاة',
+      "المسبحة",
+      "المزيد",
     ];
 
     return PopScope(
@@ -348,9 +345,7 @@ class _MainScaffoldState extends State<MainScaffold>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                TranslationService.isArabic
-                    ? "اضغط مرتين للخروج من التطبيق"
-                    : "Press back again to exit",
+                "اضغط مرتين للخروج من التطبيق",
               ),
               duration: const Duration(seconds: 2),
             ),
@@ -401,22 +396,22 @@ class _MainScaffoldState extends State<MainScaffold>
             AyaNavItem(
               icon: Icons.dashboard_outlined,
               activeIcon: Icons.dashboard,
-              label: TranslationService.isArabic ? 'الرئيسية' : 'Home',
+              label: 'الرئيسية',
             ),
             AyaNavItem(
               icon: Icons.access_time,
               activeIcon: Icons.access_time_filled,
-              label: TranslationService.isArabic ? 'الصلاة' : 'Prayer',
+              label: 'الصلاة',
             ),
             AyaNavItem(
               icon: Icons.blur_on,
               activeIcon: Icons.blur_on,
-              label: TranslationService.isArabic ? 'المسبحة' : 'Tasbih',
+              label: 'المسبحة',
             ),
             AyaNavItem(
               icon: Icons.grid_view,
               activeIcon: Icons.grid_view,
-              label: TranslationService.isArabic ? 'المزيد' : 'More',
+              label: 'المزيد',
             ),
           ],
         ),

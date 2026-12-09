@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
-import '../../services/translation_service.dart';
 import '../../theme/aya_design.dart';
 
 class ZakatCalculatorScreen extends StatefulWidget {
@@ -27,7 +26,7 @@ class _ZakatCalculatorScreenState extends State<ZakatCalculatorScreen> {
   @override
   void initState() {
     super.initState();
-    _isEnglish = widget.isEnglish ?? !TranslationService.isArabic;
+    _isEnglish = widget.isEnglish ?? true;
   }
 
   void _toggleLanguage() {

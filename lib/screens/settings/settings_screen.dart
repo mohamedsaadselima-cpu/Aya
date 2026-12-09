@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../services/storage_service.dart';
 import '../../services/backup_service.dart';
-import '../../services/translation_service.dart';
 import '../../services/api_service.dart';
 import '../../services/offline_prayer_service.dart';
 import '../../services/notification_service.dart';
@@ -281,7 +280,7 @@ class _SettingsScreenState extends State<SettingsScreen>
     });
     await widget.storage.setBool('use_24h_format', val);
     await OfflinePrayerService.syncHomeWidgets(
-      isArabic: TranslationService.isArabic,
+      isArabic: true,
     );
   }
 
@@ -374,37 +373,37 @@ class _SettingsScreenState extends State<SettingsScreen>
     );
     switch (smartId) {
       case 1:
-        return isAr ? "جامعة العلوم الإسلامية بكراتشي" : "Karachi (UISK)";
+        return "جامعة العلوم الإسلامية بكراتشي";
       case 2:
-        return isAr ? "أمريكا الشمالية (ISNA)" : "ISNA (North America)";
+        return "أمريكا الشمالية (ISNA)";
       case 3:
-        return isAr ? "رابطة العالم الإسلامي" : "Muslim World League";
+        return "رابطة العالم الإسلامي";
       case 4:
-        return isAr ? "جامعة أم القرى (مكة)" : "Umm Al-Qura (Makkah)";
+        return "جامعة أم القرى (مكة)";
       case 5:
-        return isAr ? "الهيئة المصرية العامة للمساحة" : "Egyptian Survey";
+        return "الهيئة المصرية العامة للمساحة";
       case 6:
-        return isAr ? "ديوان الوقف السني (العراق)" : "Sunni Endowment (Iraq)";
+        return "ديوان الوقف السني (العراق)";
       case 7:
-        return isAr ? "جامعة طهران" : "Tehran (Geophysics)";
+        return "جامعة طهران";
       case 8:
-        return isAr ? "دبي / الخليج" : "Dubai / Gulf";
+        return "دبي / الخليج";
       case 9:
-        return isAr ? "الكويت" : "Kuwait";
+        return "الكويت";
       case 10:
-        return isAr ? "وزارة الأوقاف (قطر)" : "Qatar Awqaf";
+        return "وزارة الأوقاف (قطر)";
       case 11:
-        return isAr ? "المجلس الإسلامي السنغافوري" : "Singapore (MUIS)";
+        return "المجلس الإسلامي السنغافوري";
       case 12:
-        return isAr ? "اتحاد المنظمات (فرنسا)" : "France (UOIF)";
+        return "اتحاد المنظمات (فرنسا)";
       case 13:
-        return isAr ? "تركيا (الشؤون الدينية)" : "Turkey (Diyanet)";
+        return "تركيا (الشؤون الدينية)";
       case 14:
-        return isAr ? "الإدارة الدينية (روسيا)" : "Russia (SAMR)";
+        return "الإدارة الدينية (روسيا)";
       case 16:
-        return isAr ? "الهيئة العامة للأوقاف (الإمارات)" : "UAE (GAIAE)";
+        return "الهيئة العامة للأوقاف (الإمارات)";
       default:
-        return isAr ? "رابطة العالم الإسلامي" : "Muslim World League";
+        return "رابطة العالم الإسلامي";
     }
   }
 
@@ -459,7 +458,7 @@ class _SettingsScreenState extends State<SettingsScreen>
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
-          TranslationService.t('settings'),
+          'الإعدادات',
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         backgroundColor: theme.appBarTheme.backgroundColor,
@@ -485,7 +484,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 const Icon(Icons.mosque, color: Aya.gold, size: 48),
                 const SizedBox(height: 12),
                 Text(
-                  TranslationService.t('app_title').toUpperCase(),
+                  'الندى'.toUpperCase(),
                   style: TextStyle(
                     letterSpacing: Aya.tracking(4),
                     fontWeight: FontWeight.bold,
@@ -494,7 +493,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${TranslationService.t('version_prefix')} $appVersion',
+                  '${'الإصدار'} $appVersion',
                   style: TextStyle(
                     color: theme.textTheme.bodyMedium?.color?.withValues(
                       alpha: 0.4,
@@ -504,7 +503,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  TranslationService.t('bless_journey'),
+                  'نسأل الله أن يبارك لك في طريقك.',
                   style: TextStyle(
                     fontSize: 12,
                     color:

@@ -6,11 +6,11 @@ import '../models/prayer_models.dart';
 import '../services/api_service.dart';
 import '../services/storage_service.dart';
 import '../services/offline_prayer_service.dart';
-import '../services/translation_service.dart';
 import '../services/notification_service.dart';
 import '../utils/text_helpers.dart';
 import 'package:hijri/hijri_calendar.dart';
 import '../theme/aya_design.dart';
+import '../utils/arabic_labels.dart';
 
 part 'prayer_times_screen_ui.dart';
 
@@ -171,7 +171,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       }
       unawaited(
         OfflinePrayerService.syncHomeWidgets(
-          isArabic: TranslationService.isArabic,
+          isArabic: true,
         ),
       );
     } catch (e) {
@@ -180,9 +180,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              TranslationService.isArabic
-                  ? 'خطأ في تحميل مواقيت الصلاة: $e'
-                  : 'Error loading prayer times: $e',
+              'خطأ في تحميل مواقيت الصلاة: $e',
             ),
           ),
         );
@@ -265,7 +263,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         if (ev['m'] == hMonth && ev['d'] == hDay) {
           events.add({
             'hijriDate': "$hDay $hMonthAr $hYear",
-            'title': TranslationService.isArabic ? ev['ar'] : ev['en'],
+            'title': ev['ar'],
             'gregDate': gregDateStr,
             'key': "${hMonth}_$hDay",
           });
@@ -278,7 +276,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
   void _showReminderDialog(Map<String, dynamic> event) {
     final theme = Theme.of(context);
-    final isArabic = TranslationService.isArabic;
+    final isArabic = true;
 
     showDialog(
       context: context,
@@ -286,7 +284,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         backgroundColor: theme.cardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
-          isArabic ? "ضبط تذكير بالحدث" : "Set Event Reminder",
+          "ضبط تذكير بالحدث",
           style: const TextStyle(
             color: Aya.gold,
             fontWeight: FontWeight.bold,
@@ -302,9 +300,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              isArabic
-                  ? "اختر متى تود تلقي إشعار التذكير لهذا الحدث الإسلامي:"
-                  : "Choose when you would like to receive a notification alert for this Islamic event:",
+              "اختر متى تود تلقي إشعار التذكير لهذا الحدث الإسلامي:",
               style: TextStyle(
                 fontSize: 13,
                 color: theme.textTheme.bodyMedium?.color?.withValues(
@@ -317,31 +313,31 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               dialogCtx,
               event,
               0,
-              isArabic ? "في نفس اليوم" : "On the day",
+              "في نفس اليوم",
             ),
             _buildReminderOption(
               dialogCtx,
               event,
               -1,
-              isArabic ? "قبل بيوم واحد" : "1 day before",
+              "قبل بيوم واحد",
             ),
             _buildReminderOption(
               dialogCtx,
               event,
               -3,
-              isArabic ? "قبل ٣ أيام" : "3 days before",
+              "قبل ٣ أيام",
             ),
             _buildReminderOption(
               dialogCtx,
               event,
               -5,
-              isArabic ? "قبل ٥ أيام" : "5 days before",
+              "قبل ٥ أيام",
             ),
             _buildReminderOption(
               dialogCtx,
               event,
               1,
-              isArabic ? "بعد بيوم واحد" : "1 day after",
+              "بعد بيوم واحد",
             ),
           ],
         ),
@@ -388,13 +384,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           offsetDays,
         );
 
-        final isArabic = TranslationService.isArabic;
-        final notificationTitle = isArabic
-            ? "تذكير بحدث إسلامي"
-            : "Islamic Event Reminder";
-        final notificationBody = isArabic
-            ? "يقترب حدث: ${event['title']} (${event['hijriDate']})"
-            : "Approaching event: ${event['title']} (${event['hijriDate']})";
+        final isArabic = true;
+        final notificationTitle = "تذكير بحدث إسلامي";
+        final notificationBody = "يقترب حدث: ${event['title']} (${event['hijriDate']})";
 
         await NotificationService().scheduleHijriEventReminder(
           id: id,
@@ -407,9 +399,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                isArabic
-                    ? "تم ضبط التذكير بنجاح!"
-                    : "Reminder configured successfully!",
+                "تم ضبط التذكير بنجاح!",
               ),
               backgroundColor: Aya.goldMid,
             ),
@@ -469,9 +459,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
         throw Exception(
-          TranslationService.isArabic
-              ? 'خدمات الموقع معطلة.'
-              : 'Location services are disabled.',
+          'خدمات الموقع معطلة.',
         );
       }
 
@@ -480,18 +468,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
           throw Exception(
-            TranslationService.isArabic
-                ? 'تم رفض إذن الوصول للموقع.'
-                : 'Location permissions are denied.',
+            'تم رفض إذن الوصول للموقع.',
           );
         }
       }
 
       if (permission == LocationPermission.deniedForever) {
         throw Exception(
-          TranslationService.isArabic
-              ? 'تم رفض إذن الموقع بشكل دائم.'
-              : 'Location permissions are permanently denied.',
+          'تم رفض إذن الموقع بشكل دائم.',
         );
       }
 
@@ -511,7 +495,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         final address = await ApiService.reverseGeocode(lat, lon);
         city =
             address['city'] ??
-            (TranslationService.isArabic ? 'موقعي' : 'My Location');
+            ('موقعي');
         country = address['country'] ?? 'GPS';
       } else {
         city = 'Cairo';
@@ -534,9 +518,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              TranslationService.isArabic
-                  ? 'تم تحديث الموقع إلى $city، $country!'
-                  : 'Location updated to $city, $country!',
+              'تم تحديث الموقع إلى $city، $country!',
             ),
           ),
         );
@@ -547,9 +529,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              TranslationService.isArabic
-                  ? 'خطأ في تحديد الموقع (GPS): $e'
-                  : 'GPS Error: $e',
+              'خطأ في تحديد الموقع (GPS): $e',
             ),
           ),
         );
@@ -573,7 +553,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         return AlertDialog(
           backgroundColor: theme.cardColor,
           title: Text(
-            TranslationService.t('set_manual_loc'),
+            'تعيين الموقع يدوياً',
             style: const TextStyle(
               color: Aya.gold,
               fontWeight: FontWeight.bold,
@@ -585,20 +565,16 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               TextField(
                 controller: cityController,
                 decoration: InputDecoration(
-                  labelText: TranslationService.t('city_name'),
-                  hintText: TranslationService.isArabic
-                      ? 'مثال: القاهرة'
-                      : 'e.g. London',
+                  labelText: 'اسم المدينة',
+                  hintText: 'مثال: القاهرة',
                 ),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: countryController,
                 decoration: InputDecoration(
-                  labelText: TranslationService.t('country_name'),
-                  hintText: TranslationService.isArabic
-                      ? 'مثال: مصر'
-                      : 'e.g. United Kingdom',
+                  labelText: 'اسم الدولة',
+                  hintText: 'مثال: مصر',
                 ),
               ),
             ],
@@ -607,7 +583,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: Text(
-                TranslationService.t('cancel'),
+                'إلغاء',
                 style: TextStyle(
                   color:
                       (Theme.of(context).textTheme.bodyMedium?.color ??
@@ -656,7 +632,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   }
                 }
               },
-              child: Text(TranslationService.t('get_times')),
+              child: Text('عرض الأوقات'),
             ),
           ],
         );
@@ -774,7 +750,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       'ديسمبر',
     ];
     if (month >= 1 && month <= 12) {
-      return isArabic ? ar[month] : en[month];
+      return ar[month];
     }
     return '';
   }
@@ -811,7 +787,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       'ذو الحجة',
     ];
     if (month >= 1 && month <= 12) {
-      return isArabic ? ar[month] : en[month];
+      return ar[month];
     }
     return '';
   }
@@ -848,7 +824,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       'ذو الحجة',
     ];
     if (month >= 1 && month <= 12) {
-      return isArabic ? ar[month] : en[month];
+      return ar[month];
     }
     return '';
   }
@@ -856,34 +832,28 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   String _getSpanningHijriTitle(int year, int month) {
     final hStart = HijriCalendar.fromDate(DateTime(year, month, 1));
     final hEnd = HijriCalendar.fromDate(DateTime(year, month + 1, 0));
-    final isArabic = TranslationService.isArabic;
+    final isArabic = true;
     final startName = _getHijriMonthName(hStart.hMonth, isArabic);
     final endName = _getHijriMonthName(hEnd.hMonth, isArabic);
 
     if (hStart.hMonth == hEnd.hMonth) {
-      return isArabic
-          ? "$startName ${hStart.hYear} هـ"
-          : "$startName ${hStart.hYear}";
+      return "$startName ${hStart.hYear} هـ";
     }
     if (hStart.hYear == hEnd.hYear) {
-      return isArabic
-          ? "$startName – $endName ${hEnd.hYear} هـ"
-          : "$startName – $endName ${hEnd.hYear}";
+      return "$startName – $endName ${hEnd.hYear} هـ";
     }
-    return isArabic
-        ? "$startName ${hStart.hYear} هـ – $endName ${hEnd.hYear} هـ"
-        : "$startName ${hStart.hYear} – $endName ${hEnd.hYear}";
+    return "$startName ${hStart.hYear} هـ – $endName ${hEnd.hYear} هـ";
   }
 
   String _formatCountdownPill(int days, bool isArabic) {
-    if (days == 0) return isArabic ? 'اليوم' : 'Today';
-    if (days == 1) return isArabic ? 'غداً' : 'Tomorrow';
-    if (days == 2) return isArabic ? 'بعد يومين' : 'in 2 days';
+    if (days == 0) return 'اليوم';
+    if (days == 1) return 'غداً';
+    if (days == 2) return 'بعد يومين';
     if (days > 2 && days <= 10) {
-      return isArabic ? 'بعد $days أيام' : 'in $days days';
+      return 'بعد $days أيام';
     }
-    if (days > 10) return isArabic ? 'بعد $days يوم' : 'in $days days';
-    return isArabic ? 'انتهت' : 'Passed';
+    if (days > 10) return 'بعد $days يوم';
+    return 'انتهت';
   }
 
   List<Map<String, dynamic>> _getUpcomingHolyDays() {
@@ -898,7 +868,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     );
 
     final upcoming = <Map<String, dynamic>>[];
-    final isArabic = TranslationService.isArabic;
+    final isArabic = true;
 
     for (final ev in PrayerTimesScreen.sunnahHijriEvents) {
       final m = ev['m'] as int;
@@ -928,15 +898,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         final hMonthName = _getHijriMonthName(m, isArabic);
         final gMonthName = _getGregMonthName(gregDate.month, isArabic);
 
-        final String dateSubtitle = isArabic
-            ? "${gregDate.day} $gMonthName ${gregDate.year} · $d $hMonthName $targetHYear هـ"
-            : "${_getGregMonthName(gregDate.month, false)} ${gregDate.day}, ${gregDate.year} · $hMonthName $d, $targetHYear AH";
+        final String dateSubtitle = "${gregDate.day} $gMonthName ${gregDate.year} · $d $hMonthName $targetHYear هـ";
 
         final gregDateStr =
             "${gregDate.day.toString().padLeft(2, '0')}-${gregDate.month.toString().padLeft(2, '0')}-${gregDate.year}";
 
         upcoming.add({
-          'title': isArabic ? ev['ar'] : ev['en'],
+          'title': ev['ar'],
           'titleAr': ev['ar'],
           'titleEn': ev['en'],
           'icon': ev['icon'],
@@ -963,15 +931,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         child: Padding(
           padding: const EdgeInsets.all(24.0),
           child: Text(
-            TranslationService.isArabic
-                ? 'جاري تحميل التقويم...'
-                : 'Loading calendar...',
+            'جاري تحميل التقويم...',
           ),
         ),
       );
     }
 
-    final isArabic = TranslationService.isArabic;
+    final isArabic = true;
     final gregMonthName = _getGregMonthName(_calendarMonth, isArabic);
     final spanningHijri = _getSpanningHijriTitle(_calendarYear, _calendarMonth);
 
@@ -1047,7 +1013,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       'جمعة',
       'سبت',
     ];
-    final weekdayHeaders = isArabic ? weekdayHeadersAr : weekdayHeadersEn;
+    final weekdayHeaders = weekdayHeadersAr;
 
     final now = DateTime.now();
     final events = _getHijriEventsForMonth();
@@ -1303,7 +1269,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   }
 
   Widget _buildSelectedDayPrayerTimes(ThemeData theme) {
-    final isArabic = TranslationService.isArabic;
+    final isArabic = true;
     final selectedDayStr = _selectedCalendarDay.day.toString().padLeft(2, '0');
     final selectedMonthStr = _selectedCalendarDay.month.toString().padLeft(
       2,
@@ -1336,9 +1302,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       isArabic,
     );
 
-    final String dateTitle = isArabic
-        ? "${_selectedCalendarDay.day} $gregMonthName ${_selectedCalendarDay.year} · ${hijri.hDay} $hijriMonthName ${hijri.hYear} هـ"
-        : "${_getGregMonthName(_selectedCalendarDay.month, false)} ${_selectedCalendarDay.day}, ${_selectedCalendarDay.year} · $hijriMonthName ${hijri.hDay}, ${hijri.hYear} AH";
+    final String dateTitle = "${_selectedCalendarDay.day} $gregMonthName ${_selectedCalendarDay.year} · ${hijri.hDay} $hijriMonthName ${hijri.hYear} هـ";
 
     final events = _getHijriEventsForMonth();
     final dayEvents = events
@@ -1385,7 +1349,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                       ),
                     ),
                     child: Text(
-                      isArabic ? "اليوم" : "Today",
+                      "اليوم",
                       style: const TextStyle(
                         color: Aya.gold,
                         fontWeight: FontWeight.bold,
@@ -1431,7 +1395,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                         size: 20,
                       ),
                       onPressed: () => _showReminderDialog(dayEvents.first),
-                      tooltip: isArabic ? "ضبط تذكير" : "Set Reminder",
+                      tooltip: "ضبط تذكير",
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                     ),
@@ -1447,9 +1411,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(12.0),
                   child: Text(
-                    isArabic
-                        ? "أوقات الصلاة غير متوفرة لهذا اليوم"
-                        : "Prayer timings not loaded for this date",
+                    "أوقات الصلاة غير متوفرة لهذا اليوم",
                     style: TextStyle(color: theme.disabledColor),
                   ),
                 ),
@@ -1460,37 +1422,37 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 children: [
                   _buildMiniPrayerPill(
                     theme,
-                    TranslationService.t('fajr'),
+                    'الفجر',
                     _fmt(timings['Fajr']),
                     Icons.cloud_queue,
                   ),
                   _buildMiniPrayerPill(
                     theme,
-                    TranslationService.t('sunrise'),
+                    'الشروق',
                     _fmt(timings['Sunrise']),
                     Icons.wb_sunny_outlined,
                   ),
                   _buildMiniPrayerPill(
                     theme,
-                    TranslationService.t('dhuhr'),
+                    'الظهر',
                     _fmt(timings['Dhuhr']),
                     Icons.wb_sunny,
                   ),
                   _buildMiniPrayerPill(
                     theme,
-                    TranslationService.t('asr'),
+                    'العصر',
                     _fmt(timings['Asr']),
                     Icons.wb_twilight,
                   ),
                   _buildMiniPrayerPill(
                     theme,
-                    TranslationService.t('maghrib'),
+                    'المغرب',
                     _fmt(timings['Maghrib']),
                     Icons.wb_cloudy_outlined,
                   ),
                   _buildMiniPrayerPill(
                     theme,
-                    TranslationService.t('isha'),
+                    'العشاء',
                     _fmt(timings['Isha']),
                     Icons.nights_stay,
                   ),
@@ -1556,7 +1518,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
   Widget _buildUpcomingHolyDays(ThemeData theme) {
     final upcoming = _getUpcomingHolyDays();
-    final isArabic = TranslationService.isArabic;
+    final isArabic = true;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1567,7 +1529,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             const Text('🌙', style: TextStyle(fontSize: 16)),
             const SizedBox(width: 8),
             Text(
-              TranslationService.t('upcoming_holy_days'),
+              'المناسبات الإسلامية القادمة',
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 13.5,
@@ -1583,9 +1545,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             child: Padding(
               padding: const EdgeInsets.all(24.0),
               child: Text(
-                isArabic
-                    ? "لا توجد مناسبات قادمة مسجلة"
-                    : "No upcoming holy days found",
+                "لا توجد مناسبات قادمة مسجلة",
                 style: TextStyle(color: theme.disabledColor),
               ),
             ),
@@ -1691,7 +1651,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                                   size: 20,
                                 ),
                                 onPressed: () => _showReminderDialog(ev),
-                                tooltip: isArabic ? "ضبط تذكير" : "Set Reminder",
+                                tooltip: "ضبط تذكير",
                                 padding: EdgeInsets.zero,
                                 constraints: const BoxConstraints(),
                               ),
@@ -1714,9 +1674,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         child: Padding(
           padding: const EdgeInsets.all(24.0),
           child: Text(
-            TranslationService.isArabic
-                ? 'جاري تحميل جدول الصلوات...'
-                : 'Loading prayer calendar...',
+            'جاري تحميل جدول الصلوات...',
           ),
         ),
       );
@@ -1734,49 +1692,49 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           columns: [
             DataColumn(
               label: Text(
-                TranslationService.isArabic ? 'اليوم' : 'Date',
+                'اليوم',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
               label: Text(
-                TranslationService.t('fajr'),
+                'الفجر',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
               label: Text(
-                TranslationService.t('sunrise'),
+                'الشروق',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
               label: Text(
-                TranslationService.t('dhuhr'),
+                'الظهر',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
               label: Text(
-                TranslationService.t('asr'),
+                'العصر',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
               label: Text(
-                TranslationService.isArabic ? 'الغروب' : 'Sunset',
+                'الغروب',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
               label: Text(
-                TranslationService.t('maghrib'),
+                'المغرب',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             DataColumn(
               label: Text(
-                TranslationService.t('isha'),
+                'العشاء',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -1826,8 +1784,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               ),
               label: Text(
                 _showRawPrayerTable
-                    ? TranslationService.t('view_calendar')
-                    : TranslationService.t('view_table'),
+                    ? 'تقويم الأيام'
+                    : 'جدول الشهر بالكامل',
                 style: const TextStyle(
                   color: Aya.gold,
                   fontWeight: FontWeight.bold,
@@ -1873,7 +1831,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     final cleanTime = _fmt(time);
     final alertKey = 'alert_${name.toLowerCase()}';
     final alertOn = widget.storage.getBool(alertKey, defaultValue: true);
-    final displayName = TranslationService.t(name.toLowerCase());
+    final displayName = arabicPrayerName(name);
     final isNext = name == _getNextPrayerName();
     final isSunriseOrSunset = name == 'Sunrise' || name == 'Sunset';
 
@@ -1945,12 +1903,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                         SnackBar(
                           content: Text(
                             alertOn
-                                ? (TranslationService.isArabic
-                                      ? 'تم كتم تنبيهات $displayName'
-                                      : '$name notifications muted')
-                                : (TranslationService.isArabic
-                                      ? 'تم تفعيل تنبيهات $displayName'
-                                      : '$name notifications activated'),
+                                ? ('تم كتم تنبيهات $displayName')
+                                : ('تم تفعيل تنبيهات $displayName'),
                           ),
                           duration: const Duration(seconds: 1),
                         ),

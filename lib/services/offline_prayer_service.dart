@@ -276,7 +276,9 @@ class OfflinePrayerService {
       final customFajr = prefs.getDouble('custom_fajr_angle') ?? 18.0;
       final customIsha = prefs.getDouble('custom_isha_angle') ?? 17.0;
       final use24h = prefs.getBool('use_24h_format') ?? false;
-      final ar = isArabic ?? ((prefs.getString('lang_code') ?? 'ar') == 'ar');
+      // The app is Arabic only, so the home widget is Arabic whatever a
+      // stored lang_code still says.
+      const ar = true;
 
       final scheduleJson = await get30DaysScheduleJson(
         latitude: lat,
@@ -341,7 +343,7 @@ class OfflinePrayerService {
     }
     final isPm = hour >= 12;
     final displayHour = hour % 12 == 0 ? 12 : hour % 12;
-    final suffix = isPm ? (isArabic ? 'م' : 'PM') : (isArabic ? 'ص' : 'AM');
+    final suffix = isPm ? ('م') : ('ص');
     return "$displayHour:$minute $suffix";
   }
 

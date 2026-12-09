@@ -13,7 +13,6 @@ import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import '../models/quran_models.dart';
 import '../models/prayer_models.dart';
 import 'database_service.dart';
-import 'translation_service.dart';
 import 'translation_cache_service.dart';
 import '../utils/text_helpers.dart';
 
@@ -671,7 +670,7 @@ class ApiService {
     double longitude,
   ) async {
     try {
-      final langParam = TranslationService.isArabic ? 'default' : 'en';
+      final langParam = 'default';
       final uri = Uri.parse(
         'https://photon.komoot.io/reverse?lat=$latitude&lon=$longitude&lang=$langParam',
       );

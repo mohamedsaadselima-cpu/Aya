@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/storage_service.dart';
-import '../services/translation_service.dart';
 import '../utils/tasbih_input.dart';
 import '../theme/aya_design.dart';
 import '../widgets/aya_tasbih_orbit.dart';
@@ -256,9 +255,7 @@ class _TasbihScreenState extends State<TasbihScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          TranslationService.isArabic
-              ? 'تعذر حفظ التغييرات. حاول مرة أخرى.'
-              : 'Could not save changes. Please try again.',
+          'تعذر حفظ التغييرات. حاول مرة أخرى.',
         ),
       ),
     );
@@ -294,24 +291,20 @@ class _TasbihScreenState extends State<TasbihScreen>
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: Text(
-            TranslationService.isArabic
-                ? "إعادة تعيين العداد؟"
-                : "Reset Counter?",
+            "إعادة تعيين العداد؟",
             style: const TextStyle(
               color: Aya.gold,
               fontWeight: FontWeight.bold,
             ),
           ),
           content: Text(
-            TranslationService.isArabic
-                ? "هل أنت متأكد من رغبتك في تصفير عداد الذكر الحالي؟"
-                : "Are you sure you want to reset the counter for this Dhikr?",
+            "هل أنت متأكد من رغبتك في تصفير عداد الذكر الحالي؟",
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
               child: Text(
-                TranslationService.t('cancel'),
+                'إلغاء',
                 style: TextStyle(
                   color:
                       (Theme.of(context).textTheme.bodyMedium?.color ??
@@ -349,7 +342,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                 widget.storage.setInt(_countKey, 0);
                 _updateWidgetData();
               },
-              child: Text(TranslationService.isArabic ? "تصفير" : "Reset"),
+              child: Text("تصفير"),
             ),
           ],
         ),
@@ -389,9 +382,7 @@ class _TasbihScreenState extends State<TasbihScreen>
         // The dhikr name is often Latin, so it sits on its own line. Inside the
         // Arabic sentence the bidi run put the punctuation in front of it.
         content: Text(
-          TranslationService.isArabic
-              ? 'تم الوصول للهدف $_target\n$_currentDhikrName'
-              : 'Target of $_target reached for $_currentDhikrName',
+          'تم الوصول للهدف $_target\n$_currentDhikrName',
           style: const TextStyle(color: Aya.textPrimary),
         ),
         backgroundColor: Color.alphaBlend(Aya.cardFill, Aya.ground),
@@ -425,18 +416,18 @@ class _TasbihScreenState extends State<TasbihScreen>
         barrierDismissible: false,
         builder: (dialogContext) => StatefulBuilder(
           builder: (context, setDialogState) {
-            final isArabic = TranslationService.isArabic;
+            final isArabic = true;
             String? requiredText(String? value) =>
                 value == null || value.trim().isEmpty
-                ? (isArabic ? 'هذا الحقل مطلوب' : 'This field is required')
+                ? ('هذا الحقل مطلوب')
                 : null;
             return PopScope(
               canPop: !saving,
               child: AlertDialog(
                 title: Text(
                   editing
-                      ? (isArabic ? 'تعديل الذكر' : 'Edit Dhikr')
-                      : TranslationService.t('add_custom_dhikr'),
+                      ? ('تعديل الذكر')
+                      : 'إضافة ذكر مخصص',
                 ),
                 content: SingleChildScrollView(
                   child: Form(
@@ -449,7 +440,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                           enabled: !saving,
                           validator: requiredText,
                           decoration: InputDecoration(
-                            labelText: TranslationService.t('dhikr_name'),
+                            labelText: 'اسم الذكر (بالإنكليزية)',
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -462,7 +453,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                           minLines: 3,
                           maxLines: 8,
                           decoration: InputDecoration(
-                            labelText: TranslationService.t('arabic_script'),
+                            labelText: 'النص العربي (اختياري)',
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -473,12 +464,10 @@ class _TasbihScreenState extends State<TasbihScreen>
                           textDirection: TextDirection.ltr,
                           validator: (value) =>
                               parseTasbihTarget(value ?? '') == null
-                              ? (isArabic
-                                    ? 'أدخل عددًا صحيحًا من 1 إلى $maxTasbihTarget'
-                                    : 'Enter a whole number from 1 to $maxTasbihTarget')
+                              ? ('أدخل عددًا صحيحًا من 1 إلى $maxTasbihTarget')
                               : null,
                           decoration: InputDecoration(
-                            labelText: TranslationService.t('target_count'),
+                            labelText: 'العدد المستهدف',
                           ),
                         ),
                       ],
@@ -490,7 +479,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                     onPressed: saving
                         ? null
                         : () => Navigator.pop(dialogContext),
-                    child: Text(TranslationService.t('cancel')),
+                    child: Text('إلغاء'),
                   ),
                   ElevatedButton(
                     onPressed: saving
@@ -534,8 +523,8 @@ class _TasbihScreenState extends State<TasbihScreen>
                           },
                     child: Text(
                       editing
-                          ? (isArabic ? 'حفظ' : 'Save')
-                          : TranslationService.t('add'),
+                          ? ('حفظ')
+                          : 'إضافة',
                     ),
                   ),
                 ],
@@ -559,21 +548,19 @@ class _TasbihScreenState extends State<TasbihScreen>
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(
-          TranslationService.isArabic ? 'حذف الذكر؟' : 'Delete Dhikr?',
+          'حذف الذكر؟',
         ),
         content: Text(
-          TranslationService.isArabic
-              ? 'هل تريد حذف "${item['name']}" وعداد هذا الذكر؟ لا يمكن التراجع عن الحذف.'
-              : 'Delete "${item['name']}" and its counter? This cannot be undone.',
+          'هل تريد حذف "${item['name']}" وعداد هذا الذكر؟ لا يمكن التراجع عن الحذف.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(TranslationService.t('cancel')),
+            child: Text('إلغاء'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(TranslationService.isArabic ? 'حذف' : 'Delete'),
+            child: Text('حذف'),
           ),
         ],
       ),
@@ -607,7 +594,7 @@ class _TasbihScreenState extends State<TasbihScreen>
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
-          TranslationService.t('digital_tasbih'),
+          'المسبحة الرقمية',
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         backgroundColor: theme.appBarTheme.backgroundColor,
@@ -644,7 +631,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                                       size: 16,
                                       color: Aya.gold,
                                     ),
-                                    label: Text(TranslationService.t('custom')),
+                                    label: Text('مخصص'),
                                     onPressed: () => _showCustomDhikrDialog(),
                                   ),
                                 );
@@ -698,9 +685,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                                 ),
                                 icon: const Icon(Icons.edit_outlined, size: 18),
                                 label: Text(
-                                  TranslationService.isArabic
-                                      ? 'تعديل'
-                                      : 'Edit',
+                                  'تعديل',
                                 ),
                               ),
                               TextButton.icon(
@@ -711,9 +696,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                                   size: 18,
                                 ),
                                 label: Text(
-                                  TranslationService.isArabic
-                                      ? 'حذف'
-                                      : 'Delete',
+                                  'حذف',
                                 ),
                               ),
                             ],
@@ -808,10 +791,8 @@ class _TasbihScreenState extends State<TasbihScreen>
                                         fit: BoxFit.scaleDown,
                                         child: Text(
                                           targetReached
-                                              ? (TranslationService.isArabic
-                                                    ? 'تم بلوغ الهدف ${AyaNum.of(_target)}'
-                                                    : 'Target ${AyaNum.of(_target)} reached')
-                                              : '${TranslationService.t('target_label')} ${AyaNum.of(_target)}',
+                                              ? ('تم بلوغ الهدف ${AyaNum.of(_target)}')
+                                              : '${'الهدف:'} ${AyaNum.of(_target)}',
                                           maxLines: 1,
                                           softWrap: false,
                                           style: Aya.caption,
@@ -844,7 +825,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                             ),
                           ),
                           icon: const Icon(Icons.refresh, size: 18),
-                          label: Text(TranslationService.t('reset_count')),
+                          label: Text('تصفير العداد'),
                           onPressed: _reset,
                         ),
                         const SizedBox(height: 16),

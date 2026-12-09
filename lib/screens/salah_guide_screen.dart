@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../services/azkar_data.dart';
-import '../services/translation_service.dart';
 import '../theme/aya_design.dart';
 import '../widgets/share_guide_card.dart';
 import 'fiqh/wudu_teaching_screen.dart';
@@ -70,7 +69,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
     );
   }
 
-  bool get _isArabic => TranslationService.isArabic;
+  bool get _isArabic => true;
 
   Color _goldInk(ThemeData theme) =>
       theme.brightness == Brightness.light ? _goldDeep : _gold;
@@ -94,14 +93,14 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
     ];
 
     return Directionality(
-      textDirection: _isArabic ? TextDirection.rtl : TextDirection.ltr,
+      textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: theme.scaffoldBackgroundColor,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
           title: Text(
-            _isArabic ? "كيفية الصلاة" : "How to pray",
+            "كيفية الصلاة",
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           actions: [
@@ -110,12 +109,12 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
             // from the fiqh screen.
             IconButton(
               icon: const Icon(Icons.water_drop_outlined),
-              tooltip: _isArabic ? "الوضوء خطوة بخطوة" : "Wudu step by step",
+              tooltip: "الوضوء خطوة بخطوة",
               onPressed: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => WuduTeachingScreen(isEnglish: !_isArabic),
+                    builder: (_) => WuduTeachingScreen(),
                   ),
                 );
               },
@@ -146,9 +145,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
   }
 
   Widget _buildHeader(ThemeData theme, int total) {
-    final hint = _isArabic
-        ? "$total خطوة: الفريضة من الوضوء إلى السلام، ثم صلاة الاستخارة والجنازة وقيام الليل والنوافل والكسوف، كل خطوة بما يُقال فيها ومصدره. اضغط على أي خطوة."
-        : "$total steps: the fard from wudu to the salam, then istikhara, the funeral prayer, qiyam al-layl, the nawafil and the eclipse prayer, each with what is said and its source. Tap any step.";
+    final hint = "$total خطوة: الفريضة من الوضوء إلى السلام، ثم صلاة الاستخارة والجنازة وقيام الليل والنوافل والكسوف، كل خطوة بما يُقال فيها ومصدره. اضغط على أي خطوة.";
     return Container(
       margin: const EdgeInsets.only(bottom: 18),
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
@@ -161,7 +158,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            _isArabic ? "الصلاة خطوة بخطوة" : "The prayer, step by step",
+            "الصلاة خطوة بخطوة",
             style: const TextStyle(
               color: Aya.gold,
               fontSize: 19,
@@ -175,7 +172,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
               hint,
               TextStyle(
                 color: Aya.textPrimary,
-                fontSize: _isArabic ? 16.5 : 14.5,
+                fontSize: 16.5,
                 height: 1.8,
               ),
               isArabic: _isArabic,
@@ -212,28 +209,28 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
     late final String label;
     switch (group) {
       case 'before':
-        label = _isArabic ? "قبل الصلاة" : "Before the prayer";
+        label = "قبل الصلاة";
         break;
       case 'after':
-        label = _isArabic ? "بعد الصلاة" : "After the prayer";
+        label = "بعد الصلاة";
         break;
       case 'istikhara':
-        label = _isArabic ? "صلاة الاستخارة" : "The istikhara prayer";
+        label = "صلاة الاستخارة";
         break;
       case 'janazah':
-        label = _isArabic ? "صلاة الجنازة" : "The funeral prayer";
+        label = "صلاة الجنازة";
         break;
       case 'qiyam':
-        label = _isArabic ? "قيام الليل" : "Qiyam al-layl";
+        label = "قيام الليل";
         break;
       case 'nawafil':
-        label = _isArabic ? "النوافل" : "The nawafil";
+        label = "النوافل";
         break;
       case 'kusuf':
-        label = _isArabic ? "صلاة الكسوف والخسوف" : "The eclipse prayer";
+        label = "صلاة الكسوف والخسوف";
         break;
       default:
-        label = _isArabic ? "في الصلاة" : "In the prayer";
+        label = "في الصلاة";
     }
 
     return KeyedSubtree(
@@ -288,7 +285,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            _isArabic ? step.title : step.titleEn,
+            step.title,
             style: const TextStyle(
               color: Aya.gold,
               fontSize: 17,
@@ -297,12 +294,12 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            _isArabic ? step.summary : step.summaryEn,
+            step.summary,
             style: Aya.scripture(
               step.summary,
               TextStyle(
                 color: Aya.textPrimary,
-                fontSize: _isArabic ? 16.5 : 14.5,
+                fontSize: 16.5,
                 height: 1.8,
               ),
               isArabic: _isArabic,
@@ -317,11 +314,11 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
     final isOpen = _open.contains(index);
     final goldInk = _goldInk(theme);
 
-    final title = _isArabic ? step.title : step.titleEn;
-    final note = _isArabic ? step.note : step.noteEn;
-    final body = _isArabic ? step.body : step.bodyEn;
-    final diff = _isArabic ? step.diff : step.diffEn;
-    final repeatText = _isArabic ? step.repeat : step.repeatEn;
+    final title = step.title;
+    final note = step.note;
+    final body = step.body;
+    final diff = step.diff;
+    final repeatText = step.repeat;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -403,7 +400,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                             minWidth: 34,
                             minHeight: 34,
                           ),
-                          tooltip: _isArabic ? 'مشاركة كصورة' : 'Share as image',
+                          tooltip: 'مشاركة كصورة',
                           onPressed: () {
                             unawaited(
                               showShareGuideCard(
@@ -448,7 +445,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                         style: Aya.scripture(
                           note,
                           TextStyle(
-                            fontSize: _isArabic ? 17 : 15,
+                            fontSize: 17,
                             height: 1.9,
                             color: Aya.textPrimary,
                           ),
@@ -463,7 +460,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                         style: Aya.scripture(
                           body,
                           TextStyle(
-                            fontSize: _isArabic ? 17.5 : 15,
+                            fontSize: 17.5,
                             height: 1.95,
                             color: Aya.textPrimary,
                           ),
@@ -493,7 +490,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                                 style: Aya.scripture(
                                   diff,
                                   TextStyle(
-                                    fontSize: _isArabic ? 16.5 : 14.5,
+                                    fontSize: 16.5,
                                     height: 1.85,
                                     color: Aya.textPrimary,
                                   ),
@@ -508,7 +505,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                     if (step.source.isNotEmpty) ...[
                       const SizedBox(height: 10),
                       Text(
-                        "${_isArabic ? 'المصدر' : 'Source'}: ${localizeReference(step.source)}",
+                        "${'المصدر'}: ${localizeReference(step.source)}",
                         style: const TextStyle(
                           fontSize: 12.5,
                           height: 1.5,
@@ -521,9 +518,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                   ] else ...[
                     const SizedBox(height: 6),
                     Text(
-                      _isArabic
-                          ? "اضغط لعرض النص والمصدر"
-                          : "Tap to show the text and source",
+                      "اضغط لعرض النص والمصدر",
                       style: const TextStyle(
                         fontSize: 13.5,
                         color: Aya.textSecondary,
@@ -570,7 +565,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            "${_isArabic ? 'المصدر' : 'Source'}: ${localizeReference(item.reference)}",
+            "${'المصدر'}: ${localizeReference(item.reference)}",
             style: const TextStyle(
               fontSize: 11,
               height: 1.4,

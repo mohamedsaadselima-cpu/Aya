@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:aya_app/data/prophets_data.dart';
 import 'package:aya_app/data/sirah_data.dart';
 import 'package:aya_app/data/fiqh_chapters_data.dart';
-import 'package:aya_app/services/translation_service.dart';
 import 'package:aya_app/services/islamic_book_service.dart';
 
 void main() {
@@ -75,36 +74,6 @@ void main() {
         expect(ch.yearAr, isNotEmpty);
         expect(ch.yearEn, isNotEmpty);
         expect(ch.readTimeMinutes, greaterThan(0));
-      }
-    });
-  });
-
-  group('Islamic Library Translation Keys', () {
-    setUp(() {
-      TranslationService.setLanguage('en');
-    });
-
-    test('translation keys exist for both English and Arabic', () {
-      const keys = [
-        'stories_of_prophets',
-        'stories_of_prophets_sub',
-        'prophetic_sirah',
-        'prophetic_sirah_sub',
-      ];
-
-      for (final key in keys) {
-        TranslationService.setLanguage('en');
-        final enText = TranslationService.t(key);
-        expect(enText, isNot(key), reason: 'EN missing key $key');
-
-        TranslationService.setLanguage('ar');
-        final arText = TranslationService.t(key);
-        expect(arText, isNot(key), reason: 'AR missing key $key');
-        expect(
-          arText,
-          isNot(enText),
-          reason: 'AR and EN should differ for $key',
-        );
       }
     });
   });

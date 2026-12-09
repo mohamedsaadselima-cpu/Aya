@@ -435,14 +435,14 @@ void main() {
         await OfflinePrayerService.syncHomeWidgets();
         final prefs = await SharedPreferences.getInstance();
 
-        expect(prefs.getBool('widget_is_arabic'), isFalse);
+        // The app is Arabic only, so the widget is Arabic whatever lang_code
+        // the stored preferences still carry.
+        expect(prefs.getBool('widget_is_arabic'), isTrue);
         expect(prefs.getBool('widget_time_format_24h'), isFalse);
         final fajr12h = prefs.getString('widget_prayer_fajr') ?? '';
-        expect(fajr12h, contains('AM'));
-        expect(fajr12h, isNot(contains('ص')));
+        expect(fajr12h, contains('ص'));
         final schedule12h = prefs.getString('widget_prayer_schedule_30d') ?? '';
-        expect(schedule12h, contains('AM'));
-        expect(schedule12h, isNot(contains('ص')));
+        expect(schedule12h, contains('ص'));
 
         await prefs.setBool('use_24h_format', true);
         await OfflinePrayerService.syncHomeWidgets();

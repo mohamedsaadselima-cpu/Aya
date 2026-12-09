@@ -29,7 +29,7 @@ extension SurahReaderBookmarks on _SurahReaderScreenState {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '${TranslationService.isArabic ? 'تم إزالة العلامة من الآية' : 'Removed Bookmark from Ayah'} $ayahNum',
+            '${'تم إزالة العلامة من الآية'} $ayahNum',
           ),
           duration: const Duration(seconds: 1),
         ),
@@ -50,7 +50,7 @@ extension SurahReaderBookmarks on _SurahReaderScreenState {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          '${TranslationService.isArabic ? 'تم حفظ علامة الآية' : 'Bookmarked Ayah'} $ayahNum',
+          '${'تم حفظ علامة الآية'} $ayahNum',
         ),
         duration: const Duration(seconds: 1),
       ),

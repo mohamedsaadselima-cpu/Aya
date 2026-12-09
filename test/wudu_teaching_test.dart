@@ -17,7 +17,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      const MaterialApp(home: WuduTeachingScreen(isEnglish: false)),
+      const MaterialApp(home: WuduTeachingScreen()),
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

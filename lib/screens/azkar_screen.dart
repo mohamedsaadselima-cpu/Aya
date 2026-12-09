@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import '../services/azkar_data.dart';
 import '../services/storage_service.dart';
-import '../services/translation_service.dart';
 import '../utils/arabic_reference.dart';
 import '../utils/quran_share_text.dart';
 import '../widgets/share_card_dialog.dart';
@@ -196,7 +195,7 @@ class _AzkarScreenState extends State<AzkarScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(TranslationService.isArabic ? "أضف ذكر" : "Add Dhikr"),
+        title: Text("أضف ذكر"),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -205,7 +204,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 controller: arabicCtrl,
                 textDirection: TextDirection.rtl,
                 decoration: InputDecoration(
-                  labelText: TranslationService.isArabic ? "النص العربي" : "Arabic Text",
+                  labelText: "النص العربي",
                   border: const OutlineInputBorder(),
                 ),
                 maxLines: 3,
@@ -215,7 +214,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 controller: countCtrl,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
-                  labelText: TranslationService.isArabic ? "عدد المرات" : "Count",
+                  labelText: "عدد المرات",
                   border: const OutlineInputBorder(),
                 ),
               ),
@@ -225,7 +224,7 @@ class _AzkarScreenState extends State<AzkarScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(TranslationService.isArabic ? "إلغاء" : "Cancel"),
+            child: Text("إلغاء"),
           ),
           ElevatedButton(
             onPressed: () {
@@ -242,7 +241,7 @@ class _AzkarScreenState extends State<AzkarScreen>
               _saveMyAzkar();
               Navigator.pop(ctx);
             },
-            child: Text(TranslationService.isArabic ? "إضافة" : "Add"),
+            child: Text("إضافة"),
           ),
         ],
       ),
@@ -253,14 +252,12 @@ class _AzkarScreenState extends State<AzkarScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(TranslationService.isArabic ? "حذف الذكر" : "Delete Dhikr"),
-        content: Text(TranslationService.isArabic
-            ? "هل أنت متأكد من حذف هذا الذكر؟"
-            : "Are you sure you want to delete this dhikr?"),
+        title: Text("حذف الذكر"),
+        content: Text("هل أنت متأكد من حذف هذا الذكر؟"),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(TranslationService.isArabic ? "إلغاء" : "Cancel"),
+            child: Text("إلغاء"),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Aya.danger),
@@ -271,7 +268,7 @@ class _AzkarScreenState extends State<AzkarScreen>
               _saveMyAzkar();
               Navigator.pop(ctx);
             },
-            child: Text(TranslationService.isArabic ? "حذف" : "Delete"),
+            child: Text("حذف"),
           ),
         ],
       ),
@@ -288,7 +285,7 @@ class _AzkarScreenState extends State<AzkarScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(TranslationService.isArabic ? "تعديل الذكر" : "Edit Dhikr"),
+        title: Text("تعديل الذكر"),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -298,7 +295,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 maxLines: 3,
                 textDirection: TextDirection.rtl,
                 decoration: InputDecoration(
-                  labelText: TranslationService.isArabic ? "نص الذكر" : "Arabic Text",
+                  labelText: "نص الذكر",
                   border: const OutlineInputBorder(),
                 ),
               ),
@@ -307,7 +304,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 controller: countCtrl,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
-                  labelText: TranslationService.isArabic ? "عدد المرات" : "Count",
+                  labelText: "عدد المرات",
                   border: const OutlineInputBorder(),
                 ),
               ),
@@ -317,7 +314,7 @@ class _AzkarScreenState extends State<AzkarScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(TranslationService.isArabic ? "إلغاء" : "Cancel"),
+            child: Text("إلغاء"),
           ),
           ElevatedButton(
             onPressed: () {
@@ -333,7 +330,7 @@ class _AzkarScreenState extends State<AzkarScreen>
               _saveMyAzkar();
               Navigator.pop(ctx);
             },
-            child: Text(TranslationService.isArabic ? "حفظ" : "Save"),
+            child: Text("حفظ"),
           ),
         ],
       ),
@@ -341,7 +338,7 @@ class _AzkarScreenState extends State<AzkarScreen>
   }
 
   void _showMyAzkarOptionsSheet(int index, AzkarItem item) {
-    final isAr = TranslationService.isArabic;
+    final isAr = true;
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -363,7 +360,7 @@ class _AzkarScreenState extends State<AzkarScreen>
               ),
               ListTile(
                 leading: const Icon(Icons.edit_outlined, color: Aya.gold),
-                title: Text(isAr ? "تعديل الذكر" : "Edit Dhikr"),
+                title: Text("تعديل الذكر"),
                 onTap: () {
                   Navigator.pop(ctx);
                   _editMyAzkar(index);
@@ -371,7 +368,7 @@ class _AzkarScreenState extends State<AzkarScreen>
               ),
               ListTile(
                 leading: const Icon(Icons.delete_outline, color: Aya.danger),
-                title: Text(isAr ? "حذف الذكر" : "Delete Dhikr"),
+                title: Text("حذف الذكر"),
                 onTap: () {
                   Navigator.pop(ctx);
                   _deleteMyAzkar(index);
@@ -379,14 +376,14 @@ class _AzkarScreenState extends State<AzkarScreen>
               ),
               ListTile(
                 leading: const Icon(Icons.image_outlined, color: Aya.gold),
-                title: Text(isAr ? "مشاركة كصورة" : "Share as Image"),
+                title: Text("مشاركة كصورة"),
                 onTap: () {
                   Navigator.pop(ctx);
                   showDialog(
                     context: context,
                     builder: (_) => ShareCardDialog(
-                      title: isAr ? 'ذكر مخصص' : 'Custom Dhikr',
-                      categoryOrSource: isAr ? 'أذكاري' : 'My Azkar',
+                      title: 'ذكر مخصص',
+                      categoryOrSource: 'أذكاري',
                       mainText: item.arabic,
                       footnote: '${item.count}x',
                     ),
@@ -395,26 +392,26 @@ class _AzkarScreenState extends State<AzkarScreen>
               ),
               ListTile(
                 leading: const Icon(Icons.share_outlined, color: Aya.gold),
-                title: Text(isAr ? "مشاركة كنص" : "Share Text"),
+                title: Text("مشاركة كنص"),
                 onTap: () {
                   Navigator.pop(ctx);
                   SharePlus.instance.share(
                     ShareParams(
-                      text: '${normaliseQuranicMarksForSharing(item.arabic)}\n\n— ${isAr ? "أذكاري" : "My Azkar"} • Al Nada App',
+                      text: '${normaliseQuranicMarksForSharing(item.arabic)}\n\n— ${"أذكاري"} • Al Nada App',
                     ),
                   );
                 },
               ),
               ListTile(
                 leading: const Icon(Icons.copy_outlined, color: Aya.gold),
-                title: Text(isAr ? "نسخ" : "Copy Text"),
+                title: Text("نسخ"),
                 onTap: () {
                   Navigator.pop(ctx);
                   copyAyahToClipboard(item.arabic);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                        isAr ? 'تم نسخ الذكر' : 'Dhikr copied to clipboard',
+                        'تم نسخ الذكر',
                       ),
                       duration: const Duration(seconds: 1),
                     ),
@@ -429,7 +426,7 @@ class _AzkarScreenState extends State<AzkarScreen>
   }
 
   void _showAzkarOptionsSheet(AzkarItem item) {
-    final isAr = TranslationService.isArabic;
+    final isAr = true;
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -451,13 +448,13 @@ class _AzkarScreenState extends State<AzkarScreen>
               ),
               ListTile(
                 leading: const Icon(Icons.image_outlined, color: Aya.gold),
-                title: Text(isAr ? "مشاركة كصورة" : "Share as Image"),
+                title: Text("مشاركة كصورة"),
                 onTap: () {
                   Navigator.pop(ctx);
                   showDialog(
                     context: context,
                     builder: (_) => ShareCardDialog(
-                      title: isAr ? 'ذكر ودعاء' : 'Dhikr',
+                      title: 'ذكر ودعاء',
                       categoryOrSource: item.reference,
                       mainText: item.arabic,
                       footnote: item.freeCount
@@ -469,7 +466,7 @@ class _AzkarScreenState extends State<AzkarScreen>
               ),
               ListTile(
                 leading: const Icon(Icons.share_outlined, color: Aya.gold),
-                title: Text(isAr ? "مشاركة كنص" : "Share Text"),
+                title: Text("مشاركة كنص"),
                 onTap: () {
                   Navigator.pop(ctx);
                   SharePlus.instance.share(
@@ -481,14 +478,14 @@ class _AzkarScreenState extends State<AzkarScreen>
               ),
               ListTile(
                 leading: const Icon(Icons.copy_outlined, color: Aya.gold),
-                title: Text(isAr ? "نسخ" : "Copy Text"),
+                title: Text("نسخ"),
                 onTap: () {
                   Navigator.pop(ctx);
                   copyAyahToClipboard(item.arabic);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                        isAr ? 'تم نسخ الذكر' : 'Dhikr copied to clipboard',
+                        'تم نسخ الذكر',
                       ),
                       duration: const Duration(seconds: 1),
                     ),
@@ -636,83 +633,83 @@ class _AzkarScreenState extends State<AzkarScreen>
               tabs: [
                 _azkarTab(
                   index: 0,
-                  label: TranslationService.t('morning'),
+                  label: 'الصباح',
                   badge: _getTabProgress(AzkarData.morning),
                 ),
                 _azkarTab(
                   index: 1,
-                  label: TranslationService.t('evening'),
+                  label: 'المساء',
                   badge: _getTabProgress(AzkarData.evening),
                 ),
                 _azkarTab(
                   index: 2,
-                  label: TranslationService.t('post_prayer'),
+                  label: 'بعد الصلاة',
                   badge: _getTabProgress(AzkarData.postPrayer),
                 ),
                 _azkarTab(
                   index: 3,
-                  label: TranslationService.isArabic ? "الصلاة" : "Salah",
+                  label: "الصلاة",
                   badge: _getTabProgress(AzkarData.salahSpecific),
                 ),
                 _azkarTab(
                   index: 4,
-                  label: TranslationService.t('daily_duas'),
+                  label: 'أدعية يومية',
                   badge: _getTabProgress(AzkarData.daily),
                 ),
                 _azkarTab(
                   index: 5,
-                  label: TranslationService.isArabic ? "النوم والاستيقاظ" : "Sleep & Waking",
+                  label: "النوم والاستيقاظ",
                   badge: _getTabProgress(AzkarData.sleepWaking),
                 ),
                 // No count on this tab. How many names a list holds is a
                 // claim of its own, and this page does not make it.
                 _azkarTab(
                   index: 6,
-                  label: TranslationService.isArabic ? "أسماء الله" : "Allah's Names",
+                  label: "أسماء الله",
                 ),
                 _azkarTab(
                   index: 7,
-                  label: TranslationService.isArabic ? "التوبة والاستغفار" : "Forgiveness",
+                  label: "التوبة والاستغفار",
                   badge: _getTabProgress(AzkarData.forgivenessTawbah),
                 ),
                 _azkarTab(
                   index: 8,
-                  label: TranslationService.isArabic ? "الهم والكرب" : "Distress",
+                  label: "الهم والكرب",
                   badge: _getTabProgress(AzkarData.calamityDistress),
                 ),
                 _azkarTab(
                   index: 9,
-                  label: TranslationService.isArabic ? "الرقية والحفظ" : "Protection",
+                  label: "الرقية والحفظ",
                   badge: _getTabProgress(AzkarData.protectionRuqyah),
                 ),
                 _azkarTab(
                   index: 10,
-                  label: TranslationService.isArabic ? "المرض والعيادة" : "Illness & Visiting",
+                  label: "المرض والعيادة",
                   badge: _getTabProgress(AzkarData.illnessVisiting),
                 ),
                 _azkarTab(
                   index: 11,
-                  label: TranslationService.isArabic ? "المطر والاستسقاء" : "Rain",
+                  label: "المطر والاستسقاء",
                   badge: _getTabProgress(AzkarData.rainIstisqa),
                 ),
                 _azkarTab(
                   index: 12,
-                  label: TranslationService.isArabic ? "الدعاء للمتوفين" : "For the departed",
+                  label: "الدعاء للمتوفين",
                   badge: '${AzkarData.parentsDuas.length}',
                 ),
                 _azkarTab(
                   index: 13,
-                  label: TranslationService.isArabic ? "المقابر" : "The graves",
+                  label: "المقابر",
                   badge: '${AzkarData.maqabir.length}',
                 ),
                 _azkarTab(
                   index: 14,
-                  label: TranslationService.isArabic ? "أدعية رمضان" : "Ramadan",
+                  label: "أدعية رمضان",
                   badge: '${AzkarData.ramadanDuas.length}',
                 ),
                 _azkarTab(
                   index: 15,
-                  label: TranslationService.isArabic ? "أذكاري" : "My Azkar",
+                  label: "أذكاري",
                   badge: '${_myAzkar.length}',
                   withAddIcon: true,
                 ),
@@ -775,9 +772,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 ),
               ),
               child: Text(
-                TranslationService.isArabic
-                    ? "وضع الصلاة: خطوة بخطوة"
-                    : "Prayer mode: step by step",
+                "وضع الصلاة: خطوة بخطوة",
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -798,16 +793,16 @@ class _AzkarScreenState extends State<AzkarScreen>
   /// app's default sans, smaller, italic and muted, in the app's deep green, so
   /// it reads as an aside and never as part of the dhikr.
   Widget _buildExplainLine(AzkarItem item, ThemeData theme) {
-    final isAr = TranslationService.isArabic;
+    final isAr = true;
     final parts = <String>[];
     if (item.when.isNotEmpty) {
-      parts.add('${isAr ? 'يُقال' : 'Said'}: ${item.when}');
+      parts.add('${'يُقال'}: ${item.when}');
     }
     if (item.howMany.isNotEmpty) {
-      parts.add('${isAr ? 'العدد' : 'Times'}: ${item.howMany}');
+      parts.add('${'العدد'}: ${item.howMany}');
     }
     if (item.occasion.isNotEmpty) {
-      parts.add('${isAr ? 'المناسبة' : 'Occasion'}: ${item.occasion}');
+      parts.add('${'المناسبة'}: ${item.occasion}');
     }
     if (parts.isEmpty) return const SizedBox.shrink();
 
@@ -834,8 +829,8 @@ class _AzkarScreenState extends State<AzkarScreen>
           Expanded(
             child: Text(
               parts.join(' · '),
-              textDirection: isAr ? TextDirection.rtl : TextDirection.ltr,
-              textAlign: isAr ? TextAlign.right : TextAlign.left,
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.right,
               style: TextStyle(
                 fontSize: 11.5,
                 height: 1.6,
@@ -852,7 +847,7 @@ class _AzkarScreenState extends State<AzkarScreen>
   /// A counter with no target: tap anywhere on the card to add one, and a
   /// reset control above it. The number is scaled down so 100000 still fits.
   Widget _freeCounter(AzkarItem item, int current) {
-    final isAr = TranslationService.isArabic;
+    final isAr = true;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -872,7 +867,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 const Icon(Icons.restart_alt, size: 12, color: Aya.gold),
                 const SizedBox(width: 4),
                 Text(
-                  isAr ? 'تصفير' : 'Reset',
+                  'تصفير',
                   style: const TextStyle(
                     color: Aya.gold,
                     fontSize: 10,
@@ -886,7 +881,7 @@ class _AzkarScreenState extends State<AzkarScreen>
         const SizedBox(height: 6),
         Semantics(
           button: true,
-          label: isAr ? 'أضف ذكرًا' : 'Add a dhikr',
+          label: 'أضف ذكرًا',
           child: GestureDetector(
             onTap: () => _incrementFreeCount(item.id),
             behavior: HitTestBehavior.opaque,
@@ -943,7 +938,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                   color: Aya.gold,
                 ),
                 label: Text(
-                  TranslationService.t('reset_counts'),
+                  'تصفير الأعداد',
                   style: const TextStyle(
                     color: Aya.gold,
                     fontSize: 12,
@@ -1005,10 +1000,8 @@ class _AzkarScreenState extends State<AzkarScreen>
                                 children: [
                                   Text(
                                     item.freeCount
-                                        ? (TranslationService.isArabic
-                                              ? 'بلا عدد محدد'
-                                              : 'No fixed number')
-                                        : "${TranslationService.t('read')} ${item.count} ${TranslationService.t('times')}",
+                                        ? ('بلا عدد محدد')
+                                        : "${'قرأت'} ${item.count} ${'مرات'}",
                                     style: const TextStyle(
                                       color: Aya.textSecondary,
                                       fontSize: 10,
@@ -1055,8 +1048,8 @@ class _AzkarScreenState extends State<AzkarScreen>
                               ),
                               label: Text(
                                 isDone
-                                    ? TranslationService.t('done')
-                                    : "$currentCount ${TranslationService.t('remaining')}",
+                                    ? 'تم'
+                                    : "$currentCount ${'متبقي'}",
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
@@ -1089,7 +1082,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                         const SizedBox(height: 16),
                         // Reference citation
                         Text(
-                          "${TranslationService.isArabic ? 'المصدر' : 'Source'}: ${localizeReference(item.reference)}",
+                          "${'المصدر'}: ${localizeReference(item.reference)}",
                           style: TextStyle(
                             fontSize: 10,
                             color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 
@@ -1122,7 +1115,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 onPressed: _resetReadNames,
                 icon: const Icon(Icons.restore, size: 16, color: Aya.gold),
                 label: Text(
-                  TranslationService.t('reset_counts'),
+                  'تصفير الأعداد',
                   style: const TextStyle(
                     color: Aya.gold,
                     fontSize: 12,
@@ -1237,7 +1230,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                   },
                   icon: const Icon(Icons.delete_sweep, size: 16, color: Aya.danger),
                   label: Text(
-                    TranslationService.isArabic ? "مسح الكل" : "Clear All",
+                    "مسح الكل",
                     style: const TextStyle(color: Aya.danger, fontSize: 12, fontWeight: FontWeight.bold),
                   ),
                 )
@@ -1246,7 +1239,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 onPressed: _addMyAzkar,
                 icon: const Icon(Icons.add_circle, size: 16, color: Aya.gold),
                 label: Text(
-                  TranslationService.isArabic ? "أضف ذكر" : "Add Dhikr",
+                  "أضف ذكر",
                   style: const TextStyle(color: Aya.gold, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -1262,12 +1255,12 @@ class _AzkarScreenState extends State<AzkarScreen>
                   Icon(Icons.bookmark_add_outlined, size: 64, color: Aya.textSecondary),
                   const SizedBox(height: 16),
                   Text(
-                    TranslationService.isArabic ? "لا يوجد أذكار مخصصة" : "No custom adhkar yet",
+                    "لا يوجد أذكار مخصصة",
                     style: TextStyle(fontSize: 16, color: Aya.textTertiary),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    TranslationService.isArabic ? "اضغط على '+' لإضافة ذكرك الخاص" : "Tap '+' to add your own dhikr",
+                    "اضغط على '+' لإضافة ذكرك الخاص",
                     style: TextStyle(fontSize: 13, color: Aya.textSecondary),
                   ),
                 ],
@@ -1309,7 +1302,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
-                                  "${TranslationService.t('read')} ${item.count} ${TranslationService.t('times')}",
+                                  "${'قرأت'} ${item.count} ${'مرات'}",
                                   style: const TextStyle(
                                     color: Aya.gold,
                                     fontSize: 10,
@@ -1341,8 +1334,8 @@ class _AzkarScreenState extends State<AzkarScreen>
                                 ),
                                 label: Text(
                                   isDone
-                                      ? TranslationService.t('done')
-                                      : "$currentCount ${TranslationService.t('remaining')}",
+                                      ? 'تم'
+                                      : "$currentCount ${'متبقي'}",
                                   style: const TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
@@ -1376,7 +1369,7 @@ class _AzkarScreenState extends State<AzkarScreen>
 
                           // Source Citation
                           Text(
-                            "${TranslationService.isArabic ? 'المصدر' : 'Source'}: ${item.reference.isNotEmpty ? localizeReference(item.reference) : (TranslationService.isArabic ? 'أذكار مخصصة' : 'Custom Dhikr')}",
+                            "${'المصدر'}: ${item.reference.isNotEmpty ? localizeReference(item.reference) : ('أذكار مخصصة')}",
                             style: TextStyle(
                               fontSize: 10,
                               color: Aya.textTertiary,

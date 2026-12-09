@@ -1,7 +1,6 @@
 
 import 'package:flutter/material.dart';
 
-import '../services/translation_service.dart';
 
 /// Design tokens for the Al-Nada redesign.
 ///
@@ -104,7 +103,7 @@ class Aya {
   /// glyphs, so the script gets 0 and Latin keeps the value it asks for. Every
   /// spaced site in the app goes through here rather than writing a number.
   static double tracking(double latin) =>
-      TranslationService.isArabic ? 0.0 : latin;
+      0.0;
 
   // --------------------------------------------------------------- shapes
   static const double radiusHero = 26;

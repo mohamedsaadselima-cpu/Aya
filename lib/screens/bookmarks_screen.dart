@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../services/storage_service.dart';
-import '../services/translation_service.dart';
 import '../services/api_service.dart';
 import 'surah_reader/surah_pager_screen.dart';
 import '../theme/aya_design.dart';
@@ -70,9 +69,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
     if (_quranBookmarks.isEmpty) {
       return Center(
         child: Text(
-          TranslationService.isArabic
-              ? "لا توجد علامات مرجعية"
-              : "No Quran bookmarks",
+          "لا توجد علامات مرجعية",
           style: TextStyle(color: theme.textTheme.bodyMedium?.color),
         ),
       );
@@ -103,7 +100,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
               ),
             ),
             subtitle: Text(
-              TranslationService.isArabic ? "الآية $aNum" : "Ayah $aNum",
+              "الآية $aNum",
               style: TextStyle(color: theme.textTheme.bodyMedium?.color),
             ),
             trailing: IconButton(
@@ -122,7 +119,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          TranslationService.isArabic ? "العلامات المرجعية" : "Bookmarks",
+          "العلامات المرجعية",
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: theme.appBarTheme.backgroundColor,

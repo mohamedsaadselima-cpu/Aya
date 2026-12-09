@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../services/storage_service.dart';
-import '../../services/translation_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/api_service.dart';
 import '../../models/prayer_models.dart';
@@ -59,11 +58,10 @@ class _RamadanRemindersScreenState extends State<RamadanRemindersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isAr = TranslationService.isArabic;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isAr ? 'تنبيهات شهر رمضان المبارك' : 'Ramadan Reminders'),
+        title: Text('تنبيهات شهر رمضان المبارك'),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16.0),
@@ -76,12 +74,10 @@ class _RamadanRemindersScreenState extends State<RamadanRemindersScreen> {
               children: [
                 SwitchListTile(
                   title: Text(
-                    isAr ? 'تذكير السحور قبل الفجر' : 'Pre-Fajr Suhoor Reminder',
+                    'تذكير السحور قبل الفجر',
                   ),
                   subtitle: Text(
-                    isAr
-                        ? 'تنبيه احتياطي قبل الفجر (يمتد السحور شرعاً حتى أذان الفجر الصادق)'
-                        : 'Optional wake/reminder before Fajr (Suhoor remains permissible until true Fajr)',
+                    'تنبيه احتياطي قبل الفجر (يمتد السحور شرعاً حتى أذان الفجر الصادق)',
                   ),
                   value: _imsakEnabled,
                   onChanged: (val) async {
@@ -103,9 +99,7 @@ class _RamadanRemindersScreenState extends State<RamadanRemindersScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          isAr
-                              ? 'التذكير قبل الفجر بـ:'
-                              : 'Reminder offset before Fajr:',
+                          'التذكير قبل الفجر بـ:',
                         ),
                         DropdownButton<int>(
                           value: [0, 5, 10, 15, 20, 30].contains(_imsakOffset)
@@ -116,8 +110,8 @@ class _RamadanRemindersScreenState extends State<RamadanRemindersScreen> {
                               value: m,
                               child: Text(
                                 m == 0
-                                    ? (isAr ? 'عند الفجر (0)' : 'At Fajr (0)')
-                                    : '$m ${isAr ? "دقائق" : "mins"}',
+                                    ? ('عند الفجر (0)')
+                                    : '$m ${"دقائق"}',
                               ),
                             );
                           }).toList(),
@@ -140,11 +134,9 @@ class _RamadanRemindersScreenState extends State<RamadanRemindersScreen> {
                 ],
                 const Divider(height: 1),
                 SwitchListTile(
-                  title: Text(isAr ? 'تنبيه الإفطار' : 'Iftar Alert'),
+                  title: Text('تنبيه الإفطار'),
                   subtitle: Text(
-                    isAr
-                        ? 'تنبيه ودعاء عند دخول وقت المغرب'
-                        : 'Alert and Dua at Maghrib time',
+                    'تنبيه ودعاء عند دخول وقت المغرب',
                   ),
                   value: _iftarEnabled,
                   onChanged: (val) async {
@@ -157,11 +149,9 @@ class _RamadanRemindersScreenState extends State<RamadanRemindersScreen> {
                 ),
                 const Divider(height: 1),
                 SwitchListTile(
-                  title: Text(isAr ? 'تذكير صلاة التراويح' : 'Taraweeh Reminder'),
+                  title: Text('تذكير صلاة التراويح'),
                   subtitle: Text(
-                    isAr
-                        ? 'تنبيه بعد دخول وقت العشاء بـ ١٥ دقيقة'
-                        : 'Reminder 15 minutes after Isha in Ramadan',
+                    'تنبيه بعد دخول وقت العشاء بـ ١٥ دقيقة',
                   ),
                   value: _taraweehEnabled,
                   onChanged: (val) async {

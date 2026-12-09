@@ -380,7 +380,7 @@ class ShareCardCanvas extends StatelessWidget {
     // Arabic is right to left; the English build of the same content is not,
     // and an RTL paragraph direction puts its closing punctuation on the wrong
     // end.
-    final dir = isArabic ? TextDirection.rtl : TextDirection.ltr;
+    final dir = TextDirection.rtl;
 
     // Widest rung that fits the slot wins. If none fits, the smallest rung is
     // kept and the FittedBox below shrinks it the rest of the way, so a passage

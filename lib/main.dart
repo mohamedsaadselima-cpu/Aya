@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'services/storage_service.dart';
-import 'services/translation_service.dart';
 import 'services/notification_service.dart';
 import 'services/api_service.dart';
 import 'services/audio_manager.dart';
@@ -31,9 +30,6 @@ void main() async {
   await ApiService.migrateCacheToFiles();
 
   final storage = await StorageService.getInstance();
-  TranslationService.setLanguage(
-    storage.getString('lang_code', defaultValue: 'ar'),
-  );
 
   // Initialize Notification Service
   final notifications = NotificationService();
@@ -66,20 +62,8 @@ class AyaApp extends StatefulWidget {
 }
 
 class _AyaAppState extends State<AyaApp> {
-  String _langCode = 'ar';
-
-  @override
-  void initState() {
-    super.initState();
-    _langCode = widget.storage.getString('lang_code', defaultValue: 'ar');
-    TranslationService.setLanguage(_langCode);
-  }
-
   void _updateTheme() {
-    setState(() {
-      _langCode = widget.storage.getString('lang_code', defaultValue: 'ar');
-      TranslationService.setLanguage(_langCode);
-    });
+    setState(() {});
   }
 
   @override
@@ -99,11 +83,11 @@ class _AyaAppState extends State<AyaApp> {
         );
 
         return MaterialApp(
-          title: 'Al Nada - Islamic App',
+          title: 'الندى',
           debugShowCheckedModeBanner: false,
           theme: themeData,
-          locale: Locale(TranslationService.currentLanguage),
-          supportedLocales: const [Locale('ar'), Locale('en')],
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar')],
           localizationsDelegates: const [
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
@@ -121,9 +105,7 @@ class _AyaAppState extends State<AyaApp> {
                 ),
               ),
               child: Directionality(
-                textDirection: TranslationService.isArabic
-                    ? TextDirection.rtl
-                    : TextDirection.ltr,
+                textDirection: TextDirection.rtl,
                 child: child ?? const SizedBox.shrink(),
               ),
             );

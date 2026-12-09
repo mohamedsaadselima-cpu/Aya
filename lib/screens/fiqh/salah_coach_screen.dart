@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../services/azkar_data.dart';
-import '../../services/translation_service.dart';
 import '../../theme/aya_design.dart';
 import '../../utils/arabic_reference.dart';
 import '../salah_guide_screen.dart';
@@ -56,7 +55,7 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
   @override
   void initState() {
     super.initState();
-    _isEnglish = widget.isEnglish ?? !TranslationService.isArabic;
+    _isEnglish = widget.isEnglish ?? true;
   }
 
   /// Arabic-Indic digits when the screen is Arabic.

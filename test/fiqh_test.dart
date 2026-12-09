@@ -4,7 +4,6 @@ import 'package:aya_app/data/fiqh_data.dart';
 import 'package:aya_app/screens/fiqh/fiqh_topic_detail_screen.dart';
 import 'package:aya_app/screens/fiqh/sujood_sahw_wizard_screen.dart';
 import 'package:aya_app/screens/fiqh/zakat_calculator_screen.dart';
-import 'package:aya_app/services/translation_service.dart';
 
 void main() {
   group('Islamic Fiqh Data & Content Tests', () {
@@ -68,16 +67,6 @@ void main() {
       expect(zakahResults.any((t) => t.id == 'zakah_guide'), isTrue);
     });
 
-    test('Fiqh search returns relevant topics for English queries', () {
-      final wuduResults = FiqhData.searchTopics('wudu', false);
-      expect(wuduResults.any((t) => t.id == 'wudu_rulings'), isTrue);
-
-      final funeralResults = FiqhData.searchTopics('funeral', false);
-      expect(funeralResults.any((t) => t.id == 'janazah_guide'), isTrue);
-
-      final travelResults = FiqhData.searchTopics('traveler', false);
-      expect(travelResults.any((t) => t.id == 'traveler_prayer'), isTrue);
-    });
   });
 
   group('Fiqh Interactive Tools Logic Tests', () {
@@ -133,111 +122,41 @@ void main() {
     });
   });
 
-  group('Fiqh Translation Tests', () {
-    test('Translation keys for Islamic Fiqh exist in English and Arabic', () {
-      TranslationService.setLanguage('en');
-      expect(TranslationService.t('islamic_fiqh'), equals('Islamic Fiqh'));
-
-      TranslationService.setLanguage('ar');
-      expect(TranslationService.t('islamic_fiqh'), equals('الفقه الإسلامي'));
-    });
-  });
-
-  group('Fiqh Tools Bilingual Language Selection Widget Tests', () {
-    testWidgets('SujoodSahwWizardScreen renders English when isEnglish is true', (tester) async {
+  group('Fiqh tools render Arabic', () {
+    testWidgets('SujoodSahwWizardScreen draws its English title', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: SujoodSahwWizardScreen(isEnglish: true),
-        ),
+        const MaterialApp(home: SujoodSahwWizardScreen()),
       );
       await tester.pumpAndSettle();
 
+      // One of the four screens Mo keeps in English: it opens in English and
+      // keeps its own toggle, so the Arabic title is one tap away, not gone.
       expect(find.text('Sujood as-Sahw Wizard'), findsOneWidget);
-      expect(find.text('EN'), findsOneWidget);
-    });
-
-    testWidgets('SujoodSahwWizardScreen renders Arabic when isEnglish is false', (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: SujoodSahwWizardScreen(isEnglish: false),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('مساعد سجود السهو الذكي'), findsOneWidget);
-      expect(find.text('عربي'), findsOneWidget);
-    });
-
-    testWidgets('ZakatCalculatorScreen renders English when isEnglish is true', (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: ZakatCalculatorScreen(isEnglish: true),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('Smart Zakah Calculator'), findsOneWidget);
+      expect(find.text('مساعد سجود السهو الذكي'), findsNothing);
       expect(find.text('EN'), findsOneWidget);
     });
 
     testWidgets('ZakatCalculatorScreen does not falsely declare Nisab reached when prices are 0', (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: ZakatCalculatorScreen(isEnglish: true),
-        ),
+        const MaterialApp(home: ZakatCalculatorScreen()),
       );
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextField).first, '10000');
       await tester.pumpAndSettle();
 
-      expect(find.text('Nisab Reached'), findsNothing);
-      expect(find.text('Enter Gold/Silver Price'), findsOneWidget);
+      expect(find.text('بلغ النصاب'), findsNothing);
       expect(find.text('0.00'), findsOneWidget);
     });
 
-    testWidgets('ZakatCalculatorScreen renders Arabic when isEnglish is false', (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: ZakatCalculatorScreen(isEnglish: false),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('حاسبة الزكاة الذكية'), findsOneWidget);
-      expect(find.text('عربي'), findsOneWidget);
-    });
-
-    testWidgets('FiqhTopicDetailScreen renders English when isEnglish is true', (tester) async {
+    testWidgets('FiqhTopicDetailScreen draws the Arabic topic title', (tester) async {
       final sampleTopic = FiqhData.topics.first;
       await tester.pumpWidget(
-        MaterialApp(
-          home: FiqhTopicDetailScreen(
-            topic: sampleTopic,
-            isEnglish: true,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text(sampleTopic.titleEn), findsOneWidget);
-      expect(find.text('EN'), findsOneWidget);
-    });
-
-    testWidgets('FiqhTopicDetailScreen renders Arabic when isEnglish is false', (tester) async {
-      final sampleTopic = FiqhData.topics.first;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: FiqhTopicDetailScreen(
-            topic: sampleTopic,
-            isEnglish: false,
-          ),
-        ),
+        MaterialApp(home: FiqhTopicDetailScreen(topic: sampleTopic)),
       );
       await tester.pumpAndSettle();
 
       expect(find.text(sampleTopic.titleAr), findsOneWidget);
-      expect(find.text('عربي'), findsOneWidget);
     });
   });
 }

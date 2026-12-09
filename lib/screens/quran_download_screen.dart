@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../services/reciters_cache_service.dart';
 import '../models/quran_models.dart';
 import '../services/storage_service.dart';
-import '../services/translation_service.dart';
 import '../services/quran_download_service.dart';
 import '../models/offline_surahs.dart';
 import '../theme/aya_design.dart';
@@ -60,16 +59,14 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
           }
         }
       } catch (_) {}
-      _cachedReciterLabel = TranslationService.isArabic
-          ? 'تلاوة غير معروفة'
-          : 'Unknown Reciter';
+      _cachedReciterLabel = 'تلاوة غير معروفة';
     } else {
       // Look up Hafs reciter name from the static list
       final rec = availableReciters
           .where((r) => r.id == _reciter)
           .firstOrNull;
       _cachedReciterLabel = rec != null
-          ? (TranslationService.isArabic ? rec.nameAr : rec.nameEn)
+          ? (rec.nameAr)
           : _reciter;
     }
   }
@@ -122,24 +119,20 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(
-          TranslationService.isArabic
-              ? "حذف جميع التحميلات؟"
-              : "Delete all downloads?",
+          "حذف جميع التحميلات؟",
           style: const TextStyle(
             color: Aya.gold,
             fontWeight: FontWeight.bold,
           ),
         ),
         content: Text(
-          TranslationService.isArabic
-              ? "سيتم إزالة جميع ملفات تلاوات السور المحملة من جهازك."
-              : "This will remove all downloaded Surah recitations from your device.",
+          "سيتم إزالة جميع ملفات تلاوات السور المحملة من جهازك.",
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
-              TranslationService.t('cancel'),
+              'إلغاء',
               style: TextStyle(
                 color:
                     (Theme.of(context).textTheme.bodyMedium?.color ??
@@ -160,16 +153,14 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      TranslationService.isArabic
-                          ? 'تم حذف جميع التحميلات بنجاح.'
-                          : 'All downloads deleted.',
+                      'تم حذف جميع التحميلات بنجاح.',
                     ),
                   ),
                 );
               }
             },
             child: Text(
-              TranslationService.isArabic ? "حذف الكل" : "Delete All",
+              "حذف الكل",
             ),
           ),
         ],
@@ -211,7 +202,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
-          TranslationService.t('quran_downloads'),
+          'إدارة التحميلات',
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         backgroundColor: theme.appBarTheme.backgroundColor,
@@ -219,9 +210,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.translate, color: Aya.gold),
-            tooltip: TranslationService.isArabic
-                ? "ترجمات القرآن"
-                : "Translations",
+            tooltip: "ترجمات القرآن",
             onPressed: _openTranslationPicker,
           ),
         ],
@@ -265,9 +254,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  TranslationService.isArabic
-                                      ? "التلاوات الصوتية للسور"
-                                      : "Surah Audio Recitations",
+                                  "التلاوات الصوتية للسور",
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 13,
@@ -276,18 +263,14 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  TranslationService.isArabic
-                                      ? "تم تحميل تلاوة $downloadedCount من ١١٤ سورة"
-                                      : "Downloaded $downloadedCount of 114 Surah recitations",
+                                  "تم تحميل تلاوة $downloadedCount من ١١٤ سورة",
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: Aya.textSecondary,
                                   ),
                                 ),
                                 Text(
-                                  TranslationService.isArabic
-                                      ? "المساحة المستهلكة: ${_totalSpaceMB.toStringAsFixed(1)} ميجابايت"
-                                      : "Space used: ${_totalSpaceMB.toStringAsFixed(1)} MB",
+                                  "المساحة المستهلكة: ${_totalSpaceMB.toStringAsFixed(1)} ميجابايت",
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: Aya.textTertiary,
@@ -330,9 +313,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                         ),
                         const SizedBox(height: 4),
                         Row(
-                          mainAxisAlignment: TranslationService.isArabic
-                              ? MainAxisAlignment.start
-                              : MainAxisAlignment.end,
+                          mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             if (isDownloadingAll)
                               TextButton.icon(
@@ -342,9 +323,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                                   color: Aya.danger,
                                 ),
                                 label: Text(
-                                  TranslationService.isArabic
-                                      ? "إلغاء تحميل الكل"
-                                      : "Cancel All Downloads",
+                                  "إلغاء تحميل الكل",
                                   style: const TextStyle(
                                     color: Aya.danger,
                                     fontSize: 11,
@@ -361,9 +340,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                                   color: Aya.gold,
                                 ),
                                 label: Text(
-                                  TranslationService.isArabic
-                                      ? "اختر وحمّل تلاوة"
-                                      : "Choose & Download",
+                                  "اختر وحمّل تلاوة",
                                   style: const TextStyle(
                                     color: Aya.gold,
                                     fontSize: 11,
@@ -414,9 +391,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                                   color: Aya.danger,
                                 ),
                                 label: Text(
-                                  TranslationService.isArabic
-                                      ? "حذف التلاوات"
-                                      : "Delete All Audio",
+                                  "حذف التلاوات",
                                   style: const TextStyle(
                                     color: Aya.danger,
                                     fontSize: 11,
@@ -451,9 +426,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                               color: Aya.gold,
                             ),
                             label: Text(
-                              TranslationService.isArabic
-                                  ? "ترجمات القرآن (CDN)"
-                                  : "Translations (CDN)",
+                              "ترجمات القرآن (CDN)",
                               style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
@@ -471,9 +444,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                 if (index == 1) {
                   final reciterName = _cachedReciterLabel.isNotEmpty
                       ? _cachedReciterLabel
-                      : (TranslationService.isArabic
-                            ? 'تلاوة غير معروفة'
-                            : 'Unknown Reciter');
+                      : ('تلاوة غير معروفة');
 
                   return Card(
                     color: Aya.gold.withValues(alpha: 0.15),
@@ -493,9 +464,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  TranslationService.isArabic
-                                      ? 'القارئ الحالي'
-                                      : 'Current Reciter',
+                                  'القارئ الحالي',
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: Aya.textSecondary,
@@ -523,9 +492,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                                 _reciter,
                               );
                             },
-                            tooltip: TranslationService.isArabic
-                                ? 'تحميل الكل'
-                                : 'Download All',
+                            tooltip: 'تحميل الكل',
                           ),
                         ],
                       ),
@@ -554,7 +521,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     subtitle: Text(
-                      "${surah.englishName} • ${surah.numberOfAyahs} ${TranslationService.isArabic ? 'آية' : 'verses'} • ${TranslationService.t('juz')} ${surah.startingJuz} • ${TranslationService.t('hizb')} ${surah.startingHizb}",
+                      "${surah.englishName} • ${surah.numberOfAyahs} ${'آية'} • ${'الجزء'} ${surah.startingJuz} • ${'الحزب'} ${surah.startingHizb}",
                       style: TextStyle(
                         fontSize: 11,
                         color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 
@@ -582,7 +549,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
-              TranslationService.t('downloaded'),
+              'تم التحميل',
               style: const TextStyle(
                 color: Aya.textPrimary,
                 fontSize: 11,
@@ -598,18 +565,18 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                 context: context,
                 builder: (context) => AlertDialog(
                   title: Text(
-                    TranslationService.t('delete'),
+                    'حذف',
                     style: const TextStyle(
                       color: Aya.danger,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  content: Text(TranslationService.t('delete_confirm')),
+                  content: Text('هل أنت متأكد من حذف تحميل هذه السورة؟'),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.pop(context),
                       child: Text(
-                        TranslationService.t('cancel'),
+                        'إلغاء',
                         style: TextStyle(
                           color:
                               (Theme.of(context).textTheme.bodyMedium?.color ??
@@ -629,7 +596,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                           _reciter,
                         );
                       },
-                      child: Text(TranslationService.t('delete')),
+                      child: Text('حذف'),
                     ),
                   ],
                 ),
@@ -676,7 +643,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
       return IconButton(
         tooltip: state.error.isNotEmpty
             ? state.error
-            : (TranslationService.isArabic ? 'فشل التحميل — أعد المحاولة' : 'Download failed — retry'),
+            : ('فشل التحميل — أعد المحاولة'),
         icon: const Icon(Icons.error_outline, color: Aya.danger),
         onPressed: () {
           if (state.error.isNotEmpty) {
@@ -752,7 +719,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isAr = TranslationService.isArabic;
+    final isAr = true;
     final isDownloading =
         QuranDownloadService.instance.isDownloadingTranslation;
     final progress =
@@ -782,7 +749,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
           ),
           const SizedBox(height: 16),
           Text(
-            isAr ? "تحميل ترجمات معاني القرآن" : "Download Quran Translations",
+            "تحميل ترجمات معاني القرآن",
             style: const TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,
@@ -791,9 +758,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
           ),
           const SizedBox(height: 4),
           Text(
-            isAr
-                ? "حزم ترجمة سريعة عبر CDN للقراءة بدون اتصال بالإنترنت"
-                : "Fast CDN translation packs for 100% offline reading",
+            "حزم ترجمة سريعة عبر CDN للقراءة بدون اتصال بالإنترنت",
             style: TextStyle(
               fontSize: 11,
               color: Aya.textTertiary,
@@ -843,7 +808,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
                         size: 20,
                       ),
                       title: Text(
-                        isAr ? edition.nameAr : edition.name,
+                        edition.nameAr,
                         style: TextStyle(
                           fontWeight:
                               isActive ? FontWeight.bold : FontWeight.w600,
@@ -851,7 +816,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
                         ),
                       ),
                       subtitle: Text(
-                        '${edition.language.toUpperCase()} • ${isAr ? edition.translatorAr : edition.translator}',
+                        '${edition.language.toUpperCase()} • ${edition.translatorAr}',
                         style: TextStyle(
                           fontSize: 10,
                           color: Aya.textSecondary,
@@ -871,7 +836,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
-                                isAr ? "مضمّن" : "Bundled",
+                                "مضمّن",
                                 style: const TextStyle(
                                   color: Aya.textPrimary,
                                   fontSize: 10,
@@ -907,7 +872,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
                                     size: 18,
                                     color: Aya.danger,
                                   ),
-                                  tooltip: isAr ? "إلغاء" : "Cancel",
+                                  tooltip: "إلغاء",
                                   onPressed: () {
                                     QuranDownloadService.instance
                                         .cancelTranslationDownload();
@@ -930,7 +895,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
-                                    isAr ? "مكتمل" : "Downloaded",
+                                    "مكتمل",
                                     style: const TextStyle(
                                       color: Aya.textPrimary,
                                       fontSize: 10,
@@ -944,7 +909,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
                                     size: 18,
                                     color: Aya.danger,
                                   ),
-                                  tooltip: isAr ? "حذف" : "Delete",
+                                  tooltip: "حذف",
                                   onPressed: () async {
                                     await QuranDownloadService.instance
                                         .deleteTranslation(
@@ -975,7 +940,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
                                 size: 14,
                               ),
                               label: Text(
-                                isAr ? "تحميل (CDN)" : "Download",
+                                "تحميل (CDN)",
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
@@ -1023,7 +988,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
                   size: 16,
                 ),
                 label: Text(
-                  isAr ? "إلغاء التحميل" : "Cancel Download",
+                  "إلغاء التحميل",
                   style: const TextStyle(color: Aya.danger, fontSize: 12),
                 ),
                 onPressed: () {
@@ -1080,10 +1045,10 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
   List<Map<String, String>> _filteredReciters() {
     if (_searchQuery.isEmpty) return _allReciters;
     final q = _searchQuery;
-    final isAr = TranslationService.isArabic;
+    final isAr = true;
     return _allReciters.where((r) {
-      return (isAr ? r['nameAr']! : r['nameEn']!).toLowerCase().contains(q) ||
-          (isAr ? r['quraaAr']! : r['quraaEn']!).toLowerCase().contains(q);
+      return (r['nameAr']!).toLowerCase().contains(q) ||
+          (r['quraaAr']!).toLowerCase().contains(q);
     }).toList();
   }
 
@@ -1163,16 +1128,16 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
       counts[r['id']!] = await _countDownloadedSurahs(r['id']!);
     }
 
-    final isAr = TranslationService.isArabic;
+    final isAr = true;
     reciters.sort((a, b) {
       // Sort by Qira'ah first, then by reciter name — so the UI group
       // headers render cleanly.
-      final quraaA = isAr ? a['quraaAr']! : a['quraaEn']!;
-      final quraaB = isAr ? b['quraaAr']! : b['quraaEn']!;
+      final quraaA = a['quraaAr']!;
+      final quraaB = b['quraaAr']!;
       final cmp = quraaA.compareTo(quraaB);
       if (cmp != 0) return cmp;
-      final nameA = isAr ? a['nameAr']! : a['nameEn']!;
-      final nameB = isAr ? b['nameAr']! : b['nameEn']!;
+      final nameA = a['nameAr']!;
+      final nameB = b['nameAr']!;
       return nameA.compareTo(nameB);
     });
 
@@ -1188,7 +1153,7 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isAr = TranslationService.isArabic;
+    final isAr = true;
     final isDownloading = QuranDownloadService.instance.isDownloadingAll;
     double progress = 0.0;
     if (_downloading != null && isDownloading) {
@@ -1227,7 +1192,7 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
           ),
           const SizedBox(height: 16),
           Text(
-            isAr ? "اختر مقرئاً للتحميل" : "Choose a Reciter to Download",
+            "اختر مقرئاً للتحميل",
             style: const TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,
@@ -1236,9 +1201,7 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
           ),
           const SizedBox(height: 4),
           Text(
-            isAr
-                ? "يمكنك تحميل تلاوات القرآن الكريم للاستماع بدون إنترنت"
-                : "Download Quran recitations to listen offline",
+            "يمكنك تحميل تلاوات القرآن الكريم للاستماع بدون إنترنت",
             style: TextStyle(
               fontSize: 11,
               color: Aya.textTertiary,
@@ -1253,7 +1216,7 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
               controller: _searchCtrl,
               style: TextStyle(fontSize: 13, color: theme.textTheme.bodyLarge?.color),
               decoration: InputDecoration(
-                hintText: isAr ? "ابحث عن مقرئ..." : "Search reciters...",
+                hintText: "ابحث عن مقرئ...",
                 prefixIcon: const Icon(Icons.search, size: 18, color: Aya.gold),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
@@ -1280,7 +1243,7 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
             Expanded(
               child: Center(
                 child: Text(
-                  isAr ? "لا توجد نتائج" : "No results",
+                  "لا توجد نتائج",
                   style: TextStyle(color: Aya.textTertiary),
                 ),
               ),
@@ -1294,15 +1257,13 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
                   final filtered = _filteredReciters();
                   final reciter = filtered[index];
                   final rId = reciter['id']!;
-                  final rName = isAr ? reciter['nameAr']! : reciter['nameEn']!;
-                  final rQuraa = isAr
-                      ? reciter['quraaAr']!
-                      : reciter['quraaEn']!;
+                  final rName = reciter['nameAr']!;
+                  final rQuraa = reciter['quraaAr']!;
 
                   // Group header: canonical Qira'ah name (no tartil/mujawwad)
                   final rQuraaClean = canonicalQiraah(rQuraa);
                   final prevQuraa = index > 0
-                      ? canonicalQiraah(isAr ? filtered[index - 1]['quraaAr']! : filtered[index - 1]['quraaEn']!)
+                      ? canonicalQiraah(filtered[index - 1]['quraaAr']!)
                       : '';
                   final showHeader = rQuraaClean != prevQuraa;
 
@@ -1383,14 +1344,10 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
                               const SizedBox(height: 2),
                               Text(
                                 isFull
-                                    ? (isAr
-                                          ? "✓ مكتمل (١١٤ سورة)"
-                                          : "✓ Complete (114 Surahs)")
+                                    ? ("✓ مكتمل (١١٤ سورة)")
                                     : count > 0
-                                    ? (isAr
-                                          ? "جزئي · $count من ١١٤ سورة"
-                                          : "Partial · $count of 114 Surahs")
-                                    : (isAr ? "غير محمّل" : "Not downloaded"),
+                                    ? ("جزئي · $count من ١١٤ سورة")
+                                    : ("غير محمّل"),
                                 style: TextStyle(
                                   fontSize: 10,
                                   color: isFull
@@ -1459,7 +1416,7 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
                   size: 16,
                 ),
                 label: Text(
-                  isAr ? "إلغاء التحميل" : "Cancel Download",
+                  "إلغاء التحميل",
                   style: const TextStyle(color: Aya.danger, fontSize: 12),
                 ),
                 onPressed: () {

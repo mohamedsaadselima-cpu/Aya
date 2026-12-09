@@ -21,14 +21,14 @@ class TimeFormatter {
         final formattedHour = hour.toString().padLeft(2, '0');
         final formattedMinute = minute.toString().padLeft(2, '0');
         final timeStr = "$formattedHour:$formattedMinute";
-        return isArabic ? _toArabicDigits(timeStr) : timeStr;
+        return _toArabicDigits(timeStr);
       } else {
         // 12-Hour format
-        final period = hour >= 12 ? (isArabic ? 'م' : 'PM') : (isArabic ? 'ص' : 'AM');
+        final period = hour >= 12 ? ('م') : ('ص');
         final displayHour = (hour % 12 == 0) ? 12 : (hour % 12);
         final formattedMinute = minute.toString().padLeft(2, '0');
         final timeStr = "$displayHour:$formattedMinute $period";
-        return isArabic ? _toArabicDigits(timeStr) : timeStr;
+        return _toArabicDigits(timeStr);
       }
     } catch (_) {
       return rawTime;

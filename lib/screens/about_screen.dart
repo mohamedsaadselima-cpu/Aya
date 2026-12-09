@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../services/translation_service.dart';
 import '../version.dart';
 import '../theme/aya_design.dart';
 
@@ -9,13 +8,13 @@ class AboutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isArabic = TranslationService.isArabic;
+    final isArabic = true;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
-          isArabic ? "حول التطبيق" : "About Al Nada",
+          "حول التطبيق",
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         backgroundColor: theme.appBarTheme.backgroundColor,
@@ -37,7 +36,7 @@ class AboutScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              isArabic ? "تطبيق الندى" : "Al Nada App",
+              "تطبيق الندى",
               style: TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
@@ -46,7 +45,7 @@ class AboutScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              isArabic ? "الإصدار $appVersion" : "Version $appVersion",
+              "الإصدار $appVersion",
               style: TextStyle(
                 fontSize: 16,
                 color: theme.textTheme.bodyMedium?.color,
@@ -61,9 +60,7 @@ class AboutScreen extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Text(
-                  isArabic
-                      ? "تم تطوير هذا التطبيق كصدقة جارية، ليرافقك في رحلتك الإيمانية مع القرآن الكريم والأذكار اليومية ومواقيت الصلاة."
-                      : "This application is developed as a continuous charity (Sadaqah Jariyah), to accompany you on your spiritual journey with the Holy Quran, daily supplications, and prayer times.",
+                  "تم تطوير هذا التطبيق كصدقة جارية، ليرافقك في رحلتك الإيمانية مع القرآن الكريم والأذكار اليومية ومواقيت الصلاة.",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 16,
@@ -74,46 +71,36 @@ class AboutScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            _sectionHeader(theme, isArabic ? "الميزات" : "Features"),
+            _sectionHeader(theme, "الميزات"),
             const SizedBox(height: 12),
             _featureCard(
               theme,
               Icons.wifi_off,
-              isArabic
-                  ? "يعمل بالكامل بدون إنترنت — قرآن، أذكار، مواقيت، أذان"
-                  : "100% Offline-First — Quran, Azkar, Prayer Times, Adhan",
+              "يعمل بالكامل بدون إنترنت — قرآن، أذكار، مواقيت، أذان",
             ),
             _featureCard(
               theme,
               Icons.menu_book,
-              isArabic
-                  ? "نص المصحف برواية حفص عن عاصم مع تلاوات من أكثر من ١٩ قارئاً"
-                  : "Hafs Quran text with recitations from more than 19 reciters",
+              "نص المصحف برواية حفص عن عاصم مع تلاوات من أكثر من ١٩ قارئاً",
             ),
             _featureCard(
               theme,
               Icons.history_edu,
-              isArabic
-                  ? "السيرة النبوية وقصص الأنبياء"
-                  : "The Prophet's biography and the stories of the prophets",
+              "السيرة النبوية وقصص الأنبياء",
             ),
             _featureCard(
               theme,
               Icons.access_alarm,
-              isArabic
-                  ? "أذان دقيق مع تنبيه قبل الأذان وتذكيرات ذكية"
-                  : "Precise Adhan with pre-alerts, smart reminders, and gesture control",
+              "أذان دقيق مع تنبيه قبل الأذان وتذكيرات ذكية",
             ),
             _featureCard(
               theme,
               Icons.widgets,
-              isArabic
-                  ? "٨ أدوات للشاشة الرئيسية — مواقيت، آية اليوم، ذكر، وغيرها"
-                  : "8 Home Screen Widgets — Prayer Times, Verse of the Day, Dhikr, and more",
+              "٨ أدوات للشاشة الرئيسية — مواقيت، آية اليوم، ذكر، وغيرها",
             ),
 
             const SizedBox(height: 32),
-            _sectionHeader(theme, isArabic ? "المطور" : "Developer"),
+            _sectionHeader(theme, "المطور"),
             const SizedBox(height: 12),
             Card(
               color: theme.cardColor,
@@ -143,7 +130,7 @@ class AboutScreen extends StatelessWidget {
             ),
 
             const SizedBox(height: 24),
-            _sectionHeader(theme, isArabic ? "المصادر" : "Sources"),
+            _sectionHeader(theme, "المصادر"),
             const SizedBox(height: 12),
             Card(
               color: theme.cardColor,
@@ -157,24 +144,18 @@ class AboutScreen extends StatelessWidget {
                   children: [
                     _sourceLine(
                       theme,
-                      isArabic ? "النص القرآني (حفص)" : "Quran text (Hafs)",
-                      isArabic
-                          ? "مجمع الملك فهد لطباعة المصحف الشريف"
-                          : "King Fahd Complex for the Printing of the Holy Quran",
+                      "النص القرآني (حفص)",
+                      "مجمع الملك فهد لطباعة المصحف الشريف",
                     ),
                     _sourceLine(
                       theme,
-                      isArabic ? "الخط" : "Font",
-                      isArabic
-                          ? "خط مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC Hafs V30)، جميع الحقوق محفوظة"
-                          : "King Fahd Complex for the Printing of the Holy Quran (KFGQPC Hafs V30), all rights reserved",
+                      "الخط",
+                      "خط مجمع الملك فهد لطباعة المصحف الشريف (KFGQPC Hafs V30)، جميع الحقوق محفوظة",
                     ),
                     _sourceLine(
                       theme,
-                      isArabic ? "الترجمة الإنجليزية" : "English translation",
-                      isArabic
-                          ? "صحيح إنترناشيونال (Sahih International)"
-                          : "Sahih International",
+                      "الترجمة الإنجليزية",
+                      "صحيح إنترناشيونال (Sahih International)",
                     ),
                   ],
                 ),
@@ -182,9 +163,7 @@ class AboutScreen extends StatelessWidget {
             ),
             const SizedBox(height: 40),
             Text(
-              isArabic
-                  ? "جميع الحقوق محفوظة © ٢٠٢٦"
-                  : "All rights reserved © 2026",
+              "جميع الحقوق محفوظة © ٢٠٢٦",
               style: TextStyle(
                 color: Aya.textTertiary,
                 fontSize: 13,

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../services/storage_service.dart';
-import '../services/translation_service.dart';
 import '../theme/aya_design.dart';
 import 'about_screen.dart';
 import 'azkar_screen.dart';
@@ -36,7 +35,6 @@ class MoreScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ar = TranslationService.isArabic;
 
     return AyaBackground(
       child: SafeArea(
@@ -50,17 +48,17 @@ class MoreScreen extends StatelessWidget {
           ),
           children: [
             Center(
-              child: Text(ar ? 'المزيد' : 'More', style: Aya.screenTitle),
+              child: Text('المزيد', style: Aya.screenTitle),
             ),
             const SizedBox(height: 20),
-            AyaEyebrow(ar ? 'القرآن والذكر' : 'Quran and dhikr'),
+            AyaEyebrow('القرآن والذكر'),
             const SizedBox(height: 8),
             AyaGroup(
               children: [
                 AyaRow(
                   flat: true,
                   icon: Icons.menu_book_outlined,
-                  title: TranslationService.t('quran'),
+                  title: 'القرآن',
                   onTap: () => _push(
                     context,
                     Scaffold(backgroundColor: Aya.ground, body: QuranScreen(storage: storage)),
@@ -69,7 +67,7 @@ class MoreScreen extends StatelessWidget {
                 AyaRow(
                   flat: true,
                   icon: Icons.auto_awesome_outlined,
-                  title: ar ? 'الأذكار والأدعية' : 'Azkar and duas',
+                  title: 'الأذكار والأدعية',
                   onTap: () => _push(
                     context,
                     Scaffold(backgroundColor: Aya.ground, body: AzkarScreen(storage: storage)),
@@ -78,7 +76,7 @@ class MoreScreen extends StatelessWidget {
                 AyaRow(
                   flat: true,
                   icon: Icons.bookmark_border,
-                  title: ar ? 'العلامات المرجعية' : 'Bookmarks',
+                  title: 'العلامات المرجعية',
                   onTap: () => _push(
                     context,
                     BookmarksScreen(storage: storage),
@@ -87,7 +85,7 @@ class MoreScreen extends StatelessWidget {
                 AyaRow(
                   flat: true,
                   icon: Icons.download_for_offline_outlined,
-                  title: ar ? 'التحميلات' : 'Downloads',
+                  title: 'التحميلات',
                   onTap: () => _push(
                     context,
                     QuranDownloadScreen(storage: storage),
@@ -96,14 +94,14 @@ class MoreScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: Aya.sectionGap),
-            AyaEyebrow(ar ? 'العبادة' : 'Worship'),
+            AyaEyebrow('العبادة'),
             const SizedBox(height: 8),
             AyaGroup(
               children: [
                 AyaRow(
                   flat: true,
                   icon: Icons.explore_outlined,
-                  title: TranslationService.t('qibla'),
+                  title: 'القبلة',
                   onTap: () => _push(
                     context,
                     QiblaScreen(storage: storage),
@@ -112,32 +110,32 @@ class MoreScreen extends StatelessWidget {
                 AyaRow(
                   flat: true,
                   icon: Icons.track_changes,
-                  title: ar ? 'متتبع الصلاة' : 'Prayer tracker',
+                  title: 'متتبع الصلاة',
                   onTap: () => _push(context, const PrayerTrackerScreen()),
                 ),
                 AyaRow(
                   flat: true,
                   icon: Icons.self_improvement,
-                  title: ar ? 'تعليم الصلاة' : 'Prayer guide',
+                  title: 'تعليم الصلاة',
                   onTap: () => _push(context, const SalahGuideScreen()),
                 ),
                 AyaRow(
                   flat: true,
                   icon: Icons.calendar_month_outlined,
-                  title: ar ? 'التقويم الهجري' : 'Hijri calendar',
+                  title: 'التقويم الهجري',
                   onTap: () => onOpenPrayerTab(2),
                 ),
               ],
             ),
             const SizedBox(height: Aya.sectionGap),
-            AyaEyebrow(ar ? 'المكتبة' : 'Library'),
+            AyaEyebrow('المكتبة'),
             const SizedBox(height: 8),
             AyaGroup(
               children: [
                 AyaRow(
                   flat: true,
                   icon: Icons.history_edu_outlined,
-                  title: ar ? 'قصص الأنبياء' : 'Stories of the prophets',
+                  title: 'قصص الأنبياء',
                   onTap: () => _push(
                     context,
                     ProphetsStoriesScreen(storage: storage),
@@ -146,7 +144,7 @@ class MoreScreen extends StatelessWidget {
                 AyaRow(
                   flat: true,
                   icon: Icons.person_outline,
-                  title: ar ? 'السيرة النبوية' : 'The prophetic sirah',
+                  title: 'السيرة النبوية',
                   onTap: () => _push(
                     context,
                     SirahScreen(storage: storage),
@@ -155,7 +153,7 @@ class MoreScreen extends StatelessWidget {
                 AyaRow(
                   flat: true,
                   icon: Icons.gavel_outlined,
-                  title: ar ? 'الفقه الإسلامي' : 'Islamic fiqh',
+                  title: 'الفقه الإسلامي',
                   onTap: () => _push(
                     context,
                     FiqhScreen(storage: storage),
@@ -164,14 +162,14 @@ class MoreScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: Aya.sectionGap),
-            AyaEyebrow(ar ? 'التطبيق' : 'The app'),
+            AyaEyebrow('التطبيق'),
             const SizedBox(height: 8),
             AyaGroup(
               children: [
                 AyaRow(
                   flat: true,
                   icon: Icons.settings_outlined,
-                  title: ar ? 'الإعدادات' : 'Settings',
+                  title: 'الإعدادات',
                   onTap: () => _push(
                     context,
                     SettingsScreen(
@@ -183,7 +181,7 @@ class MoreScreen extends StatelessWidget {
                 AyaRow(
                   flat: true,
                   icon: Icons.info_outline,
-                  title: ar ? 'عن التطبيق' : 'About',
+                  title: 'عن التطبيق',
                   onTap: () => _push(context, const AboutScreen()),
                 ),
               ],

@@ -5,7 +5,6 @@ import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../models/quran_models.dart';
-import '../services/translation_service.dart';
 import '../utils/text_helpers.dart';
 import '../theme/aya_design.dart';
 
@@ -52,13 +51,13 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
       _ayahList.isNotEmpty ? _ayahList.first : widget.ayah;
 
   String get _headerRefText {
-    final isAr = TranslationService.isArabic;
+    final isAr = true;
     final firstNum = _firstAyah?.numberInSurah ?? 1;
     if (_ayahList.length <= 1) {
-      return '${widget.surahName} • ${isAr ? 'آية' : 'Ayah'} $firstNum';
+      return '${widget.surahName} • ${'آية'} $firstNum';
     } else {
       final numbers = _ayahList.map((a) => a.numberInSurah).toList()..sort();
-      return '${widget.surahName} • ${isAr ? 'الآيات' : 'Ayahs'} ${_rangeLabel(numbers, isAr ? '، ' : ', ')}';
+      return '${widget.surahName} • ${'الآيات'} ${_rangeLabel(numbers, '، ')}';
     }
   }
 
@@ -142,13 +141,13 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
       final file = File(filePath);
       await file.writeAsBytes(buffer);
 
-      final isAr = TranslationService.isArabic;
+      final isAr = true;
       final ref = _headerRefText;
 
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(filePath)],
-          text: isAr ? 'آية من القرآن الكريم — $ref' : 'Ayah from Quran — $ref',
+          text: 'آية من القرآن الكريم — $ref',
         ),
       );
     } catch (e) {
@@ -156,9 +155,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              TranslationService.isArabic
-                  ? 'تعذر مشاركة الصورة'
-                  : 'Failed to share image: $e',
+              'تعذر مشاركة الصورة',
             ),
           ),
         );
@@ -171,7 +168,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
   @override
   Widget build(BuildContext context) {
     final themeConfig = _themes[_selectedThemeIndex];
-    final isAr = TranslationService.isArabic;
+    final isAr = true;
     final theme = Theme.of(context);
 
     final showArabic = _langMode == 'both' || _langMode == 'ar_only';
@@ -192,7 +189,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    isAr ? 'مشاركة الآية كصورة' : 'Share Verse as Image',
+                    'مشاركة الآية كصورة',
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   IconButton(
@@ -208,7 +205,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                 runSpacing: 6,
                 children: [
                   ChoiceChip(
-                    label: Text(isAr ? 'العربية فقط' : 'Arabic Only'),
+                    label: Text('العربية فقط'),
                     selected: _langMode == 'ar_only',
                     selectedColor: Aya.gold,
                     onSelected: (val) {
@@ -216,7 +213,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                     },
                   ),
                   ChoiceChip(
-                    label: Text(isAr ? 'الإنجليزية فقط' : 'English Only'),
+                    label: Text('الإنجليزية فقط'),
                     selected: _langMode == 'en_only',
                     selectedColor: Aya.gold,
                     onSelected: (val) {
@@ -224,7 +221,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                     },
                   ),
                   ChoiceChip(
-                    label: Text(isAr ? 'كلاهما' : 'Both'),
+                    label: Text('كلاهما'),
                     selected: _langMode == 'both',
                     selectedColor: Aya.gold,
                     onSelected: (val) {
@@ -239,7 +236,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                       size: 16,
                       color: _includeAyahNumbers ? Aya.ground : Aya.textTertiary,
                     ),
-                    label: Text(isAr ? 'أرقام الآيات' : 'Ayah Numbers'),
+                    label: Text('أرقام الآيات'),
                     selected: _includeAyahNumbers,
                     selectedColor: Aya.gold,
                     onSelected: (val) => setState(() => _includeAyahNumbers = val),
@@ -254,7 +251,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                   const Icon(Icons.crop_square, size: 18, color: Aya.gold),
                   const SizedBox(width: 8),
                   Text(
-                    isAr ? 'إطار أسود:' : 'Black Frame:',
+                    'إطار أسود:',
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                   Expanded(
@@ -361,7 +358,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                                 if (_includeAyahNumbers)
                                   TextSpan(
                                     text:
-                                        "﴿${TranslationService.isArabic ? toArabicDigits(_ayahList[i].numberInSurah) : _ayahList[i].numberInSurah}﴾ ",
+                                        "﴿${toArabicDigits(_ayahList[i].numberInSurah)}﴾ ",
                                     style: TextStyle(
                                       fontFamily: widget.fontFamily,
                                       fontSize: 20,
@@ -453,7 +450,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                           ),
                         ),
                         child: Text(
-                          isAr ? t['nameAr'] : t['nameEn'],
+                          t['nameAr'],
                           style: TextStyle(
                             fontSize: 11,
                             color: t['textColor'] as Color,
@@ -491,7 +488,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                         )
                       : const Icon(Icons.share, color: Aya.ground),
                   label: Text(
-                    isAr ? 'مشاركة الصورة' : 'Share Image',
+                    'مشاركة الصورة',
                     style: const TextStyle(
                       color: Aya.ground,
                       fontWeight: FontWeight.bold,

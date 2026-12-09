@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import '../data/prophets_data.dart';
 import '../models/islamic_library_models.dart';
 import '../services/storage_service.dart';
-import '../services/translation_service.dart';
 import 'full_book_reader_screen.dart';
 import 'sirah_screen.dart';
 import '../theme/aya_design.dart';
@@ -146,9 +145,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          TranslationService.isArabic
-              ? 'قصص الأنبياء'
-              : 'Stories of the Prophets',
+          'قصص الأنبياء',
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         elevation: 0,
@@ -201,9 +198,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                         ),
                         const SizedBox(width: 12),
                         Text(
-                          TranslationService.isArabic
-                              ? 'سير وعبر من هدي النبوة'
-                              : 'Prophetic Lives & Wisdom',
+                          'سير وعبر من هدي النبوة',
                           style: const TextStyle(
                             color: Aya.textPrimary,
                             fontSize: 16,
@@ -249,9 +244,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  TranslationService.isArabic
-                      ? '٢٥ نبياً ورسولاً ورد ذكرهم في القرآن الكريم'
-                      : '25 Prophets and Messengers mentioned in the Holy Quran',
+                  '٢٥ نبياً ورسولاً ورد ذكرهم في القرآن الكريم',
                   style: TextStyle(
                     color: Aya.textPrimary.withAlpha(200),
                     fontSize: 12,
@@ -267,9 +260,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: TranslationService.isArabic
-                    ? 'ابحث باسم النبي أو السورة...'
-                    : 'Search prophet or surah...',
+                hintText: 'ابحث باسم النبي أو السورة...',
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
@@ -309,9 +300,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          TranslationService.isArabic
-                              ? 'لم يتم العثور على نتائج'
-                              : 'No prophets match your search',
+                          'لم يتم العثور على نتائج',
                           style: TextStyle(
                             color: theme.colorScheme.onSurface.withAlpha(150),
                           ),
@@ -393,9 +382,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                         children: [
                                           Expanded(
                                             child: Text(
-                                              TranslationService.isArabic
-                                                  ? story.nameAr
-                                                  : story.nameEn,
+                                              story.nameAr,
                                               style: const TextStyle(
                                                 fontSize: 17,
                                                 fontWeight: FontWeight.bold,
@@ -419,9 +406,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        TranslationService.isArabic
-                                            ? story.titleAr
-                                            : story.titleEn,
+                                        story.titleAr,
                                         style: TextStyle(
                                           fontSize: 13,
                                           color: theme.colorScheme.primary,
@@ -430,9 +415,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                       ),
                                       const SizedBox(height: 6),
                                       Text(
-                                        TranslationService.isArabic
-                                            ? story.summaryAr
-                                            : story.summaryEn,
+                                        story.summaryAr,
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
@@ -460,9 +443,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                                   BorderRadius.circular(8),
                                             ),
                                             child: Text(
-                                              TranslationService.isArabic
-                                                  ? '${story.quranMentions} مرات بالقرآن'
-                                                  : '${story.quranMentions}x in Quran',
+                                              '${story.quranMentions} مرات بالقرآن',
                                               style: const TextStyle(
                                                 color: Aya.panelTop,
                                                 fontSize: 11,
@@ -523,12 +504,8 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                                   const SizedBox(width: 4),
                                                   Text(
                                                     story.id == 25
-                                                        ? (TranslationService.isArabic
-                                                            ? 'السيرة النبوية (٢٢ فصلاً)'
-                                                            : 'Prophetic Sirah (22 Chapters)')
-                                                        : (TranslationService.isArabic
-                                                            ? 'ابن كثير (${story.bookEndPage! - story.bookStartPage! + 1} ص)'
-                                                            : 'Ibn Kathir (${story.bookEndPage! - story.bookStartPage! + 1}p)'),
+                                                        ? ('السيرة النبوية (٢٢ فصلاً)')
+                                                        : ('ابن كثير (${story.bookEndPage! - story.bookStartPage! + 1} ص)'),
                                                     style: const TextStyle(
                                                       color: Aya.goldDim,
                                                       fontSize: 11,
@@ -616,9 +593,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            TranslationService.isArabic
-                                ? 'مقدمة كتاب قصص الأنبياء'
-                                : 'Book Introduction & Preface',
+                            'مقدمة كتاب قصص الأنبياء',
                             style: const TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.bold,
@@ -639,9 +614,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      TranslationService.isArabic
-                          ? 'ترجمة الحافظ ابن كثير ومنهج التحقيق والتصنيف'
-                          : 'Biography of Ibn Kathir & Methodology',
+                      'ترجمة الحافظ ابن كثير ومنهج التحقيق والتصنيف',
                       style: TextStyle(
                         fontSize: 13,
                         color: theme.colorScheme.primary,
@@ -650,9 +623,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      TranslationService.isArabic
-                          ? 'دراسة موجزة في حياة الحافظ ابن كثير، منهجه في سياق أخبار الأنبياء والرد على الإسرائيليات والدخيل.'
-                          : 'A scholarly overview of Ibn Kathir’s biography, his methodology in relying on authentic sources, and refutation of Israiliyat.',
+                      'دراسة موجزة في حياة الحافظ ابن كثير، منهجه في سياق أخبار الأنبياء والرد على الإسرائيليات والدخيل.',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -676,9 +647,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            TranslationService.isArabic
-                                ? 'دراسة تمهيدية'
-                                : 'Introductory Study',
+                            'دراسة تمهيدية',
                             style: const TextStyle(
                               color: Aya.panelTop,
                               fontSize: 11,
@@ -708,9 +677,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                TranslationService.isArabic
-                                    ? 'ابن كثير (١٧ ص)'
-                                    : 'Ibn Kathir (2p)',
+                                'ابن كثير (١٧ ص)',
                                 style: const TextStyle(
                                   color: Aya.goldDim,
                                   fontSize: 11,

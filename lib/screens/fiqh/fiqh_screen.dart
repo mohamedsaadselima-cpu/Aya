@@ -6,7 +6,6 @@ import '../../models/fiqh_model.dart';
 import '../../models/islamic_library_models.dart';
 import '../../services/azkar_data.dart';
 import '../../services/storage_service.dart';
-import '../../services/translation_service.dart';
 import '../full_book_reader_screen.dart';
 import 'fiqh_topic_detail_screen.dart';
 import 'salah_coach_screen.dart';
@@ -35,43 +34,21 @@ class _FiqhScreenState extends State<FiqhScreen> {
   final _chapterSearchController = TextEditingController();
 
   StorageService? _storage;
-  bool _isEnglish = false;
 
   @override
   void initState() {
     super.initState();
     _storage = widget.storage;
-    _isEnglish = widget.storage?.getBool(
-          'fiqh_screen_is_english',
-          defaultValue: !TranslationService.isArabic,
-        ) ??
-        !TranslationService.isArabic;
-    if (_isEnglish) {
-      _selectedChapterCategory = 'All';
-    }
     if (_storage == null) {
       StorageService.getInstance().then((s) {
         if (mounted) {
           setState(() {
             _storage = s;
-            _isEnglish = s.getBool(
-              'fiqh_screen_is_english',
-              defaultValue: !TranslationService.isArabic,
-            );
-            _selectedChapterCategory = _isEnglish ? 'All' : 'الكل';
+            _selectedChapterCategory = 'الكل';
           });
         }
       });
     }
-  }
-
-  void _toggleLanguage() {
-    HapticFeedback.lightImpact();
-    setState(() {
-      _isEnglish = !_isEnglish;
-      _selectedChapterCategory = _isEnglish ? 'All' : 'الكل';
-    });
-    _storage?.setBool('fiqh_screen_is_english', _isEnglish);
   }
 
   @override
@@ -98,7 +75,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
 
   Future<void> _openFullBookReader() async {
     final storage = _storage ?? await StorageService.getInstance();
-    await storage.setBool('book_reader_is_english', _isEnglish);
+    await storage.setBool('book_reader_is_english', false);
     if (!mounted) return;
     await Navigator.push(
       context,
@@ -116,7 +93,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
 
   Future<void> _openChapterReader(FiqhChapter chapter) async {
     final storage = _storage ?? await StorageService.getInstance();
-    await storage.setBool('book_reader_is_english', _isEnglish);
+    await storage.setBool('book_reader_is_english', false);
     if (!mounted) return;
     await Navigator.push(
       context,
@@ -139,14 +116,12 @@ class _FiqhScreenState extends State<FiqhScreen> {
   }
 
   List<FiqhChapter> get _filteredChapters {
-    final isArabic = !_isEnglish;
+    final isArabic = true;
     var list = FiqhChaptersData.chapters;
 
-    if (_selectedChapterCategory != 'الكل' && _selectedChapterCategory != 'All') {
+    if (_selectedChapterCategory != 'الكل' && _selectedChapterCategory != 'الكل') {
       list = list.where((c) {
-        return isArabic
-            ? c.categoryAr == _selectedChapterCategory
-            : c.categoryEn == _selectedChapterCategory;
+        return c.categoryEn == _selectedChapterCategory;
       }).toList();
     }
 
@@ -164,7 +139,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
   }
 
   List<FiqhTopic> get _filteredTopics {
-    final isArabic = !_isEnglish;
+    final isArabic = true;
     List<FiqhTopic> list = _searchQuery.isEmpty
         ? FiqhData.topics
         : FiqhData.searchTopics(_searchQuery, isArabic);
@@ -178,43 +153,21 @@ class _FiqhScreenState extends State<FiqhScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isArabic = !_isEnglish;
+    final isArabic = true;
 
     return Directionality(
-      textDirection: _isEnglish ? TextDirection.ltr : TextDirection.rtl,
+      textDirection: TextDirection.ltr,
       child: DefaultTabController(
         length: 3,
         child: Scaffold(
           backgroundColor: theme.scaffoldBackgroundColor,
           appBar: AppBar(
             title: Text(
-              isArabic ? 'الفقه الإسلامي' : 'Islamic Fiqh',
+              'الفقه الإسلامي',
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             centerTitle: true,
             actions: [
-              IconButton(
-                icon: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: Aya.gold.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: Aya.gold.withValues(alpha: 0.6),
-                    ),
-                  ),
-                  child: Text(
-                    _isEnglish ? 'EN' : 'عربي',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: Aya.gold,
-                    ),
-                  ),
-                ),
-                tooltip: _isEnglish ? 'Switch to Arabic (عربي)' : 'Switch to English (EN)',
-                onPressed: _toggleLanguage,
-              ),
             ],
           bottom: TabBar(
             indicatorColor: Aya.gold,
@@ -225,15 +178,15 @@ class _FiqhScreenState extends State<FiqhScreen> {
             tabs: [
               Tab(
                 icon: const Icon(Icons.school_outlined, size: 20),
-                text: isArabic ? 'تعلّم' : 'Learn',
+                text: 'تعلّم',
               ),
               Tab(
                 icon: const Icon(Icons.menu_book_rounded, size: 20),
-                text: isArabic ? 'الأبواب (٢)' : 'Chapters (2)',
+                text: 'الأبواب (٢)',
               ),
               Tab(
                 icon: const Icon(Icons.widgets_outlined, size: 20),
-                text: isArabic ? 'الأدوات والدليل' : 'Tools & Guides',
+                text: 'الأدوات والدليل',
               ),
             ],
           ),
@@ -256,7 +209,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
   Widget _buildChaptersTab(ThemeData theme, bool isArabic) {
     final chapters = _filteredChapters;
     final categories =
-        isArabic ? FiqhChaptersData.categoriesAr : FiqhChaptersData.categoriesEn;
+        FiqhChaptersData.categoriesEn;
 
     return CustomScrollView(
       slivers: [
@@ -277,9 +230,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     setState(() => _chapterSearchQuery = val.trim());
                   },
                   decoration: InputDecoration(
-                    hintText: isArabic
-                        ? 'ابحث في أبواب الفقه الميسر...'
-                        : 'Search book chapters...',
+                    hintText: 'ابحث في أبواب الفقه الميسر...',
                     hintStyle: TextStyle(
                       fontSize: 13,
                       color: Aya.textSecondary,
@@ -319,8 +270,8 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     itemBuilder: (context, i) {
                       final cat = categories[i];
                       final isSelected = _selectedChapterCategory == cat ||
-                          (_selectedChapterCategory == 'الكل' && cat == 'All') ||
-                          (_selectedChapterCategory == 'All' && cat == 'الكل');
+                          (_selectedChapterCategory == 'الكل' && cat == 'الكل') ||
+                          (_selectedChapterCategory == 'الكل' && cat == 'الكل');
                       return Padding(
                         padding: const EdgeInsets.only(right: 8.0),
                         child: FilterChip(
@@ -373,7 +324,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      isArabic ? 'لم نجد أبواباً مطابقة' : 'No matching chapters found',
+                      'لم نجد أبواباً مطابقة',
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                     ),
                   ],
@@ -441,9 +392,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isArabic
-                          ? 'تقدم قراءة كتاب الفقه الميسر'
-                          : 'Al-Fiqh Al-Muyassar Progress',
+                      'تقدم قراءة كتاب الفقه الميسر',
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
@@ -451,9 +400,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      isArabic
-                          ? 'أتممت قراءة $read من أصل $total كتاباً وباباً'
-                          : 'Completed $read of $total chapters',
+                      'أتممت قراءة $read من أصل $total كتاباً وباباً',
                       style: TextStyle(
                         fontSize: 12,
                         color: Aya.textSecondary,
@@ -556,7 +503,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          isArabic ? chapter.categoryAr : chapter.categoryEn,
+                          chapter.categoryEn,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -575,9 +522,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                       color: isRead ? Aya.goldMid : theme.disabledColor,
                       size: 22,
                     ),
-                    tooltip: isArabic
-                        ? (isRead ? 'تمت القراءة' : 'تحديد كمقروء')
-                        : (isRead ? 'Completed' : 'Mark as read'),
+                    tooltip: (isRead ? 'تمت القراءة' : 'تحديد كمقروء'),
                     onPressed: () => _toggleChapterRead(chapter.id),
                   ),
                 ],
@@ -586,7 +531,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
 
               // Title
               Text(
-                isArabic ? chapter.titleAr : chapter.titleEn,
+                chapter.titleEn,
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -594,7 +539,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
               ),
               const SizedBox(height: 2),
               Text(
-                isArabic ? chapter.titleEn : chapter.titleAr,
+                chapter.titleAr,
                 style: TextStyle(
                   fontSize: 13,
                   color: Aya.textSecondary,
@@ -604,7 +549,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
 
               // Summary
               Text(
-                isArabic ? chapter.summaryAr : chapter.summaryEn,
+                chapter.summaryEn,
                 style: TextStyle(
                   fontSize: 13,
                   color: Aya.textSecondary,
@@ -636,9 +581,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
-                          isArabic
-                              ? 'ص ${chapter.bookStartPage} - ${chapter.bookEndPage} ($pageCount ص)'
-                              : 'pp. ${chapter.bookStartPage} - ${chapter.bookEndPage} ($pageCount p)',
+                          'ص ${chapter.bookStartPage} - ${chapter.bookEndPage} ($pageCount ص)',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -658,9 +601,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        isArabic
-                            ? '${chapter.readTimeMinutes} د'
-                            : '${chapter.readTimeMinutes} min',
+                        '${chapter.readTimeMinutes} د',
                         style: TextStyle(
                           fontSize: 11,
                           color: theme.textTheme.bodySmall?.color
@@ -673,7 +614,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        isArabic ? 'قراءة الباب' : 'Read Chapter',
+                        'قراءة الباب',
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -682,7 +623,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                       ),
                       const SizedBox(width: 4),
                       Icon(
-                        isArabic ? Icons.chevron_left : Icons.chevron_right,
+                        Icons.chevron_right,
                         size: 16,
                         color: Aya.gold,
                       ),
@@ -714,7 +655,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                 _buildBookHeroCard(theme, isArabic),
                 const SizedBox(height: 18),
                 Text(
-                  isArabic ? 'أدوات فقهية تفاعلية' : 'Interactive Fiqh Tools',
+                  'أدوات فقهية تفاعلية',
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -726,8 +667,8 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     Expanded(
                       child: _buildToolCard(
                         theme: theme,
-                        title: isArabic ? 'مساعد سجود السهو' : 'Sujood as-Sahw',
-                        subtitle: isArabic ? 'دليل الشك والنسيان' : 'Decision Wizard',
+                        title: 'مساعد سجود السهو',
+                        subtitle: 'دليل الشك والنسيان',
                         icon: Icons.flaky_rounded,
                         gradient: const [Aya.goldMid, Aya.panelBottom],
                         onTap: () {
@@ -735,7 +676,6 @@ class _FiqhScreenState extends State<FiqhScreen> {
                             context,
                             MaterialPageRoute(
                               builder: (_) => SujoodSahwWizardScreen(
-                                isEnglish: _isEnglish,
                               ),
                             ),
                           );
@@ -746,8 +686,8 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     Expanded(
                       child: _buildToolCard(
                         theme: theme,
-                        title: isArabic ? 'حاسبة الزكاة' : 'Zakah Calculator',
-                        subtitle: isArabic ? 'نصاب الذهب والأموال' : 'Gold & Cash Nisab',
+                        title: 'حاسبة الزكاة',
+                        subtitle: 'نصاب الذهب والأموال',
                         icon: Icons.calculate_outlined,
                         gradient: const [Aya.goldDim, Aya.goldDim],
                         onTap: () {
@@ -755,7 +695,6 @@ class _FiqhScreenState extends State<FiqhScreen> {
                             context,
                             MaterialPageRoute(
                               builder: (_) => ZakatCalculatorScreen(
-                                isEnglish: _isEnglish,
                               ),
                             ),
                           );
@@ -775,9 +714,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     });
                   },
                   decoration: InputDecoration(
-                    hintText: isArabic
-                        ? 'ابحث في أبواب الفقه والمسائل الشائعة...'
-                        : 'Search fiqh topics, rulings, and FAQs...',
+                    hintText: 'ابحث في أبواب الفقه والمسائل الشائعة...',
                     hintStyle: TextStyle(
                       fontSize: 13,
                       color: Aya.textSecondary,
@@ -818,7 +755,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     children: [
                       _buildCategoryChip(
                         id: 'all',
-                        label: isArabic ? 'الكل' : 'All',
+                        label: 'الكل',
                         theme: theme,
                       ),
                       ...FiqhData.categories.map(
@@ -854,9 +791,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      isArabic
-                          ? 'لم نجد نتائج مطابقة لبحثك'
-                          : 'No matching fiqh topics found',
+                      'لم نجد نتائج مطابقة لبحثك',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -865,9 +800,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      isArabic
-                          ? 'جرب البحث بكلمات أخرى مثل: وضوء، سهو، قصر، صيام'
-                          : 'Try searching for: wudu, sahw, travel, fasting, zakah',
+                      'جرب البحث بكلمات أخرى مثل: وضوء، سهو، قصر، صيام',
                       style: TextStyle(
                         fontSize: 13,
                         color: Aya.textSecondary,
@@ -954,9 +887,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          isArabic
-                              ? 'الكتاب المعتمد • ١٢٠ صفحة • كتابان'
-                              : 'Canonical Book • 120 Pages • 2 Chapters',
+                          'الكتاب المعتمد • ١٢٠ صفحة • كتابان',
                           style: const TextStyle(
                             color: Aya.gold,
                             fontSize: 11,
@@ -966,9 +897,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        isArabic
-                            ? 'كتاب الفقه الميسر'
-                            : 'Al-Fiqh Al-Muyassar',
+                        'كتاب الفقه الميسر',
                         style: const TextStyle(
                           color: Aya.textPrimary,
                           fontSize: 16,
@@ -977,9 +906,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        isArabic
-                            ? 'في ضوء الكتاب والسنة • قراءة كاملة مع الفهرس'
-                            : 'In light of Quran & Sunnah • Full reader & TOC',
+                        'في ضوء الكتاب والسنة • قراءة كاملة مع الفهرس',
                         style: const TextStyle(
                           color: Aya.textSecondary,
                           fontSize: 12,
@@ -996,7 +923,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    isArabic ? Icons.chevron_left : Icons.chevron_right,
+                    Icons.chevron_right,
                     color: Aya.gold,
                     size: 20,
                   ),
@@ -1094,7 +1021,6 @@ class _FiqhScreenState extends State<FiqhScreen> {
                 steps: steps,
                 title: title,
                 titleEn: titleEn,
-                isEnglish: _isEnglish,
               ),
             ),
           );
@@ -1131,7 +1057,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isArabic ? title : titleEn,
+                      titleEn,
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -1139,9 +1065,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      isArabic
-                          ? 'خطوة واحدة في كل شاشة، ومعها مصدرها'
-                          : 'One step per screen, each with its source',
+                      'خطوة واحدة في كل شاشة، ومعها مصدرها',
                       style: const TextStyle(
                         fontSize: 12,
                         color: Aya.textSecondary,
@@ -1151,7 +1075,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                 ),
               ),
               Icon(
-                isArabic ? Icons.chevron_left : Icons.chevron_right,
+                Icons.chevron_right,
                 color: Aya.textTertiary,
                 size: 20,
               ),
@@ -1173,7 +1097,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => WuduTeachingScreen(isEnglish: _isEnglish),
+              builder: (_) => WuduTeachingScreen(),
             ),
           );
         },
@@ -1220,7 +1144,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
-                            isArabic ? 'المرحلة ٢' : 'Stage 2',
+                            'المرحلة ٢',
                             style: const TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
@@ -1231,9 +1155,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                         const SizedBox(width: 8),
                         Flexible(
                           child: Text(
-                            isArabic
-                                ? 'تعلّم الوضوء خطوة بخطوة'
-                                : 'Learn wudu step by step',
+                            'تعلّم الوضوء خطوة بخطوة',
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.bold,
@@ -1244,9 +1166,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      isArabic
-                          ? 'ستة فروض وثماني حركات، كل واحدة بمصدرها'
-                          : 'Six obligatory parts, eight movements, each with its source',
+                      'ستة فروض وثماني حركات، كل واحدة بمصدرها',
                       style: const TextStyle(
                         fontSize: 12,
                         color: Aya.textSecondary,
@@ -1256,7 +1176,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                 ),
               ),
               Icon(
-                isArabic ? Icons.chevron_left : Icons.chevron_right,
+                Icons.chevron_right,
                 color: Aya.textTertiary,
                 size: 20,
               ),
@@ -1405,7 +1325,6 @@ class _FiqhScreenState extends State<FiqhScreen> {
               builder: (_) => FiqhTopicDetailScreen(
                 topic: topic,
                 storage: _storage,
-                isEnglish: _isEnglish,
               ),
             ),
           );
@@ -1440,9 +1359,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    isArabic
-                        ? '${topic.readTimeMinutes} د'
-                        : '${topic.readTimeMinutes} min',
+                    '${topic.readTimeMinutes} د',
                     style: TextStyle(
                       fontSize: 11,
                       color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.7),
@@ -1473,9 +1390,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
               Row(
                 children: [
                   Text(
-                    isArabic
-                        ? '${topic.sections.length} فصول • ${topic.faqs.length} مسائل شائعة'
-                        : '${topic.sections.length} sections • ${topic.faqs.length} FAQs',
+                    '${topic.sections.length} فصول • ${topic.faqs.length} مسائل شائعة',
                     style: TextStyle(
                       fontSize: 11,
                       color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.8),
@@ -1483,7 +1398,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                   ),
                   const Spacer(),
                   Icon(
-                    isArabic ? Icons.chevron_left : Icons.chevron_right,
+                    Icons.chevron_right,
                     size: 16,
                     color: Aya.gold,
                   ),

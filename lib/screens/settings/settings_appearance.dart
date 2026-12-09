@@ -1,19 +1,6 @@
 part of 'settings_screen.dart';
 
 extension SettingsAppearanceSection on _SettingsScreenState {
-  Future<void> _changeLanguage(String lang) async {
-    final navigator = Navigator.of(context);
-    await widget.storage.setString('lang_code', lang);
-    TranslationService.setLanguage(lang);
-    unawaited(OfflinePrayerService.syncHomeWidgets(isArabic: lang == 'ar'));
-    widget.onThemeChanged();
-    if (mounted) {
-      unawaited(
-        navigator.pushNamedAndRemoveUntil('/', (route) => false),
-      );
-    }
-  }
-
   Future<void> _changeFirstDayOfWeek(int day) async {
     updateState(() {
       _firstDayOfWeek = day;
@@ -22,7 +9,6 @@ extension SettingsAppearanceSection on _SettingsScreenState {
   }
 
   List<Widget> _buildAppearanceSection(ThemeData theme) {
-    final isAr = TranslationService.isArabic;
 
     final primary = theme.colorScheme.primary;
 
@@ -30,7 +16,7 @@ extension SettingsAppearanceSection on _SettingsScreenState {
       // Section Personalization
       SettingsSectionHeader(
         icon: Icons.palette_outlined,
-        title: isAr ? 'التخصيص والمظهر' : 'Personalization',
+        title: 'التخصيص والمظهر',
       ),
       Card(
         color: Aya.cardFill,
@@ -46,44 +32,21 @@ extension SettingsAppearanceSection on _SettingsScreenState {
           borderRadius: BorderRadius.circular(16),
           child: Column(
             children: [
-              // App Language
-              ListTile(
-                leading: Icon(Icons.language, color: primary),
-                title: Text(isAr ? 'لغة التطبيق' : 'App Language'),
-                trailing: SettingsValueChip<String>(
-                  value: TranslationService.currentLanguage,
-                  label: isAr ? 'اختر لغة التطبيق' : 'Select App Language',
-                  items: const [
-                    DropdownMenuItem(value: 'ar', child: Text('العربية')),
-                    DropdownMenuItem(value: 'en', child: Text('English')),
-                  ],
-                  onChanged: (val) {
-                    if (val != null) {
-                      _changeLanguage(val);
-                    }
-                  },
-                ),
-              ),
-              Divider(
-                height: 1,
-                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
-              ),
-
               // Quran Font — hidden while only the King Fahd face is allowed
               // (Aya.ayahFonts). Restoring a face is one line there.
               if (Aya.ayahFonts.length > 1) ...[
                 ListTile(
                   leading: Icon(Icons.font_download_outlined, color: primary),
-                  title: Text(TranslationService.t('quran_font')),
-                  subtitle: Text(TranslationService.t('quran_font_sub')),
+                  title: Text('خط نص القرآن'),
+                  subtitle: Text('اختر نوع الخط لعرض النص القرآني'),
                   trailing: SettingsValueChip<String>(
                     value: _quranFont,
-                    label: isAr ? 'خط المصحف' : 'Quran Font',
+                    label: 'خط المصحف',
                     items: [
                       for (final face in Aya.ayahFonts)
                         DropdownMenuItem(
                           value: face.key,
-                          child: Text(isAr ? face.labelAr : face.labelEn),
+                          child: Text(face.labelAr),
                         ),
                     ],
                     onChanged: (val) {
@@ -102,14 +65,14 @@ extension SettingsAppearanceSection on _SettingsScreenState {
               // First Day of Week
               ListTile(
                 leading: Icon(Icons.today_outlined, color: primary),
-                title: Text(isAr ? 'أول يوم في الأسبوع' : 'First Day of the Week'),
+                title: Text('أول يوم في الأسبوع'),
                 trailing: SettingsValueChip<int>(
                   value: _firstDayOfWeek,
-                  label: isAr ? 'أول يوم في الأسبوع' : 'First Day of Week',
+                  label: 'أول يوم في الأسبوع',
                   items: [
-                    DropdownMenuItem(value: 6, child: Text(isAr ? 'السبت' : 'Saturday')),
-                    DropdownMenuItem(value: 7, child: Text(isAr ? 'الأحد' : 'Sunday')),
-                    DropdownMenuItem(value: 1, child: Text(isAr ? 'الإثنين' : 'Monday')),
+                    DropdownMenuItem(value: 6, child: Text('السبت')),
+                    DropdownMenuItem(value: 7, child: Text('الأحد')),
+                    DropdownMenuItem(value: 1, child: Text('الإثنين')),
                   ],
                   onChanged: (val) {
                     if (val != null) {
@@ -127,12 +90,10 @@ extension SettingsAppearanceSection on _SettingsScreenState {
               SwitchListTile(
                 secondary: Icon(Icons.schedule, color: primary),
                 title: Text(
-                  isAr ? "تنسيق الوقت ٢٤ ساعة" : "24-Hour Time Format",
+                  "تنسيق الوقت ٢٤ ساعة",
                 ),
                 subtitle: Text(
-                  isAr
-                      ? "عرض أوقات الصلاة بتنسيق ٢٤ ساعة بدلاً من ١٢ ساعة"
-                      : "Display prayer times in 24h format instead of 12h",
+                  "عرض أوقات الصلاة بتنسيق ٢٤ ساعة بدلاً من ١٢ ساعة",
                 ),
                 activeColor: primary,
                 value: _use24hFormat,
@@ -147,12 +108,10 @@ extension SettingsAppearanceSection on _SettingsScreenState {
               SwitchListTile(
                 secondary: Icon(Icons.swipe_outlined, color: primary),
                 title: Text(
-                  isAr ? "سحب الشاشة للانتقال بين السور" : "Swipe to Navigate Surahs",
+                  "سحب الشاشة للانتقال بين السور",
                 ),
                 subtitle: Text(
-                  isAr
-                      ? "اسحب لليمين أو اليسار للانتقال إلى السورة التالية أو السابقة"
-                      : "Swipe left or right to read the previous or next Surah",
+                  "اسحب لليمين أو اليسار للانتقال إلى السورة التالية أو السابقة",
                 ),
                 activeColor: primary,
                 value: _swipeSurahNavigation,
@@ -166,8 +125,8 @@ extension SettingsAppearanceSection on _SettingsScreenState {
               // Keep Screen Awake
               SwitchListTile(
                 secondary: Icon(Icons.screen_lock_portrait_outlined, color: theme.colorScheme.primary),
-                title: Text(TranslationService.t('wake_lock')),
-                subtitle: Text(TranslationService.t('wake_lock_sub')),
+                title: Text('إبقاء الشاشة مضيئة'),
+                subtitle: Text('منع انطفاء الشاشة أثناء قراءة القرآن'),
                 activeColor: theme.colorScheme.primary,
                 value: _keepScreenAwake,
                 onChanged: _toggleKeepScreenAwake,

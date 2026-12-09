@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../services/translation_service.dart';
 import '../utils/time_formatter.dart';
 import '../theme/aya_design.dart';
 
@@ -26,7 +25,7 @@ class PrayerBarCard extends StatelessWidget {
     final formattedTime = TimeFormatter.formatTime(
       time,
       is24Hour: is24Hour,
-      isArabic: TranslationService.isArabic,
+      isArabic: true,
     );
 
     return Container(

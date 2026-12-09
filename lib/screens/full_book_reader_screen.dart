@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/islamic_book_service.dart';
 import '../services/storage_service.dart';
-import '../services/translation_service.dart';
 import '../theme/aya_design.dart';
 
 class FullBookReaderScreen extends StatefulWidget {
@@ -43,7 +42,6 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
   bool _isLoading = true;
   String? _error;
   bool _isScopedMode = false;
-  bool _isEnglish = false;
 
   late PageController _pageController;
   int _currentPageIndex = 0;
@@ -55,7 +53,6 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
     super.initState();
     // No book ships an English edition any more: the two Darussalam
     // translations went first and the Fiqh al-Muyassar one after them.
-    _isEnglish = false;
     _fontSize = widget.storage.getDouble(
       'book_reader_font_size',
       defaultValue: 18.0,
@@ -82,9 +79,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
   /// The app bar has one line for the title and one for the subtitle, so the
   /// parenthetical author moves down rather than being cut off with an ellipsis.
   (String, String) get _splitTitle {
-    final raw = _isEnglish
-        ? (_book?.titleEn ?? widget.defaultTitleEn)
-        : (_book?.titleAr ?? widget.defaultTitleAr);
+    final raw = (_book?.titleAr ?? widget.defaultTitleAr);
     final open = raw.indexOf('(');
     if (open < 0) return (raw, '');
     final title = raw.substring(0, open).trim();
@@ -94,13 +89,13 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
 
   Future<void> _loadBook() async {
     try {
-      final activeKey = _isEnglish ? '${widget.bookKey}_en' : widget.bookKey;
+      final activeKey = widget.bookKey;
       final fullBook = await IslamicBookService.loadBook(activeKey);
       if (!mounted) return;
 
       FullIslamicBook activeBook;
-      final currentStart = _isEnglish ? (widget.startPageEn ?? widget.startPage) : widget.startPage;
-      final currentEnd = _isEnglish ? (widget.endPageEn ?? widget.endPage) : widget.endPage;
+      final currentStart = widget.startPage;
+      final currentEnd = widget.endPage;
 
       if (_isScopedMode && currentStart != null && currentEnd != null) {
         activeBook = IslamicBookService.getScopedBook(
@@ -126,7 +121,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
           targetIndex = (widget.initialPage! - 1).clamp(0, activeBook.allPages.length - 1);
         }
       } else {
-        final langSuffix = _isEnglish ? '_en' : '';
+        final langSuffix = '';
         final savedPage = IslamicBookService.getLastReadPage(
           _isScopedMode ? '${widget.bookKey}_scoped_$currentStart$langSuffix' : '${widget.bookKey}$langSuffix',
           widget.storage,
@@ -160,8 +155,8 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
     });
 
     FullIslamicBook nextBook;
-    final currentStart = _isEnglish ? (widget.startPageEn ?? widget.startPage) : widget.startPage;
-    final currentEnd = _isEnglish ? (widget.endPageEn ?? widget.endPage) : widget.endPage;
+    final currentStart = widget.startPage;
+    final currentEnd = widget.endPage;
 
     if (_isScopedMode && currentStart != null && currentEnd != null) {
       nextBook = IslamicBookService.getScopedBook(
@@ -195,8 +190,8 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
     setState(() {
       _currentPageIndex = index;
     });
-    final currentStart = _isEnglish ? (widget.startPageEn ?? widget.startPage) : widget.startPage;
-    final langSuffix = _isEnglish ? '_en' : '';
+    final currentStart = widget.startPage;
+    final langSuffix = '';
     final saveKey = _isScopedMode
         ? '${widget.bookKey}_scoped_$currentStart$langSuffix'
         : '${widget.bookKey}$langSuffix';
@@ -212,8 +207,8 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
     setState(() {
       _currentPageIndex = targetIndex;
     });
-    final currentStart = _isEnglish ? (widget.startPageEn ?? widget.startPage) : widget.startPage;
-    final langSuffix = _isEnglish ? '_en' : '';
+    final currentStart = widget.startPage;
+    final langSuffix = '';
     final saveKey = _isScopedMode
         ? '${widget.bookKey}_scoped_$currentStart$langSuffix'
         : '${widget.bookKey}$langSuffix';
@@ -230,10 +225,9 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) => Directionality(
-        textDirection: _isEnglish ? TextDirection.ltr : TextDirection.rtl,
+        textDirection: TextDirection.rtl,
         child: _BookSearchSheet(
           book: _book!,
-          isEnglish: _isEnglish,
           onSelectPage: (pageNum) {
             Navigator.pop(ctx);
             // pageNum in search result is 1-based pageNum or index
@@ -256,12 +250,11 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) => Directionality(
-        textDirection: _isEnglish ? TextDirection.ltr : TextDirection.rtl,
+        textDirection: TextDirection.rtl,
         child: _TableOfContentsSheet(
           book: _book!,
           currentPage: _currentPageIndex + 1,
           isScoped: _isScopedMode,
-          isEnglish: _isEnglish,
           onToggleFullBook: _rawFullBook != null ? () {
             Navigator.pop(ctx);
             _toggleFullBookMode();
@@ -291,7 +284,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
         }
       }
     }
-    return TranslationService.isArabic ? _book!.titleAr : _book!.titleEn;
+    return _book!.titleAr;
   }
 
   @override
@@ -301,11 +294,11 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
 
     if (_isLoading) {
       return Directionality(
-        textDirection: _isEnglish ? TextDirection.ltr : TextDirection.rtl,
+        textDirection: TextDirection.rtl,
         child: Scaffold(
           appBar: AppBar(
             title: Text(
-              _isEnglish ? widget.defaultTitleEn : widget.defaultTitleAr,
+              widget.defaultTitleAr,
             ),
           ),
           body: Center(
@@ -314,7 +307,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
               children: [
                 const CircularProgressIndicator(),
                 const SizedBox(height: 16),
-                Text(_isEnglish ? 'Opening book...' : 'جاري فتح الكتاب...'),
+                Text('جاري فتح الكتاب...'),
               ],
             ),
           ),
@@ -324,11 +317,11 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
 
     if (_error != null || _book == null) {
       return Directionality(
-        textDirection: _isEnglish ? TextDirection.ltr : TextDirection.rtl,
+        textDirection: TextDirection.rtl,
         child: Scaffold(
           appBar: AppBar(
             title: Text(
-              _isEnglish ? widget.defaultTitleEn : widget.defaultTitleAr,
+              widget.defaultTitleAr,
             ),
           ),
           body: Center(
@@ -340,7 +333,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                   const Icon(Icons.error_outline, size: 48, color: Aya.danger),
                   const SizedBox(height: 12),
                   Text(
-                    _isEnglish ? 'Failed to open book: $_error' : 'تعذر فتح الكتاب: $_error',
+                    'تعذر فتح الكتاب: $_error',
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 16),
@@ -352,7 +345,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                       });
                       _loadBook();
                     },
-                    child: Text(_isEnglish ? 'Retry' : 'إعادة المحاولة'),
+                    child: Text('إعادة المحاولة'),
                   ),
                 ],
               ),
@@ -374,7 +367,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
             .contains(_currentPageIndex + 1);
 
     return Directionality(
-      textDirection: _isEnglish ? TextDirection.ltr : TextDirection.rtl,
+      textDirection: TextDirection.rtl,
       child: Scaffold(
         key: _scaffoldKey,
         appBar: AppBar(
@@ -391,12 +384,8 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                 [
                   if (_splitTitle.$2.isNotEmpty) _splitTitle.$2,
                   _isScopedMode
-                      ? (TranslationService.isArabic
-                            ? 'قسم مخصص من الكتاب'
-                            : 'Dedicated Section')
-                      : (TranslationService.isArabic
-                            ? 'الكتاب كاملاً'
-                            : 'Full Book'),
+                      ? ('قسم مخصص من الكتاب')
+                      : ('الكتاب كاملاً'),
                 ].join(' · '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -413,7 +402,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
               isBookmarked ? Icons.bookmark : Icons.bookmark_border,
               color: isBookmarked ? Aya.gold : null,
             ),
-            tooltip: TranslationService.isArabic ? 'إشارة مرجعية' : 'Bookmark',
+            tooltip: 'إشارة مرجعية',
             onPressed: () {
               if (currentPage != null) {
                 HapticFeedback.lightImpact();
@@ -428,7 +417,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
           ),
           IconButton(
             icon: const Icon(Icons.search),
-            tooltip: TranslationService.isArabic ? 'بحث في الكتاب' : 'Search in Book',
+            tooltip: 'بحث في الكتاب',
             onPressed: _openSearchDialog,
           ),
           if (widget.startPage != null && widget.endPage != null)
@@ -438,13 +427,13 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                 color: _isScopedMode ? Aya.gold : null,
               ),
               tooltip: _isScopedMode
-                  ? (_isEnglish ? 'View Full Book' : 'عرض الكتاب كاملاً')
-                  : (_isEnglish ? 'View Chapter Only' : 'عرض الباب المخصص'),
+                  ? ('عرض الكتاب كاملاً')
+                  : ('عرض الباب المخصص'),
               onPressed: _toggleFullBookMode,
             ),
           IconButton(
             icon: const Icon(Icons.list_alt),
-            tooltip: TranslationService.isArabic ? 'الفهرس' : 'Table of Contents',
+            tooltip: 'الفهرس',
             onPressed: _openTableOfContents,
           ),
         ],
@@ -462,8 +451,8 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
             Row(
               children: [
                 IconButton(
-                  icon: Icon(_isEnglish ? Icons.chevron_left : Icons.chevron_right),
-                  tooltip: _isEnglish ? 'Previous Page' : 'الصفحة السابقة',
+                  icon: Icon(Icons.chevron_right),
+                  tooltip: 'الصفحة السابقة',
                   onPressed: _currentPageIndex > 0
                       ? () => _pageController.previousPage(
                             duration: const Duration(milliseconds: 250),
@@ -481,16 +470,14 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      _isEnglish
-                          ? 'P. ${_currentPageIndex + 1} / ${_book!.allPages.length}'
-                          : 'ص ${_currentPageIndex + 1} / ${_book!.allPages.length}',
+                      'ص ${_currentPageIndex + 1} / ${_book!.allPages.length}',
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                     ),
                   ),
                 ),
                 IconButton(
-                  icon: Icon(_isEnglish ? Icons.chevron_right : Icons.chevron_left),
-                  tooltip: _isEnglish ? 'Next Page' : 'الصفحة التالية',
+                  icon: Icon(Icons.chevron_left),
+                  tooltip: 'الصفحة التالية',
                   onPressed: _currentPageIndex < _book!.allPages.length - 1
                       ? () => _pageController.nextPage(
                             duration: const Duration(milliseconds: 250),
@@ -550,7 +537,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                   Expanded(
                     child: Text(
                       _currentHeadline,
-                      textDirection: _isEnglish ? TextDirection.ltr : TextDirection.rtl,
+                      textDirection: TextDirection.rtl,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -577,16 +564,8 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                   padding: const EdgeInsets.fromLTRB(26, 16, 26, 24),
                   child: SelectableText(
                     cleanText,
-                    textDirection: _isEnglish ? TextDirection.ltr : TextDirection.rtl,
-                    style: _isEnglish
-                        ? TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: _fontSize,
-                            height: 1.65,
-                            letterSpacing: 0.3,  // latin-only: the Inter branch
-                            color: theme.colorScheme.onSurface,
-                          )
-                        : Aya.scripture(
+                    textDirection: TextDirection.rtl,
+                    style: Aya.scripture(
                             cleanText,
                             TextStyle(
                               fontSize: _fontSize,
@@ -611,17 +590,15 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
     showDialog(
       context: context,
       builder: (ctx) => Directionality(
-        textDirection: _isEnglish ? TextDirection.ltr : TextDirection.rtl,
+        textDirection: TextDirection.rtl,
         child: AlertDialog(
-          title: Text(_isEnglish ? 'Jump to Page' : 'انتقال إلى صفحة'),
+          title: Text('انتقال إلى صفحة'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                _isEnglish
-                    ? 'Enter page number between 1 and ${_book!.allPages.length}'
-                    : 'أدخل رقم الصفحة بين ١ و ${_book!.allPages.length}',
+                'أدخل رقم الصفحة بين ١ و ${_book!.allPages.length}',
                 style: TextStyle(
                   fontSize: 12,
                   color: Theme.of(context).colorScheme.onSurface.withAlpha(150),
@@ -642,7 +619,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text(_isEnglish ? 'Cancel' : 'إلغاء'),
+              child: Text('إلغاء'),
             ),
             ElevatedButton(
               onPressed: () {
@@ -654,7 +631,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                   _jumpToPage(val);
                 }
               },
-              child: Text(_isEnglish ? 'Go' : 'انتقال'),
+              child: Text('انتقال'),
             ),
           ],
         ),
@@ -667,7 +644,6 @@ class _TableOfContentsSheet extends StatelessWidget {
   final FullIslamicBook book;
   final int currentPage;
   final bool isScoped;
-  final bool isEnglish;
   final VoidCallback? onToggleFullBook;
   final Function(int) onSelectPage;
 
@@ -675,8 +651,7 @@ class _TableOfContentsSheet extends StatelessWidget {
     required this.book,
     required this.currentPage,
     required this.isScoped,
-    required this.isEnglish,
-    this.onToggleFullBook,
+    required this.onToggleFullBook,
     required this.onSelectPage,
   });
 
@@ -700,7 +675,7 @@ class _TableOfContentsSheet extends StatelessWidget {
                 const Icon(Icons.list_alt, color: Aya.gold),
                 const SizedBox(width: 8),
                 Text(
-                  isEnglish ? 'Table of Contents' : 'فهرس الكتاب',
+                  'فهرس الكتاب',
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                 ),
                 const Spacer(),
@@ -714,14 +689,14 @@ class _TableOfContentsSheet extends StatelessWidget {
                     ),
                     label: Text(
                       isScoped
-                          ? (isEnglish ? 'Full Book' : 'عرض الكتاب كاملاً')
-                          : (isEnglish ? 'Scoped' : 'عرض القسم المخصص'),
+                          ? ('عرض الكتاب كاملاً')
+                          : ('عرض القسم المخصص'),
                       style: const TextStyle(fontSize: 12, color: Aya.gold, fontWeight: FontWeight.bold),
                     ),
                   )
                 else
                   Text(
-                    isEnglish ? '${book.chapters.length} chapters' : '${book.chapters.length} فصلاً',
+                    '${book.chapters.length} فصلاً',
                     style: TextStyle(
                       fontSize: 12,
                       color: theme.colorScheme.onSurface.withAlpha(140),
@@ -745,7 +720,7 @@ class _TableOfContentsSheet extends StatelessWidget {
                 return ListTile(
                   title: Text(
                     ch.title,
-                    textDirection: isEnglish ? TextDirection.ltr : TextDirection.rtl,
+                    textDirection: TextDirection.rtl,
                     style: TextStyle(
                       fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
                       color: isCurrent ? Aya.gold : null,
@@ -761,7 +736,7 @@ class _TableOfContentsSheet extends StatelessWidget {
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      isEnglish ? 'P. ${ch.startPage}' : 'ص ${ch.startPage}',
+                      'ص ${ch.startPage}',
                       style: TextStyle(
                         fontSize: 11,
                         color: isCurrent ? Aya.gold : null,
@@ -782,12 +757,10 @@ class _TableOfContentsSheet extends StatelessWidget {
 
 class _BookSearchSheet extends StatefulWidget {
   final FullIslamicBook book;
-  final bool isEnglish;
   final Function(int) onSelectPage;
 
   const _BookSearchSheet({
     required this.book,
-    this.isEnglish = false,
     required this.onSelectPage,
   });
 
@@ -838,11 +811,9 @@ class _BookSearchSheetState extends State<_BookSearchSheet> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: TextField(
               controller: _controller,
-              textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
+              textDirection: TextDirection.rtl,
               decoration: InputDecoration(
-                hintText: widget.isEnglish
-                    ? 'Search inside book...'
-                    : 'ابحث في نصوص الكتاب...',
+                hintText: 'ابحث في نصوص الكتاب...',
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _controller.text.isNotEmpty
                     ? IconButton(
@@ -875,9 +846,7 @@ class _BookSearchSheetState extends State<_BookSearchSheet> {
               child: Row(
                 children: [
                   Text(
-                    widget.isEnglish
-                        ? 'Found ${_results.length} result${_results.length == 1 ? '' : 's'}'
-                        : 'تم العثور على ${_results.length} نتيجة',
+                    'تم العثور على ${_results.length} نتيجة',
                     style: TextStyle(
                       fontSize: 12,
                       color: theme.colorScheme.onSurface.withAlpha(150),
@@ -891,12 +860,8 @@ class _BookSearchSheetState extends State<_BookSearchSheet> {
                 ? Center(
                     child: Text(
                       _hasSearched
-                          ? (widget.isEnglish
-                              ? 'No matches found'
-                              : 'لم يتم العثور على نتائج')
-                          : (widget.isEnglish
-                              ? 'Type a word to search'
-                              : 'اكتب كلمة للبحث في الكتاب'),
+                          ? ('لم يتم العثور على نتائج')
+                          : ('اكتب كلمة للبحث في الكتاب'),
                       style: TextStyle(
                         color: theme.colorScheme.onSurface.withAlpha(140),
                       ),
@@ -914,7 +879,7 @@ class _BookSearchSheetState extends State<_BookSearchSheet> {
                       return ListTile(
                         title: Text(
                           item.chapterTitle,
-                          textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
+                          textDirection: TextDirection.rtl,
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
@@ -925,7 +890,7 @@ class _BookSearchSheetState extends State<_BookSearchSheet> {
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
                             item.snippet,
-                            textDirection: widget.isEnglish ? TextDirection.ltr : TextDirection.rtl,
+                            textDirection: TextDirection.rtl,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -941,7 +906,7 @@ class _BookSearchSheetState extends State<_BookSearchSheet> {
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
-                            widget.isEnglish ? 'P. ${item.pageNum}' : 'ص ${item.pageNum}',
+                            'ص ${item.pageNum}',
                             style: const TextStyle(
                               fontSize: 11,
                               color: Aya.goldDim,

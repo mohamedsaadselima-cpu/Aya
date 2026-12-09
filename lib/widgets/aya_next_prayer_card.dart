@@ -192,7 +192,7 @@ class AyaNextPrayerCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       AyaEyebrow(
-                        TranslationServiceLabels.nextPrayer,
+                        NextPrayerLabels.nextPrayer,
                       ),
                       const Spacer(),
                       Text(
@@ -240,7 +240,7 @@ class AyaNextPrayerCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          TranslationServiceLabels.remaining,
+                          NextPrayerLabels.remaining,
                           style: Aya.sans(
                             9.5,
                             weight: 400,
@@ -378,8 +378,8 @@ class AyaPrayerSlot {
 
 /// The three labels the hero needs, kept here so the widget has no service
 /// dependency.
-class TranslationServiceLabels {
-  TranslationServiceLabels._();
+class NextPrayerLabels {
+  NextPrayerLabels._();
 
   static const String nextPrayer = 'الصلاة القادمة';
   static const String remaining = 'باقي';

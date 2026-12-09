@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import '../services/storage_service.dart';
 import '../services/notification_service.dart';
-import '../services/translation_service.dart';
 import '../widgets/islamic_logo_painter.dart';
 import '../theme/aya_design.dart';
 
@@ -186,26 +185,20 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             const Icon(Icons.warning_amber_rounded, color: Aya.goldMid),
             const SizedBox(width: 8),
             Text(
-              TranslationService.isArabic
-                  ? "صلاحيات غير مكتملة"
-                  : "Permissions Incomplete",
+              "صلاحيات غير مكتملة",
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ],
         ),
         content: Text(
-          TranslationService.isArabic
-              ? "تحذير: إذا واصلت بدون تفعيل صلاحيات الموقع والتنبيهات، فقد لا يتم تشغيل الأذان في موعده بدقة في الخلفية أو عند قفل الهاتف. هل تود المتابعة على أي حال؟"
-              : "Warning: If you proceed without granting location and notifications, Adhan alarms and alerts may fail to run accurately in the background or when your screen is locked. Do you want to proceed anyway?",
+          "تحذير: إذا واصلت بدون تفعيل صلاحيات الموقع والتنبيهات، فقد لا يتم تشغيل الأذان في موعده بدقة في الخلفية أو عند قفل الهاتف. هل تود المتابعة على أي حال؟",
           style: const TextStyle(height: 1.5, fontSize: 14),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
             child: Text(
-              TranslationService.isArabic
-                  ? "الرجوع وتفعيلها"
-                  : "Go Back & Enable",
+              "الرجوع وتفعيلها",
               style: TextStyle(color: Theme.of(context).colorScheme.primary),
             ),
           ),
@@ -222,9 +215,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               _finishOnboarding();
             },
             child: Text(
-              TranslationService.isArabic
-                  ? "متابعة على أي حال"
-                  : "Proceed Anyway",
+              "متابعة على أي حال",
             ),
           ),
         ],
@@ -301,59 +292,15 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                       vertical: 10,
                     ),
                   ),
-                  child: Text(
-                    TranslationService.isArabic ? 'تخطي' : 'Skip',
-                    style: const TextStyle(
+                  child: const Text(
+                    'تخطي',
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
               ),
-            Positioned.directional(
-              textDirection: Directionality.of(context),
-              end: 16,
-              top: 12,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: primaryColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: primaryColor.withValues(alpha: 0.3),
-                    width: 1,
-                  ),
-                ),
-                child: TextButton.icon(
-                  onPressed: () {
-                    final newLang = TranslationService.isArabic ? 'en' : 'ar';
-                    TranslationService.setLanguage(newLang);
-                    widget.onThemeChanged();
-                    _saveSilently(widget.storage.setString('lang_code', newLang));
-                  },
-                  icon: Icon(
-                    Icons.language,
-                    size: 16,
-                    color: primaryColor,
-                  ),
-                  label: Text(
-                    TranslationService.isArabic ? 'English' : 'العربية',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: primaryColor,
-                    ),
-                  ),
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                ),
-              ),
-            ),
           ],
         ),
       ),
@@ -399,7 +346,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           ),
           const SizedBox(height: 48),
           Text(
-            TranslationService.t('welcome_app_name'),
+            'الندى',
             style: TextStyle(
               fontSize: 36,
               fontWeight: FontWeight.w900,
@@ -409,7 +356,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           ),
           const SizedBox(height: 12),
           Text(
-            TranslationService.t('welcome_spiritual_companion'),
+            'قطرة طمأنينة كل يوم',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w500,
@@ -419,7 +366,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           ),
           const Spacer(),
           Text(
-            TranslationService.t('welcome_intro_desc'),
+            'أوقات صلاة دقيقة للغاية، وتلاوات صوتية عطرة، وتحديد اتجاه القبلة، والأذكار اليومية في تصميم فاخر يدعم الوضعين الداكن والفاتح.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14,
@@ -445,9 +392,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         children: [
           const SizedBox(height: 8),
           Text(
-            TranslationService.isArabic
-                ? "ماذا يقدم التطبيق"
-                : "What Al Nada Offers",
+            "ماذا يقدم التطبيق",
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
@@ -456,9 +401,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           ),
           const SizedBox(height: 6),
           Text(
-            TranslationService.isArabic
-                ? "رفيقك الإسلامي المتكامل"
-                : "Your complete Islamic companion",
+            "رفيقك الإسلامي المتكامل",
             style: TextStyle(
               fontSize: 14,
               color: subtextColor,
@@ -472,67 +415,43 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 _buildFeatureRow(
                   theme: theme,
                   icon: Icons.access_time_filled,
-                  title: TranslationService.isArabic
-                      ? 'مواقيت الصلاة والأذان'
-                      : 'Prayer Times & Adhan',
-                  description: TranslationService.isArabic
-                      ? 'مواقيت دقيقة وأذان مع اختيار القراء ونداء قبل الأذان.'
-                      : 'Accurate times, adhan with reciter selection & pre-adhan alerts.',
+                  title: 'مواقيت الصلاة والأذان',
+                  description: 'مواقيت دقيقة وأذان مع اختيار القراء ونداء قبل الأذان.',
                 ),
                 const SizedBox(height: 14),
                 _buildFeatureRow(
                   theme: theme,
                   icon: Icons.menu_book_rounded,
-                  title: TranslationService.isArabic
-                      ? 'القرآن الكريم'
-                      : 'Holy Quran',
-                  description: TranslationService.isArabic
-                      ? 'تلاوة برواية حفص وتفسير ميسر وتحفيظ آية بآية.'
-                      : 'Read with the Hafs reading, tafsir, and verse-by-verse memorization.',
+                  title: 'القرآن الكريم',
+                  description: 'تلاوة برواية حفص وتفسير ميسر وتحفيظ آية بآية.',
                 ),
                 const SizedBox(height: 14),
                 _buildFeatureRow(
                   theme: theme,
                   icon: Icons.history_edu,
-                  title: TranslationService.isArabic
-                      ? 'السيرة وقصص الأنبياء'
-                      : "Sirah & Prophets' Stories",
-                  description: TranslationService.isArabic
-                      ? 'سيرة النبي ﷺ وقصص الأنبياء كاملة، تعمل دون اتصال.'
-                      : "The Prophet's biography and the stories of the prophets, offline.",
+                  title: 'السيرة وقصص الأنبياء',
+                  description: 'سيرة النبي ﷺ وقصص الأنبياء كاملة، تعمل دون اتصال.',
                 ),
                 const SizedBox(height: 14),
                 _buildFeatureRow(
                   theme: theme,
                   icon: Icons.calendar_month,
-                  title: TranslationService.isArabic
-                      ? 'رمضان والمناسبات'
-                      : 'Ramadan & Events',
-                  description: TranslationService.isArabic
-                      ? 'تنبيهات الإمساك والإفطار والتذكير بالمناسبات الإسلامية.'
-                      : 'Imsak/Iftar alerts and Islamic event reminders throughout the year.',
+                  title: 'رمضان والمناسبات',
+                  description: 'تنبيهات الإمساك والإفطار والتذكير بالمناسبات الإسلامية.',
                 ),
                 const SizedBox(height: 14),
                 _buildFeatureRow(
                   theme: theme,
                   icon: Icons.spa,
-                  title: TranslationService.isArabic
-                      ? 'الأذكار اليومية'
-                      : 'Daily Azkar',
-                  description: TranslationService.isArabic
-                      ? 'أذكار الصباح والمساء والنوم والصلاة مع إمكانية إضافة أذكارك الخاصة.'
-                      : 'Morning/evening/sleep/prayer azkar with custom entry support.',
+                  title: 'الأذكار اليومية',
+                  description: 'أذكار الصباح والمساء والنوم والصلاة مع إمكانية إضافة أذكارك الخاصة.',
                 ),
                 const SizedBox(height: 14),
                 _buildFeatureRow(
                   theme: theme,
                   icon: Icons.wifi_off,
-                  title: TranslationService.isArabic
-                      ? 'بدون اتصال بالإنترنت'
-                      : '100% Offline-First',
-                  description: TranslationService.isArabic
-                      ? 'كل شيء يعمل بدون إنترنت: قرآن، أذكار، مواقيت، أذان.'
-                      : 'Everything works offline: Quran, Azkar, Prayer Times, Adhan.',
+                  title: 'بدون اتصال بالإنترنت',
+                  description: 'كل شيء يعمل بدون إنترنت: قرآن، أذكار، مواقيت، أذان.',
                 ),
               ],
             ),
@@ -613,9 +532,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           ),
           const SizedBox(height: 16),
           Text(
-            TranslationService.isArabic
-                ? "صلاحيات النظام المطلوبة"
-                : "Required System Permissions",
+            "صلاحيات النظام المطلوبة",
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
@@ -625,9 +542,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           ),
           const SizedBox(height: 8),
           Text(
-            TranslationService.isArabic
-                ? "لتشغيل الأذان والمواقيت بدقة والتنبيهات في الخلفية"
-                : "To run accurate Adhan, prayer times & background alerts",
+            "لتشغيل الأذان والمواقيت بدقة والتنبيهات في الخلفية",
             style: TextStyle(
               fontSize: 13,
               color: subtextColor,
@@ -661,9 +576,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        TranslationService.isArabic
-                            ? "تفعيل الأذان والتنبيهات"
-                            : "Enable Adhan Alarms & Alerts",
+                        "تفعيل الأذان والتنبيهات",
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
@@ -672,12 +585,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                       const SizedBox(height: 2),
                       Text(
                         _wantAdhan
-                            ? (TranslationService.isArabic
-                                ? "ستتلقى تنبيهات الأذان والأذكار"
-                                : "You will receive adhan & azkar alerts")
-                            : (TranslationService.isArabic
-                                ? "لن يتم تشغيل أي تنبيهات أو أذان"
-                                : "All alarms & alerts disabled"),
+                            ? ("ستتلقى تنبيهات الأذان والأذكار")
+                            : ("لن يتم تشغيل أي تنبيهات أو أذان"),
                         style: TextStyle(
                           fontSize: 12,
                           color: subtextColor,
@@ -709,24 +618,16 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                   children: [
                     _buildPermissionItem(
                       icon: Icons.location_on_rounded,
-                      title: TranslationService.isArabic
-                          ? "صلاحية الموقع (GPS)"
-                          : "Location Access (GPS)",
-                      description: TranslationService.isArabic
-                          ? "لحساب مواقيت الصلاة واتجاه القبلة بدقة"
-                          : "For accurate prayer times & Qibla direction",
+                      title: "صلاحية الموقع (GPS)",
+                      description: "لحساب مواقيت الصلاة واتجاه القبلة بدقة",
                       isGranted: _locationGranted,
                       onRequest: _requestLocation,
                     ),
                     const SizedBox(height: 10),
                     _buildPermissionItem(
                       icon: Icons.notifications_rounded,
-                      title: TranslationService.isArabic
-                          ? "إشعارات النظام"
-                          : "System Notifications",
-                      description: TranslationService.isArabic
-                          ? "لعرض الإشعارات والتنبيهات على الشاشة"
-                          : "To display alerts & prayer cards on screen",
+                      title: "إشعارات النظام",
+                      description: "لعرض الإشعارات والتنبيهات على الشاشة",
                       isGranted: _notifGranted,
                       onRequest: _requestNotif,
                     ),
@@ -734,12 +635,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                     if (_androidSdkVersion >= 31) ...[
                       _buildPermissionItem(
                         icon: Icons.alarm_rounded,
-                        title: TranslationService.isArabic
-                            ? "جدولة التنبيهات الدقيقة"
-                            : "Schedule Exact Alarms",
-                        description: TranslationService.isArabic
-                            ? "ضروري لتشغيل الأذان في موعده بدقة في الخلفية"
-                            : "Required to launch adhan exactly on time in background",
+                        title: "جدولة التنبيهات الدقيقة",
+                        description: "ضروري لتشغيل الأذان في موعده بدقة في الخلفية",
                         isGranted: _exactAlarmGranted,
                         onRequest: _requestExactAlarm,
                       ),
@@ -748,12 +645,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                     if (_androidSdkVersion >= 34) ...[
                       _buildPermissionItem(
                         icon: Icons.fullscreen_rounded,
-                        title: TranslationService.isArabic
-                            ? "شاشة الأذان فوق شاشة القفل"
-                            : "Adhan Screen Over Lock Screen",
-                        description: TranslationService.isArabic
-                            ? "بدونها يظهر الأذان كإشعار عادي ولا تظهر شاشة الأذان والقفل مغلق"
-                            : "Without it the adhan shows as a plain notification and its screen cannot open over the lock screen",
+                        title: "شاشة الأذان فوق شاشة القفل",
+                        description: "بدونها يظهر الأذان كإشعار عادي ولا تظهر شاشة الأذان والقفل مغلق",
                         isGranted: _fullScreenIntentGranted,
                         onRequest: _requestFullScreenIntent,
                       ),
@@ -761,12 +654,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                     ],
                     _buildPermissionItem(
                       icon: Icons.do_not_disturb_on_rounded,
-                      title: TranslationService.isArabic
-                          ? "الوضع الصامت التلقائي (DND)"
-                          : "Do Not Disturb (DND) Access",
-                      description: TranslationService.isArabic
-                          ? "لتفعيل الوضع الصامت تلقائياً أثناء الصلاة وإعادته"
-                          : "To automatically silence device during prayer",
+                      title: "الوضع الصامت التلقائي (DND)",
+                      description: "لتفعيل الوضع الصامت تلقائياً أثناء الصلاة وإعادته",
                       isGranted: _dndGranted,
                       onRequest: _requestDnd,
                     ),
@@ -857,7 +746,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         const Icon(Icons.check_circle, color: Aya.gold, size: 20),
                         const SizedBox(width: 6),
                         Text(
-                          TranslationService.isArabic ? "إدارة" : "Manage",
+                          "إدارة",
                           style: TextStyle(
                             color: theme.colorScheme.primary,
                             fontSize: 12,
@@ -874,7 +763,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                     ),
                     onPressed: requiresPrior ? null : onRequest,
                     child: Text(
-                      TranslationService.isArabic ? "تفعيل" : "Enable",
+                      "تفعيل",
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -946,8 +835,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             },
             child: Text(
               _currentPage == 2
-                  ? TranslationService.t('welcome_start_now')
-                  : TranslationService.t('welcome_next'),
+                  ? 'ابدأ الآن'
+                  : 'التالي',
             ),
           ),
         ],

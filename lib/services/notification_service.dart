@@ -11,7 +11,6 @@ import 'package:intl/intl.dart';
 import '../models/prayer_models.dart';
 import 'storage_service.dart';
 import 'offline_prayer_service.dart';
-import 'translation_service.dart';
 import 'quran_verses.dart';
 import 'adhan_audio_service.dart';
 import 'database_service.dart';
@@ -223,10 +222,11 @@ class NotificationService {
     return resolveIsArabic(notifLang);
   }
 
+  /// The app is Arabic only, so a notification is Arabic whatever language a
+  /// stored preference still carries. The parameter stays for the callers that
+  /// read the old preference, and it no longer changes the answer.
   static bool resolveIsArabic(String notifLang) {
-    if (notifLang == 'ar') return true;
-    if (notifLang == 'en') return false;
-    return TranslationService.isArabic;
+    return true;
   }
 
   static bool timezoneFallbackToUtc = false;
@@ -511,12 +511,8 @@ class NotificationService {
       const details = NotificationDetails(android: androidDetails);
       await plugin.zonedSchedule(
         id: 9901,
-        title: TranslationService.isArabic
-            ? 'مطلوب إذن المنبهات الدقيقة'
-            : 'Exact Alarm Permission Required',
-        body: TranslationService.isArabic
-            ? 'بدون هذا الإذن، قد يتأخر الأذان بعض الدقائق عن موعده. امنحه من الإعدادات.'
-            : 'Without this permission, Adhan may be a few minutes late. Grant it in Settings.',
+        title: 'مطلوب إذن المنبهات الدقيقة',
+        body: 'بدون هذا الإذن، قد يتأخر الأذان بعض الدقائق عن موعده. امنحه من الإعدادات.',
         scheduledDate: tz.TZDateTime.now(
           tz.local,
         ).add(const Duration(seconds: 2)),
@@ -810,7 +806,7 @@ class NotificationService {
         final int id = prayerSlots[name] ?? 0;
         if (id == 0) continue;
         final isAr = isNotificationArabic(storage);
-        final localizedName = isAr ? _arabicPrayerName(name) : name;
+        final localizedName = _arabicPrayerName(name);
 
         final int preAdhanMins = getPrayerPreAdhanOffset(name);
         final String preAdhanAlertMode = getPrayerPreAdhanMode(name);
@@ -927,10 +923,8 @@ class NotificationService {
                 try {
                   await _notificationsPlugin.zonedSchedule(
                     id: preNotificationId,
-                    title: isAr ? 'اقترب موعد الأذان' : 'Adhan is approaching',
-                    body: isAr
-                        ? 'بقي $preAdhanMins $preMinUnit على أذان $localizedName.'
-                        : '$preAdhanMins $preEnUnit remaining until $localizedName Adhan.',
+                    title: 'اقترب موعد الأذان',
+                    body: 'بقي $preAdhanMins $preMinUnit على أذان $localizedName.',
                     scheduledDate: tzPreDateTime,
                     notificationDetails: preDetails,
                     androidScheduleMode: exactMode,
@@ -1014,12 +1008,8 @@ class NotificationService {
                 try {
                   await _notificationsPlugin.zonedSchedule(
                     id: earlyNotifId,
-                    title: isAr
-                        ? '⏰ تنبيه مبكر للصلاة'
-                        : '⏰ Early Prayer Reminder',
-                    body: isAr
-                        ? 'بقي $earlyMins $earlyMinUnit على أذان صلاة $localizedName.'
-                        : '$earlyMins $earlyEnUnit remaining until $localizedName Adhan.',
+                    title: '⏰ تنبيه مبكر للصلاة',
+                    body: 'بقي $earlyMins $earlyMinUnit على أذان صلاة $localizedName.',
                     scheduledDate: tzEarlyDateTime,
                     notificationDetails: NotificationDetails(
                       android: earlyAndroidDetails,
@@ -1105,10 +1095,8 @@ class NotificationService {
                 try {
                   await _notificationsPlugin.zonedSchedule(
                     id: iqamahNotifId,
-                    title: isAr ? '🕌 إقامة الصلاة' : '🕌 Iqamah Reminder',
-                    body: isAr
-                        ? 'حان الآن موعد إقامة صلاة $localizedName.'
-                        : 'It is now time for $localizedName prayer Iqamah.',
+                    title: '🕌 إقامة الصلاة',
+                    body: 'حان الآن موعد إقامة صلاة $localizedName.',
                     scheduledDate: tzIqamahDateTime,
                     notificationDetails: NotificationDetails(
                       android: iqamahAndroidDetails,
@@ -1147,7 +1135,7 @@ class NotificationService {
                   await AdhanNativeController.instance.schedulePreAdhanAlarm(
                     id: notificationId + 4000,
                     time: jumuahTime,
-                    prayerName: isAr ? '🕌 الجمعة' : '🕌 Jumu\'ah',
+                    prayerName: '🕌 الجمعة',
                     minutesBefore: jumuahMins,
                     alertMode: preAdhanAlertMode,
                   );
@@ -1214,43 +1202,31 @@ class NotificationService {
                   targetAlertTime = sunriseDt.subtract(
                     const Duration(minutes: 15),
                   );
-                  alertLabel = isAr
-                      ? '⚠️ ينتهي وقت صلاة الفجر (الشروق) قريباً'
-                      : '⚠️ Fajr time ending soon (Sunrise)';
+                  alertLabel = '⚠️ ينتهي وقت صلاة الفجر (الشروق) قريباً';
                   break;
                 case 'dhuhr':
                   targetAlertTime = asrDt.subtract(const Duration(minutes: 15));
-                  alertLabel = isAr
-                      ? '⚠️ ينتهي وقت صلاة الظهر قريباً'
-                      : '⚠️ Dhuhr time ending soon';
+                  alertLabel = '⚠️ ينتهي وقت صلاة الظهر قريباً';
                   break;
                 case 'asr':
                   targetAlertTime = maghribDt.subtract(
                     const Duration(minutes: 30),
                   );
-                  alertLabel = isAr
-                      ? '⚠️ ينتهي وقت صلاة العصر المستحب (اصفرار الشمس) قريباً'
-                      : '⚠️ Asr preferred time ending soon';
+                  alertLabel = '⚠️ ينتهي وقت صلاة العصر المستحب (اصفرار الشمس) قريباً';
                   break;
                 case 'maghrib':
                   targetAlertTime = ishaDt.subtract(
                     const Duration(minutes: 15),
                   );
-                  alertLabel = isAr
-                      ? '⚠️ ينتهي وقت صلاة المغرب قريباً'
-                      : '⚠️ Maghrib time ending soon';
+                  alertLabel = '⚠️ ينتهي وقت صلاة المغرب قريباً';
                   break;
                 case 'isha':
                   targetAlertTime = ishaEndDt.subtract(
                     const Duration(minutes: 15),
                   );
                   alertLabel = (ishaFiqh == 'hanafi')
-                      ? (isAr
-                            ? '⚠️ ينتهي وقت صلاة العشاء المستحب (ثلث الليل) قريباً'
-                            : '⚠️ Isha preferred time ending soon (1/3 Night)')
-                      : (isAr
-                            ? '⚠️ ينتهي وقت صلاة العشاء المستحب (منتصف الليل) قريباً'
-                            : '⚠️ Isha preferred time ending soon (Midnight)');
+                      ? ('⚠️ ينتهي وقت صلاة العشاء المستحب (ثلث الليل) قريباً')
+                      : ('⚠️ ينتهي وقت صلاة العشاء المستحب (منتصف الليل) قريباً');
                   break;
               }
 
@@ -1308,14 +1284,10 @@ class NotificationService {
                 try {
                   await _notificationsPlugin.zonedSchedule(
                     id: notificationId + 7000,
-                    title: isAr ? 'سحور / إمساك' : 'Suhoor / Imsak',
+                    title: 'سحور / إمساك',
                     body: imsakOffset > 0
-                        ? (isAr
-                              ? 'تبقّى $imsakOffset دقيقة على أذان الفجر — اختم سحورك.'
-                              : '$imsakOffset mins left until Fajr — wrap up Suhoor.')
-                        : (isAr
-                              ? 'حان وقت الإمساك عن الطعام.'
-                              : 'Time to stop eating for the fast.'),
+                        ? ('تبقّى $imsakOffset دقيقة على أذان الفجر — اختم سحورك.')
+                        : ('حان وقت الإمساك عن الطعام.'),
                     scheduledDate: tzImsakTime,
                     notificationDetails: NotificationDetails(
                       android: AndroidNotificationDetails(
@@ -1360,10 +1332,8 @@ class NotificationService {
                 try {
                   await _notificationsPlugin.zonedSchedule(
                     id: notificationId + 8000,
-                    title: isAr ? 'إفطار' : 'Iftar',
-                    body: isAr
-                        ? 'حان وقت الإفطار، اللهم لك صمت وعلى رزقك أفطرت.'
-                        : 'Time to break your fast. O Allah, for You I fasted and with Your provision I break my fast.',
+                    title: 'إفطار',
+                    body: 'حان وقت الإفطار، اللهم لك صمت وعلى رزقك أفطرت.',
                     scheduledDate: tzDateTime,
                     notificationDetails: NotificationDetails(
                       android: AndroidNotificationDetails(
@@ -1416,10 +1386,8 @@ class NotificationService {
                 try {
                   await _notificationsPlugin.zonedSchedule(
                     id: notificationId + 7500,
-                    title: isAr ? 'صلاة التراويح 🌙' : 'Taraweeh Prayer 🌙',
-                    body: isAr
-                        ? 'حان وقت الاستعداد لصلاة التراويح وقيام رمضان.'
-                        : 'Prepare for Taraweeh & Qiyam al-Layl tonight.',
+                    title: 'صلاة التراويح 🌙',
+                    body: 'حان وقت الاستعداد لصلاة التراويح وقيام رمضان.',
                     scheduledDate: tzTaraweehTime,
                     notificationDetails: const NotificationDetails(
                       android: AndroidNotificationDetails(
@@ -1468,7 +1436,7 @@ class NotificationService {
               final prevPrayerNameAr = _arabicPrayerName(prevPrayerKey);
               final prevPrayerNameEn =
                   prevPrayerKey[0].toUpperCase() + prevPrayerKey.substring(1);
-              final prevPrayerName = isAr ? prevPrayerNameAr : prevPrayerNameEn;
+              final prevPrayerName = prevPrayerNameAr;
 
               final targetDateForTracker = name == 'Fajr'
                   ? scheduledDate.subtract(const Duration(days: 1))
@@ -1487,13 +1455,13 @@ class NotificationService {
                   actions: [
                     AndroidNotificationAction(
                       'action_prayed',
-                      isAr ? 'صُليت' : 'Prayed',
+                      'صُليت',
                       showsUserInterface: false,
                       cancelNotification: true,
                     ),
                     AndroidNotificationAction(
                       'action_missed',
-                      isAr ? 'فائتة' : 'Missed',
+                      'فائتة',
                       showsUserInterface: false,
                       cancelNotification: true,
                     ),
@@ -1505,10 +1473,8 @@ class NotificationService {
               try {
                 await _notificationsPlugin.zonedSchedule(
                   id: trackerNotificationId,
-                  title: isAr
-                      ? 'هل صليت $prevPrayerName اليوم؟'
-                      : 'Did you pray $prevPrayerName today?',
-                  body: isAr ? 'سجل صلاتك الآن.' : 'Log your prayer now.',
+                  title: 'هل صليت $prevPrayerName اليوم؟',
+                  body: 'سجل صلاتك الآن.',
                   scheduledDate: tzTrackerTime,
                   notificationDetails: trackerDetails,
                   androidScheduleMode: exactMode,
@@ -1594,7 +1560,7 @@ class NotificationService {
       }
       try {
         await OfflinePrayerService.syncHomeWidgets(
-          isArabic: TranslationService.isArabic,
+          isArabic: true,
         );
       } catch (e) {
         debugPrint('notification_service: $e');
@@ -1697,10 +1663,8 @@ class NotificationService {
       try {
         await _notificationsPlugin.zonedSchedule(
           id: 3000,
-          title: isAr ? 'أذكار الصباح ☀️' : 'Morning Azkar ☀️',
-          body: isAr
-              ? 'اقرأ أذكار الصباح لتبدأ يومك ببركة وحفظ.'
-              : 'Read your morning Adhkar to start your day with blessing.',
+          title: 'أذكار الصباح ☀️',
+          body: 'اقرأ أذكار الصباح لتبدأ يومك ببركة وحفظ.',
           scheduledDate: tzDateTime,
           notificationDetails: notificationDetails,
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
@@ -1710,10 +1674,8 @@ class NotificationService {
       } catch (_) {
         await _notificationsPlugin.zonedSchedule(
           id: 3000,
-          title: isAr ? 'أذكار الصباح ☀️' : 'Morning Azkar ☀️',
-          body: isAr
-              ? 'اقرأ أذكار الصباح لتبدأ يومك ببركة وحفظ.'
-              : 'Read your morning Adhkar to start your day with blessing.',
+          title: 'أذكار الصباح ☀️',
+          body: 'اقرأ أذكار الصباح لتبدأ يومك ببركة وحفظ.',
           scheduledDate: tzDateTime,
           notificationDetails: notificationDetails,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
@@ -1738,10 +1700,8 @@ class NotificationService {
       try {
         await _notificationsPlugin.zonedSchedule(
           id: 3001,
-          title: isAr ? 'أذكار المساء 🌙' : 'Evening Azkar 🌙',
-          body: isAr
-              ? 'حان وقت أذكار المساء لطمأنينة وحفظ.'
-              : 'It is time for evening Adhkar for peace and protection.',
+          title: 'أذكار المساء 🌙',
+          body: 'حان وقت أذكار المساء لطمأنينة وحفظ.',
           scheduledDate: tzDateTime,
           notificationDetails: notificationDetails,
           androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
@@ -1751,10 +1711,8 @@ class NotificationService {
       } catch (_) {
         await _notificationsPlugin.zonedSchedule(
           id: 3001,
-          title: isAr ? 'أذكار المساء 🌙' : 'Evening Azkar 🌙',
-          body: isAr
-              ? 'حان وقت أذكار المساء لطمأنينة وحفظ.'
-              : 'It is time for evening Adhkar for peace and protection.',
+          title: 'أذكار المساء 🌙',
+          body: 'حان وقت أذكار المساء لطمأنينة وحفظ.',
           scheduledDate: tzDateTime,
           notificationDetails: notificationDetails,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
@@ -1798,8 +1756,8 @@ class NotificationService {
               color: Aya.goldDim,
               styleInformation: BigTextStyleInformation(
                 verseBody,
-                contentTitle: isArabic ? 'آية اليوم 📖' : "Today's Verse 📖",
-                summaryText: isArabic ? 'آية اليوم' : "Today's Verse",
+                contentTitle: 'آية اليوم 📖',
+                summaryText: 'آية اليوم',
               ),
               largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
             );
@@ -1812,7 +1770,7 @@ class NotificationService {
         try {
           await _notificationsPlugin.zonedSchedule(
             id: 3002 + i,
-            title: isArabic ? 'آية اليوم 📖' : "Today's Verse 📖",
+            title: 'آية اليوم 📖',
             body: verseBody,
             scheduledDate: tzDateTime,
             notificationDetails: verseNotificationDetails,
@@ -1822,7 +1780,7 @@ class NotificationService {
         } catch (_) {
           await _notificationsPlugin.zonedSchedule(
             id: 3002 + i,
-            title: isArabic ? 'آية اليوم 📖' : "Today's Verse 📖",
+            title: 'آية اليوم 📖',
             body: verseBody,
             scheduledDate: tzDateTime,
             notificationDetails: verseNotificationDetails,
@@ -1906,8 +1864,8 @@ class NotificationService {
         unawaited(
           _notificationsPlugin.zonedSchedule(
             id: eventId,
-            title: isAr ? titleAr : titleEn,
-            body: isAr ? 'ذكرى إسلامية مباركة' : 'Blessed Islamic occasion',
+            title: titleAr,
+            body: 'ذكرى إسلامية مباركة',
             scheduledDate: tzEventTime,
             notificationDetails: const NotificationDetails(
               android: AndroidNotificationDetails(

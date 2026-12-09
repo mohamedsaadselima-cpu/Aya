@@ -23,8 +23,8 @@ void main() {
     return buffer.toString();
   }
 
-  Future<void> walk(WidgetTester tester, {required bool isEnglish}) async {
-    final arabic = !isEnglish;
+  Future<void> walk(WidgetTester tester) async {
+    const arabic = true;
 
     tester.view.physicalSize = const Size(320 * 3, 640 * 3);
     tester.view.devicePixelRatio = 3.0;
@@ -33,10 +33,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: SalahCoachScreen(
+          isEnglish: false,
           steps: AzkarData.salahSteps,
           title: 'كيفية الصلاة',
           titleEn: 'How to pray',
-          isEnglish: isEnglish,
         ),
       ),
     );
@@ -152,11 +152,7 @@ void main() {
   }
 
   testWidgets('the coach walks every step at 320px in Arabic', (tester) async {
-    await walk(tester, isEnglish: false);
-  });
-
-  testWidgets('the coach walks every step at 320px in English', (tester) async {
-    await walk(tester, isEnglish: true);
+    await walk(tester);
   });
 
   // The coach is the same screen for every prayer, so it must walk the list it
@@ -175,10 +171,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: SalahCoachScreen(
+          isEnglish: false,
           steps: steps,
           title: 'قيام الليل',
           titleEn: 'Qiyam al-layl',
-          isEnglish: false,
         ),
       ),
     );

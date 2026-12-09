@@ -3,19 +3,16 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../models/fiqh_model.dart';
 import '../../services/storage_service.dart';
-import '../../services/translation_service.dart';
 import '../../theme/aya_design.dart';
 
 class FiqhTopicDetailScreen extends StatefulWidget {
   final FiqhTopic topic;
   final StorageService? storage;
-  final bool? isEnglish;
 
   const FiqhTopicDetailScreen({
     super.key,
     required this.topic,
     this.storage,
-    this.isEnglish,
   });
 
   @override
@@ -23,19 +20,10 @@ class FiqhTopicDetailScreen extends StatefulWidget {
 }
 
 class _FiqhTopicDetailScreenState extends State<FiqhTopicDetailScreen> {
-  late bool _isEnglish;
 
   @override
   void initState() {
     super.initState();
-    _isEnglish = widget.isEnglish ?? !TranslationService.isArabic;
-  }
-
-  void _toggleLanguage() {
-    HapticFeedback.lightImpact();
-    setState(() {
-      _isEnglish = !_isEnglish;
-    });
   }
 
   void _shareTopic(bool isArabic) {
@@ -67,10 +55,10 @@ $sectionsText
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isArabic = !_isEnglish;
+    final isArabic = true;
 
     return Directionality(
-      textDirection: _isEnglish ? TextDirection.ltr : TextDirection.rtl,
+      textDirection: TextDirection.ltr,
       child: Scaffold(
         backgroundColor: theme.scaffoldBackgroundColor,
         appBar: AppBar(
@@ -80,30 +68,8 @@ $sectionsText
           ),
           actions: [
             IconButton(
-              icon: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: Aya.gold.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: Aya.gold.withValues(alpha: 0.6),
-                  ),
-                ),
-                child: Text(
-                  _isEnglish ? 'EN' : 'عربي',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Aya.gold,
-                  ),
-                ),
-              ),
-              tooltip: _isEnglish ? 'Switch to Arabic (عربي)' : 'Switch to English (EN)',
-              onPressed: _toggleLanguage,
-            ),
-            IconButton(
               icon: const Icon(Icons.share_outlined),
-              tooltip: isArabic ? 'مشاركة' : 'Share',
+              tooltip: 'مشاركة',
               onPressed: () => _shareTopic(isArabic),
             ),
           ],
@@ -153,9 +119,7 @@ $sectionsText
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                isArabic
-                                    ? '${widget.topic.readTimeMinutes} دقائق قراءة'
-                                    : '${widget.topic.readTimeMinutes} min read',
+                                '${widget.topic.readTimeMinutes} دقائق قراءة',
                                 style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
@@ -189,7 +153,7 @@ $sectionsText
               if (widget.topic.evidences.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text(
-                  isArabic ? 'الأدلة من القرآن والسنة' : 'Evidences from Quran & Sunnah',
+                  'الأدلة من القرآن والسنة',
                   style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
@@ -204,7 +168,7 @@ $sectionsText
               if (widget.topic.faqs.isNotEmpty) ...[
                 const SizedBox(height: 24),
                 Text(
-                  isArabic ? 'مسائل وأسئلة شائعة' : 'Common Questions & Rulings',
+                  'مسائل وأسئلة شائعة',
                   style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
@@ -304,7 +268,7 @@ $sectionsText
   }
 
   Widget _buildEvidenceCard(FiqhEvidence evidence, ThemeData theme, bool isArabic) {
-    final text = isArabic ? evidence.textAr : evidence.textEn;
+    final text = evidence.textEn;
     final isQuran = evidence.type == 'quran';
 
     return Container(
@@ -333,8 +297,8 @@ $sectionsText
               const SizedBox(width: 6),
               Text(
                 isQuran
-                    ? (isArabic ? 'قرآن كريم' : 'Holy Quran')
-                    : (isArabic ? 'حديث نبوي شريف' : 'Prophetic Hadith'),
+                    ? ('قرآن كريم')
+                    : ('حديث نبوي شريف'),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,

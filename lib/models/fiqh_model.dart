@@ -15,7 +15,7 @@ class FiqhCategory {
     required this.iconName,
   });
 
-  String getTitle(bool isArabic) => isArabic ? titleAr : titleEn;
+  String getTitle(bool isArabic) => titleAr;
 }
 
 class FiqhEvidence {
@@ -57,11 +57,11 @@ class FiqhSection {
     this.sourceEn = '',
   });
 
-  String getTitle(bool isArabic) => isArabic ? titleAr : titleEn;
-  String getContent(bool isArabic) => isArabic ? contentAr : contentEn;
-  String getSource(bool isArabic) => isArabic ? sourceAr : sourceEn;
+  String getTitle(bool isArabic) => titleAr;
+  String getContent(bool isArabic) => contentAr;
+  String getSource(bool isArabic) => sourceAr;
   List<String> getBulletPoints(bool isArabic) =>
-      isArabic ? bulletPointsAr : bulletPointsEn;
+      bulletPointsAr;
 }
 
 class FiqhFaq {
@@ -77,8 +77,8 @@ class FiqhFaq {
     required this.answerEn,
   });
 
-  String getQuestion(bool isArabic) => isArabic ? questionAr : questionEn;
-  String getAnswer(bool isArabic) => isArabic ? answerAr : answerEn;
+  String getQuestion(bool isArabic) => questionAr;
+  String getAnswer(bool isArabic) => answerAr;
 }
 
 class FiqhTopic {
@@ -108,6 +108,6 @@ class FiqhTopic {
     this.keywords = const [],
   });
 
-  String getTitle(bool isArabic) => isArabic ? titleAr : titleEn;
-  String getSummary(bool isArabic) => isArabic ? summaryAr : summaryEn;
+  String getTitle(bool isArabic) => titleAr;
+  String getSummary(bool isArabic) => summaryAr;
 }

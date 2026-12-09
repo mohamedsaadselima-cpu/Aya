@@ -1,4 +1,3 @@
-import '../services/translation_service.dart';
 import 'text_helpers.dart';
 
 /// References are stored in Latin — "Muslim 591", "Abu Dawud 1522, An-Nasa'i
@@ -11,7 +10,7 @@ import 'text_helpers.dart';
 /// separators that Arabic sets differently. Anything else passes through, so an
 /// unknown reference is shown as stored rather than mangled.
 String localizeReference(String raw) {
-  if (raw.isEmpty || !TranslationService.isArabic) return raw;
+  if (raw.isEmpty) return raw;
 
   var out = _full[raw] ?? raw;
 

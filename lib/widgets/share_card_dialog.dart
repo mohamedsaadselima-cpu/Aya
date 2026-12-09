@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import '../services/translation_service.dart';
 import '../theme/aya_design.dart';
 import 'share_card_canvas.dart';
 
@@ -72,7 +71,7 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
       final file = File(filePath);
       await file.writeAsBytes(buffer);
 
-      final isAr = TranslationService.isArabic;
+      final isAr = true;
       final ref = widget.categoryOrSource.isNotEmpty
           ? widget.categoryOrSource
           : widget.title;
@@ -80,7 +79,7 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(filePath)],
-          text: isAr ? '$ref — الندى' : '$ref — Al Nada',
+          text: '$ref — الندى',
         ),
       );
     } catch (e) {
@@ -88,9 +87,7 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              TranslationService.isArabic
-                  ? 'تعذر مشاركة الصورة: $e'
-                  : 'Failed to share image: $e',
+              'تعذر مشاركة الصورة: $e',
             ),
           ),
         );
@@ -102,7 +99,7 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final isAr = TranslationService.isArabic;
+    final isAr = true;
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -135,7 +132,7 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      isAr ? 'مشاركة كصورة' : 'Share as Image',
+                      'مشاركة كصورة',
                       style: const TextStyle(
                         color: Aya.gold,
                         fontSize: 18,
@@ -169,7 +166,7 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
 
                 // Theme Style Selector
                 Text(
-                  isAr ? 'اختر النمط:' : 'Select Style:',
+                  'اختر النمط:',
                   style: const TextStyle(
                     color: Aya.textSecondary,
                     fontSize: 13,
@@ -183,22 +180,22 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
                     _buildThemeChip(
                       ShareCardTheme.darkGold,
                       Aya.ground,
-                      isAr ? 'ذهبي' : 'Dark Gold',
+                      'ذهبي',
                     ),
                     _buildThemeChip(
                       ShareCardTheme.emerald,
                       Aya.panelTop,
-                      isAr ? 'زمردي' : 'Emerald',
+                      'زمردي',
                     ),
                     _buildThemeChip(
                       ShareCardTheme.royalNavy,
                       Aya.ground,
-                      isAr ? 'ملكي' : 'Navy',
+                      'ملكي',
                     ),
                     _buildThemeChip(
                       ShareCardTheme.parchment,
                       const Color(0xFFFBF8EE),
-                      isAr ? 'ورقي' : 'Parchment',
+                      'ورقي',
                     ),
                   ],
                 ),
@@ -229,8 +226,8 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
                         : const Icon(Icons.share),
                     label: Text(
                       _isExporting
-                          ? (isAr ? 'جاري التصدير...' : 'Exporting...')
-                          : (isAr ? 'مشاركة الصورة' : 'Share Image'),
+                          ? ('جاري التصدير...')
+                          : ('مشاركة الصورة'),
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
@@ -256,7 +253,7 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
           : widget.title,
       blocks: _defaultBlocks,
       style: ShareCardStyle.of(theme),
-      isArabic: TranslationService.isArabic,
+      isArabic: true,
     );
   }
 

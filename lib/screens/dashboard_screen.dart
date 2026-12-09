@@ -12,7 +12,6 @@ import '../theme/aya_design.dart';
 import 'dart:math' as math;
 import '../services/api_service.dart';
 import '../services/storage_service.dart';
-import '../services/translation_service.dart';
 import '../widgets/grid_service_card.dart';
 import '../widgets/share_card_dialog.dart';
 import '../utils/text_helpers.dart';
@@ -20,6 +19,7 @@ import '../services/notification_service.dart';
 import 'qibla_screen.dart';
 import '../services/quran_verses.dart';
 import '../services/offline_prayer_service.dart';
+import '../utils/arabic_labels.dart';
 import 'salah_guide_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -267,9 +267,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              TranslationService.isArabic
-                  ? 'فشل تحميل مواقيت الصلاة: $e'
-                  : 'Failed to load prayer times: $e',
+              'فشل تحميل مواقيت الصلاة: $e',
             ),
           ),
         );
@@ -361,12 +359,10 @@ class _DashboardScreenState extends State<DashboardScreen>
     if (duration.inHours > 0) {
       final hours = duration.inHours;
       final mins = duration.inMinutes.remainder(60);
-      return TranslationService.isArabic
-          ? "بعد $hoursس و $minsد"
-          : "in ${hours}h ${mins}m";
+      return "بعد $hoursس و $minsد";
     } else {
       final mins = duration.inMinutes;
-      return TranslationService.isArabic ? "بعد $minsد" : "in ${mins}m";
+      return "بعد $minsد";
     }
   }
 
@@ -381,7 +377,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     final syncKey = [
       _nextPrayerTime?.millisecondsSinceEpoch ?? 0,
       _nextPrayerName,
-      TranslationService.isArabic ? 'ar' : 'en',
+      'ar',
       prefs.isDarkMode() ? 'dark' : 'light',
       prefs.getBool('use_24h_format', defaultValue: false) ? '24h' : '12h',
       DateTime.now().difference(DateTime(DateTime.now().year, 1, 1)).inDays,
@@ -432,16 +428,14 @@ class _DashboardScreenState extends State<DashboardScreen>
 
     final currentActive = _getCurrentPrayerName();
     await setStringIfChanged('widget_active_prayer', currentActive);
-    await setBoolIfChanged("widget_is_arabic", TranslationService.isArabic);
+    await setBoolIfChanged("widget_is_arabic", true);
     await setBoolIfChanged("widget_is_dark", prefs.isDarkMode());
     await setStringIfChanged(
       "widget_app_name",
-      TranslationService.isArabic ? "الندى" : "Al Nada",
+      "الندى",
     );
 
-    final localizedNextName = TranslationService.t(
-      _nextPrayerName.toLowerCase(),
-    );
+    final localizedNextName = arabicPrayerName(_nextPrayerName);
     await setStringIfChanged('widget_next_prayer_name', localizedNextName);
 
     // Deterministic daily verse & dhikr selection
@@ -621,7 +615,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     // one native sync is the right price here.
     await prefs.setString('widget_widget_next_display', nextDisplay);
     await OfflinePrayerService.syncHomeWidgets(
-      isArabic: TranslationService.isArabic,
+      isArabic: true,
     );
   }
 
@@ -674,7 +668,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             ),
             const SizedBox(width: 8),
             Text(
-              TranslationService.isArabic ? 'الصلوات' : 'The prayers',
+              'الصلوات',
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
@@ -752,7 +746,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     return GridServiceCard(
       theme: theme,
       icon: icon,
-      title: TranslationService.isArabic ? arabic : english,
+      title: arabic,
       onTap: () {
         Navigator.push(
           context,
@@ -791,13 +785,11 @@ class _DashboardScreenState extends State<DashboardScreen>
                   return Padding(
                     padding: const EdgeInsets.only(top: 10),
                     child: _notice(
-                      TranslationService.isArabic
-                          ? 'الأذان مجدول بدون دقة كاملة (إذن «المنبهات والتذكيرات» غير مفعّل)، فقد يتأخر بعض الدقائق.'
-                          : 'Adhan is scheduled without exact timing ("Alarms & reminders" permission is off), so it may be a few minutes late.',
+                      'الأذان مجدول بدون دقة كاملة (إذن «المنبهات والتذكيرات» غير مفعّل)، فقد يتأخر بعض الدقائق.',
                       action: TextButton(
                         onPressed: _openExactAlarmSettings,
                         child: Text(
-                          TranslationService.isArabic ? 'فعّلها' : 'Turn on',
+                          'فعّلها',
                           style: Aya.sans(11, weight: 500, color: Aya.gold),
                         ),
                       ),
@@ -808,21 +800,17 @@ class _DashboardScreenState extends State<DashboardScreen>
               if (NotificationService.timezoneFallbackToUtc) ...[
                 const SizedBox(height: 10),
                 _notice(
-                  TranslationService.isArabic
-                      ? 'تعذر قراءة توقيت الجهاز، لذلك قد تختلف المواقيت قليلاً. فعّل التوقيت التلقائي من إعدادات الهاتف.'
-                      : 'The device time zone could not be read, so the times may be a little off. Turn on automatic time in the phone settings.',
+                  'تعذر قراءة توقيت الجهاز، لذلك قد تختلف المواقيت قليلاً. فعّل التوقيت التلقائي من إعدادات الهاتف.',
                 ),
               ],
               if (_hasError) ...[
                 const SizedBox(height: 10),
                 _notice(
-                  TranslationService.isArabic
-                      ? 'تعذر تحميل مواقيت الصلاة.'
-                      : 'Could not load the prayer times.',
+                  'تعذر تحميل مواقيت الصلاة.',
                   action: TextButton(
                     onPressed: _loadPrayerTimes,
                     child: Text(
-                      TranslationService.isArabic ? 'إعادة المحاولة' : 'Try again',
+                      'إعادة المحاولة',
                       style: Aya.sans(11, weight: 500, color: Aya.gold),
                     ),
                   ),
@@ -833,12 +821,8 @@ class _DashboardScreenState extends State<DashboardScreen>
               const SizedBox(height: Aya.groupGap),
               AyaRow(
                 icon: Icons.auto_awesome_outlined,
-                title: TranslationService.isArabic
-                    ? 'الأذكار والأدعية'
-                    : 'Azkar and duas',
-                subtitle: TranslationService.isArabic
-                    ? 'أذكار الصباح والمساء'
-                    : 'Morning and evening',
+                title: 'الأذكار والأدعية',
+                subtitle: 'أذكار الصباح والمساء',
                 onTap: () {
                   Navigator.push(
                     context,
@@ -852,7 +836,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               const SizedBox(height: Aya.groupGap),
               AyaRow(
                 icon: Icons.explore_outlined,
-                title: TranslationService.t('qibla'),
+                title: 'القبلة',
                 subtitle: _qiblaSubtitle(),
                 onTap: () {
                   Navigator.push(
@@ -867,12 +851,8 @@ class _DashboardScreenState extends State<DashboardScreen>
               const SizedBox(height: Aya.groupGap),
               AyaRow(
                 icon: Icons.self_improvement,
-                title: TranslationService.isArabic
-                    ? 'تعليم الصلاة'
-                    : 'Prayer guide',
-                subtitle: TranslationService.isArabic
-                    ? 'الفريضة والجنازة والاستخارة'
-                    : 'The fard, the funeral, istikhara',
+                title: 'تعليم الصلاة',
+                subtitle: 'الفريضة والجنازة والاستخارة',
                 onTap: () {
                   Navigator.push(
                     context,
@@ -885,7 +865,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               ),
               const SizedBox(height: 2),
               AyaQuietAction(
-                label: TranslationService.isArabic ? 'المزيد' : 'More',
+                label: 'المزيد',
                 onTap: () => widget.onTabChange(3),
               ),
               const SizedBox(height: Aya.sectionGap),
@@ -905,7 +885,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              TranslationService.isArabic ? 'الندى' : 'Al Nada',
+              'الندى',
               style: Aya.kufi(22, weight: 700, color: Aya.gold),
             ),
             const SizedBox(width: 6),
@@ -919,7 +899,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         const Spacer(),
         AyaSquareButton(
           icon: Icons.notifications_none,
-          tooltip: TranslationService.isArabic ? 'التنبيهات' : 'Notifications',
+          tooltip: 'التنبيهات',
           onTap: () {
             Navigator.push(
               context,
@@ -951,27 +931,27 @@ class _DashboardScreenState extends State<DashboardScreen>
     const keys = <String>['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
     final slots = <AyaPrayerSlot>[
       AyaPrayerSlot(
-        label: TranslationService.t('fajr'),
+        label: 'الفجر',
         time: timeOf(data?.fajr),
         icon: Icons.nightlight_round,
       ),
       AyaPrayerSlot(
-        label: TranslationService.t('dhuhr'),
+        label: 'الظهر',
         time: timeOf(data?.dhuhr),
         icon: Icons.wb_sunny_outlined,
       ),
       AyaPrayerSlot(
-        label: TranslationService.t('asr'),
+        label: 'العصر',
         time: timeOf(data?.asr),
         icon: Icons.wb_sunny,
       ),
       AyaPrayerSlot(
-        label: TranslationService.t('maghrib'),
+        label: 'المغرب',
         time: timeOf(data?.maghrib),
         icon: Icons.wb_twilight,
       ),
       AyaPrayerSlot(
-        label: TranslationService.t('isha'),
+        label: 'العشاء',
         time: timeOf(data?.isha),
         icon: Icons.nights_stay,
       ),
@@ -997,7 +977,7 @@ class _DashboardScreenState extends State<DashboardScreen>
 
     return AyaNextPrayerCard(
       prayerName: _nextPrayerName == '-'
-          ? (TranslationService.isArabic ? 'المواقيت' : 'Prayer')
+          ? ('المواقيت')
           : _prayerLabel(_nextPrayerName),
       prayerTime: timeOf(nextTime),
       dateLabel: dateLabel,
@@ -1011,17 +991,17 @@ class _DashboardScreenState extends State<DashboardScreen>
   String _prayerLabel(String english) {
     switch (english) {
       case 'Fajr':
-        return TranslationService.t('fajr');
+        return 'الفجر';
       case 'Sunrise':
-        return TranslationService.t('sunrise');
+        return 'الشروق';
       case 'Dhuhr':
-        return TranslationService.t('dhuhr');
+        return 'الظهر';
       case 'Asr':
-        return TranslationService.t('asr');
+        return 'العصر';
       case 'Maghrib':
-        return TranslationService.t('maghrib');
+        return 'المغرب';
       case 'Isha':
-        return TranslationService.t('isha');
+        return 'العشاء';
       default:
         return english;
     }
@@ -1035,7 +1015,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     final bearing = (lat == null || lon == null) ? null : _qiblaBearing(lat, lon);
     if (city.isEmpty) {
       return bearing == null
-          ? (TranslationService.isArabic ? 'اتجاه الكعبة' : 'Qibla direction')
+          ? ('اتجاه الكعبة')
           : '${AyaNum.of(bearing)}°';
     }
     return bearing == null
@@ -1067,17 +1047,13 @@ class _DashboardScreenState extends State<DashboardScreen>
         final ayahNumber = last?['ayahNumber'];
         final String subtitle;
         if (last == null) {
-          subtitle = TranslationService.isArabic
-              ? '114 سورة · مكية ومدنية'
-              : '114 surahs';
+          subtitle = '114 سورة · مكية ومدنية';
         } else {
-          subtitle = TranslationService.isArabic
-              ? 'متابعة من سورة $surahName · الآية ${AyaNum.of(ayahNumber)}'
-              : 'Continue $surahName · ayah ${AyaNum.of(ayahNumber)}';
+          subtitle = 'متابعة من سورة $surahName · الآية ${AyaNum.of(ayahNumber)}';
         }
         return AyaRow(
           icon: Icons.menu_book_outlined,
-          title: TranslationService.t('quran'),
+          title: 'القرآن',
           subtitle: subtitle,
           onTap: () {
             if (last != null) {
@@ -1098,16 +1074,15 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   Widget _ayahCard() {
     final verse = _randomVerse;
-    final isAr = TranslationService.isArabic;
     final reference =
-        '${isAr ? verse.surahNameAr : verse.surahNameEn} · ${AyaNum.of(verse.ayahNumber)}';
+        '${verse.surahNameAr} · ${AyaNum.of(verse.ayahNumber)}';
 
     void share() {
       showDialog<void>(
         context: context,
         barrierColor: Colors.black54,
         builder: (_) => ShareCardDialog(
-          title: isAr ? 'آية اليوم' : 'Verse of the day',
+          title: 'آية اليوم',
           categoryOrSource: reference,
           mainText: verse.arabic,
           translationText: verse.translation,
@@ -1130,7 +1105,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             children: [
               Expanded(
                 child: AyaEyebrow(
-                  isAr ? 'آية اليوم' : 'Verse of the day',
+                  'آية اليوم',
                 ),
               ),
               IconButton(
@@ -1139,7 +1114,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                tooltip: isAr ? 'مشاركة كصورة' : 'Share as image',
+                tooltip: 'مشاركة كصورة',
                 onPressed: share,
               ),
             ],
