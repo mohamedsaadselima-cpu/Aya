@@ -43,6 +43,9 @@ Future<void> _loadFonts() async {
     'Scheherazade New': <String>[
       'assets/fonts/ScheherazadeNew-Regular.ttf',
     ],
+    // Without this every Icon draws as an empty square and the capture stops
+    // being evidence of what the screen looks like.
+    'MaterialIcons': <String>['fonts/MaterialIcons-Regular.otf'],
   };
   for (final entry in families.entries) {
     final loader = FontLoader(entry.key);

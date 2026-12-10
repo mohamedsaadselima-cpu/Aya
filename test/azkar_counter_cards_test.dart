@@ -13,9 +13,12 @@ import 'package:aya_app/services/azkar_ayah_numbers.dart';
 import 'package:aya_app/services/azkar_data.dart';
 import 'package:aya_app/utils/ayah_mark_display.dart';
 import 'package:aya_app/services/storage_service.dart';
+import 'package:aya_app/theme/aya_design.dart';
 import 'package:aya_app/theme/aya_theme.dart';
 
-/// The four counting cards, drawn from the real screen at a phone width.
+/// The same counting cards in the cream theme, captured the way the dark set
+/// is: the whole screen on the app's own ground, at the same size and framing,
+/// so the two sets can be compared line for line.
 ///
 /// Run with --update-goldens to write the images:
 ///   flutter test --update-goldens test/azkar_counter_cards_test.dart
@@ -43,6 +46,9 @@ Future<void> _loadFonts() async {
     'Scheherazade New': <String>[
       'assets/fonts/ScheherazadeNew-Regular.ttf',
     ],
+    // Without this every Icon draws as an empty square and the capture stops
+    // being evidence of what the screen looks like.
+    'MaterialIcons': <String>['fonts/MaterialIcons-Regular.otf'],
   };
   for (final entry in families.entries) {
     final loader = FontLoader(entry.key);
@@ -70,7 +76,11 @@ Future<void> _pumpCard(
   required String itemId,
   required String golden,
 }) async {
-  await tester.binding.setSurfaceSize(const Size(390, 844));
+  // Cream, and the whole screen rather than the card alone: a card captured
+  // by itself has nothing behind its translucent fill, which is not what a
+  // phone shows and not comparable with the dark captures.
+  ayaMode.value = AyaMode.cream;
+  await tester.binding.setSurfaceSize(const Size(390, 2400));
   await tester.pumpWidget(
     MaterialApp(
       theme: buildAyaTheme(),
@@ -96,8 +106,10 @@ Future<void> _pumpCard(
   await tester.ensureVisible(target);
   await tester.pump(const Duration(milliseconds: 200));
 
-  final card = find.ancestor(of: target, matching: find.byType(Card)).first;
-  await expectLater(card, matchesGoldenFile('goldens/$golden'));
+  await expectLater(
+    find.byType(Scaffold).first,
+    matchesGoldenFile('goldens/$golden'),
+  );
 }
 
 void main() {
@@ -108,6 +120,8 @@ void main() {
     databaseFactory = databaseFactoryFfi;
     await _loadFonts();
   });
+
+  tearDown(() => ayaMode.value = AyaMode.dark);
 
   testWidgets('tahlil daily counter, completed today', (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
