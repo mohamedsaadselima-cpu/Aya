@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "325906634179",
+    "project_id": "alnada-app",
+    "storage_bucket": "alnada-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:325906634179:android:1b28fb7262d60d30bd5976",
+        "android_client_info": {
+          "package_name": "com.mohamedsaad.alnada"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBBVj7RkBkyI87iiPl79XcEK7Bodji2150"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:325906634179:android:aba1611e2e185d98bd5976",
+        "android_client_info": {
+          "package_name": "com.mohamedsaadselima.alnada"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBBVj7RkBkyI87iiPl79XcEK7Bodji2150"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

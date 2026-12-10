@@ -401,6 +401,16 @@ class NotificationService {
           importance: Importance.high,
         ),
       );
+      // Messages sent from the Firebase console arrive here while the app is
+      // open. The channel is created up front so the first one is not late.
+      await androidPlugin.createNotificationChannel(
+        const AndroidNotificationChannel(
+          'push_messages',
+          'إشعارات الندى',
+          description: 'رسائل تُرسل من التطبيق',
+          importance: Importance.high,
+        ),
+      );
     }
 
     const AndroidInitializationSettings initializationSettingsAndroid =
@@ -478,6 +488,37 @@ class NotificationService {
     }
     return true;
   }
+
+  /// One push message, shown as an ordinary notification while the app is
+  /// open. In the background the system shows it itself, so this is only the
+  /// foreground path.
+  Future<void> showPushMessage({
+    required String title,
+    required String body,
+  }) async {
+    try {
+      const androidDetails = AndroidNotificationDetails(
+        'push_messages',
+        'إشعارات الندى',
+        channelDescription: 'رسائل تُرسل من التطبيق',
+        importance: Importance.high,
+        priority: Priority.high,
+        largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
+      );
+      const details = NotificationDetails(android: androidDetails);
+      _pushMessageId = (_pushMessageId + 1) % 1000;
+      await _notificationsPlugin.show(
+        id: 7000 + _pushMessageId,
+        title: title,
+        body: body,
+        notificationDetails: details,
+      );
+    } catch (e) {
+      debugPrint('push: could not show the message: $e');
+    }
+  }
+
+  int _pushMessageId = 0;
 
   Future<bool> requestPermissions() async {
     final androidImplementation = _notificationsPlugin

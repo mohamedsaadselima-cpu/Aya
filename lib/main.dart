@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'services/storage_service.dart';
 import 'services/notification_service.dart';
+import 'services/push_service.dart';
 import 'services/api_service.dart';
 import 'services/audio_manager.dart';
 import 'services/reciters_cache_service.dart';
@@ -64,6 +65,12 @@ Future<void> _boot(ValueNotifier<BootStatus> status) async {
     final notifications = NotificationService();
     await notifications.init();
     await StartupLog.write('main.notifications.end');
+
+    // Push runs behind the same bootstrap screen as the rest of startup, so it
+    // costs the first frame nothing and a failure only costs the push.
+    await StartupLog.write('main.push.start');
+    await PushService.instance.init();
+    await StartupLog.write('main.push.end');
 
     status.value = const BootStatus('فحص القرّاء');
     // The reader shows the Hafs text, so a reciter stored for another reading
