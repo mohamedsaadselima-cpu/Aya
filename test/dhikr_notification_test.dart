@@ -14,8 +14,8 @@ import 'package:aya_app/services/notification_service.dart';
 import 'package:aya_app/services/storage_service.dart';
 
 /// What the dhikr notification actually carries: the dhikr text whole, made to
-/// be read where it lands, in the app's own gold and icon, with the number the
-/// app's own card states and no progress figure of its own.
+/// be read where it lands, in the app's own gold and icon, with no number of
+/// any kind beside it.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -114,34 +114,14 @@ void main() {
     }
   });
 
-  test('a dhikr lands in the app\'s own shape, with no number it invents',
+  test('a dhikr lands in the app\'s own shape, carrying no number at all',
       () async {
-    // Eight a day, so a day's reminders reach a dhikr the app counts.
+    // Eight a day, so a day's reminders reach dhikr the app counts too.
     final storage = await storageWith(perDay: 8);
     scheduled.clear();
     await NotificationService().scheduleDhikrReminders(storage);
     expect(scheduled, isNotEmpty);
 
-    // What the app's own card states for a dhikr, which is the only number a
-    // notification may repeat: none at all for an uncounted dhikr, and none
-    // for a counter made of several parts.
-    String? statedFor(String body) {
-      for (final item in [
-        ...AzkarData.morning,
-        ...AzkarData.daily,
-        ...AzkarData.evening,
-        ...AzkarData.sleepWaking,
-      ]) {
-        if (item.arabic.trim() != body) continue;
-        final counterId = azkarCounterForItem[item.id];
-        final counter = counterId == null ? null : azkarCounters[counterId];
-        if (counter == null || counter.targets.length != 1) return null;
-        return NotificationService.dhikrCountLine(counter.targets.first);
-      }
-      return null;
-    }
-
-    var counted = 0;
     for (final call in scheduled) {
       final specifics = call['platformSpecifics'] as Map<Object?, Object?>?;
       expect(specifics, isNotNull);
@@ -161,36 +141,30 @@ void main() {
         call['title'],
         reason: 'the expanded view keeps the section name above the dhikr',
       );
-      final expected = statedFor(call['body'] as String? ?? '');
+      // The count line is gone from both places it used to sit: the header
+      // (subText) and the expanded footer (summaryText). No count is stated
+      // for a dhikr, counted or not.
       expect(
         specifics['subText'],
-        expected,
-        reason: 'the header may only repeat the number the card states',
+        anyOf(isNull, isEmpty),
+        reason: 'the header states no number',
       );
       expect(
         style['summaryText'],
-        expected,
-        reason: 'the footer must say what the header says',
+        anyOf(isNull, isEmpty),
+        reason: 'the expanded footer states no number',
       );
-      if (expected != null) counted++;
+      final stated = <String>[
+        call['title'] as String? ?? '',
+        specifics['subText'] as String? ?? '',
+        style['summaryText'] as String? ?? '',
+      ].join(' ');
+      expect(
+        RegExp(r'[0-9\u0660-\u0669]').hasMatch(stated),
+        isFalse,
+        reason: 'no digit may appear anywhere in the notification chrome',
+      );
     }
-    // The vocabulary itself is asserted here, so this does not depend on how
-    // many of today's slots are still ahead when the suite happens to run.
-    expect(NotificationService.dhikrCountLine(1), 'مرة واحدة');
-    expect(NotificationService.dhikrCountLine(2), 'مرتان');
-    expect(NotificationService.dhikrCountLine(3), '3 مرات');
-    expect(NotificationService.dhikrCountLine(100), '100 مرة');
-    expect(NotificationService.dhikrCountLine(0), isNull);
-    // And the corpus does hold dhikr the app counts with one number, so the
-    // branch above is reachable rather than dead.
-    final countedIds = [
-      for (final item in AzkarData.morning)
-        if (azkarCounterForItem[item.id] != null &&
-            azkarCounters[azkarCounterForItem[item.id]]!.targets.length == 1)
-          item.id,
-    ];
-    expect(countedIds, isNotEmpty);
-    expect(counted, greaterThanOrEqualTo(0));
   });
 
   test('four a day by default, spread across the day, never twice', () async {

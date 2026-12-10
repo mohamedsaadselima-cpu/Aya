@@ -1731,17 +1731,6 @@ class NotificationService {
   static int dhikrCursorAfter(int cursor, int occurrences) =>
       cursor + occurrences;
 
-  /// How a counted dhikr states its number: «مرة واحدة», «مرتان», «3 مرات»,
-  /// «100 مرة». Null when the source gives the dhikr no count, so nothing on
-  /// the notification claims one.
-  static String? dhikrCountLine(int count) {
-    if (count <= 0) return null;
-    if (count == 1) return 'مرة واحدة';
-    if (count == 2) return 'مرتان';
-    if (count <= 10) return '$count مرات';
-    return '$count مرة';
-  }
-
   Future<void> scheduleDhikrReminders(StorageService storage) async {
     for (var i = 0; i < _dhikrDays * dhikrPerDayMax; i++) {
       await _notificationsPlugin.cancel(id: dhikrReminderIdBase + i);
@@ -1823,22 +1812,11 @@ class NotificationService {
         // to be read where it lands: public, which is what lets the text show
         // on a locked screen instead of the "contents hidden" placeholder the
         // default private visibility produces, and at the top of the shade.
-        // No number is attached to it: no target, no remainder, no progress.
-        // A dhikr the source counts is drawn as a tasbih: the dhikr itself with
-        // its number beside it, so it reads as something to count rather than
-        // as one more paragraph. A dhikr the source gives no count for stays
-        // plain text, with no number invented for it.
-        // The number comes from the same counter the app's own card shows, so
-        // the notification never states a count the card does not: an item with
-        // no counter, or one the app keeps quiet on purpose, gets no line.
-        final counterId = azkarCounterForItem[item.id];
-        final counter = counterId == null ? null : azkarCounters[counterId];
-        // One number or none: a counter made of several parts (the closing
-        // tasbih of 33, 33 and 34) has no single figure to put beside it, so
-        // it keeps the plain shape rather than claim one part stands for all.
-        final countLine = counter == null || counter.targets.length != 1
-            ? null
-            : dhikrCountLine(counter.targets.first);
+        // No number is attached to it at all: no target, no remainder, no
+        // progress, and no count line in the header or the expanded footer.
+        // The section name says where the dhikr is from and the body is the
+        // whole dhikr; a count belongs on the card in the app, where the
+        // reader is counting, not on a reminder that interrupts them.
         final details = NotificationDetails(
           android: AndroidNotificationDetails(
             'dhikr_reminders_channel_id',
@@ -1856,11 +1834,9 @@ class NotificationService {
               'ic_notification_large',
             ),
             color: Aya.goldDim,
-            subText: countLine,
             styleInformation: BigTextStyleInformation(
               body,
               contentTitle: section.label,
-              summaryText: countLine,
             ),
           ),
           iOS: const DarwinNotificationDetails(
