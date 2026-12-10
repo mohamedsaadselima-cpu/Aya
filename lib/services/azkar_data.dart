@@ -2960,8 +2960,6 @@ class AzkarData {
           "One killed in battle as a martyr is neither washed nor prayed over, in all four schools, and is buried in his blood and his clothes. One who dies by other means, such as drowning, fire or illness of the belly, is treated like anyone else: washed and prayed over, though he has the reward of martyrdom.",
       body:
           "عن جابر بن عبد الله رضي الله عنهما في شهداء أُحد: «وَأَمَرَ بِدَفْنِهِمْ فِي دِمَائِهِمْ، وَلَمْ يُغَسَّلُوا وَلَمْ يُصَلَّ عَلَيْهِمْ». رواه البخاري (١٣٤٣)، كتاب الجنائز، باب الصلاة على الشهيد. وروي أنه ﷺ صلى على قتلى أُحد، وحمل الجمهور ذلك على أنه دعاء لهم لا صلاة جنازة، أو على أنه كان قبل النهي عن الصلاة على الشهيد. والمسألة في المغني كتاب الجنائز، وفي المجموع كتاب الجنائز، باب الصلاة على الشهيد.",
-      bodyEn:
-          "The Prophet ﷺ ordered the martyrs of Uhud buried in their blood, unwashed, in Sahih al-Bukhari, the book of funerals. It is also reported that he prayed over the fallen of Uhud; the majority read that as supplication rather than the funeral prayer, or as occurring before the ruling that the martyr is not prayed over. The question is treated in al-Mughni, book of funerals, and in al-Majmu', book of funerals, the chapter on praying over the martyr.",
       items: [],
     ),
     SalahStep(
