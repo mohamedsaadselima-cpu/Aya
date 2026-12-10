@@ -1137,45 +1137,49 @@ class _AzkarScreenState extends State<AzkarScreen>
   /// A counter with no target: tap anywhere on the card to add one, and a
   /// reset control above it. The number is scaled down so 100000 still fits.
   Widget _freeCounter(AzkarItem item, int current) {
-    final isAr = true;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        GestureDetector(
-          onTap: () => _zeroFreeCount(item.id),
-          behavior: HitTestBehavior.opaque,
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: Aya.gold.withValues(alpha: 0.45)),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.restart_alt, size: 12, color: Aya.gold),
-                const SizedBox(width: 4),
-                Text(
-                  'تصفير',
-                  style: TextStyle(
-                    color: Aya.gold,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                  ),
+    return _counterControl(
+      label: '+ $current',
+      done: false,
+      semanticsLabel: 'أضف ذكرًا',
+      onPressed: () => _incrementFreeCount(item.id),
+    );
+  }
+
+  /// A card's own reset, on the end of the row away from the counter so a
+  /// thumb reaching for the counter cannot land on it. Same size family as
+  /// the counter, outlined because it takes away rather than adds.
+  Widget _resetChip(AzkarItem item) {
+    return Semantics(
+      button: true,
+      label: 'تصفير هذا الذكر',
+      child: GestureDetector(
+        onTap: () => _zeroFreeCount(item.id),
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Aya.gold.withValues(alpha: 0.45)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.restart_alt, size: 16, color: Aya.gold),
+              const SizedBox(width: 6),
+              Text(
+                'تصفير',
+                style: TextStyle(
+                  color: Aya.gold,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 6),
-        _counterControl(
-          label: '+ $current',
-          done: false,
-          semanticsLabel: 'أضف ذكرًا',
-          onPressed: () => _incrementFreeCount(item.id),
-        ),
-      ],
+      ),
     );
   }
 
@@ -1254,6 +1258,10 @@ class _AzkarScreenState extends State<AzkarScreen>
               final isDone = counter != null
                   ? _counterStore.isDone(counter, token)
                   : (stated != null && currentCount == 0);
+              // A card with no target of its own: its count only goes up, and
+              // it carries a reset at the other end of the row.
+              final isFreeCounter =
+                  counter == null && !quiet && (item.freeCount || stated == null);
 
               return GestureDetector(
                 onLongPress: () => _showAzkarOptionsSheet(item),
@@ -1283,23 +1291,18 @@ class _AzkarScreenState extends State<AzkarScreen>
                           textDirection: TextDirection.rtl,
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            // Free counter: only goes up, no target, zeroed
-                            // from its own control above it.
-                            if (item.freeCount)
+                            // Free counter: only goes up, no target, and
+                            // reset from the far end of this row.
+                            if (isFreeCounter)
                               _freeCounter(item, currentCount)
                             else if (counter != null)
                               Flexible(
                                 child: _countedControl(counter, token, theme),
                               )
-                            // A card whose note states no number, and a card
-                            // ruled to carry no counter, get no target: the
-                            // first a plain tap counter, the second nothing.
-                            else if (quiet)
-                              const SizedBox.shrink()
-                            else if (stated == null)
-                              _freeCounter(item, currentCount)
+                            // A card ruled to carry no counter gets nothing.
+                            else if (quiet) const SizedBox.shrink()
                             // Interactive decrement counter
-                            else
+                            else if (stated != null)
                               _counterControl(
                                 label: isDone
                                     ? 'تم'
@@ -1309,6 +1312,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                                     ? null
                                     : () => _decrementCount(item.id, stated),
                               ),
+                            if (isFreeCounter) _resetChip(item),
                             if (_countChipLabel(item, counter) != null)
                               Container(
                                 padding: const EdgeInsets.symmetric(
