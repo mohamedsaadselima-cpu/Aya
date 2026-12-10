@@ -3,21 +3,135 @@ package com.quran.aya
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.RadialGradient
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
 import android.view.WindowManager
-import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+// The app's own palette, copied from lib/theme/aya_design.dart, so the adhan
+// moment is drawn in the colours of every screen behind it instead of in a
+// palette of its own. Keep these in step with that file.
+private val GROUND = 0xFF04150F.toInt()
+private val GROUND_DEEP = 0xFF020F0A.toInt()
+private val PANEL_TOP = 0xFF072019.toInt()
+private val PANEL_BOTTOM = 0xFF0A2A20.toInt()
+private val GOLD = 0xFFE3C08A.toInt()
+private val GOLD_LIGHT = 0xFFF8E6C2.toInt()
+private val GOLD_MID = 0xFFC9A25F.toInt()
+private val TEXT_SECONDARY = 0xFF8CA396.toInt()
+private val HAIRLINE = 0x29E3C08A.toInt()
+
+// The two washes every screen carries: the green glow at the top and the faint
+// gold one at the bottom. Aya.topGlow and Aya.bottomGlow.
+private val TOP_GLOW_IN = 0x801F5F46.toInt()
+private val TOP_GLOW_OUT = 0x001F5F46
+private val BOTTOM_GLOW_IN = 0x1AE3C08A.toInt()
+private val BOTTOM_GLOW_OUT = 0x00E3C08A
+
+/**
+ * The ground the banner sits on.
+ *
+ * Painted rather than layered from drawables so the two washes land where the
+ * Flutter screens put them: green at the top edge, gold at the bottom.
+ */
+private class AdhanGround(context: Context) : View(context) {
+
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    override fun onDraw(canvas: Canvas) {
+        val w = width.toFloat()
+        val h = height.toFloat()
+        if (w <= 0f || h <= 0f) return
+        canvas.drawColor(GROUND_DEEP)
+
+        paint.shader = RadialGradient(
+            w / 2f,
+            -0.85f * h,
+            1.15f * w,
+            TOP_GLOW_IN,
+            TOP_GLOW_OUT,
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawRect(0f, 0f, w, h, paint)
+
+        paint.shader = RadialGradient(
+            w / 2f,
+            1.06f * h,
+            0.85f * w,
+            BOTTOM_GLOW_IN,
+            BOTTOM_GLOW_OUT,
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawRect(0f, 0f, w, h, paint)
+        paint.shader = null
+    }
+}
+
+/**
+ * The adhan moment, raised over the lock screen by a full-screen intent.
+ *
+ * A long horizontal banner, not a full-screen takeover: the app's deep green
+ * ground and its two washes, the wordmark in gold, and a band carrying the
+ * prayer name with the app's mark held in a gold-framed medallion on the right.
+ * Every string it shows is the one it showed before: the prayer name, the time,
+ * the stop button and the open button keep their wording and their function.
+ */
 class AdhanLockscreenActivity : Activity() {
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun px(value: Float): Float = value * resources.displayMetrics.density
+
+    /**
+     * One of the app's own faces, out of the Flutter asset bundle the APK
+     * already carries. If the bundle is ever laid out differently the screen
+     * still draws, in the platform face, rather than failing to open.
+     */
+    private fun appFace(asset: String, fallback: Typeface): Typeface = try {
+        Typeface.createFromAsset(assets, asset)
+    } catch (t: Throwable) {
+        fallback
+    }
+
+    /** A vertical gap: full width, a fixed height. */
+    private fun gapV(heightPx: Int): View = View(this).apply {
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            heightPx
+        )
+    }
+
+    /** A horizontal gap: a fixed width, the row's full height. */
+    private fun gapH(widthPx: Int): View = View(this).apply {
+        layoutParams = LinearLayout.LayoutParams(
+            widthPx,
+            LinearLayout.LayoutParams.MATCH_PARENT
+        )
+    }
+
+    private fun weightSpacer(): View = View(this).apply {
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            0,
+            1f
+        )
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,9 +144,9 @@ class AdhanLockscreenActivity : Activity() {
             @Suppress("DEPRECATION")
             window.addFlags(
                 WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
-                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
-                WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD or
-                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
+                    WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD or
+                    WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
             )
         }
 
@@ -75,124 +189,210 @@ class AdhanLockscreenActivity : Activity() {
             else -> rawPrayerName.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString() }
         }
 
-        val titleText = if (isAr) "حيَّ على الصلاة 🕌" else "Come to Prayer 🕌"
+        val callText = if (isAr) "حيَّ على الصلاة" else "Come to Prayer"
         val bannerText = if (isAr) "حان الآن موعد أذان $prayerNameAr" else "It is now time for $prayerNameEn Prayer"
         val stopButtonText = if (isAr) "إيقاف الأذان" else "Stop Adhan"
         val openAppButtonText = if (isAr) "فتح التطبيق" else "Open Aya App"
 
-        // Live formatted clock time
+        // The clock keeps two digits for the minute, always: "h:mm a" gives
+        // ٥:٠٥ and never ٥:٥. It is drawn left to right, the way a clock reads,
+        // so the number cannot be flipped by the Arabic line around it.
         val currentTimeStr = SimpleDateFormat("h:mm a", if (isAr) Locale("ar") else Locale.ENGLISH).format(Date())
 
-        // Background Gradient (Obsidian Dark Blue Slate)
-        val rootLayout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(64, 64, 64, 64)
+        // The app's faces, out of the bundle it already ships.
+        val amiri = appFace(
+            "flutter_assets/assets/fonts/Amiri-Bold.ttf",
+            Typeface.create(Typeface.SERIF, Typeface.BOLD)
+        )
+        val kufi = appFace(
+            "flutter_assets/assets/fonts/NotoKufiArabic-Variable.ttf",
+            Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
+        )
+        val sans = appFace(
+            "flutter_assets/assets/fonts/NotoSansArabic-Variable.ttf",
+            Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
+        )
+        val kufiBold = Typeface.create(kufi, Typeface.BOLD)
 
-            val backgroundGradient = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.parseColor("#0F172A"), Color.parseColor("#1E293B"), Color.parseColor("#0F172A"))
+        // The banner keeps the reference's proportion whatever the screen is:
+        // 2.9 to 1, so it reads as a band and never as a panel.
+        val screenWidthDp = resources.displayMetrics.widthPixels / resources.displayMetrics.density
+        val bannerHeight = ((screenWidthDp - 32f) / 2.9f).toInt().coerceAtLeast(dp(96))
+        val medallionSize = (bannerHeight * 0.58f).toInt().coerceAtMost(dp(72))
+
+        val root = FrameLayout(this)
+        root.addView(
+            AdhanGround(this),
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
             )
-            background = backgroundGradient
+        )
+
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(16), dp(24), dp(16), dp(26))
+            layoutDirection = if (isAr) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
         }
 
-        // Glassmorphic Card Container
-        val cardContainer = LinearLayout(this).apply {
+        // The wordmark, in the gold the app uses for its name everywhere else.
+        val wordmark = TextView(this).apply {
+            text = "الندى"
+            setTextColor(GOLD)
+            typeface = amiri
+            textSize = 26f
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+        }
+
+        // The banner itself: the app's panel gradient, its hairline, its corner.
+        val banner = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(10), dp(16), dp(10))
+            layoutDirection = if (isAr) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+            background = GradientDrawable().apply {
+                orientation = GradientDrawable.Orientation.TOP_BOTTOM
+                colors = intArrayOf(PANEL_TOP, PANEL_BOTTOM)
+                cornerRadius = px(26f)
+                setStroke(dp(1).coerceAtLeast(1), HAIRLINE)
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                bannerHeight
+            )
+        }
+
+        // The app's mark, held in a gold-framed medallion.
+        val medallion = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(medallionSize, medallionSize)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(0x12E3C08A)
+                setStroke(dp(1).coerceAtLeast(1), 0x4DE3C08A)
+            }
+        }
+        val markRes = resources.getIdentifier(
+            "ic_notification",
+            "drawable",
+            packageName
+        )
+        if (markRes != 0) {
+            val mark = ImageView(this).apply {
+                setImageResource(markRes)
+                setColorFilter(GOLD_LIGHT, PorterDuff.Mode.SRC_IN)
+                layoutParams = FrameLayout.LayoutParams(
+                    (medallionSize * 0.46f).toInt(),
+                    (medallionSize * 0.46f).toInt(),
+                    Gravity.CENTER
+                )
+            }
+            medallion.addView(mark)
+        }
+
+        val call = TextView(this).apply {
+            text = callText
+            setTextColor(GOLD_MID)
+            typeface = sans
+            textSize = 10f
+            letterSpacing = 0.08f
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+        }
+
+        val name = TextView(this).apply {
+            text = bannerText
+            setTextColor(GOLD_LIGHT)
+            typeface = kufiBold
+            textSize = 18f
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+            maxLines = 2
+            setLineSpacing(0f, 1.25f)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                setAutoSizeTextTypeUniformWithConfiguration(
+                    13,
+                    18,
+                    1,
+                    TypedValue.COMPLEX_UNIT_SP
+                )
+            } else {
+                textSize = 16f
+            }
+        }
+
+        val clock = TextView(this).apply {
+            text = currentTimeStr
+            setTextColor(GOLD)
+            typeface = sans
+            textSize = 12.5f
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+            textDirection = View.TEXT_DIRECTION_LTR
+        }
+
+        val texts = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(48, 48, 48, 48)
-
-            val cardBackground = GradientDrawable().apply {
-                setColor(Color.parseColor("#1A233A"))
-                cornerRadius = 32f
-                setStroke(2, Color.parseColor("#334155"))
-            }
-            background = cardBackground
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                1f
+            )
         }
+        texts.addView(call)
+        texts.addView(gapV(dp(6)))
+        texts.addView(name)
+        texts.addView(gapV(dp(4)))
+        texts.addView(clock)
 
-        // Top Gold Pill Badge
-        val topBadge = TextView(this).apply {
-            text = titleText
-            textSize = 17f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.parseColor("#F59E0B")) // Warm Amber / Gold Accent
-            gravity = Gravity.CENTER
-            setPadding(32, 12, 32, 12)
+        banner.addView(medallion)
+        banner.addView(gapH(dp(12)))
+        banner.addView(texts)
 
-            val badgeBg = GradientDrawable().apply {
-                setColor(Color.parseColor("#26F59E0B"))
-                cornerRadius = 24f
-                setStroke(1, Color.parseColor("#4DF59E0B"))
-            }
-            background = badgeBg
-        }
-
-        // Icon Container Badge (Mosque / Notification Symbol)
-        val iconBadge = TextView(this).apply {
-            text = "🕌"
-            textSize = 48f
-            gravity = Gravity.CENTER
-            setPadding(0, 32, 0, 16)
-        }
-
-        // Main Adhan Prayer Name Announcement Text
-        val prayerAnnouncement = TextView(this).apply {
-            text = bannerText
-            textSize = 24f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-            setPadding(0, 8, 0, 12)
-        }
-
-        // Current Clock Time Text
-        val clockText = TextView(this).apply {
-            text = currentTimeStr
-            textSize = 16f
-            setTextColor(Color.parseColor("#94A3B8")) // Muted Gray
-            gravity = Gravity.CENTER
-            setPadding(0, 0, 0, 48)
-        }
-
-        // Primary Stop Adhan Button (Red Pill Button)
-        val stopButton = Button(this).apply {
+        val stop = TextView(this).apply {
             text = stopButtonText
-            textSize = 17f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE)
-            setPadding(32, 20, 32, 20)
-
-            val btnBg = GradientDrawable().apply {
-                setColor(Color.parseColor("#DC2626")) // Vibrant Crimson Red
-                cornerRadius = 24f
+            setTextColor(GROUND)
+            typeface = kufiBold
+            textSize = 14.5f
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+            background = GradientDrawable().apply {
+                setColor(GOLD)
+                cornerRadius = px(16f)
             }
-            background = btnBg
-
+            isClickable = true
+            isFocusable = true
+            layoutParams = LinearLayout.LayoutParams(0, dp(44), 3f)
             setOnClickListener {
                 AdhanBroadcastReceiver.stop(this@AdhanLockscreenActivity)
                 finish()
             }
         }
 
-        // Secondary Open App Button (Outline Pill Button)
-        val openAppButton = Button(this).apply {
+        val openApp = TextView(this).apply {
             text = openAppButtonText
-            textSize = 15f
-            setTextColor(Color.parseColor("#CBD5E1"))
-            setPadding(32, 16, 32, 16)
-
-            val outlineBg = GradientDrawable().apply {
-                setColor(Color.TRANSPARENT)
-                cornerRadius = 24f
-                setStroke(2, Color.parseColor("#334155"))
+            setTextColor(TEXT_SECONDARY)
+            typeface = kufi
+            textSize = 12f
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+            background = GradientDrawable().apply {
+                setColor(0x00000000)
+                cornerRadius = px(16f)
+                setStroke(dp(1).coerceAtLeast(1), HAIRLINE)
             }
-            background = outlineBg
-
+            isClickable = true
+            isFocusable = true
+            layoutParams = LinearLayout.LayoutParams(0, dp(44), 2f)
             setOnClickListener {
                 AdhanBroadcastReceiver.stop(this@AdhanLockscreenActivity)
-                val launchIntent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                }
+                val launchIntent = this@AdhanLockscreenActivity.packageManager
+                    .getLaunchIntentForPackage(this@AdhanLockscreenActivity.packageName)
+                    ?.apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    }
                 if (launchIntent != null) {
                     startActivity(launchIntent)
                 }
@@ -200,24 +400,33 @@ class AdhanLockscreenActivity : Activity() {
             }
         }
 
-        // Assemble Layout
-        cardContainer.addView(topBadge)
-        cardContainer.addView(iconBadge)
-        cardContainer.addView(prayerAnnouncement)
-        cardContainer.addView(clockText)
-        cardContainer.addView(stopButton)
-
-        // Spacing between buttons
-        val spacer = LinearLayout(this).apply {
+        val buttons = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = if (isAr) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                24
+                LinearLayout.LayoutParams.WRAP_CONTENT
             )
         }
-        cardContainer.addView(spacer)
-        cardContainer.addView(openAppButton)
+        buttons.addView(stop)
+        buttons.addView(gapH(dp(10)))
+        buttons.addView(openApp)
 
-        rootLayout.addView(cardContainer)
-        setContentView(rootLayout)
+        column.addView(weightSpacer())
+        column.addView(wordmark)
+        column.addView(gapV(dp(16)))
+        column.addView(banner)
+        column.addView(gapV(dp(14)))
+        column.addView(buttons)
+        column.addView(weightSpacer())
+
+        root.addView(
+            column,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+        setContentView(root)
     }
 }
