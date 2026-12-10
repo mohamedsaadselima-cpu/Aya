@@ -9,7 +9,8 @@ import 'package:aya_app/services/database_service.dart';
 import 'package:aya_app/services/storage_service.dart';
 import 'package:aya_app/theme/aya_theme.dart';
 
-/// The dhikr strip is one row that scrolls sideways. A custom dhikr can be
+/// The dhikr strip is one row that scrolls sideways, and every built-in label
+/// is drawn with the same tashkeel as the centre text. A custom dhikr can be
 /// named anything, and the strip must not grow a second row or squeeze the
 /// dhikr chips beside it to nothing because of that name.
 Future<void> settle(WidgetTester tester) async {
@@ -19,10 +20,19 @@ Future<void> settle(WidgetTester tester) async {
   }
 }
 
+/// The five built-in labels, copied from the screen's own preset table.
+const List<String> builtInLabels = <String>[
+  'سُبْحَانَ ٱللَّهِ',
+  'ٱلْحَمْدُ لِلَّهِ',
+  'ٱللَّهُ أَكْبَرُ',
+  'أَسْتَغْفِرُ ٱللَّهَ',
+  'لَا إِلَٰهَ إِلَّا ٱللَّهُ',
+];
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('a long custom name keeps the dhikr strip on one row', (
+  testWidgets('the dhikr strip scrolls sideways and every label is whole', (
     tester,
   ) async {
     sqfliteFfiInit();
@@ -56,7 +66,7 @@ void main() {
     });
 
     // The narrowest phone the app supports, with enlarged text, is where a
-    // wrapping strip shows itself.
+    // wrapping strip would show itself.
     await tester.binding.setSurfaceSize(const Size(320, 640));
     addTearDown(() async {
       await tester.binding.setSurfaceSize(null);
@@ -112,15 +122,49 @@ void main() {
         reason: 'every chip must sit on the same row; the strip wrapped',
       );
     }
-    final stripHeight = rects
-        .map((r) => r.bottom)
-        .reduce((a, b) => a > b ? a : b) -
+    final stripHeight =
+        rects.map((r) => r.bottom).reduce((a, b) => a > b ? a : b) -
         rects.map((r) => r.top).reduce((a, b) => a < b ? a : b);
     expect(
       stripHeight,
       lessThan(rects.first.height * 1.5),
       reason: 'the strip is taller than one row of chips',
     );
+
+    // Every built-in label is drawn in full, with its tashkeel, not cut and
+    // not shortened.
+    for (final label in builtInLabels) {
+      expect(
+        find.text(label),
+        findsOneWidget,
+        reason: 'the strip does not draw "$label" whole',
+      );
+    }
+
+    // And each label agrees with the centre text character for character:
+    // once a dhikr is selected, the same string is drawn on its chip and in
+    // the middle of the screen.
+    for (var i = 0; i < builtInLabels.length; i++) {
+      final chip = find.ancestor(
+        of: find.text(builtInLabels[i]),
+        matching: find.byWidgetPredicate((w) => w is ChoiceChip),
+      );
+      await tester.ensureVisible(chip);
+      await settle(tester);
+      await tester.tap(chip);
+      // The switch saves the old count before it redraws, so the frame lands a
+      // real async turn later.
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+      });
+      await settle(tester);
+      expect(
+        find.text(builtInLabels[i]),
+        findsNWidgets(2),
+        reason:
+            'the chip label and the centre text differ for "${builtInLabels[i]}"',
+      );
+    }
 
     // The long name is shortened inside its own chip instead of stretching the
     // strip: it may never be wider than one and a half standard chips, so it

@@ -96,30 +96,35 @@ class _TasbihScreenState extends State<TasbihScreen>
       {
         'name': 'SubhanAllah',
         'label': 'سبحان الله',
+        'labelTashkeel': 'سُبْحَانَ ٱللَّهِ',
         'arabic': 'سُبْحَانَ ٱللَّهِ',
         'target': 33,
       },
       {
         'name': 'Alhamdulillah',
         'label': 'الحمد لله',
+        'labelTashkeel': 'ٱلْحَمْدُ لِلَّهِ',
         'arabic': 'ٱلْحَمْدُ لِلَّهِ',
         'target': 33,
       },
       {
         'name': 'Allahu Akbar',
         'label': 'الله أكبر',
+        'labelTashkeel': 'ٱللَّهُ أَكْبَرُ',
         'arabic': 'ٱللَّهُ أَكْبَرُ',
         'target': 34,
       },
       {
         'name': 'Astaghfirullah',
         'label': 'أستغفر الله',
+        'labelTashkeel': 'أَسْتَغْفِرُ ٱللَّهَ',
         'arabic': 'أَسْتَغْفِرُ ٱللَّهَ',
         'target': 100,
       },
       {
         'name': 'La ilaha illallah',
         'label': 'لا إله إلا الله',
+        'labelTashkeel': 'لَا إِلَٰهَ إِلَّا ٱللَّهُ',
         'arabic': 'لَا إِلَٰهَ إِلَّا ٱللَّهُ',
         'target': 100,
       },
@@ -185,30 +190,35 @@ class _TasbihScreenState extends State<TasbihScreen>
       {
         'name': 'SubhanAllah',
         'label': 'سبحان الله',
+        'labelTashkeel': 'سُبْحَانَ ٱللَّهِ',
         'arabic': 'سُبْحَانَ ٱللَّهِ',
         'target': 33,
       },
       {
         'name': 'Alhamdulillah',
         'label': 'الحمد لله',
+        'labelTashkeel': 'ٱلْحَمْدُ لِلَّهِ',
         'arabic': 'ٱلْحَمْدُ لِلَّهِ',
         'target': 33,
       },
       {
         'name': 'Allahu Akbar',
         'label': 'الله أكبر',
+        'labelTashkeel': 'ٱللَّهُ أَكْبَرُ',
         'arabic': 'ٱللَّهُ أَكْبَرُ',
         'target': 34,
       },
       {
         'name': 'Astaghfirullah',
         'label': 'أستغفر الله',
+        'labelTashkeel': 'أَسْتَغْفِرُ ٱللَّهَ',
         'arabic': 'أَسْتَغْفِرُ ٱللَّهَ',
         'target': 100,
       },
       {
         'name': 'La ilaha illallah',
         'label': 'لا إله إلا الله',
+        'labelTashkeel': 'لَا إِلَٰهَ إِلَّا ٱللَّهُ',
         'arabic': 'لَا إِلَٰهَ إِلَّا ٱللَّهُ',
         'target': 100,
       },
@@ -612,7 +622,10 @@ class _TasbihScreenState extends State<TasbihScreen>
     for (final preset in _presets) {
       // Only the standard set defines the size; custom names are what get cut.
       if (preset['id'] != null) continue;
-      final label = (preset['label'] as String?) ?? preset['name'] as String;
+      final label =
+          (preset['labelTashkeel'] as String?) ??
+          (preset['label'] as String?) ??
+          preset['name'] as String;
       final painter = TextPainter(
         text: TextSpan(text: label, style: style),
         textDirection: TextDirection.rtl,
@@ -632,7 +645,9 @@ class _TasbihScreenState extends State<TasbihScreen>
   }) {
     final isSelected = _keyFor(preset) == _currentDhikrKey;
     final label = Text(
-      (preset['label'] as String?) ?? preset['name'] as String,
+      (preset['labelTashkeel'] as String?) ??
+          (preset['label'] as String?) ??
+          preset['name'] as String,
       maxLines: 1,
       softWrap: false,
       overflow: TextOverflow.ellipsis,
