@@ -2959,7 +2959,7 @@ class AzkarData {
       noteEn:
           "One killed in battle as a martyr is neither washed nor prayed over, in all four schools, and is buried in his blood and his clothes. One who dies by other means, such as drowning, fire or illness of the belly, is treated like anyone else: washed and prayed over, though he has the reward of martyrdom.",
       body:
-          "أمر النبي ﷺ في شهداء أُحد أن يُدفنوا بدمائهم ولم يُغسَّلوا، وهو في صحيح البخاري في كتاب الجنائز. وروي أنه ﷺ صلى على قتلى أُحد، وحمل الجمهور ذلك على أنه دعاء لهم لا صلاة جنازة، أو على أنه كان قبل النهي عن الصلاة على الشهيد. والمسألة في المغني كتاب الجنائز، وفي المجموع كتاب الجنائز، باب الصلاة على الشهيد.",
+          "عن جابر بن عبد الله رضي الله عنهما في شهداء أُحد: «وَأَمَرَ بِدَفْنِهِمْ فِي دِمَائِهِمْ، وَلَمْ يُغَسَّلُوا وَلَمْ يُصَلَّ عَلَيْهِمْ». رواه البخاري (١٣٤٣)، كتاب الجنائز، باب الصلاة على الشهيد. وروي أنه ﷺ صلى على قتلى أُحد، وحمل الجمهور ذلك على أنه دعاء لهم لا صلاة جنازة، أو على أنه كان قبل النهي عن الصلاة على الشهيد. والمسألة في المغني كتاب الجنائز، وفي المجموع كتاب الجنائز، باب الصلاة على الشهيد.",
       bodyEn:
           "The Prophet ﷺ ordered the martyrs of Uhud buried in their blood, unwashed, in Sahih al-Bukhari, the book of funerals. It is also reported that he prayed over the fallen of Uhud; the majority read that as supplication rather than the funeral prayer, or as occurring before the ruling that the martyr is not prayed over. The question is treated in al-Mughni, book of funerals, and in al-Majmu', book of funerals, the chapter on praying over the martyr.",
       items: [],
@@ -3239,9 +3239,9 @@ class AzkarData {
       noteEn: "Recite aloud in a lunar eclipse because it is a night prayer, and quietly in a solar eclipse because it is a day prayer.",
       repeat: "حسب الكسوف",
       repeatEn: "depending on which eclipse",
-      diff: "وفي مذهب آخر: الجهر في الصلاتين.",
-      diffEn: "Another school recites aloud in both of them; this is a difference, not agreement.",
-      source: "Dar al-Ifta al-Misriyya, fatwa 22058 (7 September 2025)",
+      diff: "ومذهب الحنابلة: الجهر في كسوف الشمس أيضاً، وبه قال أبو يوسف وابن المنذر.",
+      diffEn: "The Hanbalis also recite aloud in the solar eclipse, as did Abu Yusuf and Ibn al-Mundhir.",
+      source: "Al-Mughni 2/313-314 (Ibn Qudama); Kashshaf al-Qina' 2/62; read via dorar.net/feqhia/1818",
       items: [],
     ),
     SalahStep(
