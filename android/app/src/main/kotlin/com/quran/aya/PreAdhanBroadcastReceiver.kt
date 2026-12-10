@@ -7,6 +7,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.VibrationEffect
@@ -15,6 +16,20 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 
 class PreAdhanBroadcastReceiver : BroadcastReceiver() {
+
+    /// The player for this alert's tone. The tone is the app's own now, on the
+    /// alarm stream, so it can be given a level and stopped when it ends.
+    private var tonePlayer: android.media.MediaPlayer? = null
+
+    private fun finishTone(context: Context) {
+        try {
+            tonePlayer?.release()
+        } catch (_: Exception) {}
+        tonePlayer = null
+        AlarmVolume.abandonFocus(context)
+        AlarmVolume.restore(context)
+    }
+
 
     override fun onReceive(context: Context, intent: Intent) {
         val alarmId = intent.getIntExtra("ALARM_ID", 0)
@@ -78,41 +93,31 @@ class PreAdhanBroadcastReceiver : BroadcastReceiver() {
             "system" -> null
             else -> "pre_adhan_cut1"
         }
+        // The tone is played by the app itself now, on the alarm stream, the
+        // same way the adhan is. So the channel carries the notice only and
+        // makes no sound: a channel's sound cannot be given a level, cannot be
+        // observed finishing and is muted by silent mode and by Do Not Disturb
+        // even when the alarm stream is up, which is why the alert used to come
+        // out quiet. The ids are new because Android never changes the sound of
+        // an existing channel.
         val channelId = if (!isSound) {
-            "pre_adhan_silent_channel_v2"
-        } else if (soundRawName != null) {
-            when (soundTone) {
-                "cut1", "call", "takbeer", "salati" -> "pre_adhan_tone_${soundTone}_v1"
-                else -> "pre_adhan_tone_chime_v2"
-            }
+            "pre_adhan_silent_channel_v3"
         } else {
-            "pre_adhan_system_channel_v1"
+            when (soundTone) {
+                "cut1", "call", "takbeer", "salati" -> "pre_adhan_tone_${soundTone}_v2"
+                else -> "pre_adhan_tone_chime_v3"
+            }
         }
         val notifManager = NotificationManagerCompat.from(context)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val soundUri = if (soundRawName != null) {
-                Uri.parse("android.resource://${context.packageName}/raw/$soundRawName")
-            } else {
-                android.provider.Settings.System.DEFAULT_NOTIFICATION_URI
-            }
             val channel = NotificationChannel(
                 channelId,
                 if (isSound) "Pre-Adhan Sound Alerts" else "Pre-Adhan Silent Alerts",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description = "Reminders before prayer time"
-                if (isSound) {
-                    setSound(
-                        soundUri,
-                        AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ALARM)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                            .build()
-                    )
-                } else {
-                    setSound(null, null)
-                }
+                setSound(null, null)
                 enableVibration(effectiveAlertMode != "silent")
             }
             notifManager.createNotificationChannel(channel)
@@ -230,35 +235,51 @@ class PreAdhanBroadcastReceiver : BroadcastReceiver() {
         }
 
         if (isSound) {
-            // The alert is a notification channel sound on the alarm stream, so
-            // the same treatment as the adhan applies: lift the stream for the
-            // length of the tone and put it back. A channel sound cannot be
-            // observed finishing, so the window comes from the tone's own
-            // length plus two seconds. If this process dies first, the next
-            // adhan or alert restores the stored level before it plays.
+            // The tone is played here, on the alarm stream, exactly as the adhan
+            // is: same usage, same stream, same raise and focus, and the level
+            // goes back when the tone actually finishes rather than after a
+            // guessed window. If the process dies mid-tone the level is not
+            // lost: AlarmVolume writes it down before raising it, and the next
+            // adhan, alert or boot restores it before playing anything.
             AlarmVolume.restoreLeftover(context)
             AlarmVolume.raise(context)
             AlarmVolume.requestFocus(context)
-            val window = AlarmVolume.toneWindowMs(context, soundRawName)
-            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            val toneResId = soundRawName?.let {
+                context.resources.getIdentifier(it, "raw", context.packageName)
+            } ?: 0
+            if (toneResId == 0) {
                 AlarmVolume.abandonFocus(context)
                 AlarmVolume.restore(context)
-            }, window)
+            } else {
+                try {
+                    tonePlayer = android.media.MediaPlayer().apply {
+                        setAudioAttributes(
+                            AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_ALARM)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                .setLegacyStreamType(AudioManager.STREAM_ALARM)
+                                .build()
+                        )
+                        val afd = context.resources.openRawResourceFd(toneResId)
+                        if (afd != null) {
+                            setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                            afd.close()
+                        }
+                        setOnPreparedListener { it.start() }
+                        setOnCompletionListener { finishTone(context) }
+                        setOnErrorListener { _, _, _ -> finishTone(context); true }
+                        prepareAsync()
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("PreAdhan", "Tone failed: ${e.message}", e)
+                    finishTone(context)
+                }
+            }
         }
         notifManager.notify(alarmId, notifBuilder.build())
 
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O && isSound) {
-            try {
-                if (soundRawName != null) {
-                    val soundResId = context.resources.getIdentifier(soundRawName, "raw", context.packageName)
-                    if (soundResId != 0) {
-                        val player = android.media.MediaPlayer.create(context, soundResId)
-                        player?.start()
-                        player?.setOnCompletionListener { mp -> mp.release() }
-                    }
-                }
-            } catch (_: Exception) {}
-        }
+        // The tone above now plays on every version, so the old Android 7 and
+        // older path that played it a second time is gone.
 
         if (effectiveAlertMode != "silent") {
             try {
