@@ -136,6 +136,14 @@ void main() {
         final text = tester.widget<Text>(find.text('مسلم ٥٩٧'));
         expect(text.style?.fontSize, 12);
         expect(text.style?.color, Aya.sourceText);
+        // Arabic alefs and diacritics ride above the line box; without this
+        // room the first line touches the panel border.
+        expect(text.style?.height, greaterThanOrEqualTo(1.6));
+        expect(
+          container.padding,
+          const EdgeInsets.fromLTRB(10, 10, 10, 10),
+          reason: 'the panel needs room above and below the glyphs',
+        );
       });
 
       test('${mode.name}: source text clears 7:1 on the ground', () {

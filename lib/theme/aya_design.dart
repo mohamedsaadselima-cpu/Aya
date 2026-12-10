@@ -984,7 +984,11 @@ class AyaSourceLine extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      // Room above and below the glyphs, not only between the lines: Arabic
+      // alefs, maddas and the diacritics over a letter ride above the line
+      // box, so the panel has to clear them or the first line touches the
+      // border. 1.8 of line height is what the ayah text itself gets.
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
       decoration: BoxDecoration(
         color: Aya.sourceFill,
         borderRadius: BorderRadius.circular(10),
@@ -993,7 +997,10 @@ class AyaSourceLine extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.start,
-        style: Aya.sans(12, weight: 500, color: Aya.sourceText, height: 1.35),
+        textHeightBehavior: const TextHeightBehavior(
+          leadingDistribution: TextLeadingDistribution.even,
+        ),
+        style: Aya.sans(12, weight: 500, color: Aya.sourceText, height: 1.8),
       ),
     );
   }

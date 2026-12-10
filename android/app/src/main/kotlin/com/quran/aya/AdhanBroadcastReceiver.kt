@@ -29,7 +29,11 @@ import android.util.Log
 /// The app's gold (Aya.gold in lib/theme/aya_design.dart). The notification
 /// tints its small icon with it, the way every screen behind it is gold on
 /// green.
-private val ADHAN_NOTIFICATION_COLOR = 0xFFE3C08A.toInt()
+// The accent follows the app's theme. The pale gold is the app's gold on the
+// dark shade; on the cream theme it would sit near-invisible on a light shade,
+// so the cream theme takes the deep gold the cream palette uses.
+private fun adhanNotificationColor(context: Context): Int =
+    if (adhanThemeIsCream(context)) 0xFF8F6425.toInt() else 0xFFE3C08A.toInt()
 
 class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
 
@@ -287,7 +291,7 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
             .setAutoCancel(false)
             .setContentIntent(tapPending)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setColor(ADHAN_NOTIFICATION_COLOR)
+            .setColor(adhanNotificationColor(context))
             .setLargeIcon(largeIcon)
             .extend(NotificationCompat.WearableExtender())
             .build()

@@ -19,12 +19,15 @@ void main() {
   ).readAsStringSync();
 
   test('the adhan notification carries the app\'s gold and the app icon', () {
+    // One gold per theme: the dark theme keeps the pale gold the app was built
+    // in, the cream theme takes the deep gold its palette uses.
     expect(
       receiver,
-      contains('private val ADHAN_NOTIFICATION_COLOR = 0xFFE3C08A.toInt()'),
-      reason: 'Aya.gold, not a colour of its own',
+      contains('if (adhanThemeIsCream(context)) 0xFF8F6425.toInt() '
+          'else 0xFFE3C08A.toInt()'),
+      reason: 'Aya.gold and Aya.gold in cream, not a colour of its own',
     );
-    expect(receiver, contains('.setColor(ADHAN_NOTIFICATION_COLOR)'));
+    expect(receiver, contains('.setColor(adhanNotificationColor(context))'));
     expect(receiver, contains('.setLargeIcon(largeIcon)'));
     expect(receiver, contains('"ic_notification_large"'));
   });
@@ -32,12 +35,38 @@ void main() {
   test('the copy the playback service re-posts keeps that colour', () {
     expect(
       service,
-      contains('.setColor(0xFFE3C08A.toInt())'),
+      contains('.setColor(if (adhanThemeIsCream(this)) 0xFF8F6425.toInt() '
+          'else 0xFFE3C08A.toInt())'),
       reason: 'the notification must not change colour when the service '
           'takes it over for the length of the adhan',
     );
     expect(service, contains('.setLargeIcon(largeIcon)'));
     expect(service, contains('"ic_notification_large"'));
+  });
+
+  test('the cream gold is readable on a light shade', () {
+    // WCAG relative luminance, on white: the lightest surface a notification
+    // shade can be.
+    double channel(int value) {
+      final double s = value / 255.0;
+      return s <= 0.03928
+          ? s / 12.92
+          : math.pow((s + 0.055) / 1.055, 2.4).toDouble();
+    }
+
+    double luminance(int argb) {
+      final int r = (argb >> 16) & 0xFF;
+      final int g = (argb >> 8) & 0xFF;
+      final int b = argb & 0xFF;
+      return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+    }
+
+    final double dark = luminance(0xFF8F6425);
+    expect(
+      (1.05) / (dark + 0.05),
+      greaterThanOrEqualTo(4.5),
+      reason: 'AA for the cream theme gold on a white shade',
+    );
   });
 
   test('the dhikr notification uses the same gold and the same icon', () {

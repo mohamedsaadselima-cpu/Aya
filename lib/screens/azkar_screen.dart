@@ -1071,6 +1071,8 @@ class _AzkarScreenState extends State<AzkarScreen>
       return const SizedBox.shrink();
     }
 
+    // The gold marks the panel, the icon and nothing else: the sentence itself
+    // is body text in both themes, so it is read rather than looked past.
     final accent = theme.brightness == Brightness.dark
         ? Aya.goldMid
         : Aya.goldDim;
@@ -1104,7 +1106,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                       fontSize: 11.5,
                       height: 1.6,
                       fontWeight: FontWeight.w500,
-                      color: accent,
+                      color: Aya.textSecondary,
                     ),
                   ),
                 if (item.noteLine.isNotEmpty)
@@ -1118,7 +1120,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                         fontSize: 11.5,
                         height: 1.6,
                         fontWeight: FontWeight.w400,
-                        color: accent.withValues(alpha: 0.85),
+                        color: Aya.textSecondary,
                       ),
                     ),
                   ),

@@ -120,7 +120,7 @@ class AdhanPlaybackService : Service() {
             .setAutoCancel(false)
             .setContentIntent(tapPending)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setColor(0xFFE3C08A.toInt())
+            .setColor(if (adhanThemeIsCream(this)) 0xFF8F6425.toInt() else 0xFFE3C08A.toInt())
             .setLargeIcon(largeIcon)
             .build()
     }
