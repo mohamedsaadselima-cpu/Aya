@@ -245,6 +245,28 @@ extension SettingsNotificationsSection on _SettingsScreenState {
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
+                // 4. Per-Prayer & Multi-Reminder Customization Sub-screen
+                ListTile(
+                  leading: Icon(Icons.tune_outlined, color: primary),
+                  title: Text(
+                    "تخصيص الأذان والتنبيهات المتعددة (لكل صلاة)",
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Text(
+                    "تخصيص كل صلاة على حدة، تنبيهات مبكرة، وتنبيه الإقامة",
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const AdhanSettingsScreen()),
+                    );
+                  },
+                ),
+                Divider(
+                  height: 1,
+                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
+                ),
                 // 1. Notification Language (independent of app language)
                 ListTile(
                   leading: Icon(Icons.language_outlined, color: primary),
@@ -309,29 +331,6 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                       }
                     },
                   ),
-                ),
-                Divider(
-                  height: 1,
-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
-                ),
-
-                // 4. Per-Prayer & Multi-Reminder Customization Sub-screen
-                ListTile(
-                  leading: Icon(Icons.tune_outlined, color: primary),
-                  title: Text(
-                    "تخصيص الأذان والتنبيهات المتعددة (لكل صلاة)",
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text(
-                    "تخصيص كل صلاة على حدة، تنبيهات مبكرة، وتنبيه الإقامة",
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const AdhanSettingsScreen()),
-                    );
-                  },
                 ),
                 Divider(
                   height: 1,

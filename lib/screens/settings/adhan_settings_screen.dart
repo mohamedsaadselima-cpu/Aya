@@ -379,30 +379,30 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Health Status Card
+                  // 1. Explanation box
+                  _buildExplanationCard(theme),
+                  const SizedBox(height: 20),
+
+                  // 2. Alarm health
+                  _buildGroupHeader('حالة المنبهات', primaryColor),
+                  const SizedBox(height: 10),
                   _buildHealthCard(isAr, primaryColor, theme),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 20),
 
-                  // Quick Batch Presets Card (All Sound / All Vibrate / Custom)
-                  _buildQuickBatchCard(isAr, primaryColor, theme),
-                  const SizedBox(height: 12),
-
-                  // Live Test Card
+                  // 3. Quick test
+                  _buildGroupHeader('تجربة سريعة', primaryColor),
+                  const SizedBox(height: 10),
                   _buildTestCard(isAr, primaryColor, theme),
                   const SizedBox(height: 20),
 
-                  // Per-Prayer Settings Header
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                    child: Text(
-                      'تخصيص الصلوات الفردية',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                        color: primaryColor,
-                      ),
-                    ),
-                  ),
+                  // 4. Quick batch presets for the five prayers
+                  _buildGroupHeader('تعيين سريع للصلوات الخمس', primaryColor),
+                  const SizedBox(height: 10),
+                  _buildQuickBatchCard(isAr, primaryColor, theme),
+                  const SizedBox(height: 20),
+
+                  // 5. Per-prayer settings
+                  _buildGroupHeader('كل صلاة لوحدها', primaryColor),
                   const SizedBox(height: 10),
 
                   ..._prayers.map(
@@ -412,24 +412,77 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
 
                   const SizedBox(height: 24),
 
-                  // Global Preferences Header
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                    child: Text(
-                      'إعدادات الأذان العامة',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                        color: primaryColor,
-                      ),
-                    ),
-                  ),
+                  // 6. Global options
+                  _buildGroupHeader('إعدادات عامة', primaryColor),
                   const SizedBox(height: 10),
 
                   _buildGlobalOptions(isAr, primaryColor, theme),
                 ],
               ),
             ),
+    );
+  }
+
+  Widget _buildGroupHeader(String title, Color primaryColor) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4.0),
+      child: Text(
+        title,
+        style: TextStyle(
+          fontSize: 17,
+          fontWeight: FontWeight.bold,
+          color: primaryColor,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExplanationCard(ThemeData theme) {
+    final bodyStyle = TextStyle(
+      fontSize: 13,
+      height: 1.6,
+      color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.8),
+    );
+    return Card(
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: Aya.hairline),
+      ),
+      color: Aya.cardFill,
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'إيه الفرق بين التلاتة؟',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: Aya.gold,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              '1. الأذان: الصوت الكامل وقت الصلاة.\n'
+              '2. التنبيه المسبق: نغمة صغيرة قبل الأذان بدقايق، تفتح بيها عينك.\n'
+              '3. نغمة التنبيهات: الصوت اللي بيطلع مع الإشعار نفسه.',
+              style: bodyStyle,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'كل صلاة ليها إعدادتها لوحدها. «تعيين سريع» بيظبط الخمسة مرة واحدة، وبعد كده تقدر تعدّل أي صلاة لوحدها من تحت.',
+              style: bodyStyle,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'وزرار «تجربة» بيشغّل نفس اللي هيحصل بالظبط بعد ٥ ثواني، مش حاجة تانية.',
+              style: bodyStyle,
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -933,13 +986,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
-                      color: isHealthy
-                          ? (theme.brightness == Brightness.dark
-                                ? Aya.cardFill
-                                : Aya.panelTop)
-                          : (theme.brightness == Brightness.dark
-                                ? Aya.danger
-                                : Aya.danger),
+                      color: isHealthy ? Aya.gold : Aya.danger,
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -1408,10 +1455,9 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                 const SizedBox(height: 14),
 
                 // The reader's own on/off for this prayer's pre-adhan alert.
-                SwitchListTile(
+                ListTile(
                   key: ValueKey('pre_adhan_${prayer}_enabled_switch'),
                   contentPadding: EdgeInsets.zero,
-                  activeColor: primaryColor,
                   title: Text(
                     'تنبيه قبل الأذان',
                     style: const TextStyle(
@@ -1423,12 +1469,14 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                     'تنبيه يسبق الأذان بالدقائق التي تختارها',
                     style: TextStyle(fontSize: 11.5, color: Aya.textSecondary),
                   ),
-                  value: preAdhanEnabled,
-                  onChanged: (val) async {
-                    await _storage?.setBool('pre_adhan_${prayer}_enabled', val);
-                    setState(() {});
-                    _debouncedReschedule();
-                  },
+                  trailing: _IosSwitch(
+                    value: preAdhanEnabled,
+                    onChanged: (val) async {
+                        await _storage?.setBool('pre_adhan_${prayer}_enabled', val);
+                        setState(() {});
+                        _debouncedReschedule();
+                      },
+                  ),
                 ),
 
                 if (preAdhanEnabled) ...[
@@ -1570,9 +1618,8 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                   ),
                   child: Column(
                     children: [
-                      SwitchListTile(
+                      ListTile(
                         contentPadding: EdgeInsets.zero,
-                        activeColor: primaryColor,
                         title: Text(
                           '⏰ تنبيه مبكر (استيقاظ / قيام)',
                           style: const TextStyle(
@@ -1587,15 +1634,17 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                             color: Aya.textSecondary,
                           ),
                         ),
-                        value: earlyEnabled,
-                        onChanged: (val) async {
-                          await _storage?.setBool(
-                            'pre_adhan_${prayer}_early_enabled',
-                            val,
-                          );
-                          setState(() {});
-                          _debouncedReschedule();
-                        },
+                        trailing: _IosSwitch(
+                          value: earlyEnabled,
+                          onChanged: (val) async {
+                              await _storage?.setBool(
+                                'pre_adhan_${prayer}_early_enabled',
+                                val,
+                              );
+                              setState(() {});
+                              _debouncedReschedule();
+                            },
+                        ),
                       ),
                       if (earlyEnabled) ...[
                         Row(
@@ -1667,9 +1716,8 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                   ),
                   child: Column(
                     children: [
-                      SwitchListTile(
+                      ListTile(
                         contentPadding: EdgeInsets.zero,
-                        activeColor: primaryColor,
                         title: Text(
                           '🕌 تذكير الإقامة ومتابعة الأداء',
                           style: const TextStyle(
@@ -1684,15 +1732,17 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                             color: Aya.textSecondary,
                           ),
                         ),
-                        value: iqamahEnabled,
-                        onChanged: (val) async {
-                          await _storage?.setBool(
-                            'pre_adhan_${prayer}_iqamah_enabled',
-                            val,
-                          );
-                          setState(() {});
-                          _debouncedReschedule();
-                        },
+                        trailing: _IosSwitch(
+                          value: iqamahEnabled,
+                          onChanged: (val) async {
+                              await _storage?.setBool(
+                                'pre_adhan_${prayer}_iqamah_enabled',
+                                val,
+                              );
+                              setState(() {});
+                              _debouncedReschedule();
+                            },
+                        ),
                       ),
                       if (iqamahEnabled) ...[
                         Row(
@@ -1776,45 +1826,48 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
       ),
       child: Column(
         children: [
-          SwitchListTile(
+          ListTile(
             key: const ValueKey('adhan_silent_switch'),
-            activeColor: primaryColor,
             title: Text('أذان بدون صوت'),
             subtitle: Text(
               'يصل الإشعار باسم الصلاة وتظهر شاشة الأذان، من غير صوت',
             ),
-            value: adhanSilent,
-            onChanged: (val) async {
-              await _storage?.setBool('adhan_silent', val);
-              setState(() {});
-              // The alarms already armed carry the sound they were armed with,
-              // so a change here has to reach them, not just the next run.
-              _debouncedReschedule();
-            },
+            trailing: _IosSwitch(
+              value: adhanSilent,
+              onChanged: (val) async {
+                  await _storage?.setBool('adhan_silent', val);
+                  setState(() {});
+                  // The alarms already armed carry the sound they were armed with,
+                  // so a change here has to reach them, not just the next run.
+                  _debouncedReschedule();
+                },
+            ),
           ),
           const Divider(height: 1),
-          SwitchListTile(
-            activeColor: primaryColor,
+          ListTile(
             title: Text('إشعار دعاء ما بعد الأذان'),
             subtitle: Text('عرض إشعار دعاء الوسيلة والفضيلة بعد انتهاء الأذان'),
-            value: postDua,
-            onChanged: (val) async {
-              await _storage?.setBool('post_adhan_dua', val);
-              setState(() {});
-            },
+            trailing: _IosSwitch(
+              value: postDua,
+              onChanged: (val) async {
+                  await _storage?.setBool('post_adhan_dua', val);
+                  setState(() {});
+                },
+            ),
           ),
           const Divider(height: 1),
-          SwitchListTile(
-            activeColor: primaryColor,
+          ListTile(
             title: Text('وضع عدم الإزعاج التلقائي أثناء الصلاة'),
             subtitle: Text(
               'تفعيل الوضع الصامت تلقائياً عند وقت الصلاة واستعادته بعدها',
             ),
-            value: autoDnd,
-            onChanged: (val) async {
-              await _storage?.setBool('auto_dnd_enabled', val);
-              setState(() {});
-            },
+            trailing: _IosSwitch(
+              value: autoDnd,
+              onChanged: (val) async {
+                  await _storage?.setBool('auto_dnd_enabled', val);
+                  setState(() {});
+                },
+            ),
           ),
           if (autoDnd)
             Padding(
@@ -1871,18 +1924,19 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
               ),
             ),
           const Divider(height: 1),
-          SwitchListTile(
-            activeColor: primaryColor,
+          ListTile(
             title: Text('تنبيهات قرب انتهاء وقت الصلاة'),
             subtitle: Text(
               'تنبيه عاجل قبل ١٥ دقيقة من انتهاء النافذة الشرعية للصلاة',
             ),
-            value: escalating,
-            onChanged: (val) async {
-              await _storage?.setBool('escalating_reminders', val);
-              setState(() {});
-              _debouncedReschedule();
-            },
+            trailing: _IosSwitch(
+              value: escalating,
+              onChanged: (val) async {
+                  await _storage?.setBool('escalating_reminders', val);
+                  setState(() {});
+                  _debouncedReschedule();
+                },
+            ),
           ),
           if (escalating)
             Padding(
@@ -1957,16 +2011,17 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
               ),
             ),
           const Divider(height: 1),
-          SwitchListTile(
-            activeColor: primaryColor,
+          ListTile(
             title: Text('تنبيه خاص بصلاة الجمعة'),
             subtitle: Text('تنبيه مبكر يوم الجمعة للاستعداد للصلاة'),
-            value: jumuah,
-            onChanged: (val) async {
-              await _storage?.setBool('jumuah_reminder', val);
-              setState(() {});
-              _debouncedReschedule();
-            },
+            trailing: _IosSwitch(
+              value: jumuah,
+              onChanged: (val) async {
+                  await _storage?.setBool('jumuah_reminder', val);
+                  setState(() {});
+                  _debouncedReschedule();
+                },
+            ),
           ),
           if (jumuah)
             Padding(
@@ -2143,5 +2198,63 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
       default:
         return mode;
     }
+  }
+}
+
+/// iOS-style switch used only on this screen: a green track when on and a white
+/// knob that slides with the reading direction. The app has no shared switch
+/// widget, so this stays local instead of restyling every SwitchListTile.
+class _IosSwitch extends StatelessWidget {
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  const _IosSwitch({required this.value, required this.onChanged});
+
+  static const Color _green = Color(0xFF34C759);
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final trackOff = isDark ? const Color(0xFF39393D) : const Color(0xFFE9E9EA);
+    return Semantics(
+      toggled: value,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onChanged == null ? null : () => onChanged!(!value),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          width: 51,
+          height: 31,
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            color: value ? _green : trackOff,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: AnimatedAlign(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOut,
+            alignment: value
+                ? AlignmentDirectional.centerEnd
+                : AlignmentDirectional.centerStart,
+            child: Container(
+              width: 27,
+              height: 27,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.15),
+                    blurRadius: 2,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

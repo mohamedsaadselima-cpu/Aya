@@ -473,9 +473,9 @@ class _SettingsScreenState extends State<SettingsScreen>
         physics: BouncingScrollPhysics(),
         padding: EdgeInsets.all(16.0),
         children: [
-          ..._buildAppearanceSection(theme),
-          ..._buildCalculationsSection(theme),
           ..._buildNotificationsSection(theme),
+          ..._buildCalculationsSection(theme),
+          ..._buildAppearanceSection(theme),
           ..._buildAudioSection(theme),
           ..._buildPermissionsSection(theme),
           ..._buildBackupSection(theme),
