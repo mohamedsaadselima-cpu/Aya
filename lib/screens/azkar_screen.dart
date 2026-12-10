@@ -599,42 +599,57 @@ class _AzkarScreenState extends State<AzkarScreen>
     );
   }
 
-  /// The width every counter button on this screen uses, from the widest label
-  /// the counter can actually show.
-  double _counterControlWidth(AzkarCounter counter, ThemeData theme) {
-    final style = theme.textTheme.labelLarge;
-    final scaler = MediaQuery.textScalerOf(context);
-    double widest = 0;
-    void measure(String text) {
-      final painter = TextPainter(
-        text: TextSpan(text: text, style: style),
-        textDirection: TextDirection.rtl,
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout();
-      if (painter.width > widest) widest = painter.width;
-      painter.dispose();
-    }
+  /// One control for every card's counter.
+  ///
+  /// It used to be three: a gold square on a card with no stated count, a
+  /// 30dp pill on a card counting down from a target, and an icon button on a
+  /// card whose note states the number. Three heights, three widths and three
+  /// label sizes. Every card now gets this one shape at one size, right-aligned
+  /// in the same place, with a touch target a thumb can find and the label at
+  /// the app's normal size.
+  static const double _counterWidth = 132;
+  static const double _counterHeight = 48;
 
-    measure('تم');
-    for (var n = 0; n <= counter.targets.first; n++) {
-      measure('$n متبقي');
-    }
-    // A single counter carries no sub-counter names, so this list can be
-    // empty; only the named ones are measured.
-    for (
-      var i = 0;
-      i < counter.labels.length && i < counter.targets.length;
-      i++
-    ) {
-      measure('${counter.labels[i]} ${counter.targets[i]}');
-    }
-    // The button's own horizontal padding, plus a pixel for rounding.
-    return widest + 21;
+  Widget _counterControl({
+    required String label,
+    required bool done,
+    required VoidCallback? onPressed,
+    String? semanticsLabel,
+  }) {
+    final ink = done
+        ? Theme.of(context).textTheme.bodyLarge?.color ?? Aya.ground
+        : Aya.ground;
+    final button = SizedBox(
+      width: _counterWidth,
+      height: _counterHeight,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: done ? Aya.goldMid : Aya.gold,
+          disabledBackgroundColor: done ? Aya.goldMid : Aya.gold,
+          foregroundColor: ink,
+          disabledForegroundColor: ink,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          minimumSize: const Size(_counterWidth, _counterHeight),
+          maximumSize: const Size(_counterWidth, _counterHeight),
+          tapTargetSize: MaterialTapTargetSize.padded,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        onPressed: onPressed,
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+        ),
+      ),
+    );
+    if (semanticsLabel == null) return button;
+    return Semantics(button: true, label: semanticsLabel, child: button);
   }
 
-  /// The control for a period counter: one button for the daily and the
-  /// morning and evening hundreds, three for the after-prayer closing.
   Widget _countedControl(AzkarCounter counter, String token, ThemeData theme) {
     final left = _counterStore.remaining(counter, token);
     final done = _counterStore.isDone(counter, token);
@@ -650,25 +665,14 @@ class _AzkarScreenState extends State<AzkarScreen>
     // «متبقي N» form is the reference: every label this counter can show is
     // measured and the widest sets the width, so nothing is cut and no font,
     // count or digit changes.
-    final boxWidth = _counterControlWidth(counter, theme);
     Widget button(int index) {
       final isLast = left[index] <= 0;
       final label = counter.targets.length > 1
           ? '${counter.labels[index]} ${left[index]}'
           : (isLast ? 'تم' : '${left[index]} متبقي');
-      return ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: isLast ? Aya.goldMid : Aya.gold,
-          foregroundColor: isLast
-              ? theme.textTheme.bodyLarge?.color
-              : Aya.ground,
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          minimumSize: Size(boxWidth, 30),
-          maximumSize: Size(boxWidth, 30),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
+      return _counterControl(
+        label: label,
+        done: isLast,
         onPressed: done
             ? null
             : () {
@@ -685,10 +689,6 @@ class _AzkarScreenState extends State<AzkarScreen>
                   HapticFeedback.vibrate();
                 }
               },
-        child: Text(
-          label,
-          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-        ),
       );
     }
 
@@ -1169,43 +1169,11 @@ class _AzkarScreenState extends State<AzkarScreen>
           ),
         ),
         const SizedBox(height: 6),
-        Semantics(
-          button: true,
-          label: 'أضف ذكرًا',
-          child: GestureDetector(
-            onTap: () => _incrementFreeCount(item.id),
-            behavior: HitTestBehavior.opaque,
-            child: Container(
-              constraints: BoxConstraints(minHeight: 44, minWidth: 64),
-              alignment: Alignment.center,
-              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-              decoration: BoxDecoration(
-                color: Aya.gold,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.add, size: 14, color: Aya.ground),
-                  const SizedBox(width: 6),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 84),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '$current',
-                        style: TextStyle(
-                          color: Aya.ground,
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        _counterControl(
+          label: '+ $current',
+          done: false,
+          semanticsLabel: 'أضف ذكرًا',
+          onPressed: () => _incrementFreeCount(item.id),
         ),
       ],
     );
@@ -1332,36 +1300,11 @@ class _AzkarScreenState extends State<AzkarScreen>
                               _freeCounter(item, currentCount)
                             // Interactive decrement counter
                             else
-                              ElevatedButton.icon(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: isDone
-                                      ? Aya.goldMid
-                                      : Aya.gold,
-                                  foregroundColor: isDone
-                                      ? Theme.of(
-                                          context,
-                                        ).textTheme.bodyLarge?.color
-                                      : Aya.ground,
-                                  elevation: 0,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 6,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                ),
-                                icon: Icon(
-                                  isDone ? Icons.check : Icons.fingerprint,
-                                  size: 14,
-                                ),
-                                label: Text(
-                                  isDone ? 'تم' : "$currentCount ${'متبقي'}",
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
+                              _counterControl(
+                                label: isDone
+                                    ? 'تم'
+                                    : '$currentCount ${'متبقي'}',
+                                done: isDone,
                                 onPressed: isDone
                                     ? null
                                     : () => _decrementCount(item.id, stated),
