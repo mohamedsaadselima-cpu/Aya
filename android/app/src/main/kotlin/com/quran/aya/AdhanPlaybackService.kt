@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -98,6 +99,16 @@ class AdhanPlaybackService : Service() {
         )
         val icon = resources.getIdentifier("ic_notification", "drawable", packageName)
 
+        // The same gold and the same app icon the receiver's copy carries, so
+        // the notification does not change colour when this service takes it
+        // over for the length of the adhan.
+        val largeIconRes = resources.getIdentifier(
+            "ic_notification_large", "drawable", packageName
+        )
+        val largeIcon = if (largeIconRes != 0) {
+            BitmapFactory.decodeResource(resources, largeIconRes)
+        } else null
+
         return NotificationCompat.Builder(this, channelId)
             .setSmallIcon(if (icon != 0) icon else android.R.drawable.ic_popup_reminder)
             .setContentTitle(title)
@@ -109,6 +120,8 @@ class AdhanPlaybackService : Service() {
             .setAutoCancel(false)
             .setContentIntent(tapPending)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setColor(0xFFE3C08A.toInt())
+            .setLargeIcon(largeIcon)
             .build()
     }
 

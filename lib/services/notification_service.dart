@@ -1829,11 +1829,12 @@ class NotificationService {
             icon: 'ic_notification',
             // The same gold and the same app icon the prayer notifications
             // carry, so a dhikr lands looking like the rest of the app rather
-            // than like a bare system notice.
+            // than like a bare system notice. Both use Aya.gold: one gold in
+            // the shade, not two.
             largeIcon: const DrawableResourceAndroidBitmap(
               'ic_notification_large',
             ),
-            color: Aya.goldDim,
+            color: Aya.gold,
             styleInformation: BigTextStyleInformation(
               body,
               contentTitle: section.label,

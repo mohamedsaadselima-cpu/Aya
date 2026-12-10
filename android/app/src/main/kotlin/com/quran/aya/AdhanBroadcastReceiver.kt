@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -24,6 +25,11 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.media.VolumeProviderCompat
 import android.util.Log
+
+/// The app's gold (Aya.gold in lib/theme/aya_design.dart). The notification
+/// tints its small icon with it, the way every screen behind it is gold on
+/// green.
+private val ADHAN_NOTIFICATION_COLOR = 0xFFE3C08A.toInt()
 
 class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
 
@@ -249,6 +255,15 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
             "ic_notification", "drawable", context.packageName
         )
 
+        // The app's own icon and gold, the same pair the dhikr notification
+        // carries, so a prayer notice and a dhikr notice read as one app.
+        val largeIconRes = context.resources.getIdentifier(
+            "ic_notification_large", "drawable", context.packageName
+        )
+        val largeIcon = if (largeIconRes != 0) {
+            BitmapFactory.decodeResource(context.resources, largeIconRes)
+        } else null
+
         val fullScreenIntent = Intent(context, AdhanLockscreenActivity::class.java).apply {
             putExtra("PRAYER_NAME", prayerName)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
@@ -272,6 +287,8 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
             .setAutoCancel(false)
             .setContentIntent(tapPending)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setColor(ADHAN_NOTIFICATION_COLOR)
+            .setLargeIcon(largeIcon)
             .extend(NotificationCompat.WearableExtender())
             .build()
 
