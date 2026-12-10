@@ -26,7 +26,10 @@ extension SettingsNotificationsSection on _SettingsScreenState {
     final theme = Theme.of(context);
     final result = await showModalBottomSheet<int>(
       context: context,
-      backgroundColor: Aya.cardFill,
+      // The sheet's ground comes from the theme's own modal sheet colour, which
+      // is opaque. It was set to the card fill, which is white at 3.5% over the
+      // ground: over a sheet that reads as glass, and the settings rows behind
+      // it showed through the title and the body text.
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
