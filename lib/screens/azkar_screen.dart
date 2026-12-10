@@ -817,30 +817,12 @@ class _AzkarScreenState extends State<AzkarScreen>
   /// What the tab says, counted the way the cards are read: a period counter
   /// is done when its own period says so, and a card that carries no counter,
   /// a merit statement or a free count, is not work the reader owes, so it is
-  /// not in the denominator either.
-  String _getTabProgress(List<AzkarItem> items) {
-    var completed = 0;
-    var total = 0;
-    for (final item in items) {
-      final counterId = azkarCounterForItem[item.id];
-      if (counterId != null) {
-        final counter = azkarCounters[counterId]!;
-        total++;
-        if (_counterStore.isDone(counter, _counterToken(counter))) completed++;
-        continue;
-      }
-      if (item.freeCount || azkarMeritItems.contains(item.id)) continue;
-      if (azkarQuietCountItems.contains(item.id)) continue;
-      // The target comes from the note, as the pill and the button do. A card
-      // whose note states no number asks for no target, so it can never be
-      // finished and it stays out of the denominator.
-      final stated = azkarNoteCount(item.howMany);
-      if (stated == null) continue;
-      total++;
-      if ((_countsCache[item.id] ?? stated) == 0) completed++;
-    }
-    return "$completed/$total";
-  }
+  /// How many dhikr the section holds, which is what the tab says. It used to
+  /// say how many of the section's targetable cards were done today, so a
+  /// section of eighteen cards read "0/1" and the reader took it for the
+  /// section's size. A count is a count: every tab shows the number of cards
+  /// in its section.
+  String _sectionCount(List<AzkarItem> items) => '${items.length}';
 
   /// One category tab: the label, and under it the progress or the count.
   /// The index is passed in so the tab order lives in one list, not in sixteen
@@ -918,75 +900,77 @@ class _AzkarScreenState extends State<AzkarScreen>
                   _azkarTab(
                     index: 0,
                     label: 'الصباح',
-                    badge: _getTabProgress(AzkarData.morning),
+                    badge: _sectionCount(AzkarData.morning),
                   ),
                   _azkarTab(
                     index: 1,
                     label: 'المساء',
-                    badge: _getTabProgress(AzkarData.evening),
+                    badge: _sectionCount(AzkarData.evening),
                   ),
                   _azkarTab(
                     index: 2,
                     label: 'بعد الصلاة',
-                    badge: _getTabProgress(AzkarData.postPrayer),
+                    badge: _sectionCount(AzkarData.postPrayer),
                   ),
                   _azkarTab(
                     index: 3,
                     label: "الصلاة",
-                    badge: _getTabProgress(AzkarData.salahSpecific),
+                    badge: _sectionCount(AzkarData.salahSpecific),
                   ),
                   _azkarTab(
                     index: 4,
                     label: 'أدعية يومية',
-                    badge: _getTabProgress(AzkarData.daily),
+                    badge: _sectionCount(AzkarData.daily),
                   ),
                   _azkarTab(
                     index: 5,
                     label: "النوم والاستيقاظ",
-                    badge: _getTabProgress(AzkarData.sleepWaking),
+                    badge: _sectionCount(AzkarData.sleepWaking),
                   ),
-                  // No count on this tab. How many names a list holds is a
-                  // claim of its own, and this page does not make it.
-                  _azkarTab(index: 6, label: "أسماء الله"),
+                  _azkarTab(
+                    index: 6,
+                    label: "أسماء الله",
+                    badge: '${NamesOfAllahData.names.length}',
+                  ),
                   _azkarTab(
                     index: 7,
                     label: "التوبة والاستغفار",
-                    badge: _getTabProgress(AzkarData.forgivenessTawbah),
+                    badge: _sectionCount(AzkarData.forgivenessTawbah),
                   ),
                   _azkarTab(
                     index: 8,
                     label: "الهم والكرب",
-                    badge: _getTabProgress(AzkarData.calamityDistress),
+                    badge: _sectionCount(AzkarData.calamityDistress),
                   ),
                   _azkarTab(
                     index: 9,
                     label: "الرقية والحفظ",
-                    badge: _getTabProgress(AzkarData.protectionRuqyah),
+                    badge: _sectionCount(AzkarData.protectionRuqyah),
                   ),
                   _azkarTab(
                     index: 10,
                     label: "المرض والعيادة",
-                    badge: _getTabProgress(AzkarData.illnessVisiting),
+                    badge: _sectionCount(AzkarData.illnessVisiting),
                   ),
                   _azkarTab(
                     index: 11,
                     label: "المطر والاستسقاء",
-                    badge: _getTabProgress(AzkarData.rainIstisqa),
+                    badge: _sectionCount(AzkarData.rainIstisqa),
                   ),
                   _azkarTab(
                     index: 12,
                     label: "الدعاء للمتوفين",
-                    badge: '${AzkarData.parentsDuas.length}',
+                    badge: _sectionCount(AzkarData.parentsDuas),
                   ),
                   _azkarTab(
                     index: 13,
                     label: "المقابر",
-                    badge: '${AzkarData.maqabir.length}',
+                    badge: _sectionCount(AzkarData.maqabir),
                   ),
                   _azkarTab(
                     index: 14,
                     label: "أدعية رمضان",
-                    badge: '${AzkarData.ramadanDuas.length}',
+                    badge: _sectionCount(AzkarData.ramadanDuas),
                   ),
                   _azkarTab(
                     index: 15,

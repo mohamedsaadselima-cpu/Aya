@@ -246,7 +246,8 @@ void main() {
     );
   });
 
-  testWidgets('the header counts what the cards count', (tester) async {
+  testWidgets('the header says how many dhikr the section holds',
+      (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     StorageService.resetForTesting();
     late StorageService storage;
@@ -255,8 +256,8 @@ void main() {
       storage = await StorageService.getInstance();
     });
 
-    // The tahlil is done today, so the morning tab counts one, and the merit
-    // items are not work, so they are not in the denominator.
+    // The tahlil is done today. That does not move the tab's figure: a tab
+    // says how many dhikr its section holds, not how many are done.
     final counters = AzkarCounterStore(storage);
     final tahlil = azkarCounters['tahlil_daily']!;
     final token = azkarPeriodToken(tahlil.period, DateTime.now());
@@ -275,22 +276,24 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 400));
 
-    bool isWork(AzkarItem i) =>
-        !i.freeCount &&
-        !azkarMeritItems.contains(i.id) &&
-        !azkarQuietCountItems.contains(i.id) &&
-        (azkarCounterForItem.containsKey(i.id) ||
-            azkarNoteCount(i.howMany) != null);
-
-    final morning = AzkarData.morning.where(isWork).length;
-    expect(find.text('1/$morning'), findsWidgets,
-        reason: 'the completed tahlil has to show in the morning count');
-
-    // Work is a card that asks for a number: merit statements, free counters
-    // and cards whose note states no count are all out of the denominator.
-    final work = AzkarData.forgivenessTawbah.where(isWork).length;
-    expect(find.text('0/$work'), findsWidgets,
-        reason: 'merit items are not work and stay out of the denominator');
+    expect(
+      find.text('${AzkarData.morning.length}'),
+      findsWidgets,
+      reason: 'the morning tab counts the morning section',
+    );
+    expect(
+      find.text('${AzkarData.forgivenessTawbah.length}'),
+      findsWidgets,
+      reason: 'every tab counts its own section, merits included',
+    );
+    expect(
+      find.descendant(
+        of: find.byType(Tab),
+        matching: find.textContaining('/'),
+      ),
+      findsNothing,
+      reason: 'no tab carries a done-of-target figure any more',
+    );
   });
 
   testWidgets('the same day seen from the evening tab', (tester) async {
