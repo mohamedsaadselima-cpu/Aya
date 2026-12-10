@@ -41,7 +41,7 @@ List<InlineSpan> parseMarkedSpans(
   String text, {
   required TextStyle baseStyle,
   TextStyle? highlightStyle,
-  Color highlightColor = Aya.gold,
+  Color? highlightColor,
 }) {
   if (!text.contains('<mark>')) {
     return [TextSpan(text: text, style: baseStyle)];
@@ -50,7 +50,7 @@ List<InlineSpan> parseMarkedSpans(
   final spans = <InlineSpan>[];
   final effectiveHighlightStyle = highlightStyle ??
       baseStyle.copyWith(
-        color: highlightColor,
+        color: highlightColor ?? Aya.gold,
         fontWeight: FontWeight.bold,
       );
 

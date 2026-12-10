@@ -197,10 +197,10 @@ extension SettingsBackupSection on _SettingsScreenState {
           ),
         ),
         child: ListTile(
-          leading: const Icon(Icons.restart_alt, color: Aya.danger),
+          leading: Icon(Icons.restart_alt, color: Aya.danger),
           title: Text(
             'إعادة ضبط الإعدادات',
-            style: const TextStyle(color: Aya.danger, fontWeight: FontWeight.bold),
+            style: TextStyle(color: Aya.danger, fontWeight: FontWeight.bold),
           ),
           subtitle: Text(
             "إعادة ضبط جميع الإعدادات إلى وضعها الافتراضي الاصلي",
@@ -224,7 +224,7 @@ extension SettingsBackupSection on _SettingsScreenState {
                     onPressed: () => Navigator.pop(ctx, true),
                     child: Text(
                       "إعادة ضبط",
-                      style: const TextStyle(color: Aya.textPrimary),
+                      style: TextStyle(color: Aya.textPrimary),
                     ),
                   ),
                 ],

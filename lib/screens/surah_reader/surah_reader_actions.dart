@@ -144,7 +144,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                         final tafsirText = loadedTafsirs[edition.identifier] ?? '';
 
                         return Container(
-                          margin: const EdgeInsets.only(bottom: 16),
+                          margin: EdgeInsets.only(bottom: 16),
                           decoration: BoxDecoration(
                             color: theme.cardColor,
                             borderRadius: BorderRadius.circular(14),
@@ -154,7 +154,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                             ),
                           ),
                           child: Padding(
-                            padding: const EdgeInsets.all(16.0),
+                            padding: EdgeInsets.all(16.0),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -162,7 +162,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                                 Row(
                                   children: [
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                       decoration: BoxDecoration(
                                         color: Aya.gold.withValues(alpha: 0.15),
                                         borderRadius: BorderRadius.circular(12),
@@ -172,7 +172,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                                       ),
                                       child: Text(
                                         edition.language.toUpperCase(),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: Aya.gold,
                                           fontSize: 10,
                                           fontWeight: FontWeight.bold,
@@ -206,7 +206,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                                 ),
                                 const Divider(height: 16),
                                 if (!hasLoaded && !hasFailed)
-                                  const Padding(
+                                  Padding(
                                     padding: EdgeInsets.symmetric(vertical: 12.0),
                                     child: Center(
                                       child: SizedBox(
@@ -247,10 +247,10 @@ extension SurahReaderActions on _SurahReaderScreenState {
                                             loadedTafsirs.remove(edition.identifier);
                                           });
                                         },
-                                        icon: const Icon(Icons.refresh, size: 16, color: Aya.gold),
+                                        icon: Icon(Icons.refresh, size: 16, color: Aya.gold),
                                         label: Text(
                                           'إعادة المحاولة',
-                                          style: const TextStyle(color: Aya.gold),
+                                          style: TextStyle(color: Aya.gold),
                                         ),
                                       ),
                                     ),
@@ -388,7 +388,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
               ),
               const SizedBox(height: 20),
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.play_circle_outline,
                   color: Aya.gold,
                 ),
@@ -400,7 +400,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.menu_book, color: Aya.gold),
+                leading: Icon(Icons.menu_book, color: Aya.gold),
                 title: Text("التفسير"),
                 onTap: () {
                   Navigator.pop(context);
@@ -425,7 +425,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.share, color: Aya.gold),
+                leading: Icon(Icons.share, color: Aya.gold),
                 title: Text(
                   "مشاركة كنص",
                 ),
@@ -442,7 +442,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.image_outlined, color: Aya.gold),
+                leading: Icon(Icons.image_outlined, color: Aya.gold),
                 title: Text(
                   "مشاركة كصورة",
                 ),
@@ -452,7 +452,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.copy, color: Aya.gold),
+                leading: Icon(Icons.copy, color: Aya.gold),
                 title: Text('نسخ نص الآية'),
                 onTap: () {
                   Navigator.pop(context);
@@ -575,7 +575,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                leading: const Icon(Icons.image_outlined, color: Aya.gold),
+                leading: Icon(Icons.image_outlined, color: Aya.gold),
                 title: Text("مشاركة كصورة"),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -583,7 +583,7 @@ extension SurahReaderActions on _SurahReaderScreenState {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.article_outlined, color: Aya.gold),
+                leading: Icon(Icons.article_outlined, color: Aya.gold),
                 title: Text("مشاركة كنص"),
                 onTap: () {
                   Navigator.pop(ctx);

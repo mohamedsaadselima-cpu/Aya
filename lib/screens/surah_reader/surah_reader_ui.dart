@@ -21,7 +21,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 // ignore: deprecated_member_use
                 color: Aya.gold.withValues(alpha: 0.12),
@@ -34,7 +34,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
               ),
               child: Text(
                 text,
-                style: const TextStyle(
+                style: TextStyle(
                   color: Aya.gold,
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
@@ -56,8 +56,8 @@ extension SurahReaderUi on _SurahReaderScreenState {
 
   Widget _buildSurahHeaderBanner(ThemeData theme, bool isDark) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+      margin: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      padding: EdgeInsets.symmetric(vertical: 16, horizontal: 24),
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(12),
@@ -77,7 +77,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
               child: Text(
                 _currentSurah.name,
                 style: Aya.name(
-                  const TextStyle(
+                  TextStyle(
                     color: Aya.gold,
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
@@ -198,7 +198,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                     Row(
                       children: [
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.menu_book_outlined,
                             size: 20,
                             color: Aya.gold,
@@ -628,7 +628,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.skip_previous_rounded,
               color: Aya.gold,
               size: 22,
@@ -654,7 +654,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
           ),
           const SizedBox(width: 8),
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.skip_next_rounded,
               color: Aya.gold,
               size: 22,
@@ -674,7 +674,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
               ),
               child: Text(
                 "آية ${playState.ayahNum}",
-                style: const TextStyle(
+                style: TextStyle(
                   color: Aya.gold,
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
@@ -776,7 +776,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
           ),
           const SizedBox(width: 4),
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.close_rounded,
               color: Aya.gold,
               size: 20,

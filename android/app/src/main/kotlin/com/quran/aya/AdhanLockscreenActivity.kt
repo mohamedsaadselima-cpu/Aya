@@ -27,22 +27,71 @@ import java.util.Locale
 // The app's own palette, copied from lib/theme/aya_design.dart, so the adhan
 // moment is drawn in the colours of every screen behind it instead of in a
 // palette of its own. Keep these in step with that file.
-private val GROUND = 0xFF04150F.toInt()
-private val GROUND_DEEP = 0xFF020F0A.toInt()
-private val PANEL_TOP = 0xFF072019.toInt()
-private val PANEL_BOTTOM = 0xFF0A2A20.toInt()
-private val GOLD = 0xFFE3C08A.toInt()
-private val GOLD_LIGHT = 0xFFF8E6C2.toInt()
-private val GOLD_MID = 0xFFC9A25F.toInt()
-private val TEXT_SECONDARY = 0xFF8CA396.toInt()
-private val HAIRLINE = 0x29E3C08A.toInt()
+//
+// Both palettes live here because the banner has to match whichever theme the
+// app is set to. applyAdhanPalette() picks one before any view is built.
+private var GROUND = 0xFF04150F.toInt()
+private var GROUND_DEEP = 0xFF020F0A.toInt()
+private var PANEL_TOP = 0xFF072019.toInt()
+private var PANEL_BOTTOM = 0xFF0A2A20.toInt()
+private var GOLD = 0xFFE3C08A.toInt()
+private var GOLD_LIGHT = 0xFFF8E6C2.toInt()
+private var GOLD_MID = 0xFFC9A25F.toInt()
+private var TEXT_SECONDARY = 0xFF8CA396.toInt()
+private var HAIRLINE = 0x29E3C08A.toInt()
 
 // The two washes every screen carries: the green glow at the top and the faint
 // gold one at the bottom. Aya.topGlow and Aya.bottomGlow.
-private val TOP_GLOW_IN = 0x801F5F46.toInt()
-private val TOP_GLOW_OUT = 0x001F5F46
-private val BOTTOM_GLOW_IN = 0x1AE3C08A.toInt()
-private val BOTTOM_GLOW_OUT = 0x00E3C08A
+private var TOP_GLOW_IN = 0x801F5F46.toInt()
+private var TOP_GLOW_OUT = 0x001F5F46
+private var BOTTOM_GLOW_IN = 0x1AE3C08A.toInt()
+private var BOTTOM_GLOW_OUT = 0x00E3C08A
+
+/**
+ * Switch the palette to the one the app is set to.
+ *
+ * The cream set is not a tint of the dark one: the three gold roles invert.
+ * On the dark ground the brightest gold is the emphatic one; on cream the
+ * emphatic role has to be the darkest, or the banner text washes out. Each
+ * value is the same token lib/theme/aya_design.dart hands the Flutter screens.
+ */
+internal fun applyAdhanPalette(cream: Boolean) {
+    if (cream) {
+        GROUND = 0xFFF7F1E4.toInt()
+        GROUND_DEEP = 0xFFEFE5D1.toInt()
+        PANEL_TOP = 0xFFFFFCF5.toInt()
+        PANEL_BOTTOM = 0xFFF4EAD7.toInt()
+        GOLD = 0xFF8F6425.toInt()
+        GOLD_LIGHT = 0xFF6F4C16.toInt()
+        GOLD_MID = 0xFF7A5418.toInt()
+        TEXT_SECONDARY = 0xFF6A5A45.toInt()
+        HAIRLINE = 0x338F6425.toInt()
+        TOP_GLOW_IN = 0x80EADCC0.toInt()
+        TOP_GLOW_OUT = 0x00EADCC0
+        BOTTOM_GLOW_IN = 0x1A8F6425.toInt()
+        BOTTOM_GLOW_OUT = 0x008F6425
+    } else {
+        GROUND = 0xFF04150F.toInt()
+        GROUND_DEEP = 0xFF020F0A.toInt()
+        PANEL_TOP = 0xFF072019.toInt()
+        PANEL_BOTTOM = 0xFF0A2A20.toInt()
+        GOLD = 0xFFE3C08A.toInt()
+        GOLD_LIGHT = 0xFFF8E6C2.toInt()
+        GOLD_MID = 0xFFC9A25F.toInt()
+        TEXT_SECONDARY = 0xFF8CA396.toInt()
+        HAIRLINE = 0x29E3C08A.toInt()
+        TOP_GLOW_IN = 0x801F5F46.toInt()
+        TOP_GLOW_OUT = 0x001F5F46
+        BOTTOM_GLOW_IN = 0x1AE3C08A.toInt()
+        BOTTOM_GLOW_OUT = 0x00E3C08A
+    }
+}
+
+/** True when the app is set to the cream theme. */
+internal fun adhanThemeIsCream(context: Context): Boolean {
+    val prefs = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+    return prefs.getString("flutter.aya_theme_mode", "dark") == "cream"
+}
 
 /**
  * The ground the banner sits on.
@@ -152,6 +201,11 @@ class AdhanLockscreenActivity : Activity() {
 
         // Determine language consistently with AdhanBroadcastReceiver
         val prefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+        // Pick the palette before any view is built, so nothing is drawn in
+        // the other theme's colours first.
+        applyAdhanPalette(
+            prefs.getString("flutter.aya_theme_mode", "dark") == "cream"
+        )
         val notifLang = prefs.getString("flutter.notification_lang", "follow_app") ?: "follow_app"
         val isAr = when (notifLang) {
             "ar" -> true

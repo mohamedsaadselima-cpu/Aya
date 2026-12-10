@@ -25,7 +25,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
             onRefresh: _loadPrayerTimes,
             color: Aya.gold,
             child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(
+              physics: AlwaysScrollableScrollPhysics(
                 parent: BouncingScrollPhysics(),
               ),
               padding: EdgeInsets.fromLTRB(16.0, 0.0, 16.0, bottomScrollPadding),
@@ -35,14 +35,14 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
                   if (_selectedSubTab == 0) ...[
                     Text(
                       'مواقيت اليوم',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 12),
                     _isLoading
-                        ? const Center(
+                        ? Center(
                             child: Padding(
                               padding: EdgeInsets.all(24.0),
                               child: CircularProgressIndicator(
@@ -104,7 +104,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
                           ),
                   ] else if (_selectedSubTab == 1) ...[
                     _isLoading
-                        ? const Center(
+                        ? Center(
                             child: Padding(
                               padding: EdgeInsets.all(24.0),
                               child: CircularProgressIndicator(
@@ -115,7 +115,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
                         : _buildPrayerCalendar(theme),
                   ] else ...[
                     _isLoading
-                        ? const Center(
+                        ? Center(
                             child: Padding(
                               padding: EdgeInsets.all(24.0),
                               child: CircularProgressIndicator(
@@ -136,7 +136,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
 
   Widget _buildLocationHeaderCard(ThemeData theme, Map<String, dynamic> loc) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: theme.cardColor,
         border: Border.all(
@@ -149,7 +149,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
         children: [
           Row(
             children: [
-              const Icon(Icons.location_on, color: Aya.gold),
+              Icon(Icons.location_on, color: Aya.gold),
               const SizedBox(width: 8),
               Text(
                 'إعدادات الموقع',
@@ -195,7 +195,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
               Expanded(
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Aya.gold),
+                    side: BorderSide(color: Aya.gold),
                     foregroundColor: Aya.gold,
                   ),
                   icon: const Icon(Icons.keyboard, size: 18),

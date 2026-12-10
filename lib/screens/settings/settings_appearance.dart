@@ -8,6 +8,19 @@ extension SettingsAppearanceSection on _SettingsScreenState {
     await widget.storage.setInt('first_day_of_week', day);
   }
 
+  /// Switches the palette. The tokens are read through [ayaMode], so setting
+  /// it and rebuilding is the whole change; the choice is stored so the next
+  /// launch opens in the palette the user left it in.
+  Future<void> _changeThemeMode(String? value) async {
+    final mode = ayaModeFromStorage(value);
+    ayaMode.value = mode;
+    updateState(() {});
+    await widget.storage.setString(
+      ayaThemeModeKey,
+      mode == AyaMode.cream ? 'cream' : 'dark',
+    );
+  }
+
   List<Widget> _buildAppearanceSection(ThemeData theme) {
 
     final primary = theme.colorScheme.primary;
@@ -61,6 +74,27 @@ extension SettingsAppearanceSection on _SettingsScreenState {
                   color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
                 ),
               ],
+
+              // Palette: the deep green ground the app was built in, or the
+              // warm cream one beside it.
+              ListTile(
+                leading: Icon(Icons.palette_outlined, color: primary),
+                title: Text('مظهر التطبيق'),
+                subtitle: Text('الداكن أو الكريمي'),
+                trailing: SettingsValueChip<String>(
+                  value: Aya.mode == AyaMode.cream ? 'cream' : 'dark',
+                  label: 'مظهر التطبيق',
+                  items: const [
+                    DropdownMenuItem(value: 'dark', child: Text('داكن')),
+                    DropdownMenuItem(value: 'cream', child: Text('كريمي')),
+                  ],
+                  onChanged: _changeThemeMode,
+                ),
+              ),
+              Divider(
+                height: 1,
+                color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
+              ),
 
               // First Day of Week
               ListTile(

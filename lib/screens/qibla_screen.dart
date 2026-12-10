@@ -257,7 +257,7 @@ class _QiblaScreenState extends State<QiblaScreen>
             const SizedBox(height: 10),
             // Info Cards
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Theme.of(context).cardColor,
                 border: Border.all(
@@ -287,7 +287,7 @@ class _QiblaScreenState extends State<QiblaScreen>
               const SizedBox(height: 8),
               ActionChip(
                 avatar: _isUpdatingLocation
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 14,
                         height: 14,
                         child: CircularProgressIndicator(
@@ -295,14 +295,14 @@ class _QiblaScreenState extends State<QiblaScreen>
                           color: Aya.gold,
                         ),
                       )
-                    : const Icon(
+                    : Icon(
                         Icons.my_location,
                         size: 16,
                         color: Aya.gold,
                       ),
                 label: Text(
                   'الموقع الافتراضي (القاهرة) — اضغط لتحديد موقعك',
-                  style: const TextStyle(fontSize: 11),
+                  style: TextStyle(fontSize: 11),
                 ),
                 onPressed: _isUpdatingLocation ? null : _detectGpsLocation,
               ),
@@ -310,7 +310,7 @@ class _QiblaScreenState extends State<QiblaScreen>
             if (_hasSensor && _needsCalibration) ...[
               const SizedBox(height: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: Aya.danger.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(10),
@@ -321,7 +321,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.explore_off_outlined,
                       size: 16,
                       color: Aya.danger,
@@ -330,7 +330,7 @@ class _QiblaScreenState extends State<QiblaScreen>
                     Flexible(
                       child: Text(
                         'دقة البوصلة منخفضة — حرّك الهاتف على شكل ∞ للمعايرة',
-                        style: const TextStyle(fontSize: 11, color: Aya.danger),
+                        style: TextStyle(fontSize: 11, color: Aya.danger),
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -552,7 +552,7 @@ class _QiblaScreenState extends State<QiblaScreen>
               style: ElevatedButton.styleFrom(
                 backgroundColor: Aya.gold.withValues(alpha: 0.08),
                 foregroundColor: Aya.gold,
-                side: const BorderSide(color: Aya.gold, width: 1),
+                side: BorderSide(color: Aya.gold, width: 1),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 12,
@@ -618,7 +618,7 @@ class _QiblaScreenState extends State<QiblaScreen>
           const SizedBox(height: 4),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: Aya.gold,

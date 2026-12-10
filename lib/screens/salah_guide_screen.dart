@@ -28,12 +28,12 @@ class SalahGuideScreen extends StatefulWidget {
 
 class _SalahGuideScreenState extends State<SalahGuideScreen> {
   /// The app's gold, used for fills and borders.
-  static const Color _gold = Aya.gold;
+  static final Color _gold = Aya.gold;
 
   /// A deeper gold so gold text stays readable on the light themes.
-  static const Color _goldDeep = Aya.goldDim;
+  static final Color _goldDeep = Aya.goldDim;
 
-  static const Color _inkOnGold = Aya.ground;
+  static final Color _inkOnGold = Aya.ground;
 
   /// Indices of the steps the reader has opened. The first step starts open.
   final Set<int> _open = <int>{0};
@@ -159,7 +159,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
         children: [
           Text(
             "الصلاة خطوة بخطوة",
-            style: const TextStyle(
+            style: TextStyle(
               color: Aya.gold,
               fontSize: 19,
               fontWeight: FontWeight.bold,
@@ -286,7 +286,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
         children: [
           Text(
             step.title,
-            style: const TextStyle(
+            style: TextStyle(
               color: Aya.gold,
               fontSize: 17,
               fontWeight: FontWeight.bold,
@@ -369,7 +369,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                         ),
                         child: Text(
                           "$number",
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Aya.gold,
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
@@ -427,7 +427,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                         Expanded(
                           child: Text(
                             repeatText,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: Aya.textPrimary,
@@ -506,7 +506,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                       const SizedBox(height: 10),
                       Text(
                         "${'المصدر'}: ${localizeReference(step.source)}",
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
                           height: 1.5,
                           fontWeight: FontWeight.w600,
@@ -519,7 +519,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
                     const SizedBox(height: 6),
                     Text(
                       "اضغط لعرض النص والمصدر",
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13.5,
                         color: Aya.textSecondary,
                       ),
@@ -566,7 +566,7 @@ class _SalahGuideScreenState extends State<SalahGuideScreen> {
           const SizedBox(height: 8),
           Text(
             "${'المصدر'}: ${localizeReference(item.reference)}",
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               height: 1.4,
               color: Aya.textSecondary,

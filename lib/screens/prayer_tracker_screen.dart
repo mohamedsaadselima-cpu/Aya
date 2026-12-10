@@ -352,7 +352,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
         ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Aya.textTertiary))
+          ? Center(child: CircularProgressIndicator(color: Aya.textTertiary))
           : TabBarView(
               controller: _tabController,
               children: [
@@ -892,11 +892,11 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
         (_stats['yearly']?['total'] ?? 0);
 
     return ListView(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(24),
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          margin: const EdgeInsets.only(bottom: 24),
+          padding: EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          margin: EdgeInsets.only(bottom: 24),
           decoration: BoxDecoration(
             color: Aya.gold.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(14),
@@ -906,7 +906,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
           ),
           child: Row(
             children: [
-              const Icon(Icons.local_fire_department, color: Aya.gold, size: 28),
+              Icon(Icons.local_fire_department, color: Aya.gold, size: 28),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -923,7 +923,7 @@ class _PrayerTrackerScreenState extends State<PrayerTrackerScreen>
                     const SizedBox(height: 2),
                     Text(
                       '$_currentStreak ${_currentStreak == 1 ? "يوم" : "أيام"} مكتملة',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: Aya.gold,

@@ -73,7 +73,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
       final lang = 'ar';
       final res = await http
           .get(Uri.parse('https://mp3quran.net/api/v3/riwayat?language=$lang'))
-          .timeout(const Duration(seconds: 10));
+          .timeout(Duration(seconds: 10));
       if (res.statusCode == 200) {
         final data = json.decode(utf8.decode(res.bodyBytes));
         if (mounted) {
@@ -111,7 +111,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
               'https://mp3quran.net/api/v3/reciters?language=$lang&rewaya=$riwayahId',
             ),
           )
-          .timeout(const Duration(seconds: 10));
+          .timeout(Duration(seconds: 10));
       if (res.statusCode == 200) {
         final data = json.decode(utf8.decode(res.bodyBytes));
         final rawReciters = List<dynamic>.from(data['reciters'] ?? []);
@@ -223,13 +223,13 @@ class _QiraatScreenState extends State<QiraatScreen> {
       body: Column(
         children: [
           if (_isLoadingRiwayat)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(20),
               child: CircularProgressIndicator(color: Aya.gold),
             )
           else if (_riwayat.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(16),
               child: DropdownButtonFormField<Map<String, dynamic>>(
                 decoration: InputDecoration(
                   labelText: "اختر الرواية",
@@ -256,7 +256,7 @@ class _QiraatScreenState extends State<QiraatScreen> {
             ),
 
           if (_isLoadingReciters)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(20),
               child: CircularProgressIndicator(color: Aya.gold),
             )
@@ -297,17 +297,17 @@ class _QiraatScreenState extends State<QiraatScreen> {
                   Expanded(
                     child: Text(
                       _errorMessage!,
-                      style: const TextStyle(color: Aya.danger, fontSize: 13),
+                      style: TextStyle(color: Aya.danger, fontSize: 13),
                     ),
                   ),
                   TextButton.icon(
                     onPressed: _selectedRiwayah != null
                         ? () => _fetchReciters(_selectedRiwayah!['id'])
                         : _fetchRiwayat,
-                    icon: const Icon(Icons.refresh, color: Aya.gold, size: 18),
+                    icon: Icon(Icons.refresh, color: Aya.gold, size: 18),
                     label: Text(
                       'إعادة',
-                      style: const TextStyle(color: Aya.gold),
+                      style: TextStyle(color: Aya.gold),
                     ),
                   ),
                 ],

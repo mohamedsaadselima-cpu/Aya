@@ -35,7 +35,7 @@ class AyaBottomNav extends StatelessWidget {
     return Container(
       height: Aya.navHeight + bottomInset,
       padding: EdgeInsets.only(bottom: bottomInset),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: Aya.ground,
         border: Border(top: BorderSide(color: Aya.hairline, width: 1)),
       ),

@@ -464,14 +464,14 @@ class _SettingsScreenState extends State<SettingsScreen>
       appBar: AppBar(
         title: Text(
           'الإعدادات',
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         backgroundColor: theme.appBarTheme.backgroundColor,
         elevation: 0,
       ),
       body: ListView(
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.all(16.0),
+        physics: BouncingScrollPhysics(),
+        padding: EdgeInsets.all(16.0),
         children: [
           ..._buildAppearanceSection(theme),
           ..._buildCalculationsSection(theme),
@@ -486,7 +486,7 @@ class _SettingsScreenState extends State<SettingsScreen>
           Center(
             child: Column(
               children: [
-                const Icon(Icons.mosque, color: Aya.gold, size: 48),
+                Icon(Icons.mosque, color: Aya.gold, size: 48),
                 const SizedBox(height: 12),
                 Text(
                   'الندى'.toUpperCase(),

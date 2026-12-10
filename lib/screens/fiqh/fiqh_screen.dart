@@ -381,7 +381,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                   color: Aya.gold.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.auto_stories_rounded,
                   color: Aya.gold,
                   size: 20,
@@ -412,7 +412,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
               ),
               Text(
                 '$percent%',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
                   color: Aya.gold,
@@ -427,7 +427,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
               value: progress,
               minHeight: 6,
               backgroundColor: theme.dividerColor.withValues(alpha: 0.3),
-              valueColor: const AlwaysStoppedAnimation<Color>(Aya.gold),
+              valueColor: AlwaysStoppedAnimation<Color>(Aya.gold),
             ),
           ),
         ],
@@ -461,7 +461,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
         borderRadius: BorderRadius.circular(16),
         onTap: () => _openChapterReader(chapter),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -481,7 +481,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     ),
                     child: Text(
                       '${chapter.number}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                         color: Aya.gold,
@@ -497,7 +497,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
+                        padding: EdgeInsets.symmetric(
                             horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
                           color: theme.dividerColor.withValues(alpha: 0.15),
@@ -535,7 +535,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
               // screen. The English now appears only when the UI is English.
               Text(
                 isArabic ? chapter.titleAr : chapter.titleEn,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
@@ -578,7 +578,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.auto_stories_outlined,
                         size: 14,
                         color: Aya.gold,
@@ -620,7 +620,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     children: [
                       Text(
                         'قراءة الباب',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                           color: Aya.gold,
@@ -653,7 +653,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            padding: EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -661,7 +661,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                 const SizedBox(height: 18),
                 Text(
                   'أدوات فقهية تفاعلية',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
@@ -675,7 +675,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                         title: 'مساعد سجود السهو',
                         subtitle: 'دليل الشك والنسيان',
                         icon: Icons.flaky_rounded,
-                        gradient: const [Aya.goldMid, Aya.panelBottom],
+                        gradient: [Aya.goldMid, Aya.panelBottom],
                         onTap: () {
                           Navigator.push(
                             context,
@@ -695,7 +695,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                         title: 'حاسبة الزكاة',
                         subtitle: 'نصاب الذهب والأموال',
                         icon: Icons.calculate_outlined,
-                        gradient: const [Aya.goldDim, Aya.goldDim],
+                        gradient: [Aya.goldDim, Aya.goldDim],
                         onTap: () {
                           Navigator.push(
                             context,
@@ -839,7 +839,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
   Widget _buildBookHeroCard(ThemeData theme, bool isArabic) {
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [Aya.panelTop, Aya.panelTop],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -875,7 +875,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                       color: Aya.gold.withValues(alpha: 0.3),
                     ),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.auto_stories,
                     color: Aya.gold,
                     size: 32,
@@ -895,7 +895,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                         ),
                         child: Text(
                           'الكتاب المعتمد • ١٢٠ صفحة • كتابان',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Aya.gold,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -905,7 +905,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                       const SizedBox(height: 6),
                       Text(
                         'كتاب الفقه الميسر',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Aya.textPrimary,
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -914,7 +914,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                       const SizedBox(height: 3),
                       Text(
                         'في ضوء الكتاب والسنة • قراءة كاملة مع الفهرس',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Aya.textSecondary,
                           fontSize: 12,
                         ),
@@ -1077,7 +1077,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     const SizedBox(height: 4),
                     Text(
                       'خطوة واحدة في كل شاشة، ومعها مصدرها',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: Aya.textSecondary,
                       ),
@@ -1132,7 +1132,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Aya.gold.withValues(alpha: 0.5)),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.water_drop_outlined,
                   color: Aya.gold,
                   size: 22,
@@ -1156,7 +1156,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                           ),
                           child: Text(
                             'المرحلة ٢',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                               color: Aya.ground,
@@ -1178,7 +1178,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     const SizedBox(height: 4),
                     Text(
                       'ستة فروض وثماني حركات، كل واحدة بمصدرها',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: Aya.textSecondary,
                       ),
@@ -1246,7 +1246,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     children: [
                       Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Aya.textPrimary,
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
@@ -1257,7 +1257,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                       const SizedBox(height: 2),
                       Text(
                         subtitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Aya.textSecondary,
                           fontSize: 10,
                         ),
@@ -1355,7 +1355,7 @@ class _FiqhScreenState extends State<FiqhScreen> {
                     ),
                     child: Text(
                       category.getTitle(isArabic),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         color: Aya.gold,

@@ -2,6 +2,26 @@
 import 'package:flutter/material.dart';
 
 
+/// The two palettes the app ships: the deep green ground it was built in, and
+/// the warm cream one that sits beside it, picked in settings.
+enum AyaMode { dark, cream }
+
+/// The palette in use. Every colour token resolves through it, so a screen
+/// that reads [Aya.gold] reads the gold of the palette the app is in and never
+/// has to be told which one that is.
+///
+/// It is a notifier because the whole app repaints when it changes: the root
+/// widget listens to it and rebuilds with the other theme.
+final ValueNotifier<AyaMode> ayaMode = ValueNotifier<AyaMode>(AyaMode.dark);
+
+/// The stored key the chosen palette lives under.
+const String ayaThemeModeKey = 'aya_theme_mode';
+
+/// Reads the stored palette. Anything unknown, and a fresh install, is the
+/// dark palette the app has always shipped.
+AyaMode ayaModeFromStorage(String? stored) =>
+    stored == 'cream' ? AyaMode.cream : AyaMode.dark;
+
 /// Design tokens for the Al-Nada redesign.
 ///
 /// Every value here comes from the designer's sheet. Screens read these
@@ -18,12 +38,12 @@ class Aya {
   /// Opaque surface for a floating menu. [cardFill] is a 3.5% white overlay
   /// meant to sit on [ground]; painting a dropdown with it makes the menu
   /// see-through, so the sheet's own labels show through the list.
-  static const Color popupFill = panelTop;
+  static Color get popupFill => panelTop;
 
   /// Fill, radius and hairline of a floating menu, matching the sheets.
   static ShapeBorder get popupShape => RoundedRectangleBorder(
         borderRadius: const BorderRadius.all(Radius.circular(radiusRow)),
-        side: const BorderSide(color: hairline),
+        side: BorderSide(color: hairline),
       );
 
   /// Faces that may draw ayah text, in picker order. Only the King Fahd face
@@ -52,36 +72,113 @@ class Aya {
 
   Aya._();
 
+  /// The palette the app is drawing with.
+  static AyaMode get mode => ayaMode.value;
+
   // ---------------------------------------------------------------- ground
-  static const Color ground = Color(0xFF04150F);
+  //
+  // Two palettes, one set of names. The app was built in the deep green
+  // ground below; the warm cream one sits beside it and is picked in settings.
+  // Every token is a getter through [mode], so a screen that reads Aya.gold
+  // reads the gold of whichever palette the app is in, and nothing that reads
+  // a token has to know which one that is.
+  static const Color _darkGround = Color(0xFF04150F);
+  static const Color _darkGroundDeep = Color(0xFF020F0A);
+  static const Color _darkGroundGlow = Color(0xFF1F5F46);
+  static const Color _darkPanelTop = Color(0xFF072019);
+  static const Color _darkPanelBottom = Color(0xFF0A2A20);
+  static const Color _darkCardFill = Color(0x09FFFFFF);
+  static const Color _darkHairline = Color(0x29E3C08A);
+  static const Color _darkGold = Color(0xFFE3C08A);
+  static const Color _darkGoldLight = Color(0xFFF8E6C2);
+  static const Color _darkGoldMid = Color(0xFFC9A25F);
+  static const Color _darkGoldDim = Color(0xFF8A6C3C);
+  static const Color _darkTextPrimary = Color(0xFFF1EBDD);
+  static const Color _darkTextSecondary = Color(0xFF8CA396);
+  static const Color _darkTextTertiary = Color(0xFF61776B);
+  static const Color _darkDanger = Color(0xFFB4544B);
+  static const Color _darkSkyline = Color(0xF2071A12);
+
+  // The cream palette, as approved on the renders: ground #F7F1E4, ink
+  // #2B2318, gold #8F6425. Every text pair in it measures at or above 4.5:1
+  // (ink on ground 13.8, secondary 5.9, gold on ground 4.6, cream on a gold
+  // fill 4.6), which is why the gold here is deeper than a decorative gold
+  // would be: it carries text.
+  static const Color _creamGround = Color(0xFFF7F1E4);
+  static const Color _creamGroundDeep = Color(0xFFEFE5D1);
+  static const Color _creamGroundGlow = Color(0xFFEADCC0);
+  static const Color _creamPanelTop = Color(0xFFFFFCF5);
+  static const Color _creamPanelBottom = Color(0xFFF4EAD7);
+  static const Color _creamCardFill = Color(0x0D2B2318);
+  static const Color _creamHairline = Color(0x338F6425);
+  static const Color _creamGold = Color(0xFF8F6425);
+  static const Color _creamGoldLight = Color(0xFFB08A4A);
+  static const Color _creamGoldMid = Color(0xFF7A5418);
+  static const Color _creamGoldDim = Color(0xFFC0A472);
+  static const Color _creamTextPrimary = Color(0xFF2B2318);
+  static const Color _creamTextSecondary = Color(0xFF6A5A45);
+  static const Color _creamTextTertiary = Color(0xFF9A8A72);
+  static const Color _creamDanger = Color(0xFFA8453A);
+  static const Color _creamSkyline = Color(0xF2DCC8A4);
+
+  static bool get _cream => mode == AyaMode.cream;
+
+  static Color get ground => _cream ? _creamGround : _darkGround;
 
   /// The ground taken one step deeper. Long-form text sits on this instead of
-  /// on a lift, so legibility comes from a darker surface: the cream stays
-  /// cream and nothing in the palette gets brighter.
-  static const Color groundDeep = Color(0xFF020F0A);
-  static const Color groundGlow = Color(0xFF1F5F46);
-  static const Color panelTop = Color(0xFF072019);
-  static const Color panelBottom = Color(0xFF0A2A20);
+  /// on a lift, so legibility comes from a surface further from the text: on
+  /// the dark palette a darker green, on the cream one a deeper cream.
+  static Color get groundDeep => _cream ? _creamGroundDeep : _darkGroundDeep;
+  static Color get groundGlow => _cream ? _creamGroundGlow : _darkGroundGlow;
+  static Color get panelTop => _cream ? _creamPanelTop : _darkPanelTop;
+  static Color get panelBottom => _cream ? _creamPanelBottom : _darkPanelBottom;
 
-  /// White at 3.5% over the ground.
-  static const Color cardFill = Color(0x09FFFFFF);
+  /// A card's fill over the ground: white at 3.5% on the dark palette, warm
+  /// ink at 5% on the cream one, so a card reads as a lift on either.
+  static Color get cardFill => _cream ? _creamCardFill : _darkCardFill;
 
-  /// rgba(227, 192, 138, 0.16) hairline.
-  static const Color hairline = Color(0x29E3C08A);
+  /// The gold hairline every card and sheet is drawn with.
+  static Color get hairline => _cream ? _creamHairline : _darkHairline;
 
   // ------------------------------------------------------------------ gold
-  static const Color gold = Color(0xFFE3C08A);
-  static const Color goldLight = Color(0xFFF8E6C2);
-  static const Color goldMid = Color(0xFFC9A25F);
-  static const Color goldDim = Color(0xFF8A6C3C);
+  static Color get gold => _cream ? _creamGold : _darkGold;
+  static Color get goldLight => _cream ? _creamGoldLight : _darkGoldLight;
+  static Color get goldMid => _cream ? _creamGoldMid : _darkGoldMid;
+  static Color get goldDim => _cream ? _creamGoldDim : _darkGoldDim;
 
   // ------------------------------------------------------------------ text
-  static const Color textPrimary = Color(0xFFF1EBDD);
-  static const Color textSecondary = Color(0xFF8CA396);
-  static const Color textTertiary = Color(0xFF61776B);
+  static Color get textPrimary => _cream ? _creamTextPrimary : _darkTextPrimary;
+  static Color get textSecondary =>
+      _cream ? _creamTextSecondary : _darkTextSecondary;
+  static Color get textTertiary =>
+      _cream ? _creamTextTertiary : _darkTextTertiary;
 
   /// The one destructive action in the app.
-  static const Color danger = Color(0xFFB4544B);
+  static Color get danger => _cream ? _creamDanger : _darkDanger;
+
+  // ------------------------------------------------------------- the source
+  //
+  // The citation under a dhikr is the line that decides whether the card is
+  // trusted, so it is not drawn as a caption: it is body-sized, it sits in its
+  // own bordered panel, and its colour clears 7:1 on the ground it is printed
+  // on (13.7:1 on the dark ground, 11.2:1 on the cream one).
+  static const Color _darkSourceText = Color(0xFFE4DCC7);
+  static const Color _creamSourceText = Color(0xFF3B3227);
+  static const Color _darkSourceFill = Color(0x14E3C08A);
+  static const Color _creamSourceFill = Color(0x148F6425);
+  static const Color _darkSourceBorder = Color(0x59E3C08A);
+  static const Color _creamSourceBorder = Color(0x598F6425);
+
+  static Color get sourceText => _cream ? _creamSourceText : _darkSourceText;
+  static Color get sourceFill => _cream ? _creamSourceFill : _darkSourceFill;
+  static Color get sourceBorder =>
+      _cream ? _creamSourceBorder : _darkSourceBorder;
+
+  /// The silhouette inside the next-prayer card. On the dark palette it is the
+  /// ground taken almost to black, so the card reads as a dusk skyline. On the
+  /// cream palette that same shape in ink would swallow the five prayer times
+  /// printed on it, so it becomes warm sand and the times stay ink.
+  static Color get skyline => _cream ? _creamSkyline : _darkSkyline;
 
   // ------------------------------------------------------------- families
   static const String kufiFamily = 'NotoKufiArabic';
@@ -122,47 +219,60 @@ class Aya {
   static const double sectionGap = 20;
 
   // ------------------------------------------------------------ gradients
+  static const List<Color> _darkNumberGradient = <Color>[
+    Color(0xFFFBEFD3),
+    Color(0xFFEFD4A2),
+    Color(0xFFD9B478),
+    Color(0xFFB98F49),
+  ];
+  static const List<Color> _creamNumberGradient = <Color>[
+    Color(0xFFC79A4E),
+    Color(0xFFB4842F),
+    Color(0xFFA2762C),
+    Color(0xFF83591C),
+  ];
+
   /// Big numbers: countdown, tasbih count, qibla degrees.
-  static const LinearGradient numberGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [
-      Color(0xFFFBEFD3),
-      Color(0xFFEFD4A2),
-      Color(0xFFD9B478),
-      Color(0xFFB98F49),
-    ],
-    stops: [0.0, 0.38, 0.72, 1.0],
-  );
+  static LinearGradient get numberGradient => LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: _cream ? _creamNumberGradient : _darkNumberGradient,
+        stops: const [0.0, 0.38, 0.72, 1.0],
+      );
 
-  static const LinearGradient panelGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [panelTop, panelBottom],
-  );
+  static LinearGradient get panelGradient => LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [panelTop, panelBottom],
+      );
 
-  /// The soft green wash at the top of every screen.
-  static const RadialGradient topGlow = RadialGradient(
-    center: Alignment(0, -1.02),
-    radius: 1.15,
-    colors: [Color(0x8C1F5F46), Color(0x001F5F46)],
-    stops: [0.0, 1.0],
-  );
+  /// The soft wash at the top of every screen: a green glow on the dark
+  /// palette, a warm sand one on the cream palette.
+  static RadialGradient get topGlow => RadialGradient(
+        center: const Alignment(0, -1.02),
+        radius: 1.15,
+        colors: _cream
+            ? const [Color(0x8CF1E1C2), Color(0x00F1E1C2)]
+            : const [Color(0x8C1F5F46), Color(0x001F5F46)],
+        stops: const [0.0, 1.0],
+      );
 
   /// The faint gold wash at the very bottom.
-  static const RadialGradient bottomGlow = RadialGradient(
-    center: Alignment(0, 1.06),
-    radius: 0.85,
-    colors: [Color(0x1AE3C08A), Color(0x00E3C08A)],
-    stops: [0.0, 1.0],
-  );
+  static RadialGradient get bottomGlow => RadialGradient(
+        center: const Alignment(0, 1.06),
+        radius: 0.85,
+        colors: _cream
+            ? const [Color(0x1A8F6425), Color(0x008F6425)]
+            : const [Color(0x1AE3C08A), Color(0x00E3C08A)],
+        stops: const [0.0, 1.0],
+      );
 
   // ---------------------------------------------------------------- type
   static TextStyle _style(
     String family,
     double size, {
     double weight = 500,
-    Color color = textPrimary,
+    Color? color,
     double? height,
     double? letterSpacing,
     bool tabular = false,
@@ -172,7 +282,7 @@ class Aya {
       fontSize: size,
       height: height,
       letterSpacing: letterSpacing,
-      color: color,
+      color: color ?? textPrimary,
       fontWeight: _weight(weight),
       fontVariations: [FontVariation('wght', weight)],
       fontFeatures: tabular ? [FontFeature.tabularFigures()] : null,
@@ -193,7 +303,7 @@ class Aya {
   static TextStyle kufi(
     double size, {
     double weight = 600,
-    Color color = textPrimary,
+    Color? color,
     double? height,
     double? letterSpacing,
   }) => _style(
@@ -209,7 +319,7 @@ class Aya {
   static TextStyle sans(
     double size, {
     double weight = 500,
-    Color color = textPrimary,
+    Color? color,
     double? height,
     double? letterSpacing,
     bool tabular = false,
@@ -227,7 +337,7 @@ class Aya {
   static TextStyle naskh(
     double size, {
     double weight = 400,
-    Color color = textPrimary,
+    Color? color,
     double? height,
   }) => _style(naskhFamily, size, weight: weight, color: color, height: height);
 
@@ -419,14 +529,14 @@ class AyaBackground extends StatelessWidget {
       color: Aya.groundDeep,
       child: Stack(
         children: [
-          const Positioned.fill(
+          Positioned.fill(
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(gradient: Aya.topGlow),
               ),
             ),
           ),
-          const Positioned.fill(
+          Positioned.fill(
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(gradient: Aya.bottomGlow),
@@ -640,7 +750,7 @@ class AyaGroup extends StatelessWidget {
     for (var i = 0; i < children.length; i++) {
       if (i > 0) {
         rows.add(
-          const Divider(
+          Divider(
             height: 1,
             thickness: 1,
             indent: 12,
@@ -860,4 +970,31 @@ class AyahFontFace {
   final String labelEn;
 
   const AyahFontFace(this.family, this.key, this.labelAr, this.labelEn);
+}
+
+/// The source line under a dhikr, in the panel that separates it from the text
+/// above it. One widget for every card that cites a source, so the two tabs
+/// cannot drift apart.
+class AyaSourceLine extends StatelessWidget {
+  final String text;
+
+  const AyaSourceLine(this.text, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: Aya.sourceFill,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Aya.sourceBorder),
+      ),
+      child: Text(
+        text,
+        textAlign: TextAlign.start,
+        style: Aya.sans(12, weight: 500, color: Aya.sourceText, height: 1.35),
+      ),
+    );
+  }
 }

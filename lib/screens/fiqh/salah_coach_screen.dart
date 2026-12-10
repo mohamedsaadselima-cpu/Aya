@@ -146,7 +146,7 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
               ),
               child: Text(
                 _digits('${_index + 1} / ${_steps.length}'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: Aya.gold,
@@ -162,13 +162,13 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
             value: (_index + 1) / _steps.length,
             minHeight: 4,
             backgroundColor: Aya.hairline,
-            valueColor: const AlwaysStoppedAnimation<Color>(Aya.gold),
+            valueColor: AlwaysStoppedAnimation<Color>(Aya.gold),
           ),
         ),
         const SizedBox(height: 18),
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
             color: Aya.gold,
@@ -180,7 +180,7 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
           const SizedBox(height: 12),
           Text(
             body,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13.5,
               height: 1.6,
               color: Aya.textSecondary,
@@ -191,7 +191,7 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
           const SizedBox(height: 14),
           Text(
             note,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               height: 1.65,
               color: Aya.textSecondary,
@@ -204,7 +204,7 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
           Text(
             '${_isArabic ? 'المصدر' : 'Source'}: '
             '${localizeReference(step.source)}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               height: 1.5,
               fontWeight: FontWeight.w600,
@@ -223,16 +223,16 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
   /// here as one quiet row that opens on tap.
   Widget _buildDiff(String diff) {
     return Padding(
-      padding: const EdgeInsets.only(top: 10),
+      padding: EdgeInsets.only(top: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           InkWell(
-            key: const Key('coach-diff'),
+            key: Key('coach-diff'),
             borderRadius: BorderRadius.circular(8),
             onTap: () => setState(() => _diffOpen = !_diffOpen),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+              padding: EdgeInsets.symmetric(vertical: 8, horizontal: 2),
               child: Row(
                 children: [
                   Icon(
@@ -246,7 +246,7 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
                       _isArabic
                           ? 'ملاحظة: موضع الخلاف بين المذاهب'
                           : 'A note on where the schools differ',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: Aya.textTertiary,
                       ),
@@ -260,7 +260,7 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
             const SizedBox(height: 4),
             Text(
               diff,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12.5,
                 height: 1.6,
                 color: Aya.textSecondary,
@@ -274,8 +274,8 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
 
   Widget _buildItem(AzkarItem item, ThemeData theme) {
     return Container(
-      margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+      margin: EdgeInsets.only(top: 12),
+      padding: EdgeInsets.fromLTRB(12, 12, 12, 10),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.30),
         borderRadius: BorderRadius.circular(14),
@@ -290,7 +290,7 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
             textAlign: TextAlign.right,
             style: Aya.scripture(
               item.arabic,
-              const TextStyle(
+              TextStyle(
                 fontSize: 24,
                 height: 2.0,
                 fontWeight: FontWeight.bold,
@@ -303,7 +303,7 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
             Text(
               '${_isArabic ? 'المصدر' : 'Source'}: '
               '${localizeReference(item.reference)}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 height: 1.4,
                 color: Aya.textSecondary,
@@ -317,14 +317,14 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
 
   Widget _buildDone(ThemeData theme) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 40, 16, 24),
+      padding: EdgeInsets.fromLTRB(16, 40, 16, 24),
       children: [
-        const Icon(Icons.check_circle_outline, size: 56, color: Aya.gold),
+        Icon(Icons.check_circle_outline, size: 56, color: Aya.gold),
         const SizedBox(height: 16),
         Text(
           _isArabic ? 'انتهت الخطوات' : 'That is the whole prayer',
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
             color: Aya.gold,
@@ -336,7 +336,7 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
               ? 'مررت على ${_digits('${_steps.length}')} خطوة كاملة.'
               : 'You went through all ${_steps.length} steps.',
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             height: 1.6,
             color: Aya.textSecondary,
@@ -351,7 +351,7 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
             label: Text(_isArabic ? 'أعد من الأول' : 'Start again'),
             style: OutlinedButton.styleFrom(
               foregroundColor: Aya.gold,
-              side: const BorderSide(color: Aya.gold),
+              side: BorderSide(color: Aya.gold),
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
             ),
           ),
@@ -388,7 +388,7 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(top: BorderSide(color: Aya.hairline)),
       ),
       child: Row(

@@ -81,7 +81,7 @@ $sectionsText
             children: [
               // Header summary banner
               Container(
-                padding: const EdgeInsets.all(16.0),
+                padding: EdgeInsets.all(16.0),
                 decoration: BoxDecoration(
                   color: theme.cardColor,
                   borderRadius: BorderRadius.circular(16.0),
@@ -93,7 +93,7 @@ $sectionsText
                     BoxShadow(
                       color: Aya.ground.withValues(alpha: 0.05),
                       blurRadius: 10,
-                      offset: const Offset(0, 3),
+                      offset: Offset(0, 3),
                     ),
                   ],
                 ),
@@ -103,7 +103,7 @@ $sectionsText
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(
+                          padding: EdgeInsets.symmetric(
                               horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
                             color: Aya.gold.withValues(alpha: 0.2),
@@ -112,7 +112,7 @@ $sectionsText
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.access_time_rounded,
                                 size: 14,
                                 color: Aya.gold,
@@ -120,7 +120,7 @@ $sectionsText
                               const SizedBox(width: 4),
                               Text(
                                 '${widget.topic.readTimeMinutes} دقائق قراءة',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                   color: Aya.gold,
@@ -154,7 +154,7 @@ $sectionsText
                 const SizedBox(height: 16),
                 Text(
                   'الأدلة من القرآن والسنة',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
                     color: Aya.gold,
@@ -233,7 +233,7 @@ $sectionsText
                       margin: const EdgeInsets.only(top: 6),
                       width: 6,
                       height: 6,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: Aya.gold,
                         shape: BoxShape.circle,
                       ),

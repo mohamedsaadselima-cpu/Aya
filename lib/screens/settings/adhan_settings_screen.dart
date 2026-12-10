@@ -766,10 +766,10 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                   ),
                   padding: const EdgeInsets.symmetric(vertical: 8),
                 ),
-                icon: const Icon(Icons.more_time_rounded, size: 18),
+                icon: Icon(Icons.more_time_rounded, size: 18),
                 label: Text(
                   'تفعيل التنبيهات المتعددة لجميع الصلوات',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -788,11 +788,11 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
   Widget _buildLoadFailure(ThemeData theme) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24.0),
+        padding: EdgeInsets.all(24.0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.error_outline_rounded,
               color: Aya.danger,
               size: 44,
@@ -816,7 +816,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
             ),
             const SizedBox(height: 18),
             FilledButton(
-              key: const ValueKey('adhan_settings_retry'),
+              key: ValueKey('adhan_settings_retry'),
               onPressed: () {
                 setState(() {
                   _loading = true;
@@ -824,7 +824,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                 });
                 _initStorage();
               },
-              child: const Text('إعادة المحاولة'),
+              child: Text('إعادة المحاولة'),
             ),
             const SizedBox(height: 10),
             SelectableText(
@@ -855,10 +855,10 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
         ),
         color: Aya.cardFill.withValues(alpha: 0.08),
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: EdgeInsets.all(16.0),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.help_outline_rounded,
                 color: Aya.textSecondary,
                 size: 30,
@@ -1115,7 +1115,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                icon: const Icon(
+                icon: Icon(
                   Icons.warning_amber_rounded,
                   size: 18,
                   color: Aya.goldMid,

@@ -8,13 +8,14 @@ import 'aya_design.dart';
 /// not been redesigned yet still pick up these colours, so the app never shows
 /// two looks at once.
 ThemeData buildAyaTheme() {
+  final cream = Aya.mode == AyaMode.cream;
   final scheme = ColorScheme.fromSeed(
     seedColor: Aya.gold,
-    brightness: Brightness.dark,
+    brightness: cream ? Brightness.light : Brightness.dark,
     primary: Aya.gold,
-    onPrimary: Aya.ground,
+    onPrimary: cream ? Aya.panelTop : Aya.ground,
     secondary: Aya.goldMid,
-    onSecondary: Aya.ground,
+    onSecondary: cream ? Aya.panelTop : Aya.ground,
     surface: Aya.ground,
     onSurface: Aya.textPrimary,
     surfaceContainerLowest: Aya.ground,
@@ -30,7 +31,7 @@ ThemeData buildAyaTheme() {
 
   final base = ThemeData(
     useMaterial3: true,
-    brightness: Brightness.dark,
+    brightness: cream ? Brightness.light : Brightness.dark,
     colorScheme: scheme,
     scaffoldBackgroundColor: Aya.ground,
     canvasColor: Aya.ground,
@@ -62,11 +63,11 @@ ThemeData buildAyaTheme() {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
-      iconTheme: const IconThemeData(color: Aya.textPrimary, size: 20),
+      iconTheme: IconThemeData(color: Aya.textPrimary, size: 20),
       titleTextStyle: Aya.screenTitle,
     ),
-    iconTheme: const IconThemeData(color: Aya.textPrimary),
-    dividerTheme: const DividerThemeData(
+    iconTheme: IconThemeData(color: Aya.textPrimary),
+    dividerTheme: DividerThemeData(
       color: Aya.hairline,
       thickness: 1,
       space: 1,
@@ -77,7 +78,7 @@ ThemeData buildAyaTheme() {
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Aya.radiusCard),
-        side: const BorderSide(color: Aya.hairline),
+        side: BorderSide(color: Aya.hairline),
       ),
     ),
     listTileTheme: ListTileThemeData(
@@ -89,7 +90,7 @@ ThemeData buildAyaTheme() {
         borderRadius: BorderRadius.circular(Aya.radiusRow),
       ),
     ),
-    bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+    bottomNavigationBarTheme: BottomNavigationBarThemeData(
       backgroundColor: Colors.transparent,
       selectedItemColor: Aya.gold,
       unselectedItemColor: Aya.textTertiary,
@@ -124,11 +125,11 @@ ThemeData buildAyaTheme() {
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(Aya.radiusRow),
-        borderSide: const BorderSide(color: Aya.hairline),
+        borderSide: BorderSide(color: Aya.hairline),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(Aya.radiusRow),
-        borderSide: const BorderSide(color: Aya.hairline),
+        borderSide: BorderSide(color: Aya.hairline),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(Aya.radiusRow),
@@ -152,11 +153,11 @@ ThemeData buildAyaTheme() {
             : Aya.hairline,
       ),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(
+    progressIndicatorTheme: ProgressIndicatorThemeData(
       color: Aya.gold,
       linearTrackColor: Aya.cardFill,
     ),
-    sliderTheme: const SliderThemeData(
+    sliderTheme: SliderThemeData(
       activeTrackColor: Aya.gold,
       inactiveTrackColor: Aya.cardFill,
       thumbColor: Aya.goldLight,
@@ -176,7 +177,7 @@ ThemeData buildAyaTheme() {
       selectedColor: Aya.gold.withValues(alpha: 0.07),
       labelStyle: Aya.sans(11, weight: 500, color: Aya.textSecondary),
       secondaryLabelStyle: Aya.sans(11, weight: 500, color: Aya.goldMid),
-      side: const BorderSide(color: Aya.hairline),
+      side: BorderSide(color: Aya.hairline),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Aya.radiusPill),
       ),
@@ -188,14 +189,14 @@ ThemeData buildAyaTheme() {
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Aya.radiusRow),
-        side: const BorderSide(color: Aya.hairline),
+        side: BorderSide(color: Aya.hairline),
       ),
     ),
-    bottomSheetTheme: const BottomSheetThemeData(
+    bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: Aya.panelTop,
       surfaceTintColor: Colors.transparent,
       modalBackgroundColor: Aya.panelTop,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
         side: BorderSide(color: Aya.hairline, width: 1),
       ),
@@ -209,7 +210,7 @@ ThemeData buildAyaTheme() {
       contentTextStyle: Aya.sans(13, weight: 400, color: Aya.textSecondary),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Aya.radiusCard),
-        side: const BorderSide(color: Aya.hairline),
+        side: BorderSide(color: Aya.hairline),
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
@@ -218,15 +219,15 @@ ThemeData buildAyaTheme() {
       textStyle: Aya.sans(12, weight: 400),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Aya.radiusRow),
-        side: const BorderSide(color: Aya.hairline),
+        side: BorderSide(color: Aya.hairline),
       ),
     ),
-    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: Aya.gold,
       foregroundColor: Aya.ground,
       elevation: 0,
     ),
-    textSelectionTheme: const TextSelectionThemeData(
+    textSelectionTheme: TextSelectionThemeData(
       cursorColor: Aya.gold,
       selectionColor: Color(0x33E3C08A),
       selectionHandleColor: Aya.gold,

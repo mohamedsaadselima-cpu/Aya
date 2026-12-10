@@ -66,7 +66,7 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
                 ),
                 child: Text(
                   _isEnglish ? 'EN' : 'عربي',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                     color: Aya.gold,
@@ -93,7 +93,7 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
             Container(
               padding: const EdgeInsets.all(16.0),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
+                gradient: LinearGradient(
                   colors: [Aya.goldMid, Aya.goldMid],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
@@ -115,7 +115,7 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
                       color: Aya.textPrimary.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.help_outline_rounded,
                       color: Aya.gold,
                       size: 28,
@@ -127,7 +127,7 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
                       isArabic
                           ? 'حدد الموقف الذي وقع لك في الصلاة لنعطيك الحكم الشرعي الدقيق وموعد السجود'
                           : 'Select what happened during your prayer to get the exact ruling and timing of prostration.',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Aya.textPrimary,
                         fontSize: 14,
                         height: 1.4,
@@ -408,7 +408,7 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
         children: [
           // Timing Header Badge
           Container(
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+            padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: isBeforeSalam
@@ -445,7 +445,7 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
           // Action Steps
           Text(
             isArabic ? 'ما يجب عليك فعله:' : 'What you must do:',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.bold,
             ),
@@ -463,14 +463,14 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
 
           // How to prostrate
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: theme.colorScheme.surface,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.auto_stories,
                   color: Aya.gold,
                   size: 22,
@@ -501,7 +501,7 @@ class _SujoodSahwWizardScreenState extends State<SujoodSahwWizardScreen> {
           const SizedBox(height: 4),
           Text(
             dalil,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               color: Aya.gold,
               height: 1.4,

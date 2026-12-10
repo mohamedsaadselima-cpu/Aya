@@ -51,7 +51,7 @@ class WelcomeHeader extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'أتمنى لك يوماً مباركاً',
-            style: const TextStyle(
+            style: TextStyle(
               color: Aya.textPrimary,
               fontSize: 26,
               fontWeight: FontWeight.bold,

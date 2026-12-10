@@ -32,7 +32,7 @@ class AboutScreen extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: theme.colorScheme.primary.withValues(alpha: 0.1),
               ),
-              child: const Icon(Icons.mosque, size: 80, color: Aya.gold),
+              child: Icon(Icons.mosque, size: 80, color: Aya.gold),
             ),
             const SizedBox(height: 24),
             Text(

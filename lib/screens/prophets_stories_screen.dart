@@ -190,7 +190,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                             color: Aya.textPrimary.withAlpha(40),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.auto_stories,
                             color: Aya.gold,
                             size: 24,
@@ -199,7 +199,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                         const SizedBox(width: 12),
                         Text(
                           'سير وعبر من هدي النبوة',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Aya.textPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -221,7 +221,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                       ),
                       child: Text(
                         '$readCount / $totalCount',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Aya.gold,
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
@@ -237,7 +237,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                     value: progress,
                     minHeight: 6,
                     backgroundColor: Aya.cardFill.withAlpha(40),
-                    valueColor: const AlwaysStoppedAnimation<Color>(
+                    valueColor: AlwaysStoppedAnimation<Color>(
                       Aya.gold,
                     ),
                   ),
@@ -383,7 +383,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                           Expanded(
                                             child: Text(
                                               story.nameAr,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 17,
                                                 fontWeight: FontWeight.bold,
                                               ),
@@ -431,7 +431,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                         runSpacing: 4,
                                         children: [
                                           Container(
-                                            padding: const EdgeInsets.symmetric(
+                                            padding: EdgeInsets.symmetric(
                                               horizontal: 8,
                                               vertical: 3,
                                             ),
@@ -444,7 +444,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                             ),
                                             child: Text(
                                               '${story.quranMentions} مرات بالقرآن',
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 color: Aya.panelTop,
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w600,
@@ -484,7 +484,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                               ),
                                           if (story.bookStartPage != null && story.bookEndPage != null)
                                                                                         Container(
-                                              padding: const EdgeInsets.symmetric(
+                                              padding: EdgeInsets.symmetric(
                                                 horizontal: 8,
                                                 vertical: 3,
                                               ),
@@ -506,7 +506,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                                     story.id == 25
                                                         ? ('الرحيق المختوم ص ${story.bookStartPage!}–${story.bookEndPage!}')
                                                         : ('ابن كثير ص ${story.bookStartPage!}–${story.bookEndPage!}'),
-                                                    style: const TextStyle(
+                                                    style: TextStyle(
                                                       color: Aya.goldDim,
                                                       fontSize: 11,
                                                       fontWeight: FontWeight.bold,
@@ -514,7 +514,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                                   ),
                                                   if (story.id == 25) ...[
                                                     const SizedBox(width: 4),
-                                                    const Icon(Icons.arrow_forward_ios, color: Aya.gold, size: 9),
+                                                    Icon(Icons.arrow_forward_ios, color: Aya.gold, size: 9),
                                                   ],
                                                 ],
                                               ),
@@ -594,7 +594,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                         Expanded(
                           child: Text(
                             'مقدمة كتاب قصص الأنبياء',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.bold,
                             ),
@@ -638,7 +638,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                       runSpacing: 4,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(
+                          padding: EdgeInsets.symmetric(
                             horizontal: 8,
                             vertical: 3,
                           ),
@@ -648,7 +648,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                           ),
                           child: Text(
                             'دراسة تمهيدية',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Aya.panelTop,
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
@@ -656,7 +656,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(
+                          padding: EdgeInsets.symmetric(
                             horizontal: 8,
                             vertical: 3,
                           ),
@@ -670,7 +670,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.menu_book,
                                 color: Aya.gold,
                                 size: 12,
@@ -678,7 +678,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                               const SizedBox(width: 4),
                               Text(
                                 'ابن كثير (١٧ ص)',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: Aya.goldDim,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,

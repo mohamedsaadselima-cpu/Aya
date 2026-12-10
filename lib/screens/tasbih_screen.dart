@@ -315,7 +315,7 @@ class _TasbihScreenState extends State<TasbihScreen>
         builder: (dialogContext) => AlertDialog(
           title: Text(
             "إعادة تعيين العداد؟",
-            style: const TextStyle(
+            style: TextStyle(
               color: Aya.gold,
               fontWeight: FontWeight.bold,
             ),
@@ -404,12 +404,12 @@ class _TasbihScreenState extends State<TasbihScreen>
         // sentence's punctuation out of order.
         content: Text(
           'تم الوصول للهدف $_target\n$_currentDhikrLabel',
-          style: const TextStyle(color: Aya.textPrimary),
+          style: TextStyle(color: Aya.textPrimary),
         ),
         backgroundColor: Color.alphaBlend(Aya.cardFill, Aya.ground),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Aya.radiusRow),
-          side: const BorderSide(color: Aya.hairline, width: 1),
+          side: BorderSide(color: Aya.hairline, width: 1),
         ),
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
@@ -714,7 +714,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                                       const SizedBox(width: 8),
                                     ],
                                     ActionChip(
-                                      avatar: const Icon(
+                                      avatar: Icon(
                                         Icons.add,
                                         size: 16,
                                         color: Aya.gold,
@@ -743,7 +743,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                                     TextButton.icon(
                                       onPressed: () =>
                                           _deleteCustomDhikr(_activeCustom!),
-                                      icon: const Icon(
+                                      icon: Icon(
                                         Icons.delete_outline,
                                         size: 18,
                                       ),
@@ -755,10 +755,10 @@ class _TasbihScreenState extends State<TasbihScreen>
 
                               // Active Dhikr Texts
                               Container(
-                                padding: const EdgeInsets.symmetric(
+                                padding: EdgeInsets.symmetric(
                                   horizontal: 16,
                                 ),
-                                constraints: const BoxConstraints(
+                                constraints: BoxConstraints(
                                   minHeight: 90,
                                 ),
                                 alignment: Alignment.center,
@@ -772,7 +772,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                                       softWrap: true,
                                       style: Aya.scripture(
                                         _arabicText,
-                                        const TextStyle(
+                                        TextStyle(
                                           fontSize: 26,
                                           color: Aya.gold,
                                           fontWeight: FontWeight.bold,

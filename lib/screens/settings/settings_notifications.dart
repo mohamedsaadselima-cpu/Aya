@@ -42,7 +42,7 @@ extension SettingsNotificationsSection on _SettingsScreenState {
               children: [
                 Text(
                   'عدد الأذكار في اليوم',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
                     color: Aya.gold,
@@ -75,7 +75,7 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                       child: Text(
                         '$chosen',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 30,
                           fontWeight: FontWeight.bold,
                           color: Aya.gold,

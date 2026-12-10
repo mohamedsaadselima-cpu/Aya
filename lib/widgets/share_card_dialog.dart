@@ -133,14 +133,14 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
                   children: [
                     Text(
                       'مشاركة كصورة',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Aya.gold,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, color: Aya.textSecondary),
+                      icon: Icon(Icons.close, color: Aya.textSecondary),
                       onPressed: () => Navigator.pop(context),
                     ),
                   ],
@@ -167,7 +167,7 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
                 // Theme Style Selector
                 Text(
                   'اختر النمط:',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Aya.textSecondary,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -215,7 +215,7 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
                     ),
                     onPressed: _isExporting ? null : _shareImage,
                     icon: _isExporting
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(

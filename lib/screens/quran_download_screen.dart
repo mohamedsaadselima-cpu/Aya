@@ -120,7 +120,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
       builder: (context) => AlertDialog(
         title: Text(
           "حذف جميع التحميلات؟",
-          style: const TextStyle(
+          style: TextStyle(
             color: Aya.gold,
             fontWeight: FontWeight.bold,
           ),
@@ -209,14 +209,14 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
         elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.translate, color: Aya.gold),
+            icon: Icon(Icons.translate, color: Aya.gold),
             tooltip: "ترجمات القرآن",
             onPressed: _openTranslationPicker,
           ),
         ],
       ),
       body: _isLoadingList
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(color: Aya.gold),
             )
           : ListView.builder(
@@ -255,7 +255,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                               children: [
                                 Text(
                                   "التلاوات الصوتية للسور",
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 13,
                                     color: Aya.gold,
@@ -280,7 +280,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                             ),
                             if (isDownloadingAll)
                               Container(
-                                padding: const EdgeInsets.symmetric(
+                                padding: EdgeInsets.symmetric(
                                   horizontal: 8,
                                   vertical: 4,
                                 ),
@@ -288,7 +288,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                                   color: Aya.gold.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
-                                child: const Text(
+                                child: Text(
                                   "تحميل الكل...",
                                   style: TextStyle(
                                     fontSize: 11,
@@ -317,14 +317,14 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                           children: [
                             if (isDownloadingAll)
                               TextButton.icon(
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.cancel,
                                   size: 14,
                                   color: Aya.danger,
                                 ),
                                 label: Text(
                                   "إلغاء تحميل الكل",
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: Aya.danger,
                                     fontSize: 11,
                                   ),
@@ -334,14 +334,14 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                               )
                             else
                               TextButton.icon(
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.library_music_outlined,
                                   size: 14,
                                   color: Aya.gold,
                                 ),
                                 label: Text(
                                   "اختر وحمّل تلاوة",
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: Aya.gold,
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
@@ -385,14 +385,14 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                             if (downloadedCount > 0 && !isDownloadingAll) ...[
                               const SizedBox(width: 12),
                               TextButton.icon(
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.delete_sweep,
                                   size: 14,
                                   color: Aya.danger,
                                 ),
                                 label: Text(
                                   "حذف التلاوات",
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: Aya.danger,
                                     fontSize: 11,
                                   ),
@@ -420,14 +420,14 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                             ),
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.translate,
                               size: 16,
                               color: Aya.gold,
                             ),
                             label: Text(
                               "ترجمات القرآن (CDN)",
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
                                 color: Aya.gold,
@@ -448,12 +448,12 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
 
                   return Card(
                     color: Aya.gold.withValues(alpha: 0.15),
-                    margin: const EdgeInsets.only(bottom: 16),
+                    margin: EdgeInsets.only(bottom: 16),
                     child: Padding(
-                      padding: const EdgeInsets.all(16.0),
+                      padding: EdgeInsets.all(16.0),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.mic,
                             color: Aya.gold,
                             size: 28,
@@ -473,7 +473,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                                 const SizedBox(height: 4),
                                 Text(
                                   reciterName,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.bold,
                                     color: Aya.gold,
@@ -483,7 +483,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
                             ),
                           ),
                           IconButton(
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.download,
                               color: Aya.gold,
                             ),
@@ -543,14 +543,14 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
               color: Aya.gold.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
               'تم التحميل',
-              style: const TextStyle(
+              style: TextStyle(
                 color: Aya.textPrimary,
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
@@ -559,14 +559,14 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
           ),
           const SizedBox(width: 8),
           IconButton(
-            icon: const Icon(Icons.delete, color: Aya.danger, size: 20),
+            icon: Icon(Icons.delete, color: Aya.danger, size: 20),
             onPressed: () {
               showDialog(
                 context: context,
                 builder: (context) => AlertDialog(
                   title: Text(
                     'حذف',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Aya.danger,
                       fontWeight: FontWeight.bold,
                     ),
@@ -622,7 +622,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
           const SizedBox(width: 12),
           Text(
             "${(state.progress * 100).toInt()}%",
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
           ),
           const SizedBox(width: 4),
           IconButton(
@@ -644,7 +644,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
         tooltip: state.error.isNotEmpty
             ? state.error
             : ('فشل التحميل — أعد المحاولة'),
-        icon: const Icon(Icons.error_outline, color: Aya.danger),
+        icon: Icon(Icons.error_outline, color: Aya.danger),
         onPressed: () {
           if (state.error.isNotEmpty) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -656,7 +656,7 @@ class _QuranDownloadScreenState extends State<QuranDownloadScreen> {
       );
     } else {
       return IconButton(
-        icon: const Icon(Icons.cloud_download, color: Aya.gold),
+        icon: Icon(Icons.cloud_download, color: Aya.gold),
         onPressed: () =>
             QuranDownloadService.instance.downloadSurah(surahNum, _reciter),
       );
@@ -728,7 +728,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
     return Container(
       decoration: BoxDecoration(
         color: theme.scaffoldBackgroundColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       padding: EdgeInsets.only(
         top: 20,
@@ -750,7 +750,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
           const SizedBox(height: 16),
           Text(
             "تحميل ترجمات معاني القرآن",
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,
               color: Aya.gold,
@@ -767,7 +767,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
           ),
           const SizedBox(height: 16),
           if (_loading)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(24),
               child: CircularProgressIndicator(color: Aya.gold),
             )
@@ -837,7 +837,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
                               ),
                               child: Text(
                                 "مضمّن",
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: Aya.textPrimary,
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
@@ -867,7 +867,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
                                 ),
                                 const SizedBox(width: 4),
                                 IconButton(
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.cancel_outlined,
                                     size: 18,
                                     color: Aya.danger,
@@ -896,7 +896,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
                                   ),
                                   child: Text(
                                     "مكتمل",
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: Aya.textPrimary,
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
@@ -904,7 +904,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
                                   ),
                                 ),
                                 IconButton(
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.delete_outline,
                                     size: 18,
                                     color: Aya.danger,
@@ -982,14 +982,14 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: TextButton.icon(
-                icon: const Icon(
+                icon: Icon(
                   Icons.cancel,
                   color: Aya.danger,
                   size: 16,
                 ),
                 label: Text(
                   "إلغاء التحميل",
-                  style: const TextStyle(color: Aya.danger, fontSize: 12),
+                  style: TextStyle(color: Aya.danger, fontSize: 12),
                 ),
                 onPressed: () {
                   QuranDownloadService.instance.cancelTranslationDownload();
@@ -1193,7 +1193,7 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
           const SizedBox(height: 16),
           Text(
             "اختر مقرئاً للتحميل",
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,
               color: Aya.gold,
@@ -1211,31 +1211,31 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
           const SizedBox(height: 16),
           // Search bar
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
+            padding: EdgeInsets.symmetric(horizontal: 4),
             child: TextField(
               controller: _searchCtrl,
               style: TextStyle(fontSize: 13, color: theme.textTheme.bodyLarge?.color),
               decoration: InputDecoration(
                 hintText: "ابحث عن مقرئ...",
-                prefixIcon: const Icon(Icons.search, size: 18, color: Aya.gold),
+                prefixIcon: Icon(Icons.search, size: 18, color: Aya.gold),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear, size: 16),
+                        icon: Icon(Icons.clear, size: 16),
                         onPressed: () { _searchCtrl.clear(); setState(() => _searchQuery = ''); },
                       )
                     : null,
                 filled: true, fillColor: theme.cardColor,
-                contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                contentPadding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: theme.dividerColor.withValues(alpha: 0.2))),
                 enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: theme.dividerColor.withValues(alpha: 0.2))),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Aya.gold)),
+                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: Aya.gold)),
               ),
               onChanged: (v) => setState(() => _searchQuery = v.trim().toLowerCase()),
             ),
           ),
           const SizedBox(height: 8),
           if (_loading)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(24),
               child: CircularProgressIndicator(color: Aya.gold),
             )
@@ -1281,7 +1281,7 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
                           padding: const EdgeInsets.only(top: 8, bottom: 8, right: 8),
                           child: Text(
                             rQuraaClean,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
                               color: Aya.gold,
@@ -1369,7 +1369,7 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
                                     );
                                     if (mounted) setState(() {});
                                   },
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.delete_outline,
                                     size: 20,
                                     color: Aya.danger,
@@ -1410,14 +1410,14 @@ class _ReciterPickerSheetState extends State<_ReciterPickerSheet> {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: TextButton.icon(
-                icon: const Icon(
+                icon: Icon(
                   Icons.cancel_outlined,
                   color: Aya.danger,
                   size: 16,
                 ),
                 label: Text(
                   "إلغاء التحميل",
-                  style: const TextStyle(color: Aya.danger, fontSize: 12),
+                  style: TextStyle(color: Aya.danger, fontSize: 12),
                 ),
                 onPressed: () {
                   QuranDownloadService.instance.cancelAll();

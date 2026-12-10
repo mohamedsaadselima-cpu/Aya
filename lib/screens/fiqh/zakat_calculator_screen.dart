@@ -197,7 +197,7 @@ Calculated via Al Nada App
                 ),
                 child: Text(
                   _isEnglish ? 'EN' : 'عربي',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                     color: Aya.gold,
@@ -254,11 +254,11 @@ Calculated via Al Nada App
                   children: [
                     Text(
                       isArabic ? 'العيار:' : 'Karat:',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                      style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(width: 12),
                     SegmentedButton<int>(
-                      segments: const [
+                      segments: [
                         ButtonSegment(value: 24, label: Text('24k')),
                         ButtonSegment(value: 21, label: Text('21k')),
                         ButtonSegment(value: 18, label: Text('18k')),
@@ -371,7 +371,7 @@ Calculated via Al Nada App
 
             // Clarification Note
             Container(
-              padding: const EdgeInsets.all(14),
+              padding: EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: theme.colorScheme.surface,
                 borderRadius: BorderRadius.circular(12),
@@ -380,7 +380,7 @@ Calculated via Al Nada App
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.info_outline,
                     color: Aya.gold,
                     size: 20,
@@ -411,7 +411,7 @@ Calculated via Al Nada App
 
   Widget _buildResultCard(ThemeData theme, bool isArabic) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: _isNisabReached && _zakatAmount > 0
@@ -425,7 +425,7 @@ Calculated via Al Nada App
           BoxShadow(
             color: Aya.ground.withValues(alpha: 0.15),
             blurRadius: 14,
-            offset: const Offset(0, 4),
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -440,14 +440,14 @@ Calculated via Al Nada App
                   isArabic
                       ? 'مقدار الزكاة الواجبة (2.5%):'
                       : 'Obligatory Zakah (2.5%):',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Aya.textSecondary,
                     fontSize: 14,
                   ),
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: _isNisabReached && _netWealth > 0
                       ? Aya.gold
@@ -474,7 +474,7 @@ Calculated via Al Nada App
           const SizedBox(height: 8),
           Text(
             _zakatAmount.toStringAsFixed(2),
-            style: const TextStyle(
+            style: TextStyle(
               color: Aya.gold,
               fontSize: 34,
               fontWeight: FontWeight.bold,
@@ -487,23 +487,23 @@ Calculated via Al Nada App
               isArabic
                   ? 'ملاحظة: أدخل سعر غرام الذهب (عيار 24) أو الفضة لتحديد النصاب بدقة.'
                   : 'Note: Enter the 24k gold or silver price per gram to calculate the Nisab threshold.',
-              style: const TextStyle(color: Aya.goldMid, fontSize: 12),
+              style: TextStyle(color: Aya.goldMid, fontSize: 12),
             ),
           ],
-          const Divider(color: Aya.hairline, height: 24),
+          Divider(color: Aya.hairline, height: 24),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(
                 child: Text(
                   isArabic ? 'صافي المال الخاضع للزكاة:' : 'Net Zakah Wealth:',
-                  style: const TextStyle(color: Aya.textSecondary, fontSize: 13),
+                  style: TextStyle(color: Aya.textSecondary, fontSize: 13),
                 ),
               ),
               const SizedBox(width: 8),
               Text(
                 _netWealth.toStringAsFixed(2),
-                style: const TextStyle(
+                style: TextStyle(
                   color: Aya.textPrimary,
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
@@ -514,7 +514,7 @@ Calculated via Al Nada App
           const SizedBox(height: 8),
           Text(
             isArabic ? 'عيار نصاب الذهب:' : 'Gold Nisab karat:',
-            style: const TextStyle(color: Aya.textSecondary, fontSize: 13),
+            style: TextStyle(color: Aya.textSecondary, fontSize: 13),
           ),
           const SizedBox(height: 6),
           Wrap(
@@ -561,7 +561,7 @@ Calculated via Al Nada App
               isArabic
                   ? 'الأرقام بالغرامات منشورة في صندوق الزكاة الإماراتي (zakatfund.gov.ae)، وصياغة قول الجمهور في فتوى دار الإفتاء المصرية 21692.'
                   : 'The gram figures are those published by the UAE Zakat Fund (zakatfund.gov.ae); the jumhur wording is from Dar al-Ifta fatwa 21692.',
-              style: const TextStyle(color: Aya.textSecondary, fontSize: 11, height: 1.4),
+              style: TextStyle(color: Aya.textSecondary, fontSize: 11, height: 1.4),
             ),
           ],
           if (_nisabThreshold > 0) ...[
@@ -576,12 +576,12 @@ Calculated via Al Nada App
                         : (isArabic
                             ? 'قيمة النصاب (${_goldNisabLabelAr}):'
                             : 'Nisab (${_goldNisabLabelEn}):'),
-                    style: const TextStyle(color: Aya.textSecondary, fontSize: 13),
+                    style: TextStyle(color: Aya.textSecondary, fontSize: 13),
                   ),
                 ),
                 Text(
                   _nisabThreshold.toStringAsFixed(2),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Aya.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -717,7 +717,7 @@ class _NisabPositionOption extends StatelessWidget {
                 children: [
                   Text(
                     isArabic ? titleAr : titleEn,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Aya.textPrimary,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -726,7 +726,7 @@ class _NisabPositionOption extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     isArabic ? subtitleAr : subtitleEn,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Aya.textSecondary,
                       fontSize: 11,
                       height: 1.35,

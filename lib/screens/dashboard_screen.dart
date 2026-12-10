@@ -697,7 +697,7 @@ class _DashboardScreenState extends State<DashboardScreen>
             const SizedBox(width: 8),
             Text(
               'الصلوات',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
                 color: Aya.gold,
@@ -792,7 +792,7 @@ class _DashboardScreenState extends State<DashboardScreen>
         bottom: false,
         child: SingleChildScrollView(
           physics: const ClampingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             Aya.gutter,
             6,
             Aya.gutter,
@@ -809,9 +809,9 @@ class _DashboardScreenState extends State<DashboardScreen>
               ValueListenableBuilder<bool>(
                 valueListenable: NotificationService.adhanSchedulingInexact,
                 builder: (context, inexact, _) {
-                  if (!inexact) return const SizedBox.shrink();
+                  if (!inexact) return SizedBox.shrink();
                   return Padding(
-                    padding: const EdgeInsets.only(top: 10),
+                    padding: EdgeInsets.only(top: 10),
                     child: _notice(
                       'الأذان مجدول بدون دقة كاملة (إذن «المنبهات والتذكيرات» غير مفعّل)، فقد يتأخر بعض الدقائق.',
                       action: TextButton(
@@ -917,7 +917,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               style: Aya.kufi(22, weight: 700, color: Aya.gold),
             ),
             const SizedBox(width: 6),
-            const Icon(
+            Icon(
               Icons.water_drop_outlined,
               size: 17,
               color: Aya.gold,
@@ -1137,11 +1137,11 @@ class _DashboardScreenState extends State<DashboardScreen>
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.share_rounded, size: 17),
+                icon: Icon(Icons.share_rounded, size: 17),
                 color: Aya.gold,
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                constraints: BoxConstraints(minWidth: 28, minHeight: 28),
                 tooltip: 'مشاركة كصورة',
                 onPressed: share,
               ),
@@ -1196,10 +1196,10 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   Widget _notice(String text, {Widget? action}) {
     return AyaCard(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding: EdgeInsets.fromLTRB(14, 12, 14, 12),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.info_outline,
             size: 16,
             color: Aya.goldMid,

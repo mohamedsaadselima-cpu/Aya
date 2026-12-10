@@ -180,7 +180,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
       child: Container(
         constraints: const BoxConstraints(maxWidth: 580),
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: EdgeInsets.all(16.0),
           child: SingleChildScrollView(
             child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -190,10 +190,10 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                 children: [
                   Text(
                     'مشاركة الآية كصورة',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close),
+                    icon: Icon(Icons.close),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -248,7 +248,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
               // Black Frame Padding Slider
               Row(
                 children: [
-                  const Icon(Icons.crop_square, size: 18, color: Aya.gold),
+                  Icon(Icons.crop_square, size: 18, color: Aya.gold),
                   const SizedBox(width: 8),
                   Text(
                     'إطار أسود:',
@@ -487,7 +487,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                   ),
                   onPressed: _isGenerating ? null : _captureAndShareImage,
                   icon: _isGenerating
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(
@@ -495,10 +495,10 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                             color: Aya.ground,
                           ),
                         )
-                      : const Icon(Icons.share, color: Aya.ground),
+                      : Icon(Icons.share, color: Aya.ground),
                   label: Text(
                     'مشاركة الصورة',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Aya.ground,
                       fontWeight: FontWeight.bold,
                       fontSize: 14,

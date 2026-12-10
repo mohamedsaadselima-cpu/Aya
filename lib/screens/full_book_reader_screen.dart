@@ -221,7 +221,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) => Directionality(
@@ -246,7 +246,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) => Directionality(
@@ -326,11 +326,11 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
           ),
           body: Center(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.all(24),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.error_outline, size: 48, color: Aya.danger),
+                  Icon(Icons.error_outline, size: 48, color: Aya.danger),
                   const SizedBox(height: 12),
                   Text(
                     'تعذر فتح الكتاب: $_error',
@@ -501,10 +501,10 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                 ),
                 Text(
                   '${_fontSize.toInt()}',
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.text_increase),
+                  icon: Icon(Icons.text_increase),
                   onPressed: _fontSize < 32
                       ? () {
                           setState(() => _fontSize += 2);
@@ -523,7 +523,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
           if (_currentHeadline.isNotEmpty)
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
                 color: theme.colorScheme.surfaceContainerHighest.withAlpha(isDark ? 80 : 120),
                 border: Border(
@@ -532,7 +532,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.menu_book, size: 18, color: Aya.gold),
+                  Icon(Icons.menu_book, size: 18, color: Aya.gold),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -540,7 +540,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                       textDirection: TextDirection.rtl,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
                         color: Aya.panelTop,
@@ -561,7 +561,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                 final page = _book!.allPages[index];
                 final cleanText = IslamicBookService.cleanText(page.text);
                 return SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(26, 16, 26, 24),
+                  padding: EdgeInsets.fromLTRB(26, 16, 26, 24),
                   child: SelectableText(
                     cleanText,
                     textDirection: TextDirection.rtl,
@@ -611,7 +611,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                 autofocus: true,
                 decoration: InputDecoration(
                   hintText: '1 - ${_book!.allPages.length}',
-                  border: const OutlineInputBorder(),
+                  border: OutlineInputBorder(),
                 ),
               ),
             ],
@@ -666,13 +666,13 @@ class _TableOfContentsSheet extends StatelessWidget {
       builder: (ctx, scrollController) => Column(
         children: [
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(16),
             decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: theme.dividerColor.withAlpha(40))),
             ),
             child: Row(
               children: [
-                const Icon(Icons.list_alt, color: Aya.gold),
+                Icon(Icons.list_alt, color: Aya.gold),
                 const SizedBox(width: 8),
                 Text(
                   'فهرس الكتاب',
@@ -691,7 +691,7 @@ class _TableOfContentsSheet extends StatelessWidget {
                       isScoped
                           ? ('عرض الكتاب كاملاً')
                           : ('عرض القسم المخصص'),
-                      style: const TextStyle(fontSize: 12, color: Aya.gold, fontWeight: FontWeight.bold),
+                      style: TextStyle(fontSize: 12, color: Aya.gold, fontWeight: FontWeight.bold),
                     ),
                   )
                 else
@@ -880,7 +880,7 @@ class _BookSearchSheetState extends State<_BookSearchSheet> {
                         title: Text(
                           item.chapterTitle,
                           textDirection: TextDirection.rtl,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
                             color: Aya.panelTop,
@@ -907,7 +907,7 @@ class _BookSearchSheetState extends State<_BookSearchSheet> {
                           ),
                           child: Text(
                             'ص ${item.pageNum}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               color: Aya.goldDim,
                               fontWeight: FontWeight.bold,

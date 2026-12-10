@@ -1446,7 +1446,7 @@ class NotificationService {
                     title: 'صلاة التراويح 🌙',
                     body: 'حان وقت الاستعداد لصلاة التراويح وقيام رمضان.',
                     scheduledDate: tzTaraweehTime,
-                    notificationDetails: const NotificationDetails(
+                    notificationDetails: NotificationDetails(
                       android: AndroidNotificationDetails(
                         'ramadan_taraweeh',
                         'Ramadan Taraweeh',
@@ -1714,7 +1714,7 @@ class NotificationService {
     if (n == dhikrPerDayDefault) return dhikrSlotTimes;
     const firstMinute = 7 * 60 + 30;
     const lastMinute = 20 * 60 + 30;
-    if (n == 1) return const <(int, int)>[(12, 30)];
+    if (n == 1) return <(int, int)>[(12, 30)];
     final step = (lastMinute - firstMinute) / (n - 1);
     return <(int, int)>[
       for (var i = 0; i < n; i++)
@@ -1831,7 +1831,7 @@ class NotificationService {
             // carry, so a dhikr lands looking like the rest of the app rather
             // than like a bare system notice. Both use Aya.gold: one gold in
             // the shade, not two.
-            largeIcon: const DrawableResourceAndroidBitmap(
+            largeIcon: DrawableResourceAndroidBitmap(
               'ic_notification_large',
             ),
             color: Aya.gold,
@@ -1840,7 +1840,7 @@ class NotificationService {
               contentTitle: section.label,
             ),
           ),
-          iOS: const DarwinNotificationDetails(
+          iOS: DarwinNotificationDetails(
             presentAlert: true,
             presentSound: true,
           ),
@@ -1881,7 +1881,7 @@ class NotificationService {
     final now = DateTime.now();
     final isAr = isNotificationArabic(storage);
 
-    const AndroidNotificationDetails
+    AndroidNotificationDetails
     androidDetails = AndroidNotificationDetails(
       'daily_reminders_channel_id',
       'Daily Reminders',
@@ -1900,7 +1900,7 @@ class NotificationService {
       presentSound: true,
     );
 
-    const NotificationDetails notificationDetails = NotificationDetails(
+    NotificationDetails notificationDetails = NotificationDetails(
       android: androidDetails,
       iOS: iosDetails,
     );
@@ -2136,7 +2136,7 @@ class NotificationService {
             title: titleAr,
             body: 'ذكرى إسلامية مباركة',
             scheduledDate: tzEventTime,
-            notificationDetails: const NotificationDetails(
+            notificationDetails: NotificationDetails(
               android: AndroidNotificationDetails(
                 'islamic_events',
                 'Islamic Events',

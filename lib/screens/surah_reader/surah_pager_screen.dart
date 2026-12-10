@@ -179,7 +179,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
             ),
           ),
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.auto_stories,
               color: Aya.gold,
             ),
@@ -369,7 +369,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                     ),
                     child: Text(
                       "${toArabicDigits((_fontSizeMultiplier * 100).toInt())}٪",
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Aya.gold,
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
@@ -467,7 +467,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                   if (LocalQuranService.offeredScripts.length > 1)
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                     Text('الرواية', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Aya.textSecondary)),
-                    SizedBox(width: 170, child: DropdownButton<String>(isExpanded: true, value: _quranScriptType, dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow), underline: const SizedBox(), icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
+                    SizedBox(width: 170, child: DropdownButton<String>(isExpanded: true, value: _quranScriptType, dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow), underline: const SizedBox(), icon: Icon(Icons.arrow_drop_down, color: Aya.gold),
                       items: LocalQuranService.offeredScripts.map((v) {
                         final label = LocalQuranService.scriptLabels[v]![0];
                         return DropdownMenuItem(value: v, child: Text(label, overflow: TextOverflow.ellipsis));
@@ -505,11 +505,11 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                     Text('القارئ', style: TextStyle(fontWeight: FontWeight.bold, color: Aya.textSecondary)),
                     loadingReciters
-                        ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Aya.gold))
+                        ? SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Aya.gold))
                         : _quranScriptType == 'hafs'
                         ? SizedBox(width: 170, child: DropdownButton<String>(isExpanded: true,
                             value: availableReciters.any((r) => r.id == storedReciter) ? storedReciter : 'ar.alafasy',
-                            dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow), underline: const SizedBox(), icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
+                            dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow), underline: const SizedBox(), icon: Icon(Icons.arrow_drop_down, color: Aya.gold),
                             items: (List.from(availableReciters)..sort((a, b) => a.nameAr.compareTo(b.nameAr)))
                                 .map<DropdownMenuItem<String>>((r) => DropdownMenuItem(value: r.id, child: Text(r.nameAr, overflow: TextOverflow.ellipsis))).toList(),
                             onChanged: (v) { if (v != null) { storedReciter = v; _saveReciter(v); setModalState(() {}); } },
@@ -520,7 +520,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                               final sc = storedReciter.substring(16);
                               return dynamicReciters.any((r) => (r['moshaf'] as List).isNotEmpty && (r['moshaf'][0]['server'] as String) == sc) ? sc : null;
                             })(),
-                            dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow), underline: const SizedBox(), icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
+                            dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow), underline: const SizedBox(), icon: Icon(Icons.arrow_drop_down, color: Aya.gold),
                             items: (dynamicReciters.where((r) => (r['moshaf'] as List).isNotEmpty).toList()
                               ..sort((a, b) => (a['name'] as String).compareTo(b['name'] as String)))
                               .map((r) => DropdownMenuItem<String>(value: (r['moshaf'][0]['server'] as String), child: Text(r['name'] as String, overflow: TextOverflow.ellipsis))).toList(),
@@ -545,7 +545,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                             : 'en.sahih',
                         dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow),
                         underline: const SizedBox(),
-                        icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
+                        icon: Icon(Icons.arrow_drop_down, color: Aya.gold),
                         items: availableTranslations.map((t) {
                           return DropdownMenuItem(
                             value: t.identifier,
@@ -586,7 +586,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                             : 'ar.muyassar',
                         dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow),
                         underline: const SizedBox(),
-                        icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
+                        icon: Icon(Icons.arrow_drop_down, color: Aya.gold),
                         items: availableTafsirs.map((t) {
                           return DropdownMenuItem(
                             value: t.identifier,
@@ -624,7 +624,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                               : Aya.ayahFonts.first.key,
                           dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow),
                           underline: const SizedBox(),
-                          icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
+                          icon: Icon(Icons.arrow_drop_down, color: Aya.gold),
                           items: [
                             for (final face in Aya.ayahFonts)
                               DropdownMenuItem(
@@ -648,9 +648,9 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                     Text('حجم الخط العربي', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Aya.textSecondary)),
                     Row(children: [
-                      IconButton(icon: const Icon(Icons.remove_circle_outline, color: Aya.gold), onPressed: () { _changeFontSize(-0.1); setModalState(() {}); }),
+                      IconButton(icon: Icon(Icons.remove_circle_outline, color: Aya.gold), onPressed: () { _changeFontSize(-0.1); setModalState(() {}); }),
                       Text("${toArabicDigits((_fontSizeMultiplier * 100).toInt())}٪", style: const TextStyle(fontWeight: FontWeight.bold)),
-                      IconButton(icon: const Icon(Icons.add_circle_outline, color: Aya.gold), onPressed: () { _changeFontSize(0.1); setModalState(() {}); }),
+                      IconButton(icon: Icon(Icons.add_circle_outline, color: Aya.gold), onPressed: () { _changeFontSize(0.1); setModalState(() {}); }),
                     ]),
                   ]),
                 ],

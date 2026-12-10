@@ -130,7 +130,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.delete_outline,
                     color: Aya.danger,
                     size: 20,
@@ -194,7 +194,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
           style: TextStyle(color: theme.textTheme.bodyMedium?.color),
         ),
         trailing: IconButton(
-          icon: const Icon(Icons.delete_outline, color: Aya.danger),
+          icon: Icon(Icons.delete_outline, color: Aya.danger),
           onPressed: () => _removeQuranBookmark(sNum, aNum),
         ),
       ),

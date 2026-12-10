@@ -58,7 +58,7 @@ class TajweedGuideScreen extends StatelessWidget {
                     color: Aya.textPrimary.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.auto_stories,
                     color: Aya.gold,
                     size: 28,
@@ -71,7 +71,7 @@ class TajweedGuideScreen extends StatelessWidget {
                     children: [
                       Text(
                         'أحكام تلاوة القرآن الكريم',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Aya.textPrimary,
                           fontWeight: FontWeight.bold,
                           fontSize: 16,

@@ -52,7 +52,7 @@ class _WuduTeachingScreenState extends State<WuduTeachingScreen> {
               onPressed: () => setState(() => _isEnglish = !_isEnglish),
               child: Text(
                 _isEnglish ? 'ع' : 'EN',
-                style: const TextStyle(
+                style: TextStyle(
                   color: Aya.gold,
                   fontWeight: FontWeight.bold,
                 ),
@@ -104,7 +104,7 @@ class _WuduTeachingScreenState extends State<WuduTeachingScreen> {
                 ),
                 child: Text(
                   stage.getLabel(isArabic),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                     color: Aya.ground,
@@ -115,7 +115,7 @@ class _WuduTeachingScreenState extends State<WuduTeachingScreen> {
               Expanded(
                 child: Text(
                   stage.getTitle(isArabic),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Aya.gold,
                     fontSize: 19,
                     fontWeight: FontWeight.bold,
@@ -143,7 +143,7 @@ class _WuduTeachingScreenState extends State<WuduTeachingScreen> {
       padding: const EdgeInsets.only(bottom: 12, top: 4),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 15,
           fontWeight: FontWeight.bold,
           color: Aya.goldLight,
@@ -185,7 +185,7 @@ class _WuduTeachingScreenState extends State<WuduTeachingScreen> {
                   ),
                   child: Text(
                     localizeReference('${card.number}'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                       color: Aya.gold,
@@ -216,7 +216,7 @@ class _WuduTeachingScreenState extends State<WuduTeachingScreen> {
                   ),
                   child: Text(
                     kind,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: Aya.gold,
@@ -230,7 +230,7 @@ class _WuduTeachingScreenState extends State<WuduTeachingScreen> {
             const SizedBox(height: 8),
             Text(
               body,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 height: 1.5,
                 color: Aya.textPrimary,
@@ -249,7 +249,7 @@ class _WuduTeachingScreenState extends State<WuduTeachingScreen> {
                       margin: const EdgeInsets.only(top: 6),
                       width: 6,
                       height: 6,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: Aya.gold,
                         shape: BoxShape.circle,
                       ),
@@ -270,7 +270,7 @@ class _WuduTeachingScreenState extends State<WuduTeachingScreen> {
             const SizedBox(height: 12),
             Text(
               source,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 height: 1.5,
                 fontWeight: FontWeight.w600,

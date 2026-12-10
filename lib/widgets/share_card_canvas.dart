@@ -34,7 +34,7 @@ class ShareCardStyle {
   static ShareCardStyle of(ShareCardTheme theme) {
     switch (theme) {
       case ShareCardTheme.darkGold:
-        return const ShareCardStyle(
+        return ShareCardStyle(
           background: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -46,7 +46,7 @@ class ShareCardStyle {
           isLight: false,
         );
       case ShareCardTheme.emerald:
-        return const ShareCardStyle(
+        return ShareCardStyle(
           background: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -58,7 +58,7 @@ class ShareCardStyle {
           isLight: false,
         );
       case ShareCardTheme.royalNavy:
-        return const ShareCardStyle(
+        return ShareCardStyle(
           background: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,

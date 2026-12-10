@@ -160,12 +160,7 @@ class _SirahScreenState extends State<SirahScreen> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: isDark
-                    ? [
-                        Aya.goldMid.withAlpha(100),
-                        Aya.panelTop,
-                      ]
-                    : [Aya.goldMid, Aya.goldMid],
+                colors: [Aya.goldMid.withAlpha(100), Aya.panelTop],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -194,7 +189,7 @@ class _SirahScreenState extends State<SirahScreen> {
                             color: Aya.textPrimary.withAlpha(40),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.history_edu,
                             color: Aya.gold,
                             size: 24,
@@ -206,7 +201,7 @@ class _SirahScreenState extends State<SirahScreen> {
                             'الرحيق المختوم وسيرة المصطفى',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Aya.textPrimary,
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -230,7 +225,7 @@ class _SirahScreenState extends State<SirahScreen> {
                       ),
                       child: Text(
                         '$readCount / $totalCount',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Aya.gold,
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
@@ -246,7 +241,7 @@ class _SirahScreenState extends State<SirahScreen> {
                     value: progress,
                     minHeight: 6,
                     backgroundColor: Aya.cardFill.withAlpha(40),
-                    valueColor: const AlwaysStoppedAnimation<Color>(
+                    valueColor: AlwaysStoppedAnimation<Color>(
                       Aya.gold,
                     ),
                   ),
@@ -304,9 +299,7 @@ class _SirahScreenState extends State<SirahScreen> {
                       )
                     : null,
                 filled: true,
-                fillColor: isDark
-                    ? theme.colorScheme.surfaceContainerHighest.withAlpha(100)
-                    : Aya.textPrimary,
+                fillColor: Aya.panelTop,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 12,
@@ -365,10 +358,7 @@ class _SirahScreenState extends State<SirahScreen> {
                           ),
                         ),
                         elevation: 0,
-                        color: isDark
-                            ? theme.colorScheme.surfaceContainerHighest
-                                  .withAlpha(80)
-                            : Aya.textPrimary,
+                        color: Aya.panelTop,
                         child: InkWell(
                           onTap: () => _openReader(chapter),
                           borderRadius: BorderRadius.circular(16),
@@ -418,7 +408,7 @@ class _SirahScreenState extends State<SirahScreen> {
                                           Expanded(
                                             child: Text(
                                               chapter.titleAr,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 16,
                                                 fontWeight: FontWeight.bold,
                                               ),
@@ -443,7 +433,7 @@ class _SirahScreenState extends State<SirahScreen> {
                                       Row(
                                         children: [
                                           Container(
-                                            padding: const EdgeInsets.symmetric(
+                                            padding: EdgeInsets.symmetric(
                                               horizontal: 7,
                                               vertical: 2,
                                             ),
@@ -524,7 +514,7 @@ class _SirahScreenState extends State<SirahScreen> {
                                           const Spacer(),
                                           if (chapter.bookStartPage != null && chapter.bookEndPage != null)
                                                                                         Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                               decoration: BoxDecoration(
                                                 color: Aya.gold.withAlpha(35),
                                                 borderRadius: BorderRadius.circular(8),
@@ -533,14 +523,14 @@ class _SirahScreenState extends State<SirahScreen> {
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
-                                                  const Icon(Icons.menu_book, color: Aya.gold, size: 12),
+                                                  Icon(Icons.menu_book, color: Aya.gold, size: 12),
                                                   const SizedBox(width: 4),
                                                   Flexible(
                                                     child: Text(
                                                       'الرحيق المختوم ص ${chapter.bookStartPage!}–${chapter.bookEndPage!}',
                                                       maxLines: 1,
                                                       overflow: TextOverflow.ellipsis,
-                                                      style: const TextStyle(
+                                                      style: TextStyle(
                                                         color: Aya.goldDim,
                                                         fontSize: 11,
                                                         fontWeight: FontWeight.bold,
@@ -601,9 +591,7 @@ class _SirahScreenState extends State<SirahScreen> {
         ),
       ),
       elevation: 0,
-      color: isDark
-          ? theme.colorScheme.surfaceContainerHighest.withAlpha(80)
-          : Aya.textPrimary,
+      color: Aya.panelTop,
       child: InkWell(
         onTap: _openIntroReader,
         borderRadius: BorderRadius.circular(16),
@@ -645,7 +633,7 @@ class _SirahScreenState extends State<SirahScreen> {
                         Expanded(
                           child: Text(
                             'مقدمة كتاب الرحيق المختوم',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.bold,
                             ),
@@ -689,7 +677,7 @@ class _SirahScreenState extends State<SirahScreen> {
                       runSpacing: 4,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(
+                          padding: EdgeInsets.symmetric(
                             horizontal: 8,
                             vertical: 3,
                           ),
@@ -699,7 +687,7 @@ class _SirahScreenState extends State<SirahScreen> {
                           ),
                           child: Text(
                             'تصدير وتمهيد',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Aya.panelTop,
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
@@ -707,7 +695,7 @@ class _SirahScreenState extends State<SirahScreen> {
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(
+                          padding: EdgeInsets.symmetric(
                             horizontal: 8,
                             vertical: 3,
                           ),
@@ -721,7 +709,7 @@ class _SirahScreenState extends State<SirahScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.menu_book,
                                 color: Aya.gold,
                                 size: 12,
@@ -729,7 +717,7 @@ class _SirahScreenState extends State<SirahScreen> {
                               const SizedBox(width: 4),
                               Text(
                                 'الرحيق المختوم (٦ ص)',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: Aya.goldDim,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,

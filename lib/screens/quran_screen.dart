@@ -160,7 +160,7 @@ class _QuranScreenState extends State<QuranScreen> {
             style: const TextStyle(fontSize: 15),
             decoration: InputDecoration(
               hintText: 'ابحث عن اسم السورة أو رقمها...',
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 Icons.search,
                 size: 20,
                 color: Aya.gold,
@@ -197,7 +197,7 @@ class _QuranScreenState extends State<QuranScreen> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Aya.gold),
+                borderSide: BorderSide(color: Aya.gold),
               ),
             ),
           ),
@@ -221,7 +221,7 @@ class _QuranScreenState extends State<QuranScreen> {
                         color: _activeSearchTab == 0
                             ? Aya.gold
                             : theme.cardColor,
-                        borderRadius: const BorderRadius.horizontal(
+                        borderRadius: BorderRadius.horizontal(
                           left: Radius.circular(12),
                         ),
                         border: Border.all(color: Aya.gold),
@@ -244,12 +244,12 @@ class _QuranScreenState extends State<QuranScreen> {
                   child: GestureDetector(
                     onTap: () => setState(() => _activeSearchTab = 1),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      padding: EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
                         color: _activeSearchTab == 1
                             ? Aya.gold
                             : theme.cardColor,
-                        borderRadius: const BorderRadius.horizontal(
+                        borderRadius: BorderRadius.horizontal(
                           right: Radius.circular(12),
                         ),
                         border: Border.all(color: Aya.gold),
@@ -275,7 +275,7 @@ class _QuranScreenState extends State<QuranScreen> {
         // Surah List Builder
         Expanded(
           child: _isLoading
-              ? const Center(
+              ? Center(
                   child: CircularProgressIndicator(color: Aya.gold),
                 )
               : _hasError
@@ -283,7 +283,7 @@ class _QuranScreenState extends State<QuranScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.error_outline,
                         size: 48,
                         color: Aya.danger,
@@ -334,7 +334,7 @@ class _QuranScreenState extends State<QuranScreen> {
                   ),
                 )
               : ListView.builder(
-                  physics: const BouncingScrollPhysics(),
+                  physics: BouncingScrollPhysics(),
                   itemCount: _filteredSurahList.length,
                   itemBuilder: (context, index) {
                     final surah = _filteredSurahList[index];
@@ -351,10 +351,10 @@ class _QuranScreenState extends State<QuranScreen> {
     return Card(
       color: theme.cardColor,
       elevation: 0,
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      margin: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: ListTile(
         // 20 on the badge side so the octagon stops touching the card edge.
-        contentPadding: const EdgeInsetsDirectional.only(
+        contentPadding: EdgeInsetsDirectional.only(
           start: 20,
           end: 16,
           top: 8,
@@ -387,7 +387,7 @@ class _QuranScreenState extends State<QuranScreen> {
               // on this row, not the badge.
               Text(
                 surah.number.toString(),
-                style: const TextStyle(
+                style: TextStyle(
                   color: Aya.textSecondary,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -398,7 +398,7 @@ class _QuranScreenState extends State<QuranScreen> {
         ),
         title: Text(
           surah.englishName,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w500,
             fontSize: 15,
             color: Aya.textPrimary,
@@ -442,7 +442,7 @@ class _QuranScreenState extends State<QuranScreen> {
             child: Text(
               surah.name,
               style: Aya.name(
-                const TextStyle(
+                TextStyle(
                   color: Aya.gold,
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -468,7 +468,7 @@ class _QuranScreenState extends State<QuranScreen> {
 
   Widget _buildAyahSearchResults(ThemeData theme, bool isDark) {
     if (_isSearchingAyahs) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: Aya.gold),
       );
     }
@@ -476,7 +476,7 @@ class _QuranScreenState extends State<QuranScreen> {
       return Center(
         child: Text(
           _ayahSearchError,
-          style: const TextStyle(color: Aya.danger, fontSize: 16),
+          style: TextStyle(color: Aya.danger, fontSize: 16),
         ),
       );
     }
@@ -561,7 +561,7 @@ class _QuranScreenState extends State<QuranScreen> {
               padding: const EdgeInsets.only(top: 8.0),
               child: Text(
                 "$surahName - الآية $numberInSurah",
-                style: const TextStyle(
+                style: TextStyle(
                   color: Aya.gold,
                   fontWeight: FontWeight.bold,
                   fontSize: 12,

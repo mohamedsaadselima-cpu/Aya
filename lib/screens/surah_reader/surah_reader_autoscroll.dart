@@ -229,7 +229,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
             ),
           ],
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 10),
+        padding: EdgeInsets.symmetric(horizontal: 10),
         child: Row(
           children: [
             Expanded(
@@ -268,7 +268,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                           _isAutoScrolling
                               ? timeText
                               : 'التمرير التلقائي',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: 11,
                             color: Aya.textPrimary,
@@ -280,7 +280,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                       if (_isAutoScrollPaused) ...[
                         const SizedBox(width: 4),
                         Container(
-                          padding: const EdgeInsets.symmetric(
+                          padding: EdgeInsets.symmetric(
                             horizontal: 4,
                             vertical: 2,
                           ),
@@ -291,7 +291,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                           ),
                           child: Text(
                             'موقوف',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 8,
                               color: Aya.gold,
                               fontWeight: FontWeight.bold,
@@ -309,7 +309,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
               GestureDetector(
                 onTap: _syncAutoScrollWithAudio,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
+                  padding: EdgeInsets.symmetric(
                     horizontal: 8,
                     vertical: 4,
                   ),
@@ -323,7 +323,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.sync,
                         size: 14,
                         color: Aya.gold,
@@ -331,7 +331,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                       const SizedBox(width: 4),
                       Text(
                         "مزامنة",
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                           color: Aya.gold,
@@ -361,7 +361,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                   GestureDetector(
                     onTap: () => _changeSpeedLevel(-1),
                     behavior: HitTestBehavior.opaque,
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 4),
                       child: Icon(
                         Icons.remove,
@@ -373,7 +373,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                   const SizedBox(width: 4),
                   Text(
                     "×${toArabicDigits(_speedLevel)}",
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: Aya.gold,
@@ -383,7 +383,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                   GestureDetector(
                     onTap: () => _changeSpeedLevel(1),
                     behavior: HitTestBehavior.opaque,
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 4),
                       child: Icon(
                         Icons.add,
@@ -401,7 +401,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
               onTap: _toggleAutoScroll,
               child: Container(
                 padding: const EdgeInsets.all(7),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: Aya.gold,
                 ),

@@ -49,7 +49,7 @@ extension SurahReaderAudio on _SurahReaderScreenState {
               ),
               title: Text(
                 'تنبيه',
-                style: const TextStyle(
+                style: TextStyle(
                   color: Aya.gold,
                   fontWeight: FontWeight.bold,
                 ),
@@ -122,7 +122,7 @@ extension SurahReaderAudio on _SurahReaderScreenState {
                   ),
                   child: Text(
                     'تشغيل',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Aya.ground,
                       fontWeight: FontWeight.bold,
                     ),

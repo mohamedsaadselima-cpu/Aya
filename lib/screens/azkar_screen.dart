@@ -374,7 +374,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 ),
               ),
               ListTile(
-                leading: const Icon(Icons.edit_outlined, color: Aya.gold),
+                leading: Icon(Icons.edit_outlined, color: Aya.gold),
                 title: Text("تعديل الذكر"),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -382,7 +382,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.delete_outline, color: Aya.danger),
+                leading: Icon(Icons.delete_outline, color: Aya.danger),
                 title: Text("حذف الذكر"),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -390,7 +390,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.image_outlined, color: Aya.gold),
+                leading: Icon(Icons.image_outlined, color: Aya.gold),
                 title: Text("مشاركة كصورة"),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -406,7 +406,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.share_outlined, color: Aya.gold),
+                leading: Icon(Icons.share_outlined, color: Aya.gold),
                 title: Text("مشاركة كنص"),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -419,7 +419,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.copy_outlined, color: Aya.gold),
+                leading: Icon(Icons.copy_outlined, color: Aya.gold),
                 title: Text("نسخ"),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -461,7 +461,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 ),
               ),
               ListTile(
-                leading: const Icon(Icons.image_outlined, color: Aya.gold),
+                leading: Icon(Icons.image_outlined, color: Aya.gold),
                 title: Text("مشاركة كصورة"),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -479,7 +479,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.share_outlined, color: Aya.gold),
+                leading: Icon(Icons.share_outlined, color: Aya.gold),
                 title: Text("مشاركة كنص"),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -492,7 +492,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.copy_outlined, color: Aya.gold),
+                leading: Icon(Icons.copy_outlined, color: Aya.gold),
                 title: Text("نسخ"),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -685,7 +685,7 @@ class _AzkarScreenState extends State<AzkarScreen>
               },
         child: Text(
           label,
-          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
         ),
       );
     }
@@ -749,7 +749,7 @@ class _AzkarScreenState extends State<AzkarScreen>
       if (i > 0) {
         children.add(
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: EdgeInsets.symmetric(vertical: 12),
             child: Divider(height: 1, color: Aya.gold.withValues(alpha: 0.35)),
           ),
         );
@@ -843,7 +843,7 @@ class _AzkarScreenState extends State<AzkarScreen>
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.add_circle, size: 14, color: Aya.gold),
+                Icon(Icons.add_circle, size: 14, color: Aya.gold),
                 const SizedBox(width: 3),
                 Text(label),
               ],
@@ -1076,8 +1076,8 @@ class _AzkarScreenState extends State<AzkarScreen>
         : Aya.goldDim;
 
     return Container(
-      margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      margin: EdgeInsets.only(top: 10),
+      padding: EdgeInsets.fromLTRB(10, 8, 10, 8),
       decoration: BoxDecoration(
         color: accent.withValues(alpha: 0.07),
         borderRadius: BorderRadius.circular(10),
@@ -1087,7 +1087,7 @@ class _AzkarScreenState extends State<AzkarScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: EdgeInsets.only(top: 2),
             child: Icon(Icons.info_outline, size: 13, color: accent),
           ),
           const SizedBox(width: 6),
@@ -1142,7 +1142,7 @@ class _AzkarScreenState extends State<AzkarScreen>
           onTap: () => _zeroFreeCount(item.id),
           behavior: HitTestBehavior.opaque,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(6),
               border: Border.all(color: Aya.gold.withValues(alpha: 0.45)),
@@ -1150,11 +1150,11 @@ class _AzkarScreenState extends State<AzkarScreen>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.restart_alt, size: 12, color: Aya.gold),
+                Icon(Icons.restart_alt, size: 12, color: Aya.gold),
                 const SizedBox(width: 4),
                 Text(
                   'تصفير',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Aya.gold,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
@@ -1172,9 +1172,9 @@ class _AzkarScreenState extends State<AzkarScreen>
             onTap: () => _incrementFreeCount(item.id),
             behavior: HitTestBehavior.opaque,
             child: Container(
-              constraints: const BoxConstraints(minHeight: 44, minWidth: 64),
+              constraints: BoxConstraints(minHeight: 44, minWidth: 64),
               alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 7),
               decoration: BoxDecoration(
                 color: Aya.gold,
                 borderRadius: BorderRadius.circular(8),
@@ -1182,7 +1182,7 @@ class _AzkarScreenState extends State<AzkarScreen>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.add, size: 14, color: Aya.ground),
+                  Icon(Icons.add, size: 14, color: Aya.ground),
                   const SizedBox(width: 6),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 84),
@@ -1190,7 +1190,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                       fit: BoxFit.scaleDown,
                       child: Text(
                         '$current',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Aya.ground,
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -1237,10 +1237,10 @@ class _AzkarScreenState extends State<AzkarScreen>
             children: [
               TextButton.icon(
                 onPressed: () => _resetAzkarTab(list),
-                icon: const Icon(Icons.restore, size: 16, color: Aya.gold),
+                icon: Icon(Icons.restore, size: 16, color: Aya.gold),
                 label: Text(
                   'تصفير',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Aya.gold,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -1377,7 +1377,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                                   children: [
                                     Text(
                                       _countChipLabel(item, counter)!,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: Aya.textSecondary,
                                         fontSize: 10,
                                         fontWeight: FontWeight.w600,
@@ -1409,13 +1409,8 @@ class _AzkarScreenState extends State<AzkarScreen>
                         _buildExplainLine(item, theme),
                         const SizedBox(height: 16),
                         // Reference citation
-                        Text(
+                        AyaSourceLine(
                           "${'المصدر'}: ${localizeReference(item.reference)}",
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: theme.textTheme.bodyMedium?.color
-                                ?.withValues(alpha: 0.4),
-                          ),
                         ),
                         if (counter != null)
                           _completionLine(counter, token, theme),
@@ -1442,10 +1437,10 @@ class _AzkarScreenState extends State<AzkarScreen>
             children: [
               TextButton.icon(
                 onPressed: _resetReadNames,
-                icon: const Icon(Icons.restore, size: 16, color: Aya.gold),
+                icon: Icon(Icons.restore, size: 16, color: Aya.gold),
                 label: Text(
                   'تصفير',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Aya.gold,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -1505,7 +1500,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                         ),
                         child: Text(
                           "#${item.number}",
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Aya.gold,
                             fontSize: 9,
                             fontWeight: FontWeight.bold,
@@ -1524,7 +1519,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                   AyaScriptureText(
                     text: item.arabic,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                       color: Aya.gold,
@@ -1554,14 +1549,14 @@ class _AzkarScreenState extends State<AzkarScreen>
                     setState(() => _myAzkar.clear());
                     _saveMyAzkar();
                   },
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.delete_sweep,
                     size: 16,
                     color: Aya.danger,
                   ),
                   label: Text(
                     "مسح الكل",
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Aya.danger,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -1572,10 +1567,10 @@ class _AzkarScreenState extends State<AzkarScreen>
                 const SizedBox.shrink(),
               TextButton.icon(
                 onPressed: _addMyAzkar,
-                icon: const Icon(Icons.add_circle, size: 16, color: Aya.gold),
+                icon: Icon(Icons.add_circle, size: 16, color: Aya.gold),
                 label: Text(
                   "أضف ذكر",
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Aya.gold,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
@@ -1684,7 +1679,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                                 ),
                                 child: Text(
                                   "المطلوب ${item.count}",
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: Aya.gold,
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
@@ -1711,12 +1706,8 @@ class _AzkarScreenState extends State<AzkarScreen>
                           const SizedBox(height: 16),
 
                           // Source Citation
-                          Text(
+                          AyaSourceLine(
                             "${'المصدر'}: ${item.reference.isNotEmpty ? localizeReference(item.reference) : ('أذكار مخصصة')}",
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: Aya.textTertiary,
-                            ),
                           ),
                         ],
                       ),

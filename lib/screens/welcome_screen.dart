@@ -46,7 +46,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     WidgetsBinding.instance.addObserver(this);
     _logoController = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 25),
+      duration: Duration(seconds: 25),
     )..repeat();
     _initSdkAndPermissions();
   }
@@ -62,7 +62,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      Future.delayed(const Duration(milliseconds: 400), _checkAllPermissions);
+      Future.delayed(Duration(milliseconds: 400), _checkAllPermissions);
     }
   }
 
@@ -182,7 +182,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: Aya.goldMid),
+            Icon(Icons.warning_amber_rounded, color: Aya.goldMid),
             const SizedBox(width: 8),
             Text(
               "صلاحيات غير مكتملة",
@@ -690,12 +690,12 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         side: BorderSide(color: theme.dividerColor.withValues(alpha: 0.12)),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(12.0),
+        padding: EdgeInsets.all(12.0),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: EdgeInsets.all(8),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: isGranted
@@ -715,7 +715,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
                     ),
@@ -743,7 +743,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.check_circle, color: Aya.gold, size: 20),
+                        Icon(Icons.check_circle, color: Aya.gold, size: 20),
                         const SizedBox(width: 6),
                         Text(
                           "إدارة",

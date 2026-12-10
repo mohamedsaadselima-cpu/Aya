@@ -11,6 +11,7 @@ import 'services/reciters_cache_service.dart';
 import 'services/startup_log.dart';
 import 'services/database_service.dart';
 import 'package:dynamic_color/dynamic_color.dart';
+import 'theme/aya_design.dart';
 import 'theme/aya_theme.dart';
 import 'screens/splash_screen.dart';
 
@@ -103,6 +104,24 @@ class AyaApp extends StatefulWidget {
 class _AyaAppState extends State<AyaApp> {
   void _updateTheme() {
     setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // The palette is read before the first frame and repaints the app when it
+    // changes: every token resolves through [ayaMode], so a switch in settings
+    // reaches screens that were built long before it.
+    ayaMode.value = ayaModeFromStorage(
+      widget.storage.getString(ayaThemeModeKey),
+    );
+    ayaMode.addListener(_updateTheme);
+  }
+
+  @override
+  void dispose() {
+    ayaMode.removeListener(_updateTheme);
+    super.dispose();
   }
 
   @override

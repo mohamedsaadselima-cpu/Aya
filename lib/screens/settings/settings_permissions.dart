@@ -47,7 +47,7 @@ extension SettingsPermissionsSection on _SettingsScreenState {
                       allGranted
                           ? ('تأكد من ضبط التشغيل التلقائي في أجهزة شاومي وهواوي وسامسونج')
                           : ('انقر على الأذونات المتبقية لتفعيلها لضمان وصول الأذان'),
-                      style: const TextStyle(fontSize: 12, color: Aya.textTertiary),
+                      style: TextStyle(fontSize: 12, color: Aya.textTertiary),
                     ),
                   ],
                 ),
@@ -115,7 +115,7 @@ extension SettingsPermissionsSection on _SettingsScreenState {
               ),
               _buildDivider(),
               ListTile(
-                leading: const Icon(Icons.launch_outlined, color: Aya.goldMid),
+                leading: Icon(Icons.launch_outlined, color: Aya.goldMid),
                 title: Text(
                   "إعدادات التشغيل التلقائي (OEM)",
                 ),

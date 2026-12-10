@@ -48,7 +48,7 @@ class _SkylinePainter extends CustomPainter {
     }
 
     final fill = Paint()
-      ..color = const Color(0xF2071A12)
+      ..color = Aya.skyline
       ..style = PaintingStyle.fill;
 
     final path = Path();
@@ -142,7 +142,7 @@ class AyaNextPrayerCard extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: DecoratedBox(
-        decoration: const BoxDecoration(gradient: Aya.panelGradient),
+        decoration: BoxDecoration(gradient: Aya.panelGradient),
         child: Stack(
           children: [
             // The dusk glow behind the skyline.
@@ -185,7 +185,7 @@ class AyaNextPrayerCard extends StatelessWidget {
                       Container(
                         width: 5,
                         height: 5,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: Aya.gold,
                           shape: BoxShape.circle,
                         ),
@@ -223,6 +223,7 @@ class AyaNextPrayerCard extends StatelessWidget {
                         padding: const EdgeInsets.only(bottom: 6),
                         child: Text(
                           prayerTime,
+                          textDirection: TextDirection.ltr,
                           style: Aya.sans(
                             13,
                             weight: 500,
@@ -337,6 +338,7 @@ class AyaNextPrayerCard extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             slot.time,
+            textDirection: TextDirection.ltr,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Aya.sans(

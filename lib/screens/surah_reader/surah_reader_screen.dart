@@ -468,7 +468,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
             ),
           ),
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.auto_stories,
               color: Aya.gold,
             ),
@@ -663,7 +663,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                   ),
                                   title: Text(
                                     'تلوين أحكام التجويد',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontWeight: FontWeight.w700,
                                       fontSize: 14,
                                     ),
@@ -703,8 +703,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                     isExpanded: true,
                                     value: widget.storage.getString('quran_arabic_font', defaultValue: Aya.mushafFamily),
                                     dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow),
-                                    underline: const SizedBox(),
-                                    icon: const Icon(Icons.arrow_drop_down, color: Aya.gold),
+                                    underline: SizedBox(),
+                                    icon: Icon(Icons.arrow_drop_down, color: Aya.gold),
                                     items: [
                                       for (final face in Aya.ayahFonts)
                                         DropdownMenuItem(
@@ -743,8 +743,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                   isExpanded: true,
                                   value: _quranScriptType,
                                   dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow),
-                                  underline: const SizedBox(),
-                                  icon: const Icon(
+                                  underline: SizedBox(),
+                                  icon: Icon(
                                     Icons.arrow_drop_down,
                                     color: Aya.gold,
                                   ),
@@ -804,7 +804,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                 ),
                               ),
                               if (_isLoadingReciters)
-                                const SizedBox(
+                                SizedBox(
                                   height: 20,
                                   width: 20,
                                   child: CircularProgressIndicator(
@@ -828,7 +828,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                     })(),
                                     dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow),
                                     underline: const SizedBox(),
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.arrow_drop_down,
                                       color: Aya.gold,
                                     ),
@@ -925,7 +925,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                     })(),
                                     dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow),
                                     underline: const SizedBox(),
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.arrow_drop_down,
                                       color: Aya.gold,
                                     ),
@@ -1018,7 +1018,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                       : 'en.sahih',
                                   dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow),
                                   underline: const SizedBox(),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.arrow_drop_down,
                                     color: Aya.gold,
                                   ),
@@ -1062,7 +1062,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                               Row(
                                 children: [
                                   IconButton(
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.remove_circle_outline,
                                       color: Aya.gold,
                                     ),
@@ -1078,7 +1078,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                     ),
                                   ),
                                   IconButton(
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.add_circle_outline,
                                       color: Aya.gold,
                                     ),
@@ -1158,7 +1158,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
         // The pager already moves whole pages between surahs, so this page
         // stays opaque and appears at once.
           child: _isLoading
-              ? const Center(
+              ? Center(
                   key: ValueKey('loading'),
                   child: CircularProgressIndicator(color: Aya.gold),
                 )
@@ -1177,7 +1177,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                   if (_selectedAyahs.isNotEmpty)
                                     Container(
                                       width: double.infinity,
-                                      padding: const EdgeInsets.symmetric(
+                                      padding: EdgeInsets.symmetric(
                                         horizontal: 12,
                                         vertical: 8,
                                       ),
@@ -1187,20 +1187,20 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                           BoxShadow(
                                             color: Aya.ground.withValues(alpha: 0.15),
                                             blurRadius: 6,
-                                            offset: const Offset(0, 2),
+                                            offset: Offset(0, 2),
                                           ),
                                         ],
                                       ),
                                       child: Row(
                                         children: [
                                           IconButton(
-                                            icon: const Icon(Icons.close, color: Aya.ground),
+                                            icon: Icon(Icons.close, color: Aya.ground),
                                             onPressed: _clearAyahSelection,
                                             tooltip: "إلغاء التحديد",
                                           ),
                                           Text(
                                             "${toArabicDigits(_selectedAyahs.length)} آيات محددة",
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               color: Aya.ground,
                                               fontWeight: FontWeight.bold,
                                               fontSize: 14,
@@ -1208,12 +1208,12 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                           ),
                                           const Spacer(),
                                           IconButton(
-                                            icon: const Icon(Icons.copy, color: Aya.ground),
+                                            icon: Icon(Icons.copy, color: Aya.ground),
                                             onPressed: _copySelectedAyahsText,
                                             tooltip: "نسخ",
                                           ),
                                           IconButton(
-                                            icon: const Icon(Icons.share, color: Aya.ground),
+                                            icon: Icon(Icons.share, color: Aya.ground),
                                             onPressed: _shareSelectedAyahsText,
                                             tooltip: "مشاركة",
                                           ),
@@ -1229,14 +1229,14 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                   if (_readingMode != 'continuous' &&
                                       playState.title.isEmpty)
                                     Container(
-                                      padding: const EdgeInsets.symmetric(
+                                      padding: EdgeInsets.symmetric(
                                         horizontal: 16,
                                         vertical: 8,
                                       ),
                                       color: theme.cardColor,
                                       child: Row(
                                         children: [
-                                          const Icon(
+                                          Icon(
                                             Icons.volume_up,
                                             color: Aya.gold,
                                           ),
@@ -1268,7 +1268,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                                     playState.surahNum ==
                                                         _currentSurah.number &&
                                                     playState.ayahNum == 0)
-                                                ? const SizedBox(
+                                                ? SizedBox(
                                                     width: 12,
                                                     height: 12,
                                                     child:
@@ -1370,7 +1370,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                                         }
                                                         return Container(
                                                           alignment: Alignment.center,
-                                                          padding: const EdgeInsets.symmetric(vertical: 24),
+                                                          padding: EdgeInsets.symmetric(vertical: 24),
                                                           child: Text(
                                                             _basmalahText,
                                                             style: _getArabicTextStyle(
@@ -1417,14 +1417,14 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                   left: 16,
                                   right: 16,
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(
+                                    padding: EdgeInsets.symmetric(
                                       vertical: 8,
                                       horizontal: 16,
                                     ),
                                     decoration: BoxDecoration(
                                       color: Aya.goldMid.withValues(alpha: 0.9),
                                       borderRadius: BorderRadius.circular(20),
-                                      boxShadow: const [
+                                      boxShadow: [
                                         BoxShadow(
                                           color: Colors.black26,
                                           blurRadius: 4,
@@ -1436,7 +1436,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
                                       children: [
-                                        const Icon(
+                                        Icon(
                                           Icons.music_note,
                                           color: Aya.textPrimary,
                                           size: 18,
@@ -1444,7 +1444,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                         const SizedBox(width: 8),
                                         Text(
                                           'يتم الآن تشغيل سورة أخرى',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: Aya.textPrimary,
                                             fontWeight: FontWeight.bold,
                                             fontSize: 13,
