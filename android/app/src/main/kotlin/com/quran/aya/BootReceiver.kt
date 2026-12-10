@@ -27,6 +27,12 @@ class BootReceiver : BroadcastReceiver() {
 
         if (intent.action !in validActions) return
 
+        // Android keeps the alarm stream level across a reboot, so an adhan cut
+        // off by a power cycle would leave the stream at the maximum the app
+        // raised it to. That stream is the user's alarm clock and every other
+        // app's alarms, so the saved level goes back before anything else runs.
+        AlarmVolume.restoreLeftover(context)
+
         // A clock or time zone change moves every stored absolute trigger away
         // from the local prayer time it was computed for. A zone change, a DST
         // switch included, moves all of them by the same offset delta, so the
