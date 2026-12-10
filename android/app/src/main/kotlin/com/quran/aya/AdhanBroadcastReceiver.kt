@@ -539,8 +539,6 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
             mediaSession?.isActive = true
         }
 
-        // ── Volume Ramp-Up (20% -> 100% over 5 seconds) ───────────────
-        val rampUpEnabled = prefs.getBoolean("flutter.volume_ramp_up", true)
 
         // ── Takbeer-only / Beep max duration handling ────────────────────
         val effectiveMaxDurationMs = when {
@@ -575,28 +573,12 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
                 }
                 setOnPreparedListener { prepared ->
                     try {
-                        if (rampUpEnabled) prepared.setVolume(0.2f, 0.2f)
+                        // Full volume from the first frame. There used to be a
+                        // ramp here that started at a fifth of the stream and
+                        // climbed for five seconds; it made the adhan sound
+                        // quiet, and the alarm stream's own level is the only
+                        // thing that should decide how loud it is.
                         prepared.start()
-                        if (rampUpEnabled) {
-                            val handler = android.os.Handler(android.os.Looper.getMainLooper())
-                            val steps = 8
-                            val interval = 5000L / steps
-                            for (i in 1..steps) {
-                                handler.postDelayed({
-                                    try {
-                                        if (prepared.isPlaying) {
-                                            val vol = 0.2f + (0.8f * i / steps)
-                                            prepared.setVolume(vol, vol)
-                                        }
-                                    } catch (e: Exception) {
-                                        Log.e(
-                                            "AdhanBroadcastReceiver",
-                                            "Volume ramp step failed: ${e.message}"
-                                        )
-                                    }
-                                }, interval * i)
-                            }
-                        }
                     } catch (e: Exception) {
                         Log.e("AdhanBroadcastReceiver", "Error starting adhan: ${e.message}", e)
                         stop()

@@ -1754,8 +1754,6 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
   Widget _buildGlobalOptions(bool isAr, Color primaryColor, ThemeData theme) {
     final bool adhanSilent =
         _storage?.getBool('adhan_silent', defaultValue: false) ?? false;
-    final bool volumeRamp =
-        _storage?.getBool('volume_ramp_up', defaultValue: true) ?? true;
     final bool postDua =
         _storage?.getBool('post_adhan_dua', defaultValue: true) ?? true;
     final bool autoDnd =
@@ -1791,17 +1789,6 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
               // The alarms already armed carry the sound they were armed with,
               // so a change here has to reach them, not just the next run.
               _debouncedReschedule();
-            },
-          ),
-          const Divider(height: 1),
-          SwitchListTile(
-            activeColor: primaryColor,
-            title: Text('التدرج في رفع الصوت'),
-            subtitle: Text('يبدأ الأذان بصوت خفيض ثم يرتفع تدريجياً'),
-            value: volumeRamp,
-            onChanged: (val) async {
-              await _storage?.setBool('volume_ramp_up', val);
-              setState(() {});
             },
           ),
           const Divider(height: 1),
