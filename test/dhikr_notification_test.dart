@@ -69,7 +69,7 @@ void main() {
       AzkarData.morning,
       AzkarData.daily,
       AzkarData.evening,
-      AzkarData.sleepWaking,
+      AzkarData.sleepAzkar,
     ])
       for (final item in section) item.arabic.trim(),
   };

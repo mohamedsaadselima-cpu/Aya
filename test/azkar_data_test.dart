@@ -17,24 +17,34 @@ void main() {
       expect(AzkarData.evening, hasLength(22));
     });
 
-    test('post-prayer azkar contains 12 items', () {
-      expect(AzkarData.postPrayer, hasLength(12));
+    test('post-prayer azkar contains 11 items', () {
+      // p4 (الدعاء بعد التشهد الأخير قبل السلام) moved to the salah section,
+      // where it is said; the witr dhikr stays here at the end.
+      expect(AzkarData.postPrayer, hasLength(11));
     });
 
-    test('daily azkar contains 72 items', () {
+    test('pre-prayer azkar contains 12 items', () {
+      expect(AzkarData.prePrayer, hasLength(12));
+    });
+
+    test('daily azkar contains 63 items', () {
       // Twelve cards came out on Mo's ruling, four of them daily, and the
       // travel takbir became two cards because it names two words for two
       // moments. Two came back: the salah on the Prophet after answering the
       // adhan, and the al-Wasila du'a that follows it.
-      expect(AzkarData.daily, hasLength(72));
+      // Nine of them moved to the new pre-prayer section: the wudu, mosque and
+      // adhan adhkar that were sitting in the everyday drawer.
+      expect(AzkarData.daily, hasLength(63));
     });
 
-    test('sleep/waking azkar contains 19 items', () {
-      expect(AzkarData.sleepWaking, hasLength(19));
+    test('sleep and waking are two sections, 19 items between them', () {
+      expect(AzkarData.sleepAzkar, hasLength(15));
+      expect(AzkarData.wakingAzkar, hasLength(4));
     });
 
-    test('salah-specific azkar contains 51 items', () {
-      expect(AzkarData.salahSpecific, hasLength(51));
+    test('salah-specific azkar contains 49 items', () {
+      // ss16, ss3 and ss1 moved to the pre-prayer section; p4 joined this one.
+      expect(AzkarData.salahSpecific, hasLength(49));
     });
 
     test('protection/ruqyah contains 9 items', () {
@@ -80,8 +90,8 @@ void main() {
       }
     });
 
-    test('all 14 categories in allCategories', () {
-      expect(AzkarData.allCategories, hasLength(14));
+    test('all 16 categories in allCategories', () {
+      expect(AzkarData.allCategories, hasLength(16));
     });
   });
 

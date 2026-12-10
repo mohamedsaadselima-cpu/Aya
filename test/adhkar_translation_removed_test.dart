@@ -37,7 +37,7 @@ void main() {
     });
 
     test('every dhikr still carries its Arabic and its reference', () {
-      expect(AzkarData.allCategories.length, 14);
+      expect(AzkarData.allCategories.length, 16);
       for (final category in AzkarData.allCategories) {
         expect(category, isNotEmpty);
         for (final item in category) {

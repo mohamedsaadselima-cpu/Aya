@@ -31,7 +31,7 @@ void main() {
       AzkarData.morning,
       AzkarData.daily,
       AzkarData.evening,
-      AzkarData.sleepWaking,
+      AzkarData.sleepAzkar,
     ]) {
       expect(section, isNotEmpty);
       for (final item in section) {

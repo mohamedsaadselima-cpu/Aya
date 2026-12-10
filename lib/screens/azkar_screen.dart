@@ -62,7 +62,7 @@ class _AzkarScreenState extends State<AzkarScreen>
   void initState() {
     super.initState();
     _tabController = TabController(
-      length: 16,
+      length: 18,
       vsync: this,
       initialIndex: widget.initialTabIndex,
     );
@@ -901,18 +901,18 @@ class _AzkarScreenState extends State<AzkarScreen>
                 tabs: [
                   _azkarTab(
                     index: 0,
-                    label: 'الصباح',
+                    label: "الصباح",
                     badge: _sectionCount(AzkarData.morning),
                   ),
                   _azkarTab(
                     index: 1,
-                    label: 'المساء',
+                    label: "المساء",
                     badge: _sectionCount(AzkarData.evening),
                   ),
                   _azkarTab(
                     index: 2,
-                    label: 'بعد الصلاة',
-                    badge: _sectionCount(AzkarData.postPrayer),
+                    label: "قبل الصلاة",
+                    badge: _sectionCount(AzkarData.prePrayer),
                   ),
                   _azkarTab(
                     index: 3,
@@ -921,61 +921,71 @@ class _AzkarScreenState extends State<AzkarScreen>
                   ),
                   _azkarTab(
                     index: 4,
-                    label: 'أدعية يومية',
-                    badge: _sectionCount(AzkarData.daily),
+                    label: "بعد الصلاة",
+                    badge: _sectionCount(AzkarData.postPrayer),
                   ),
                   _azkarTab(
                     index: 5,
-                    label: "النوم والاستيقاظ",
-                    badge: _sectionCount(AzkarData.sleepWaking),
+                    label: "النوم",
+                    badge: _sectionCount(AzkarData.sleepAzkar),
                   ),
                   _azkarTab(
                     index: 6,
-                    label: "أسماء الله",
-                    badge: '${NamesOfAllahData.names.length}',
+                    label: "الاستيقاظ",
+                    badge: _sectionCount(AzkarData.wakingAzkar),
                   ),
                   _azkarTab(
                     index: 7,
+                    label: "أدعية يومية",
+                    badge: _sectionCount(AzkarData.daily),
+                  ),
+                  _azkarTab(
+                    index: 8,
                     label: "التوبة والاستغفار",
                     badge: _sectionCount(AzkarData.forgivenessTawbah),
                   ),
                   _azkarTab(
-                    index: 8,
+                    index: 9,
                     label: "الهم والكرب",
                     badge: _sectionCount(AzkarData.calamityDistress),
                   ),
                   _azkarTab(
-                    index: 9,
+                    index: 10,
                     label: "الرقية والحفظ",
                     badge: _sectionCount(AzkarData.protectionRuqyah),
                   ),
                   _azkarTab(
-                    index: 10,
+                    index: 11,
                     label: "المرض والعيادة",
                     badge: _sectionCount(AzkarData.illnessVisiting),
                   ),
                   _azkarTab(
-                    index: 11,
+                    index: 12,
                     label: "المطر والاستسقاء",
                     badge: _sectionCount(AzkarData.rainIstisqa),
                   ),
                   _azkarTab(
-                    index: 12,
+                    index: 13,
                     label: "الدعاء للمتوفين",
                     badge: _sectionCount(AzkarData.parentsDuas),
                   ),
                   _azkarTab(
-                    index: 13,
+                    index: 14,
                     label: "المقابر",
                     badge: _sectionCount(AzkarData.maqabir),
                   ),
                   _azkarTab(
-                    index: 14,
+                    index: 15,
                     label: "أدعية رمضان",
                     badge: _sectionCount(AzkarData.ramadanDuas),
                   ),
                   _azkarTab(
-                    index: 15,
+                    index: 16,
+                    label: "أسماء الله",
+                    badge: '${NamesOfAllahData.names.length}',
+                  ),
+                  _azkarTab(
+                    index: 17,
                     label: "أذكاري",
                     badge: '${_myAzkar.length}',
                     withAddIcon: true,
@@ -992,11 +1002,12 @@ class _AzkarScreenState extends State<AzkarScreen>
                 children: [
                   _buildAzkarList(AzkarData.morning, theme),
                   _buildAzkarList(AzkarData.evening, theme),
-                  _buildAzkarList(AzkarData.postPrayer, theme),
+                  _buildAzkarList(AzkarData.prePrayer, theme),
                   _buildSalahTab(theme),
+                  _buildAzkarList(AzkarData.postPrayer, theme),
+                  _buildAzkarList(AzkarData.sleepAzkar, theme),
+                  _buildAzkarList(AzkarData.wakingAzkar, theme),
                   _buildAzkarList(AzkarData.daily, theme),
-                  _buildAzkarList(AzkarData.sleepWaking, theme),
-                  _buildNamesTab(theme),
                   _buildAzkarList(AzkarData.forgivenessTawbah, theme),
                   _buildAzkarList(AzkarData.calamityDistress, theme),
                   _buildAzkarList(AzkarData.protectionRuqyah, theme),
@@ -1005,6 +1016,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                   _buildAzkarList(AzkarData.parentsDuas, theme),
                   _buildAzkarList(AzkarData.maqabir, theme),
                   _buildAzkarList(AzkarData.ramadanDuas, theme),
+                  _buildNamesTab(theme),
                   _buildMyAzkarList(theme),
                 ],
               ),

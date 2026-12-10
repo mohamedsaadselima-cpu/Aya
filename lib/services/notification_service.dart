@@ -1786,7 +1786,7 @@ class NotificationService {
             label: 'أذكار الصباح',
             items: AzkarData.morning,
           ),
-          (tab: 4, key: 'daily', label: 'أدعية يومية', items: AzkarData.daily),
+          (tab: 7, key: 'daily', label: 'أدعية يومية', items: AzkarData.daily),
           (
             tab: 1,
             key: 'evening',
@@ -1797,7 +1797,7 @@ class NotificationService {
             tab: 5,
             key: 'sleep',
             label: 'أذكار النوم',
-            items: AzkarData.sleepWaking,
+            items: AzkarData.sleepAzkar,
           ),
         ];
 

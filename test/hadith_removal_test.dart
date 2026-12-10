@@ -132,7 +132,7 @@ void main() {
 
   group('what stayed still works with no hadith assets', () {
     test('the adhkar, fiqh, sirah and Quran content is all still there', () {
-      expect(AzkarData.allCategories.length, 14);
+      expect(AzkarData.allCategories.length, 16);
       for (final category in AzkarData.allCategories) {
         expect(category, isNotEmpty);
         expect(category.first.arabic.trim(), isNotEmpty);

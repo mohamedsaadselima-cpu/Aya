@@ -27,12 +27,12 @@ void main() {
   });
 
   test('every tab in the strip carries a figure', () {
-    // Seventeen matches: the method's own definition plus the sixteen tabs.
+    // Nineteen matches: the method's own definition plus the eighteen tabs.
     final calls = RegExp(r'_azkarTab\(')
         .allMatches(source)
         .where((m) => !source.substring(m.start, m.start + 40).contains('({'))
         .toList();
-    expect(calls.length, 16, reason: 'the strip has sixteen tabs');
+    expect(calls.length, 18, reason: 'the strip has eighteen tabs');
     for (final call in calls) {
       final slice = source.substring(
         call.start,
@@ -50,10 +50,12 @@ void main() {
     // What each tab now says, pinned so a change in the corpus is visible.
     expect(AzkarData.morning.length, 23);
     expect(AzkarData.evening.length, 22);
-    expect(AzkarData.postPrayer.length, 12);
-    expect(AzkarData.salahSpecific.length, 51);
-    expect(AzkarData.daily.length, 72);
-    expect(AzkarData.sleepWaking.length, 19);
+    expect(AzkarData.prePrayer.length, 12);
+    expect(AzkarData.postPrayer.length, 11);
+    expect(AzkarData.salahSpecific.length, 49);
+    expect(AzkarData.daily.length, 63);
+    expect(AzkarData.sleepAzkar.length, 15);
+    expect(AzkarData.wakingAzkar.length, 4);
     expect(NamesOfAllahData.names.length, 99);
     expect(AzkarData.forgivenessTawbah.length, 18);
     expect(AzkarData.calamityDistress.length, 27);
@@ -69,10 +71,12 @@ void main() {
     for (final entry in <String, List<AzkarItem>>{
       'AzkarData.morning': AzkarData.morning,
       'AzkarData.evening': AzkarData.evening,
+      'AzkarData.prePrayer': AzkarData.prePrayer,
       'AzkarData.postPrayer': AzkarData.postPrayer,
       'AzkarData.salahSpecific': AzkarData.salahSpecific,
       'AzkarData.daily': AzkarData.daily,
-      'AzkarData.sleepWaking': AzkarData.sleepWaking,
+      'AzkarData.sleepAzkar': AzkarData.sleepAzkar,
+      'AzkarData.wakingAzkar': AzkarData.wakingAzkar,
       'AzkarData.forgivenessTawbah': AzkarData.forgivenessTawbah,
       'AzkarData.calamityDistress': AzkarData.calamityDistress,
       'AzkarData.protectionRuqyah': AzkarData.protectionRuqyah,

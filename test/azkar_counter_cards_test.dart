@@ -220,7 +220,7 @@ void main() {
     await _pumpCard(
       tester,
       storage: storage,
-      tabIndex: 2,
+      tabIndex: 4,
       itemId: 'p5',
       golden: 'azkar_after_prayer.png',
     );
