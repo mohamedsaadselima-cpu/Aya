@@ -58,12 +58,13 @@ android {
         versionName = flutter.versionName
     }
 
+    // One flavour, one app. The build used to carry a second "fdroid" flavour
+    // that shipped the same code under the same applicationId, so the label
+    // promised a Google-free binary that did not exist. A build that really
+    // leaves Google out needs its own project and its own dependencies, not a
+    // second name for this one.
     flavorDimensions += "distribution"
     productFlavors {
-        create("fdroid") {
-            dimension = "distribution"
-            applicationId = "com.mohamedsaad.alnada"
-        }
         create("play") {
             dimension = "distribution"
             applicationId = "com.mohamedsaad.alnada"
@@ -100,13 +101,9 @@ android {
         includeInBundle = false
     }
 
-    configurations.configureEach {
-        if (name.contains("fdroid", ignoreCase = true)) {
-            exclude(group = "com.google.android.gms")
-            exclude(group = "com.google.android.play")
-            exclude(group = "com.google.android.play.core")
-        }
-    }
+    // The old exclusion of the Google Play groups went with the flavour it was
+    // written for. This build carries Firebase on purpose, because push is part
+    // of the app; nothing here pretends otherwise.
 }
 
 // A release build without the upload key used to fall back to the debug signing

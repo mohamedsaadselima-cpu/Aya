@@ -79,81 +79,9 @@ jobs:
           name: google-play-apks
           path: release_apks/
 
-  # ── Step 2: F-Droid / Open Source Build ──────────────────────────────
-  fdroid:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          ref: Beta
-          fetch-depth: 0
-
-      - name: Set up Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: 'zulu'
-          java-version: '17'
-          cache: 'gradle'
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.44.4'
-          channel: 'stable'
-          cache: true
-
-      - name: Set up signing
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-        run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > android/upload-keystore.jks
-          cat > android/key.properties << EOF
-          storePassword=${STORE_PASSWORD}
-          keyPassword=${KEY_PASSWORD}
-          keyAlias=${KEY_ALIAS}
-          storeFile=upload-keystore.jks
-          EOF
-
-      - name: Strip Google IAP for F-Droid
-        run: |
-          sed -i '/in_app_purchase/d' pubspec.yaml
-          cp pubspec.lock.fdroid pubspec.lock
-          cp lib/donation/google_play_donation_stub.dart lib/donation/google_play_donation.dart
-
-      - name: Install dependencies
-        run: flutter pub get --enforce-lockfile
-
-      - name: Build F-Droid APKs
-        run: flutter build apk --flavor fdroid --release --split-per-abi --obfuscate --split-debug-info=build/debug-info
-
-      - name: Rename APKs for F-Droid
-        run: |
-          mkdir -p release_apks
-          for arch in arm64-v8a armeabi-v7a x86_64; do
-            if [ -f build/app/outputs/flutter-apk/app-${arch}-fdroid-release.apk ]; then
-              cp build/app/outputs/flutter-apk/app-${arch}-fdroid-release.apk \
-                 release_apks/Aya-beta-fdroid-${arch}.apk
-            elif [ -f build/app/outputs/flutter-apk/app-fdroid-${arch}-release.apk ]; then
-              cp build/app/outputs/flutter-apk/app-fdroid-${arch}-release.apk \
-                 release_apks/Aya-beta-fdroid-${arch}.apk
-            fi
-          done
-
-      - name: Upload F-Droid APKs
-        uses: actions/upload-artifact@v6
-        with:
-          name: fdroid-apks
-          path: release_apks/
-
-  # ── Step 3: Beta Pre-Release ─────────────────────────────────────────
+  # ── Step 2: Beta Pre-Release ─────────────────────────────────────────
   release:
-    needs: [google-play, fdroid]
+    needs: [google-play]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -168,12 +96,6 @@ jobs:
         uses: actions/download-artifact@v6
         with:
           name: google-play-apks
-          path: apks/
-
-      - name: Download F-Droid APKs
-        uses: actions/download-artifact@v6
-        with:
-          name: fdroid-apks
           path: apks/
 
       - name: Create or Update Beta Pre-Release
