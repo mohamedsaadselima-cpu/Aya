@@ -1,10 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import '../services/storage_service.dart';
 import '../utils/tasbih_input.dart';
 import '../theme/aya_design.dart';
+import '../widgets/tasbih_share_card.dart';
 import '../widgets/aya_tasbih_counter.dart';
 import '../widgets/aya_tasbih_orbit.dart';
 
@@ -23,6 +29,12 @@ class _TasbihScreenState extends State<TasbihScreen>
   late Animation<double> _scaleAnimation;
   int _count = 0;
   int _target = 33;
+
+  /// The card that gets captured and shared on a long press. It exists only
+  /// while a share is being prepared: the screen's own tree is not changed by
+  /// having the feature.
+  final GlobalKey _shareCardKey = GlobalKey();
+  bool _preparingShare = false;
   String _arabicText = 'سُبْحَانَ ٱللَّهِ';
   String _currentDhikrName = 'SubhanAllah';
   String _currentDhikrLabel = 'سبحان الله';
@@ -268,11 +280,7 @@ class _TasbihScreenState extends State<TasbihScreen>
 
   void _showStorageError() {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'تعذر حفظ التغييرات. حاول مرة أخرى.',
-        ),
-      ),
+      SnackBar(content: Text('تعذر حفظ التغييرات. حاول مرة أخرى.')),
     );
   }
 
@@ -312,9 +320,7 @@ class _TasbihScreenState extends State<TasbihScreen>
               fontWeight: FontWeight.bold,
             ),
           ),
-          content: Text(
-            "هل أنت متأكد من رغبتك في تصفير عداد الذكر الحالي؟",
-          ),
+          content: Text("هل أنت متأكد من رغبتك في تصفير عداد الذكر الحالي؟"),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
@@ -439,11 +445,7 @@ class _TasbihScreenState extends State<TasbihScreen>
             return PopScope(
               canPop: !saving,
               child: AlertDialog(
-                title: Text(
-                  editing
-                      ? ('تعديل الذكر')
-                      : 'إضافة ذكر مخصص',
-                ),
+                title: Text(editing ? ('تعديل الذكر') : 'إضافة ذكر مخصص'),
                 content: SingleChildScrollView(
                   child: Form(
                     key: formKey,
@@ -481,9 +483,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                               parseTasbihTarget(value ?? '') == null
                               ? ('أدخل عددًا صحيحًا من 1 إلى $maxTasbihTarget')
                               : null,
-                          decoration: InputDecoration(
-                            labelText: 'المطلوب',
-                          ),
+                          decoration: InputDecoration(labelText: 'المطلوب'),
                         ),
                       ],
                     ),
@@ -536,11 +536,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                               if (mounted) _showStorageError();
                             }
                           },
-                    child: Text(
-                      editing
-                          ? ('حفظ')
-                          : 'إضافة',
-                    ),
+                    child: Text(editing ? ('حفظ') : 'إضافة'),
                   ),
                 ],
               ),
@@ -562,9 +558,7 @@ class _TasbihScreenState extends State<TasbihScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(
-          'حذف الذكر؟',
-        ),
+        title: Text('حذف الذكر؟'),
         content: Text(
           'هل تريد حذف "${item['name']}" وعداد هذا الذكر؟ لا يمكن التراجع عن الحذف.',
         ),
@@ -649,8 +643,9 @@ class _TasbihScreenState extends State<TasbihScreen>
     );
     return GestureDetector(
       key: _chipKeyFor(_keyFor(preset)),
-      onLongPress:
-          preset['id'] == null ? null : () => _deleteCustomDhikr(preset),
+      onLongPress: preset['id'] == null
+          ? null
+          : () => _deleteCustomDhikr(preset),
       child: ChoiceChip(
         selectedColor: Aya.gold.withValues(alpha: 0.2),
         disabledColor: theme.cardColor,
@@ -681,153 +676,225 @@ class _TasbihScreenState extends State<TasbihScreen>
         backgroundColor: theme.appBarTheme.backgroundColor,
         elevation: 0,
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : LayoutBuilder(
-              builder: (context, constraints) {
-                // Adapt layout for mobile sizes
-                final isCompact = constraints.maxHeight < 550;
-                final customLabelCap = _customLabelCap(theme);
+      body: Stack(
+        children: [
+          // Filled, so the screen keeps the whole height it had before the
+          // share card was added beside it.
+          Positioned.fill(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : LayoutBuilder(
+                    builder: (context, constraints) {
+                      // Adapt layout for mobile sizes
+                      final isCompact = constraints.maxHeight < 550;
+                      final customLabelCap = _customLabelCap(theme);
 
-                return SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      children: [
-                        // One row that scrolls sideways, not a wrapping row:
-                        // every dhikr keeps its own place and its own size,
-                        // and the strip can never grow into a second row. The
-                        // selected chip is scrolled back into view by
-                        // _revealSelectedChip.
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: [
-                              for (final preset in _presets) ...[
-                                _presetChip(
-                                  preset,
-                                  theme,
-                                  labelMaxWidth: preset['id'] == null
-                                      ? null
-                                      : customLabelCap,
-                                ),
-                                const SizedBox(width: 8),
-                              ],
-                              ActionChip(
-                                avatar: const Icon(
-                                  Icons.add,
-                                  size: 16,
-                                  color: Aya.gold,
-                                ),
-                                label: Text('مخصص'),
-                                onPressed: () => _showCustomDhikrDialog(),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (_activeCustom != null)
-                          Wrap(
-                            alignment: WrapAlignment.center,
-                            spacing: 8,
-                            children: [
-                              TextButton.icon(
-                                onPressed: () => _showCustomDhikrDialog(
-                                  item: _activeCustom!,
-                                ),
-                                icon: const Icon(Icons.edit_outlined, size: 18),
-                                label: Text(
-                                  'تعديل',
-                                ),
-                              ),
-                              TextButton.icon(
-                                onPressed: () =>
-                                    _deleteCustomDhikr(_activeCustom!),
-                                icon: const Icon(
-                                  Icons.delete_outline,
-                                  size: 18,
-                                ),
-                                label: Text(
-                                  'حذف',
-                                ),
-                              ),
-                            ],
-                          ),
-                        SizedBox(height: isCompact ? 16 : 40),
-
-                        // Active Dhikr Texts
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          constraints: const BoxConstraints(minHeight: 90),
-                          alignment: Alignment.center,
+                      return SingleChildScrollView(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16.0),
                           child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text(
-                                _arabicText,
-                                textDirection: TextDirection.rtl,
-                                softWrap: true,
-                                style: Aya.scripture(
-                                  _arabicText,
-                                  const TextStyle(
-                                    fontSize: 26,
-                                    color: Aya.gold,
-                                    fontWeight: FontWeight.bold,
+                              // One row that scrolls sideways, not a wrapping row:
+                              // every dhikr keeps its own place and its own size,
+                              // and the strip can never grow into a second row. The
+                              // selected chip is scrolled back into view by
+                              // _revealSelectedChip.
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  children: [
+                                    for (final preset in _presets) ...[
+                                      _presetChip(
+                                        preset,
+                                        theme,
+                                        labelMaxWidth: preset['id'] == null
+                                            ? null
+                                            : customLabelCap,
+                                      ),
+                                      const SizedBox(width: 8),
+                                    ],
+                                    ActionChip(
+                                      avatar: const Icon(
+                                        Icons.add,
+                                        size: 16,
+                                        color: Aya.gold,
+                                      ),
+                                      label: Text('مخصص'),
+                                      onPressed: () => _showCustomDhikrDialog(),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (_activeCustom != null)
+                                Wrap(
+                                  alignment: WrapAlignment.center,
+                                  spacing: 8,
+                                  children: [
+                                    TextButton.icon(
+                                      onPressed: () => _showCustomDhikrDialog(
+                                        item: _activeCustom!,
+                                      ),
+                                      icon: const Icon(
+                                        Icons.edit_outlined,
+                                        size: 18,
+                                      ),
+                                      label: Text('تعديل'),
+                                    ),
+                                    TextButton.icon(
+                                      onPressed: () =>
+                                          _deleteCustomDhikr(_activeCustom!),
+                                      icon: const Icon(
+                                        Icons.delete_outline,
+                                        size: 18,
+                                      ),
+                                      label: Text('حذف'),
+                                    ),
+                                  ],
+                                ),
+                              SizedBox(height: isCompact ? 16 : 40),
+
+                              // Active Dhikr Texts
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
+                                constraints: const BoxConstraints(
+                                  minHeight: 90,
+                                ),
+                                alignment: Alignment.center,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      _arabicText,
+                                      textDirection: TextDirection.rtl,
+                                      softWrap: true,
+                                      style: Aya.scripture(
+                                        _arabicText,
+                                        const TextStyle(
+                                          fontSize: 26,
+                                          color: Aya.gold,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              SizedBox(height: isCompact ? 16 : 40),
+
+                              // The orbit draws one bead per repetition and lights
+                              // them as the count passes, so it shows real progress.
+                              GestureDetector(
+                                onTap: _increment,
+                                // A long press shares the tasbih as an image. The tap
+                                // stays the count: nothing about counting changes.
+                                onLongPress: _shareTasbihImage,
+                                child: Center(
+                                  child: AyaTasbihOrbit(
+                                    size: 300,
+                                    count: _count,
+                                    goal: _target,
+                                    center: AyaTasbihCounter(
+                                      count: _count,
+                                      goal: _target,
+                                    ),
                                   ),
                                 ),
-                                textAlign: TextAlign.center,
                               ),
+                              SizedBox(height: isCompact ? 16 : 40),
+
+                              // Reset Action Button
+                              OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  side: BorderSide(
+                                    color:
+                                        (Theme.of(
+                                                  context,
+                                                ).textTheme.bodyMedium?.color ??
+                                                Aya.textPrimary)
+                                            .withValues(alpha: 0.24),
+                                  ),
+                                  foregroundColor: Aya.textSecondary,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 24,
+                                    vertical: 12,
+                                  ),
+                                ),
+                                icon: const Icon(Icons.refresh, size: 18),
+                                label: Text('تصفير'),
+                                onPressed: _reset,
+                              ),
+                              const SizedBox(height: 16),
                             ],
                           ),
                         ),
-                        SizedBox(height: isCompact ? 16 : 40),
-
-                        // The orbit draws one bead per repetition and lights
-                        // them as the count passes, so it shows real progress.
-                        GestureDetector(
-                          onTap: _increment,
-                          child: Center(
-                            child: AyaTasbihOrbit(
-                              size: 300,
-                              count: _count,
-                              goal: _target,
-                              center: AyaTasbihCounter(
-                                count: _count,
-                                goal: _target,
-                              ),
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: isCompact ? 16 : 40),
-
-                        // Reset Action Button
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(
-                              color:
-                                  (Theme.of(
-                                            context,
-                                          ).textTheme.bodyMedium?.color ??
-                                          Aya.textPrimary)
-                                      .withValues(alpha: 0.24),
-                            ),
-                            foregroundColor: Aya.textSecondary,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 24,
-                              vertical: 12,
-                            ),
-                          ),
-                          icon: const Icon(Icons.refresh, size: 18),
-                          label: Text('تصفير'),
-                          onPressed: _reset,
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                    ),
+                      );
+                    },
                   ),
-                );
-              },
+          ),
+          // The share card is laid out and painted off the visible area for the
+          // moment of the capture, then taken away again: it is never shown and
+          // it leaves nothing behind in the screen.
+          if (_preparingShare)
+            Positioned(
+              left: -4000,
+              top: 0,
+              child: ExcludeSemantics(
+                child: RepaintBoundary(
+                  key: _shareCardKey,
+                  child: TasbihShareCard(
+                    dhikrLabel: _currentDhikrLabel,
+                    count: _count,
+                  ),
+                ),
+              ),
             ),
+        ],
+      ),
     );
+  }
+
+  /// A long press on the tasbih shares it as an image.
+  ///
+  /// The image is drawn on the device from the card above: the dhikr, the count
+  /// the reader has reached, and the app's name. Nothing is uploaded and no
+  /// personal name is on it. The count is not touched and the press changes
+  /// nothing on screen.
+  Future<void> _shareTasbihImage() async {
+    if (_loading || _switching || _preparingShare) return;
+    HapticFeedback.mediumImpact();
+    setState(() => _preparingShare = true);
+    try {
+      // Let the card be laid out and painted before it is captured.
+      await WidgetsBinding.instance.endOfFrame;
+      final boundary =
+          _shareCardKey.currentContext?.findRenderObject()
+              as RenderRepaintBoundary?;
+      if (boundary == null) return;
+      final image = await boundary.toImage(pixelRatio: 3);
+      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      if (byteData == null) return;
+      final dir = await getTemporaryDirectory();
+      final path =
+          '${dir.path}/tasbih_${DateTime.now().millisecondsSinceEpoch}.png';
+      await File(path).writeAsBytes(byteData.buffer.asUint8List());
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(path, mimeType: 'image/png')],
+          text: 'المسبحة الرقمية — تطبيق الندى',
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('تعذر مشاركة الصورة')));
+      }
+    } finally {
+      if (mounted) setState(() => _preparingShare = false);
+    }
   }
 }
