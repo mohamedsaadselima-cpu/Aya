@@ -7,6 +7,9 @@ name: Push Test Build
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - push-notifications
 
 jobs:
   play:
