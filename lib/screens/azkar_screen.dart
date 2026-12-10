@@ -40,12 +40,14 @@ class _AzkarScreenState extends State<AzkarScreen>
   /// Deliberately not the app's deep green, so it reads on a dark background.
   static const Color _doneGreen = Color(0xFFA9C46A);
 
-  /// A deeper olive for the check and border on the light themes, where the
-  /// soft green above would nearly disappear.
-  static const Color _doneGreenInk = Color(0xFF5C7222);
+  /// The wash the completed card takes. The dark theme keeps its yellow-green;
+  /// the cream palette has no green in it, so the done state there takes the
+  /// gold instead of sitting in the card as the one cool element.
+  Color _doneTint(ThemeData theme) =>
+      theme.brightness == Brightness.dark ? _doneGreen : Aya.gold;
 
   Color _doneInk(ThemeData theme) =>
-      theme.brightness == Brightness.dark ? _doneGreen : _doneGreenInk;
+      theme.brightness == Brightness.dark ? _doneGreen : Aya.goldMid;
 
   /// Numbers of the names of Allah the reader has marked as read.
   final Set<int> _readNames = <int>{};
@@ -1296,7 +1298,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 child: Card(
                   color: isDone
                       ? Color.alphaBlend(
-                          _doneGreen.withValues(alpha: 0.14),
+                          _doneTint(theme).withValues(alpha: 0.14),
                           theme.cardColor,
                         )
                       : theme.cardColor,
@@ -1475,7 +1477,7 @@ class _AzkarScreenState extends State<AzkarScreen>
         return Card(
           color: isRead
               ? Color.alphaBlend(
-                  _doneGreen.withValues(alpha: 0.16),
+                  _doneTint(theme).withValues(alpha: 0.16),
                   theme.cardColor,
                 )
               : theme.cardColor,
