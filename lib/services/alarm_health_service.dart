@@ -1,10 +1,21 @@
 import '../core/adhan_native_controller.dart';
 
 class AlarmHealthService {
+  /// How long a native read may take before it is treated as a failure.
+  ///
+  /// Both calls below go to the platform, and a platform that never answers
+  /// used to leave this future open forever: the adhan settings screen then sat
+  /// on its spinner with nothing said. A read that hangs now fails like any
+  /// other read that fails, and the screen lands on its error state.
+  static const Duration nativeReadTimeout = Duration(seconds: 5);
+
   static Future<Map<String, dynamic>> checkHealth() async {
-    final alarms = await AdhanNativeController.instance.getScheduledAlarms();
+    final alarms = await AdhanNativeController.instance
+        .getScheduledAlarms()
+        .timeout(nativeReadTimeout);
     final systemState = await AdhanNativeController.instance
-        .getAlarmManagerState();
+        .getAlarmManagerState()
+        .timeout(nativeReadTimeout);
 
     int activeCount = 0;
     int activeMainCount = 0;
@@ -25,7 +36,8 @@ class AlarmHealthService {
         if (!isPreAdhan) {
           activeMainCount++;
           final int trigger = (alarm['trigger'] as num?)?.toInt() ?? 0;
-          if (trigger > 0 && (earliestFutureMain == 0 || trigger < earliestFutureMain)) {
+          if (trigger > 0 &&
+              (earliestFutureMain == 0 || trigger < earliestFutureMain)) {
             earliestFutureMain = trigger;
           }
         }
@@ -37,10 +49,12 @@ class AlarmHealthService {
     // so a schedule that was dropped in the background shows up here.
     final int systemNextAlarmClock =
         (systemState['nextAlarmClock'] as num?)?.toInt() ?? 0;
-    final bool systemMatches = earliestFutureMain > 0 &&
+    final bool systemMatches =
+        earliestFutureMain > 0 &&
         systemNextAlarmClock > 0 &&
         (systemNextAlarmClock - earliestFutureMain).abs() <= 1000;
-    final bool canScheduleExact = systemState['canScheduleExact'] as bool? ?? true;
+    final bool canScheduleExact =
+        systemState['canScheduleExact'] as bool? ?? true;
 
     return {
       'total': alarms.length,
