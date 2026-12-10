@@ -389,6 +389,10 @@ jobs:
       - name: Create Release
         uses: softprops/action-gh-release@v2.1.0
         with:
+          # Draft: a build that reaches the release page is not published to
+          # users until a person has read it and said go. Publishing is one
+          # call to the releases API once it is approved.
+          draft: true
           tag_name: ${{ needs.bump.outputs.new_tag }}
           target_commitish: ${{ needs.bump.outputs.new_sha }}
           name: Release v${{ needs.bump.outputs.new_version }}
