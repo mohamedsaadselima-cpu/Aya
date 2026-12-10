@@ -166,4 +166,8 @@ flutter {
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     implementation("androidx.media:media:1.7.0")
+    // Announcements. Play flavor only, so the fdroid build keeps its promise
+    // of shipping no Google Play services: the dependency, the source set and
+    // the Firebase values all live behind this one configuration.
+    "playImplementation"("com.google.firebase:firebase-messaging:26.0.2")
 }

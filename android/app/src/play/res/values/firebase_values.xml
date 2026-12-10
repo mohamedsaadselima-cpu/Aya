@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The Firebase values for this app, written by hand instead of generated from a
+  google-services.json, and kept in the play source set.
+
+  Two reasons it is done this way. The fdroid flavor must not carry Firebase at
+  all, and a source set plus a play-only dependency is the only arrangement
+  where that is true by construction rather than by a rule someone has to
+  remember. And the project holds a second app, so a google-services.json in
+  the repo would carry that app's id around for no reason; these six values are
+  the Aya client's own, and nothing else.
+-->
+<resources>
+    <string name="google_app_id" translatable="false">1:18817042471:android:3e558a24ff5f809cf76602</string>
+    <string name="gcm_defaultSenderId" translatable="false">18817042471</string>
+    <string name="project_id" translatable="false">efham-arabeytak</string>
+    <string name="google_api_key" translatable="false">AIzaSyA26Pqp_UqzkI3cLWI0b7lQix7_zOaBZWo</string>
+    <string name="google_storage_bucket" translatable="false">efham-arabeytak.firebasestorage.app</string>
+    <string name="push_channel_name">إعلانات الندى</string>
+    <string name="push_channel_description">رسائل التحديثات والإعلانات</string>
+</resources>

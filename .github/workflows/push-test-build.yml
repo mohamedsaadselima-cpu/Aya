@@ -1,0 +1,145 @@
+name: Push Test Build
+
+# A build of the push-notifications branch, for a phone, not for the store.
+# It exists so the change can be installed and a message sent from the Firebase
+# console before anything reaches main. Nothing here bumps the version or
+# touches main.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.4'
+          channel: 'stable'
+          cache: true
+
+      - name: Set up signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > android/upload-keystore.jks
+          cat > android/key.properties << EOF
+          storePassword=${STORE_PASSWORD}
+          keyPassword=${KEY_PASSWORD}
+          keyAlias=${KEY_ALIAS}
+          storeFile=upload-keystore.jks
+          EOF
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build Google Play APKs
+        run: flutter build apk --flavor play --release --split-per-abi --obfuscate --split-debug-info=build/debug-info --dart-define=GOOGLE_PLAY=true
+
+      - name: Rename
+        run: |
+          mkdir -p apks
+          for arch in arm64-v8a armeabi-v7a x86_64; do
+            for f in build/app/outputs/flutter-apk/app-${arch}-play-release.apk build/app/outputs/flutter-apk/app-play-${arch}-release.apk; do
+              [ -f "$f" ] && cp "$f" apks/AlNada-push-test-play-${arch}.apk
+            done
+          done
+          ls -la apks
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: play-apks
+          path: apks/
+
+  fdroid:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.4'
+          channel: 'stable'
+          cache: true
+
+      - name: Set up signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > android/upload-keystore.jks
+          cat > android/key.properties << EOF
+          storePassword=${STORE_PASSWORD}
+          keyPassword=${KEY_PASSWORD}
+          keyAlias=${KEY_ALIAS}
+          storeFile=upload-keystore.jks
+          EOF
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build F-Droid APKs
+        run: flutter build apk --flavor fdroid --release --split-per-abi --obfuscate --split-debug-info=build/debug-info
+
+      - name: Rename
+        run: |
+          mkdir -p apks
+          for arch in arm64-v8a armeabi-v7a x86_64; do
+            for f in build/app/outputs/flutter-apk/app-${arch}-fdroid-release.apk build/app/outputs/flutter-apk/app-fdroid-${arch}-release.apk; do
+              [ -f "$f" ] && cp "$f" apks/AlNada-push-test-fdroid-${arch}.apk
+            done
+          done
+          ls -la apks
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: fdroid-apks
+          path: apks/
+
+  publish:
+    needs: [play, fdroid]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          path: apks/
+          merge-multiple: true
+
+      - name: Publish the test build
+        uses: softprops/action-gh-release@v2.1.0
+        with:
+          tag_name: push-test
+          name: "Push test build"
+          prerelease: true
+          make_latest: false
+          body: |
+            A test build of the announcements work, for a phone, not for the store.
+
+            The play APK carries Firebase Cloud Messaging. The fdroid APK is here
+            to show it carries none.
+          files: apks/*.apk
