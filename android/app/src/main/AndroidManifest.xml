@@ -27,6 +27,13 @@
         <meta-data
             android:name="com.dexterous.flutterlocalnotifications.notification_color"
             android:resource="@color/notification_color" />
+        <!-- Background and terminated-app messages are posted by Firebase on
+             the channel named here. Without it they land on FCM's fallback
+             channel while foreground ones use the app's own, and the phone
+             shows two channels where there is one kind of message. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="push_messages" />
         <meta-data
             android:name="io.flutter.embedding.android.EnableImpeller"
             android:value="false" />
