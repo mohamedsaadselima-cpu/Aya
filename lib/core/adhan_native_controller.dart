@@ -16,6 +16,7 @@ class AdhanNativeController {
     required String mp3ResName,
     required String prayerName,
     bool enableVibration = true,
+    bool soundTest = false,
   }) async {
     try {
       final bool? exact = await _channel.invokeMethod<bool>(
@@ -26,6 +27,11 @@ class AdhanNativeController {
           'mp3ResName': mp3ResName,
           'prayerName': prayerName,
           'enableVibration': enableVibration,
+          // The settings screen's test plays the reciter it shows. Without
+          // this the alarm inherits the prayer's own mode, and a prayer set to
+          // "beep" makes the test play the short reminder voice instead of the
+          // adhan the user is trying to hear.
+          'soundTest': soundTest,
         },
       );
       return exact ?? false;

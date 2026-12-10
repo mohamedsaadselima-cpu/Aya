@@ -66,6 +66,7 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
         val enableVibration = intent.getBooleanExtra("ENABLE_VIBRATION", true)
         val scheduledTimestamp = intent.getLongExtra("SCHEDULED_TIMESTAMP", 0L)
         val maxDurationMs = intent.getIntExtra("MAX_DURATION_MS", 0)
+        val soundTest = intent.getBooleanExtra("SOUND_TEST", false)
 
         val prefs = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
         val notifLang = prefs.getString("flutter.notification_lang", "follow_app") ?: "follow_app"
@@ -456,7 +457,12 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
 
         // ── MediaPlayer Reciter Selection ─────────────────────────────
         // Match Fajr-specific resource names before general substrings (e.g., "meshary").
-        val mappedResName = if (storedPrayerMode == "beep") {
+        // The settings screen's test carries SOUND_TEST: it is there to play the
+        // reciter the user just picked, so it keeps that file even when this
+        // prayer's own mode is "beep", which would otherwise swap in the short
+        // reminder voice and make the test sound like a different, quieter
+        // thing than the adhan it is testing.
+        val mappedResName = if (storedPrayerMode == "beep" && !soundTest) {
             "prayer_reminder_call"
         } else {
             when {
@@ -531,7 +537,14 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
                     .build()
             )
             val volumeProvider = object : VolumeProviderCompat(
-                VolumeProviderCompat.VOLUME_CONTROL_RELATIVE, 100, 50
+                // Reported at full, not at half. A session set to remote volume
+                // control reports its own level, and while the app is in the
+                // foreground that reported level is what the framework applies
+                // to the output: at 50 the adhan played 6 dB down in the test
+                // and at full at prayer time, with the alarm slider at maximum
+                // the whole time. The provider is relative, so the volume keys
+                // still arrive at onAdjustVolume and still stop the adhan.
+                VolumeProviderCompat.VOLUME_CONTROL_RELATIVE, 100, 100
             ) {
                 override fun onAdjustVolume(direction: Int) {
                     stop()
@@ -545,8 +558,11 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
         // ── Takbeer-only / Beep max duration handling ────────────────────
         val effectiveMaxDurationMs = when {
             maxDurationMs > 0 -> maxDurationMs
-            storedPrayerMode == "takbeer_only" -> 15_000
-            storedPrayerMode == "beep" -> 8_000
+            // The test plays the whole reciter, so the short-mode caps do not
+            // apply to it: cutting the adhan at eight seconds was the second
+            // half of why the test did not sound like the adhan.
+            storedPrayerMode == "takbeer_only" && !soundTest -> 15_000
+            storedPrayerMode == "beep" && !soundTest -> 8_000
             else -> 0
         }
         if (effectiveMaxDurationMs > 0) {

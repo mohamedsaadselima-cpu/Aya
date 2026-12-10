@@ -1053,6 +1053,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                         time: testTime,
                         mp3ResName: rawName,
                         prayerName: 'الظهر',
+                        soundTest: true,
                       );
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(

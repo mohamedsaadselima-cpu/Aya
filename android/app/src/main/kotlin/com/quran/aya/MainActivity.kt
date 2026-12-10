@@ -112,6 +112,7 @@ class MainActivity : FlutterActivity() {
                             mp3ResName = call.argument<String>("mp3ResName") ?: "",
                             prayerName = call.argument<String>("prayerName") ?: "Prayer",
                             enableVibration = call.argument<Boolean>("enableVibration") ?: true,
+                            soundTest = call.argument<Boolean>("soundTest") ?: false,
                         )
                         // false means Android only accepted an inexact alarm
                         result.success(exact)
@@ -358,6 +359,7 @@ class MainActivity : FlutterActivity() {
         mp3ResName: String,
         prayerName: String,
         enableVibration: Boolean,
+        soundTest: Boolean = false,
     ): Boolean {
         val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(this, AdhanBroadcastReceiver::class.java).apply {
@@ -366,6 +368,7 @@ class MainActivity : FlutterActivity() {
             putExtra("PRAYER_NAME", prayerName)
             putExtra("ENABLE_VIBRATION", enableVibration)
             putExtra("SCHEDULED_TIMESTAMP", timestamp)
+            putExtra("SOUND_TEST", soundTest)
         }
         val pendingIntent = PendingIntent.getBroadcast(
             this, id, intent,
