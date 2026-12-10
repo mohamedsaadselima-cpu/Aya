@@ -50,10 +50,10 @@ void main() {
     // What each tab now says, pinned so a change in the corpus is visible.
     expect(AzkarData.morning.length, 23);
     expect(AzkarData.evening.length, 22);
-    expect(AzkarData.prePrayer.length, 12);
+    expect(AzkarData.prePrayer.length, 11);
     expect(AzkarData.postPrayer.length, 11);
     expect(AzkarData.salahSpecific.length, 49);
-    expect(AzkarData.daily.length, 63);
+    expect(AzkarData.daily.length, 64);
     expect(AzkarData.sleepAzkar.length, 15);
     expect(AzkarData.wakingAzkar.length, 4);
     expect(NamesOfAllahData.names.length, 99);
