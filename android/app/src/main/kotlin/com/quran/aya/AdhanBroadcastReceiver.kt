@@ -516,6 +516,8 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
 
             notifManager.cancel(alarmId)
             AdhanPlaybackService.stop(context)
+            AlarmVolume.abandonFocus(context)
+            AlarmVolume.restore(context)
             if (wakeLock.isHeld) wakeLock.release()
             triggerPostAdhanActions()
         }
@@ -552,6 +554,15 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
                 stop()
             }, effectiveMaxDurationMs.toLong())
         }
+
+        // ── Alarm stream ────────────────────────────────────────────
+        // The adhan plays on the alarm stream, so its level is the phone's
+        // alarm volume, not the app's. Lift that stream to its maximum for the
+        // length of the adhan and put it back in stop(); the level it had is
+        // written down first, so a killed process cannot leave it at maximum.
+        AlarmVolume.restoreLeftover(context)
+        AlarmVolume.raise(context)
+        AlarmVolume.requestFocus(context)
 
         // ── MediaPlayer ─────────────────────────────────────────────
         // prepareAsync, never prepare: a synchronous prepare inside onReceive

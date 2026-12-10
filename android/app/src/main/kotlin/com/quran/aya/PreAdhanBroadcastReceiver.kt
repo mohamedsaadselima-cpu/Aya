@@ -229,6 +229,22 @@ class PreAdhanBroadcastReceiver : BroadcastReceiver() {
             notifBuilder.setSound(null)
         }
 
+        if (isSound) {
+            // The alert is a notification channel sound on the alarm stream, so
+            // the same treatment as the adhan applies: lift the stream for the
+            // length of the tone and put it back. A channel sound cannot be
+            // observed finishing, so the window comes from the tone's own
+            // length plus two seconds. If this process dies first, the next
+            // adhan or alert restores the stored level before it plays.
+            AlarmVolume.restoreLeftover(context)
+            AlarmVolume.raise(context)
+            AlarmVolume.requestFocus(context)
+            val window = AlarmVolume.toneWindowMs(context, soundRawName)
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                AlarmVolume.abandonFocus(context)
+                AlarmVolume.restore(context)
+            }, window)
+        }
         notifManager.notify(alarmId, notifBuilder.build())
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O && isSound) {
