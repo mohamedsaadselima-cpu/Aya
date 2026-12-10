@@ -155,6 +155,62 @@ void main() {
     await walk(tester);
   });
 
+  // Removing a card's English wording must not leave a hole: a reader outside
+  // Arabic gets the Arabic body rather than an empty card. The Arabic-only
+  // walk above never opened a list in English, so the «الشهيد» step, which has
+  // no English body, went unseen.
+  testWidgets('an English reader never meets a blank body', (tester) async {
+    var fellBack = 0;
+
+    Future<void> walkEnglish(List<SalahStep> steps) async {
+      tester.view.physicalSize = const Size(320 * 3, 640 * 3);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SalahCoachScreen(
+            key: UniqueKey(),
+            isEnglish: true,
+            steps: steps,
+            title: 'كيفية الصلاة',
+            titleEn: 'How to pray',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      for (var i = 0; i < steps.length; i++) {
+        final step = steps[i];
+        if (step.bodyEn.trim().isEmpty && step.body.isNotEmpty) fellBack++;
+        final expected = step.bodyEn.trim().isEmpty ? step.body : step.bodyEn;
+        if (expected.trim().isNotEmpty) {
+          await tester.scrollUntilVisible(
+            find.text(expected),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.pumpAndSettle();
+          expect(find.text(expected), findsWidgets,
+              reason: 'step ${i + 1} (${step.title}) must show a body, '
+                  'its own English one or the Arabic in its place');
+          expect(tester.takeException(), isNull,
+              reason: 'the fallback body must not overflow at step ${i + 1}');
+        }
+        await tester.tap(find.byKey(const Key('coach-next')));
+        await tester.pumpAndSettle();
+      }
+    }
+
+    await walkEnglish(AzkarData.salahSteps);
+    await walkEnglish(AzkarData.salahMoreSteps);
+
+    expect(fellBack, greaterThan(0),
+        reason: 'the walk must include a step with no English body, '
+            'or it proves nothing');
+  });
+
   // The coach is the same screen for every prayer, so it must walk the list it
   // is handed. Handing it a non-fard prayer is the check: the counter, the
   // title and the step on screen all come from that list, not the fard one.

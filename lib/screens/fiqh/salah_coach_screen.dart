@@ -107,7 +107,7 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
           backgroundColor: Colors.transparent,
           elevation: 0,
           title: Text(
-            _isArabic ? widget.title : widget.titleEn,
+            _isArabic ? widget.title : _localised(widget.titleEn, widget.title),
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
@@ -125,12 +125,20 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
     );
   }
 
+  /// A reader outside Arabic must never meet a blank card. Where a step has
+  /// no English wording yet, the Arabic wording is shown instead of nothing:
+  /// a card that says something is usable, an empty one is not. Every field
+  /// the coach prints goes through here, so the next half-translated step
+  /// cannot open the same hole.
+  String _localised(String english, String arabic) =>
+      english.trim().isEmpty ? arabic : english;
+
   Widget _buildStep(ThemeData theme) {
     final step = _steps[_index];
-    final title = _isArabic ? step.title : step.titleEn;
-    final note = _isArabic ? step.note : step.noteEn;
-    final body = _isArabic ? step.body : step.bodyEn;
-    final diff = _isArabic ? step.diff : step.diffEn;
+    final title = _isArabic ? step.title : _localised(step.titleEn, step.title);
+    final note = _isArabic ? step.note : _localised(step.noteEn, step.note);
+    final body = _isArabic ? step.body : _localised(step.bodyEn, step.body);
+    final diff = _isArabic ? step.diff : _localised(step.diffEn, step.diff);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
