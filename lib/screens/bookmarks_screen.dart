@@ -108,6 +108,10 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
   Widget _buildHadithCard(ThemeData theme, Map<String, dynamic> b) {
     final book = (b['bookAr'] ?? b['book'] ?? '').toString();
     final number = b['number']?.toString() ?? '';
+    // The bookmark was written with the hadith's own text in it. It used to be
+    // thrown away and the card said «غير متوفر حالياً» instead, which told a
+    // reader their saved hadith was gone when it was right there in the record.
+    final String hadithText = (b['text'] ?? '').toString().trim();
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -143,25 +147,42 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
               ],
             ),
             const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(
-                  Icons.info_outline,
-                  size: 14,
-                  color: theme.textTheme.bodyMedium?.color,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    'غير متوفر حالياً',
-                    style: TextStyle(
-                      color: theme.textTheme.bodyMedium?.color,
-                      fontSize: 14,
-                    ),
+            if (hadithText.isNotEmpty)
+              Text(
+                hadithText,
+                textDirection: TextDirection.rtl,
+                style: Aya.scripture(
+                  hadithText,
+                  TextStyle(
+                    color: theme.textTheme.bodyLarge?.color,
+                    fontSize: 16,
+                    height: 1.9,
                   ),
                 ),
-              ],
-            ),
+              )
+            else
+              Row(
+                children: [
+                  Icon(
+                    Icons.info_outline,
+                    size: 14,
+                    color: theme.textTheme.bodyMedium?.color,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      // Only bookmarks saved before the text was kept with
+                      // them land here, and they say exactly that instead of
+                      // claiming the hadith is unavailable.
+                      'هذه العلامة محفوظة بمرجعها فقط، بدون نص الحديث',
+                      style: TextStyle(
+                        color: theme.textTheme.bodyMedium?.color,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
           ],
         ),
       ),
