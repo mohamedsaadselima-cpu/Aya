@@ -21,7 +21,7 @@ class WuduTeachingData {
         'كل حركة بمصدرها.',
     introEn:
         'Wudu is a condition of the prayer, and its obligatory parts are six as '
-        'al-Fiqh al-Muyassar counts them (pp. 38-39). Read its conditions, its '
+        'al-Fiqh al-Muyassar counts them (pp. 18-19). Read its conditions, its '
         'obligatory parts, its Sunnahs and what breaks it first, then walk the '
         'eight movements in order, each with its source.',
     readHeadingAr: 'أولاً: ما يُعرف قبل أن تبدأ',
@@ -37,7 +37,7 @@ class WuduTeachingData {
             'ما يمنع وصول الماء إلى البشرة، كطلاء الأظافر. والنية شرط، ولا يشرع '
             'التلفظ بها.',
         bodyEn:
-            'Al-Fiqh al-Muyassar counts eight (p. 38). One of them is often '
+            'Al-Fiqh al-Muyassar counts eight (p. 18). One of them is often '
             'missed: removing anything that stops water reaching the skin, such '
             'as nail polish. The intention is a condition, and saying it out '
             'loud is not prescribed.',
@@ -62,7 +62,7 @@ class WuduTeachingData {
           'Washing every part that must be washed.',
         ],
         sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٨.',
-        sourceEn: 'Source: Al-Fiqh Al-Muyassar, p. 38.',
+        sourceEn: 'Source: Al-Fiqh Al-Muyassar, p. 18.',
       ),
       TeachingCard(
         titleAr: 'فرائضه الستة',
@@ -91,7 +91,7 @@ class WuduTeachingData {
           'Continuity.',
         ],
         sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٨-١٩.',
-        sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 38-39.',
+        sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 18-19.',
       ),
       TeachingCard(
         titleAr: 'سننه الثمانية',
@@ -124,7 +124,7 @@ class WuduTeachingData {
           'The words reported after the wudu.',
         ],
         sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٩-٢٠.',
-        sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 39-40.',
+        sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 19-20.',
       ),
       TeachingCard(
         titleAr: 'نواقضه الستة',
@@ -153,7 +153,7 @@ class WuduTeachingData {
           'Apostasy from Islam.',
         ],
         sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٢١-٢٢.',
-        sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 41-42.',
+        sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 21-22.',
       ),
       TeachingCard(
         titleAr: 'المسح على الخفين والجوربين',
@@ -168,7 +168,7 @@ class WuduTeachingData {
             'three days and nights for the traveller. The app topic on wiping '
             'over the khuffs sets the whole chapter out.',
         sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٢٤-٢٧.',
-        sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 44-47.',
+        sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 24-27.',
       ),
       TeachingCard(
         number: 1,
@@ -184,7 +184,7 @@ class WuduTeachingData {
             'loud is not prescribed, because nothing establishes that from the '
             'Prophet ﷺ. The intention is a condition of a valid wudu.',
         sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٨.',
-        sourceEn: 'Source: Al-Fiqh Al-Muyassar, p. 38.',
+        sourceEn: 'Source: Al-Fiqh Al-Muyassar, p. 18.',
       ),
       TeachingCard(
         number: 2,
@@ -199,7 +199,7 @@ class WuduTeachingData {
             'Wash your hands three times at the start, before putting them into '
             'the vessel. It is a Sunnah because he ﷺ did it.',
         sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٩.',
-        sourceEn: 'Source: Al-Fiqh Al-Muyassar, p. 39.',
+        sourceEn: 'Source: Al-Fiqh Al-Muyassar, p. 19.',
       ),
       TeachingCard(
         number: 3,
@@ -216,8 +216,8 @@ class WuduTeachingData {
             'water into the nose and blow it out. Both fall inside the face, '
             'because the mouth and nose are part of it, and doing them '
             'thoroughly is a Sunnah for one who is not fasting.',
-        sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٨، ٤٠.',
-        sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 38, 40.',
+        sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٨، ٢٠.',
+        sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 18, 20.',
       ),
       TeachingCard(
         number: 4,
@@ -232,8 +232,8 @@ class WuduTeachingData {
             'Wash your whole face once; three times is the Sunnah because he ﷺ '
             'did it. Rinsing the mouth and sniffing water fall inside this '
             'obligation.',
-        sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٨، ٤٠.',
-        sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 38, 40.',
+        sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٨، ٢٠.',
+        sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 18, 20.',
       ),
       TeachingCard(
         number: 5,
@@ -246,8 +246,8 @@ class WuduTeachingData {
         bodyEn:
             'Wash your arms to the elbows, starting with the right and then the '
             'left; beginning on the right is a Sunnah.',
-        sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٨، ٤٠.',
-        sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 38, 40.',
+        sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٨، ٢٠.',
+        sourceEn: 'Source: Al-Fiqh Al-Muyassar, pp. 18, 20.',
       ),
       TeachingCard(
         number: 6,
@@ -261,7 +261,7 @@ class WuduTeachingData {
             'Wipe your whole head. The ears are part of the head, and wiping '
             'part of the head without the rest does not do.',
         sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٨.',
-        sourceEn: 'Source: Al-Fiqh Al-Muyassar, p. 38.',
+        sourceEn: 'Source: Al-Fiqh Al-Muyassar, p. 18.',
       ),
       TeachingCard(
         number: 7,
@@ -277,7 +277,7 @@ class WuduTeachingData {
             'the water reaches the whole foot: a spot the water missed means '
             'the wudu is repeated.',
         sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ١٩.',
-        sourceEn: 'Source: Al-Fiqh Al-Muyassar, p. 39.',
+        sourceEn: 'Source: Al-Fiqh Al-Muyassar, p. 19.',
       ),
       TeachingCard(
         number: 8,
@@ -295,7 +295,7 @@ class WuduTeachingData {
             'messenger. Whoever says it after a complete wudu has the eight '
             'gates of Paradise opened to him.',
         sourceAr: 'المصدر: الفقه الميسر في ضوء الكتاب والسنة، ص ٢٠.',
-        sourceEn: 'Source: Al-Fiqh Al-Muyassar, p. 40.',
+        sourceEn: 'Source: Al-Fiqh Al-Muyassar, p. 20.',
       ),
     ],
   );

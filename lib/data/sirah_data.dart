@@ -221,7 +221,7 @@ class SirahData {
       titleAr: 'الهجرة النبوية الشريفة وصحبة الصديق',
       titleEn: 'The Blessed Hijrah and the Road to Madinah',
       summaryAr:
-          'تآمرت قريش على قتله، فخرج النبي مع أبي بكر الصديق مستخفين في غار ثور، حتى وصلا سالمين إلى قبا والمدينة وسط أهازيج استقبال الأنصار.',
+          'تآمرت قريش على قتله، فخرج النبي مع أبي بكر الصديق مستخفين في غار ثور، حتى وصلا سالمين إلى قباء والمدينة وسط أهازيج استقبال الأنصار.',
       summaryEn:
           'Escaping an assassination conspiracy by Quraish, the Prophet and Abu Bakr took refuge in Cave Thawr and traversed uncharted desert trails to reach welcoming Madinah.',
       readTimeMinutes: 5,
