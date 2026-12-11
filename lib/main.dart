@@ -14,6 +14,7 @@ import 'services/database_service.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'theme/aya_design.dart';
 import 'theme/aya_theme.dart';
+import 'theme/theme_controller.dart';
 import 'screens/splash_screen.dart';
 
 void main() async {
@@ -156,7 +157,7 @@ class AyaApp extends StatefulWidget {
   State<AyaApp> createState() => _AyaAppState();
 }
 
-class _AyaAppState extends State<AyaApp> {
+class _AyaAppState extends State<AyaApp> with WidgetsBindingObserver {
   void _updateTheme() {
     setState(() {});
   }
@@ -167,14 +168,33 @@ class _AyaAppState extends State<AyaApp> {
     // The palette is read before the first frame and repaints the app when it
     // changes: every token resolves through [ayaMode], so a switch in settings
     // reaches screens that were built long before it.
-    ayaMode.value = ayaModeFromStorage(
-      widget.storage.getString(ayaThemeModeKey),
+    ayaMode.value = resolveThemeChoice(
+      ayaThemeChoiceFromStorage(widget.storage.getString(ayaThemeModeKey)),
+      WidgetsBinding.instance.platformDispatcher.platformBrightness,
     );
     ayaMode.addListener(_updateTheme);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// «تلقائي» means the phone decides, so a change of the phone's own
+  /// light/dark setting has to reach the palette while the app is open. The
+  /// stored choice is read again here rather than cached, so a switch made on
+  /// the home screen or in settings is always the one that counts.
+  @override
+  void didChangePlatformBrightness() {
+    if (!mounted) return;
+    final choice =
+        ayaThemeChoiceFromStorage(widget.storage.getString(ayaThemeModeKey));
+    if (choice != AyaThemeChoice.auto) return;
+    ayaMode.value = resolveThemeChoice(
+      choice,
+      WidgetsBinding.instance.platformDispatcher.platformBrightness,
+    );
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     ayaMode.removeListener(_updateTheme);
     super.dispose();
   }

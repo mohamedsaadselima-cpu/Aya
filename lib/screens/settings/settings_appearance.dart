@@ -12,13 +12,8 @@ extension SettingsAppearanceSection on _SettingsScreenState {
   /// it and rebuilding is the whole change; the choice is stored so the next
   /// launch opens in the palette the user left it in.
   Future<void> _changeThemeMode(String? value) async {
-    final mode = ayaModeFromStorage(value);
-    ayaMode.value = mode;
+    await applyThemeChoice(widget.storage, ayaThemeChoiceFromStorage(value));
     updateState(() {});
-    await widget.storage.setString(
-      ayaThemeModeKey,
-      mode == AyaMode.dew ? 'dew' : 'dark',
-    );
   }
 
   List<Widget> _buildAppearanceSection(ThemeData theme) {
@@ -80,13 +75,18 @@ extension SettingsAppearanceSection on _SettingsScreenState {
               ListTile(
                 leading: Icon(Icons.palette_outlined, color: primary),
                 title: Text('مظهر التطبيق'),
-                subtitle: Text('الداكن أو الكريمي'),
+                subtitle: Text('تلقائي، أو نهاري، أو ليلي'),
                 trailing: SettingsValueChip<String>(
-                  value: Aya.mode == AyaMode.dew ? 'dew' : 'dark',
+                  value: ayaThemeChoiceToStorage(
+                    ayaThemeChoiceFromStorage(
+                      widget.storage.getString(ayaThemeModeKey),
+                    ),
+                  ),
                   label: 'مظهر التطبيق',
                   items: const [
-                    DropdownMenuItem(value: 'dark', child: Text('داكن')),
-                    DropdownMenuItem(value: 'dew', child: Text('كريمي')),
+                    DropdownMenuItem(value: 'auto', child: Text('تلقائي')),
+                    DropdownMenuItem(value: 'dew', child: Text('نهاري')),
+                    DropdownMenuItem(value: 'dark', child: Text('ليلي')),
                   ],
                   onChanged: _changeThemeMode,
                 ),

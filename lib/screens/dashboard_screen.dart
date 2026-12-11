@@ -10,6 +10,7 @@ import 'azkar_screen.dart';
 import 'quran_screen.dart';
 import '../widgets/aya_next_prayer_card.dart';
 import '../theme/aya_design.dart';
+import '../theme/theme_controller.dart';
 import 'dart:math' as math;
 import '../services/api_service.dart';
 import '../services/storage_service.dart';
@@ -925,6 +926,8 @@ class _DashboardScreenState extends State<DashboardScreen>
           ],
         ),
         const Spacer(),
+        _themeToggle(),
+        const SizedBox(width: 8),
         AyaSquareButton(
           icon: Icons.notifications_none,
           tooltip: 'التنبيهات',
@@ -941,6 +944,75 @@ class _DashboardScreenState extends State<DashboardScreen>
           },
         ),
       ],
+    );
+  }
+
+
+  /// One tap flips the palette; a long press opens the three-way choice.
+  /// Both go through [applyThemeChoice], the same path the settings row uses,
+  /// so the two can never disagree about what is stored.
+  Widget _themeToggle() {
+    final bool isDay = Aya.mode == AyaMode.dew;
+    return GestureDetector(
+      onLongPress: _showThemeSheet,
+      child: AyaSquareButton(
+        icon: isDay ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+        tooltip: 'المظهر: اضغط للتبديل، واضغط مطولا للاختيار',
+        onTap: () => applyThemeChoice(
+          widget.storage,
+          isDay ? AyaThemeChoice.night : AyaThemeChoice.day,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showThemeSheet() async {
+    final AyaThemeChoice current = ayaThemeChoiceFromStorage(
+      widget.storage.getString(ayaThemeModeKey),
+    );
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Aya.panelTop,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text('مظهر التطبيق', style: Aya.kufi(15, weight: 600)),
+              ),
+            ),
+            for (final AyaThemeChoice choice in AyaThemeChoice.values)
+              ListTile(
+                leading: Icon(
+                  switch (choice) {
+                    AyaThemeChoice.auto => Icons.brightness_auto_outlined,
+                    AyaThemeChoice.day => Icons.light_mode_outlined,
+                    AyaThemeChoice.night => Icons.dark_mode_outlined,
+                  },
+                  color: choice == current ? Aya.primary : Aya.textSecondary,
+                ),
+                title: Text(
+                  ayaThemeChoiceLabel(choice),
+                  style: Aya.sans(13, weight: 500),
+                ),
+                trailing: choice == current
+                    ? Icon(Icons.check_rounded, color: Aya.primary, size: 18)
+                    : null,
+                onTap: () async {
+                  Navigator.of(sheetContext).pop();
+                  await applyThemeChoice(widget.storage, choice);
+                },
+              ),
+            const SizedBox(height: 6),
+          ],
+        ),
+      ),
     );
   }
 
