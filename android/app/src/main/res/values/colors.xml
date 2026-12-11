@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#0F7B5F</color>
+    <color name="ic_launcher_background">#F5ECD8</color>
     <color name="notification_color">#0F7B5F</color>
     <!-- The first frame the phone draws while the process starts: the same
          green the Flutter splash opens with, so there is no black flash. -->
