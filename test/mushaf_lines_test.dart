@@ -77,6 +77,22 @@ void main() {
       fontWeight: FontWeight.normal,
     );
 
+    double _width(String text, TextStyle style) {
+      final TextPainter p = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: TextDirection.rtl,
+        textScaler: TextScaler.noScaling,
+        maxLines: 1,
+      )..layout();
+      final double w = p.width;
+      p.dispose();
+      return w;
+    }
+
+    final double kadv =
+        _width('بـب', body) - _width('بب', body);
+    // ignore: avoid_print
+    print('kashida advance at this size: ${kadv.toStringAsFixed(2)} px');
     int linesChecked = 0;
     int singleWordOverruns = 0;
     double worstOverrun = 0;
@@ -135,14 +151,36 @@ void main() {
                       '${line.pieces.map((MushafPiece p) => p.text).join()}',
                 );
               }
+              // The cap is on how far a word is drawn out, not only on how
+              // many strokes it took: a word that reads as two pieces is the
+              // defect, whatever the count.
               for (final MushafPiece piece in line.pieces) {
                 final int strokes = piece.strokes.length;
                 expect(
                   strokes,
-                  lessThanOrEqualTo(4),
+                  lessThanOrEqualTo(3),
                   reason: 'surah $surah chunk $c: ${piece.text} carries '
                       '$strokes strokes',
                 );
+                if (strokes > 0) {
+                  // Strip only the strokes the builder added: the Uthmani text
+                  // carries its own U+0640 in 494 ayat, and those are spelling,
+                  // not elongation.
+                  final StringBuffer plainBuf = StringBuffer();
+                  for (int i = 0; i < piece.text.length; i++) {
+                    if (piece.strokes.contains(i)) continue;
+                    plainBuf.write(piece.text[i]);
+                  }
+                  final String plain = plainBuf.toString();
+                  final double grown =
+                      _width(piece.text, body) - _width(plain, body);
+                  expect(
+                    grown,
+                    lessThanOrEqualTo(_width(plain, body) * 0.8 + 0.5),
+                    reason: 'surah $surah chunk $c: ${piece.text} is drawn '
+                        'out by ${grown.toStringAsFixed(1)} px',
+                  );
+                }
               }
             }
           }

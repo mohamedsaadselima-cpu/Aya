@@ -270,80 +270,98 @@ List<MushafPiece> _trimEnd(List<MushafPiece> line) {
 
 /// Puts tatweels inside the words of one line until it measures [target].
 ///
-/// The stretch is shared out word by word, one stroke at a time, so no single
-/// word carries the whole deficit, and inside a word it walks its sites in
-/// reading order. The rosette is skipped: its thin spaces and its digits are
-/// never part of the stretch.
+/// One stroke per site, two strokes in a word, and every eligible site on the
+/// line takes its turn before any site is used twice. Four strokes in one word
+/// with a single site draw one long bar, which is what made a word read as two
+/// pieces; a line that cannot close under these limits stays short instead.
 List<MushafPiece> _stretch(
   List<MushafPiece> line,
   double target,
   _Measurer measurer, {
-  int maxPerWord = 4,
+  int maxPerWord = 3,
+  int maxPerSite = 1,
 }) {
-  final List<int> words = <int>[];
-  final Map<int, List<int>> sites = <int, List<int>>{};
+  // How far one word may be drawn out before it stops reading as one word,
+  // as a fraction of the word's own width: the advance a stroke adds depends
+  // on the pair of letters it sits between and can be several times the
+  // calibration, so a fixed number of points cannot hold.
+  const double wordGrowthShare = 0.8;
+  // Every legal site on the line, in reading order.
+  final List<int> sitePiece = <int>[];
+  final List<int> siteChar = <int>[];
   for (int i = 0; i < line.length; i++) {
     if (line[i].isMark) continue;
-    final List<int> found = _kashidaSites(line[i].text);
-    if (found.isEmpty) continue;
-    words.add(i);
-    sites[i] = found;
-  }
-  if (words.isEmpty) return line;
-
-  List<MushafPiece> buildWith(int count) {
-    final Map<int, int> perWord = <int, int>{};
-    for (int i = 0; i < words.length; i++) {
-      final int share =
-          count ~/ words.length + (i < count % words.length ? 1 : 0);
-      perWord[words[i]] = share > maxPerWord ? maxPerWord : share;
+    for (final int at in _kashidaSites(line[i].text)) {
+      sitePiece.add(i);
+      siteChar.add(at);
     }
+  }
+  if (sitePiece.isEmpty) return line;
+
+  final Map<int, Map<int, int>> used = <int, Map<int, int>>{};
+  final Map<int, int> perWord = <int, int>{};
+  int total = 0;
+
+  List<MushafPiece> build() {
     final List<MushafPiece> out = List<MushafPiece>.of(line);
-    for (final int index in perWord.keys) {
-      final int share = perWord[index]!;
-      if (share <= 0) continue;
-      final String text = out[index].text;
-      final List<int> local = sites[index]!;
-      final List<int> chosen = <int>[];
-      for (int round = 0; round < share; round++) {
-        chosen.add(local[round % local.length]);
-      }
-      chosen.sort();
+    for (final int index in used.keys) {
+      final Map<int, int> at = used[index]!;
+      final List<int> positions = at.keys.toList()..sort();
       final StringBuffer buffer = StringBuffer();
       final Set<int> added = <int>{};
-      int at = 0;
-      for (final int site in chosen) {
-        buffer.write(text.substring(at, site));
-        added.add(buffer.length);
-        buffer.write('\u0640');
-        at = site;
+      int from = 0;
+      for (final int pos in positions) {
+        buffer.write(line[index].text.substring(from, pos));
+        for (int k = 0; k < at[pos]!; k++) {
+          added.add(buffer.length);
+          buffer.write('\u0640');
+        }
+        from = pos;
       }
-      buffer.write(text.substring(at));
+      buffer.write(line[index].text.substring(from));
       out[index] = out[index].withText(buffer.toString(), strokes: added);
     }
     return out;
   }
 
-  final double natural = measurer.width(line);
-  double bestWidth = natural;
-  double bestError = target - natural;
   List<MushafPiece> best = line;
+  double bestWidth = measurer.width(line);
+  final int limit = sitePiece.length * maxPerSite;
 
-  final int limit = words.length * maxPerWord;
-  for (int count = 1; count <= limit; count++) {
-    final List<MushafPiece> candidate = buildWith(count);
-    final double measured = measurer.width(candidate);
-    final double error = target - measured;
-    // Nothing may run past the column by more than a hair: the line is painted
-    // unwrapped, so an overshoot would cross the margin instead of folding.
-    if (measured <= target && error.abs() < bestError.abs() - 0.05) {
-      best = candidate;
-      bestWidth = measured;
-      bestError = error;
+  // Walk the sites round after round: the first round gives every site one
+  // stroke, the second another, and a word stops at [maxPerWord] either way.
+  for (int round = 0; round < maxPerWord && total < limit; round++) {
+    for (int i = 0; i < sitePiece.length; i++) {
+      final int piece = sitePiece[i];
+      if ((perWord[piece] ?? 0) >= maxPerWord) continue;
+      if ((used[piece]?[siteChar[i]] ?? 0) >= maxPerSite) continue;
+      used.putIfAbsent(piece, () => <int, int>{});
+      used[piece]![siteChar[i]] = (used[piece]![siteChar[i]] ?? 0) + 1;
+      perWord[piece] = (perWord[piece] ?? 0) + 1;
+      total++;
+      final List<MushafPiece> candidate = build();
+      // The word itself is measured after the stroke, not before: a stroke can
+      // add more than the calibration says, depending on the pair of letters.
+      final double grown =
+          measurer.width(<MushafPiece>[candidate[piece]]) -
+              measurer.width(<MushafPiece>[line[piece]]);
+      final double wordWidth = measurer.width(<MushafPiece>[line[piece]]);
+      if (grown > wordWidth * wordGrowthShare) {
+        used[piece]![siteChar[i]] = used[piece]![siteChar[i]]! - 1;
+        perWord[piece] = perWord[piece]! - 1;
+        total--;
+        continue;
+      }
+      final double measured = measurer.width(candidate);
+      if (measured <= target && measured > bestWidth) {
+        best = candidate;
+        bestWidth = measured;
+      }
+      if (measured >= target - 0.3) {
+        return candidate;
+      }
     }
-    if (measured >= target - 0.3) break;
   }
-  if (bestWidth <= natural + 0.05) return line;
   return best;
 }
 
@@ -362,7 +380,7 @@ MushafChunkLines buildMushafLines({
   required bool justifyLast,
   required TextScaler textScaler,
   StrutStyle? strut,
-  int maxPerWord = 4,
+  int maxPerWord = 3,
 }) {
   final _Measurer measurer = _Measurer(
     body: body,
