@@ -157,4 +157,77 @@ void main() {
         reason: 'one page is expected to cost a page of measurements');
     await tester.binding.setSurfaceSize(null);
   });
+
+  /// What a prefetch buys, measured rather than argued.
+  ///
+  /// The same list is pumped twice: once with the pages' lines already built
+  /// (what a prefetch leaves in the cache) and once with the cache cold (what
+  /// the reader does today when a page scrolls into view). The difference is
+  /// the work that lands on the frame.
+  testWidgets('a page whose lines are already built costs a frame, not a page',
+      (WidgetTester tester) async {
+    await loadFaces();
+    ayaMode.value = AyaMode.dew;
+    addTearDown(() => ayaMode.value = AyaMode.dark);
+
+    final TextStyle body = TextStyle(
+      fontFamily: Aya.mushafFamily,
+      fontFamilyFallback: Aya.mushafFallback,
+      fontSize: 22 * Aya.mushafScale,
+      height: Aya.mushafLineHeight,
+      color: Aya.mushafInk,
+    );
+    final List<MushafPiece> pieces = <MushafPiece>[
+      for (final List<Object> a in ayahs)
+        MushafPiece(a[1] as String, a[0] as int),
+    ];
+    final StrutStyle strut = mushafStrut(body);
+    MushafChunkLines build() => buildMushafLines(
+          pieces: pieces,
+          body: body,
+          mark: body,
+          width: 328,
+          justifyLast: true,
+          textScaler: TextScaler.noScaling,
+          strut: strut,
+        );
+
+    Future<int> firstFrameWith({required bool warm}) async {
+      final Map<int, MushafChunkLines> cache = <int, MushafChunkLines>{};
+      if (warm) {
+        cache[0] = build();
+        cache[1] = build();
+      }
+      await tester.binding.setSurfaceSize(const Size(360, 780));
+      final Stopwatch watch = Stopwatch()..start();
+      await tester.pumpWidget(MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: ListView.builder(
+            itemCount: 20,
+            itemBuilder: (BuildContext context, int index) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              child: MushafPageBody(
+                lines: (cache[index] ??= build()).lines,
+                stylePerChar: <TextStyle>[body],
+                recognizers: const <GestureRecognizer>[],
+                strut: strut,
+                textScaler: TextScaler.noScaling,
+              ),
+            ),
+          ),
+        ),
+      ));
+      watch.stop();
+      return watch.elapsedMilliseconds;
+    }
+
+    final int cold = await firstFrameWith(warm: false);
+    final int warm = await firstFrameWith(warm: true);
+    print('first frame, lines built on the frame: $cold ms; '
+        'lines already built: $warm ms');
+    expect(warm, lessThan(cold),
+        reason: 'a prefetched page should cost the frame less than a cold one');
+    await tester.binding.setSurfaceSize(null);
+  });
 }

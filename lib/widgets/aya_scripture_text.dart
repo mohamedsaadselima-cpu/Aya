@@ -91,9 +91,12 @@ class AyaScriptureText extends StatelessWidget {
     }
 
     final body = oneFace ? sizedBody : Aya.scripture(text, sizedBody);
-    final mark = Aya.quran(sizedBody).copyWith(
-      // No fallback: the rosette and its digits have to come from the one face
-      // that carries the calt rule, or the ornament comes out in pieces.
+    // The rosette follows the face of the text it sits in. Forcing it to the
+    // mushaf face while the body is another face splits the line in two, and a
+    // reader sees that as a seam in the middle of a verse. No fallback either
+    // way: the mark and its digits have to come from one face, or the ornament
+    // comes out in pieces.
+    final mark = (face != null ? sizedBody : Aya.quran(sizedBody)).copyWith(
       fontFamilyFallback: const <String>[],
       fontWeight: FontWeight.normal,
     );
