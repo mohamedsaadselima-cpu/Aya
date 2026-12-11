@@ -285,8 +285,16 @@ class _DashboardScreenState extends State<DashboardScreen>
         _isLoading = false;
       });
       _calculateNextPrayer();
-      await _updateWidgetPreferences();
-      await NotificationService().schedulePrayerAlarms(data, widget.storage);
+      // Alarms and the widget come after the times, not with them. If either
+      // fails the times are still correct, so this never reaches the error
+      // state above: the card must not tell the user the prayer times failed
+      // when what failed was scheduling.
+      try {
+        await _updateWidgetPreferences();
+        await NotificationService().schedulePrayerAlarms(data, widget.storage);
+      } catch (e) {
+        debugPrint('prayer alarms not scheduled: $e');
+      }
     } catch (e) {
       if (mounted) {
         setState(() {
