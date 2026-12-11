@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 
 /// The two palettes the app ships: the deep green ground it was built in, and
@@ -123,6 +124,26 @@ class Aya {
   static const Color _darkBandFill = Color(0x1AE3C08A);
 
   static bool get _dew => mode == AyaMode.dew;
+
+  /// The one place the system bar style comes from.
+  ///
+  /// Every route needs it: the status bar icons must be dark on the dew page
+  /// and light on the night one. It is applied twice on purpose, from the theme
+  /// for every AppBar (an AppBar installs its own annotation and would
+  /// otherwise win with a style of its own) and from the widget that wraps the
+  /// whole app, so a screen that draws no AppBar is covered too.
+  static SystemUiOverlayStyle get systemBars {
+    final bool dark = !_dew;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+      // iOS reads this one, Android the line above; both must agree.
+      statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+      systemNavigationBarColor: ground,
+      systemNavigationBarIconBrightness:
+          dark ? Brightness.light : Brightness.dark,
+    );
+  }
 
   static Color get ground => _dew ? _dewGround : _darkGround;
 

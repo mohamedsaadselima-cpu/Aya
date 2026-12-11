@@ -60,6 +60,11 @@ ThemeData buildAyaTheme() {
       labelSmall: Aya.sans(9.5, weight: 500, color: Aya.textTertiary),
     ),
     appBarTheme: AppBarTheme(
+      // An AppBar installs its own SystemUiOverlayStyle annotation. Left unset
+      // it derives one from its background, and a transparent background gives
+      // it nothing to read, so on the dew page the icons came out light. It is
+      // set here from the same place the rest of the app reads.
+      systemOverlayStyle: Aya.systemBars,
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       elevation: 0,

@@ -471,16 +471,9 @@ class AyaSystemBars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool dark = ayaMode.value == AyaMode.dark;
-    final SystemUiOverlayStyle style = SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
-      // iOS reads this one, Android the line above; both must agree.
-      statusBarBrightness: dark ? Brightness.dark : Brightness.light,
-      systemNavigationBarColor: Aya.ground,
-      systemNavigationBarIconBrightness:
-          dark ? Brightness.light : Brightness.dark,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: Aya.systemBars,
+      child: child,
     );
-    return AnnotatedRegion<SystemUiOverlayStyle>(value: style, child: child);
   }
 }
