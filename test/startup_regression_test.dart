@@ -23,38 +23,31 @@ void main() {
     storage = await StorageService.getInstance();
   });
 
-  testWidgets(
-      'the splash leaves on its own timeout when the animation never runs',
+  testWidgets('the launch frame carries no brand art and leaves at once',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: TickerMode(
-          // The ticker never ticks. This is the exact case the safety timeout
-          // exists for, and the one it could not cover while the handover also
-          // required the controller's completed status.
+          // The ticker never ticks: the handover must not depend on an
+          // animation any more, because there is no animation left to run.
           enabled: false,
           child: SplashScreen(storage: storage, onThemeChanged: () {}),
         ),
       ),
     );
     expect(find.byType(SplashScreen), findsOneWidget);
+    // Nothing of the old splash is painted: no wordmark, no tagline.
+    expect(find.text('الندى'), findsNothing);
+    expect(find.text('قطرة طمأنينة كل يوم'), findsNothing);
 
-    // Short of the timeout: nothing has handed over yet.
-    await tester.pump(const Duration(seconds: 2));
-    expect(
-      find.byType(SplashScreen),
-      findsOneWidget,
-      reason: 'the splash must not hand over before its own timeout',
-    );
-
-    // Past the three-second wall clock: the timeout hands over by itself.
-    await tester.pump(const Duration(seconds: 2));
+    // One read of storage and the home screen takes over, with no hold.
+    await tester.pump();
     await tester.pump();
     expect(
       find.byType(SplashScreen),
       findsNothing,
-      reason: 'a splash that cannot outlive its timeout must leave without the '
-          'animation, or a ticker that never ticks keeps the app forever',
+      reason: 'the launch frame must hand over as soon as storage is read, '
+          'with no timed splash in front of the home screen',
     );
   });
 

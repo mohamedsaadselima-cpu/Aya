@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Night mode: the same ground the app opens on, so the launch frame and
+         the first Flutter frame are one colour. -->
+    <color name="splash_background">#FF04150F</color>
+</resources>

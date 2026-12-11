@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The window the OS shows while the process starts. Same green gradient as
-     the Flutter splash, so the app opens on one colour instead of a black or
-     white flash followed by green. -->
+<!-- The window the OS shows while the process starts. One flat colour taken
+     from the palette, so the launch frame and the app's first frame are the
+     same ground instead of a green gradient followed by a different screen. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <gradient
-                android:angle="270"
-                android:startColor="#FF138A6B"
-                android:endColor="#FF073A2D" />
+            <solid android:color="@color/splash_background" />
         </shape>
     </item>
 </layer-list>

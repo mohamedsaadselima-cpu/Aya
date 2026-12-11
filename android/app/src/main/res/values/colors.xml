@@ -2,7 +2,8 @@
 <resources>
     <color name="ic_launcher_background">#F5ECD8</color>
     <color name="notification_color">#0F7B5F</color>
-    <!-- The first frame the phone draws while the process starts: the same
-         green the Flutter splash opens with, so there is no black flash. -->
-    <color name="splash_background">#FF138A6B</color>
+    <!-- The first frame the phone draws while the process starts: the dew
+         ground, which is also the first frame the app itself paints. No
+         branded splash sits in front of the home screen any more. -->
+    <color name="splash_background">#FFEDF2EE</color>
 </resources>
