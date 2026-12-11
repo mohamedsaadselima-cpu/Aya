@@ -512,8 +512,12 @@ class _SirahScreenState extends State<SirahScreen> {
                                             ),
                                           ),
                                           const Spacer(),
+                                          // Flexible, not a fixed block: at 320dp with the
+                                          // largest text scale the page chip is wider than the
+                                          // room left beside the reading time. Its text ellipsises.
                                           if (chapter.bookStartPage != null && chapter.bookEndPage != null)
-                                                                                        Container(
+                                            Flexible(
+                                              child: Container(
                                               padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                               decoration: BoxDecoration(
                                                 color: Aya.gold.withAlpha(35),
@@ -538,6 +542,7 @@ class _SirahScreenState extends State<SirahScreen> {
                                                     ),
                                                   ),
                                                 ],
+                                              ),
                                               ),
                                             ),
                                         ],
