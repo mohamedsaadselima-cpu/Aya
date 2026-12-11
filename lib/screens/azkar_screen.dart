@@ -744,13 +744,21 @@ class _AzkarScreenState extends State<AzkarScreen>
     // way, so no card renders heavier than the one above it.
     // One body style for every card. The height leaves room for the tashkeel
     // above and below a line, so no mark of one line reaches the next.
+    // One style for every entry, Quran or not, so no card looks like a
+    // different app from the one above it. The face is the mushaf face; the
+    // leading leaves a clear band above and below the tashkeel.
     const style = TextStyle(
       fontSize: 22,
-      height: 2.0,
+      height: 2.2,
       fontWeight: FontWeight.normal,
     );
     if (runs.length < 2) {
-      return AyaScriptureText(text: text, style: style, numbers: numbers);
+      return AyaScriptureText(
+        text: text,
+        style: style,
+        numbers: numbers,
+        mushafFace: true,
+      );
     }
     final children = <Widget>[];
     for (var i = 0; i < runs.length; i++) {
@@ -763,7 +771,12 @@ class _AzkarScreenState extends State<AzkarScreen>
         );
       }
       children.add(
-        AyaScriptureText(text: runs[i], style: style, numbers: numbers),
+        AyaScriptureText(
+          text: runs[i],
+          style: style,
+          numbers: numbers,
+          mushafFace: true,
+        ),
       );
     }
     return Column(
@@ -1390,7 +1403,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                         const SizedBox(height: 16),
                         // Arabic text (Right Aligned)
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
                           child: Align(
                             alignment: Alignment.centerRight,
                             child: _scriptureBody(

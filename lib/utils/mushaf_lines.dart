@@ -9,7 +9,13 @@ import 'package:flutter/material.dart';
 /// on it, so the line builder carries the ayah index instead of a style: the
 /// same built lines can be painted with whatever style is current.
 class MushafPiece {
-  const MushafPiece(this.text, this.ayah, {this.isMark = false, this.start = 0});
+  const MushafPiece(
+    this.text,
+    this.ayah, {
+    this.isMark = false,
+    this.start = 0,
+    this.strokes = const <int>{},
+  });
 
   final String text;
   final int ayah;
@@ -20,12 +26,23 @@ class MushafPiece {
   /// having to know anything about styles.
   final int start;
 
+  /// Positions inside [text] of the tatweels this builder added. The Uthmani
+  /// text carries its own U+0640 in 494 ayat, so the character alone cannot
+  /// say which strokes are new, and painting a new one with the style of the
+  /// letter before it needs to know.
+  final Set<int> strokes;
+
   /// The end-of-ayah rosette with its digits. It is never stretched, and it
   /// keeps the thin spaces the face needs on both of its sides.
   final bool isMark;
 
-  MushafPiece withText(String next) =>
-      MushafPiece(next, ayah, isMark: isMark, start: start);
+  MushafPiece withText(String next, {Set<int>? strokes}) => MushafPiece(
+    next,
+    ayah,
+    isMark: isMark,
+    start: start,
+    strokes: strokes ?? this.strokes,
+  );
 }
 
 /// One painted line: its pieces in reading order and the width they measure.
@@ -77,10 +94,14 @@ bool _joinsForward(String ch) => _isArabicLetter(ch) && !_noJoinForward.contains
 /// Measures lines the way the reader paints them: one paragraph per line, the
 /// same styles, no wrapping.
 class _Measurer {
-  _Measurer({required this.body, required this.mark});
+  _Measurer({required this.body, required this.mark, required this.textScaler});
 
   final TextStyle body;
   final TextStyle mark;
+
+  /// The scale the page is painted at. Measuring at anything else makes a line
+  /// wider than the column the moment the reader's phone scales text up.
+  final TextScaler textScaler;
   double? _kashida;
 
   TextSpan span(List<MushafPiece> pieces) => TextSpan(
@@ -94,6 +115,7 @@ class _Measurer {
     final TextPainter painter = TextPainter(
       text: span(pieces),
       textDirection: TextDirection.rtl,
+      textScaler: textScaler,
       maxLines: 1,
       textWidthBasis: TextWidthBasis.longestLine,
     )..layout();
@@ -128,17 +150,40 @@ class _Measurer {
 /// letter that does not join forward (ا د ذ ر ز و and their sisters) can never
 /// carry one, and the rosette's digits are never part of a word.
 List<int> _kashidaSites(String text) {
-  final List<int> sites = <int>[];
-  int previousLetter = -1;
+  // The base letters in order, with their positions, so the pairs that the
+  // face draws as one mandatory ligature can be left alone.
+  final List<int> positions = <int>[];
+  final List<String> letters = <String>[];
   for (int i = 0; i < text.length; i++) {
-    if (!_isArabicLetter(text[i])) continue;
-    if (previousLetter >= 0 && _joinsForward(text[previousLetter])) {
-      sites.add(i);
+    if (_isArabicLetter(text[i])) {
+      positions.add(i);
+      letters.add(text[i]);
     }
-    previousLetter = i;
+  }
+  final List<int> sites = <int>[];
+  for (int k = 1; k < letters.length; k++) {
+    final String previous = letters[k - 1];
+    final String current = letters[k];
+    if (!_joinsForward(previous)) continue;
+    // Lam-alef is one ligature in Arabic: a stroke between the two letters
+    // splits it into two broken shapes.
+    if (previous == 'ل' && _lamAlefPartners.contains(current)) continue;
+    // The same for the Allah ligature: a stroke between its two lams, or
+    // between the second lam and the heh, breaks the word's drawn form.
+    if (previous == 'ل' && current == 'ل' && k + 1 < letters.length &&
+        letters[k + 1] == 'ه') {
+      continue;
+    }
+    if (previous == 'ل' && current == 'ه' && k >= 2 && letters[k - 2] == 'ل') {
+      continue;
+    }
+    sites.add(positions[k]);
   }
   return sites;
 }
+
+/// The alef forms that join a preceding lam into one ligature.
+const String _lamAlefPartners = 'اأإآٱ';
 
 /// Splits the chunk into units that may never be broken, each ending where a
 /// line break is allowed: after a space, or after the ayah rosette.
@@ -265,14 +310,16 @@ List<MushafPiece> _stretch(
       }
       chosen.sort();
       final StringBuffer buffer = StringBuffer();
+      final Set<int> added = <int>{};
       int at = 0;
       for (final int site in chosen) {
         buffer.write(text.substring(at, site));
+        added.add(buffer.length);
         buffer.write('\u0640');
         at = site;
       }
       buffer.write(text.substring(at));
-      out[index] = out[index].withText(buffer.toString());
+      out[index] = out[index].withText(buffer.toString(), strokes: added);
     }
     return out;
   }
@@ -289,7 +336,7 @@ List<MushafPiece> _stretch(
     final double error = target - measured;
     // Nothing may run past the column by more than a hair: the line is painted
     // unwrapped, so an overshoot would cross the margin instead of folding.
-    if (measured <= target + 1.5 && error.abs() < bestError.abs() - 0.05) {
+    if (measured <= target && error.abs() < bestError.abs() - 0.05) {
       best = candidate;
       bestWidth = measured;
       bestError = error;
@@ -313,11 +360,20 @@ MushafChunkLines buildMushafLines({
   required TextStyle mark,
   required double width,
   required bool justifyLast,
+  required TextScaler textScaler,
   StrutStyle? strut,
   int maxPerWord = 4,
 }) {
-  final _Measurer measurer = _Measurer(body: body, mark: mark);
+  final _Measurer measurer = _Measurer(
+    body: body,
+    mark: mark,
+    textScaler: textScaler,
+  );
   final List<List<MushafPiece>> tokens = _tokens(pieces);
+  // The painted ink of Arabic letters and their marks overhangs the advance
+  // width on both ends, so a line set to the full column still touches the
+  // margin. Setting it a few points inside keeps the ink inside the page.
+  final double column = math.max(1.0, width - kMushafColumnInset);
 
   List<MushafPiece> flatten(List<List<MushafPiece>> row) {
     final List<MushafPiece> out = <MushafPiece>[];
@@ -363,7 +419,7 @@ MushafChunkLines buildMushafLines({
   double overflow(List<List<List<MushafPiece>>> rows) {
     double total = 0;
     for (final List<List<MushafPiece>> row in rows) {
-      final double deficit = width - measurer.width(flatten(row));
+      final double deficit = column - measurer.width(flatten(row));
       if (deficit <= 0.3) continue;
       final double capacity =
           row.length * maxPerWord * measurer.kashidaAdvance;
@@ -372,19 +428,19 @@ MushafChunkLines buildMushafLines({
     return total;
   }
 
-  List<List<List<MushafPiece>>> rows = fill(width);
-  if (justifyLast && rows.length > 1 && lastWidth(rows) < width * 0.58) {
+  List<List<List<MushafPiece>>> rows = fill(column);
+  if (justifyLast && rows.length > 1 && lastWidth(rows) < column * 0.58) {
     final int budget = rows.length + 1;
     double bestOverflow = overflow(rows);
-    double bestFraction = lastWidth(rows) / width;
+    double bestFraction = lastWidth(rows) / column;
     List<List<List<MushafPiece>>> best = rows;
-    for (double column = width * 0.975;
-        column >= width * 0.6;
-        column -= width * 0.025) {
-      final List<List<List<MushafPiece>>> retry = fill(column);
+    for (double probe = column * 0.975;
+        probe >= column * 0.6;
+        probe -= column * 0.025) {
+      final List<List<List<MushafPiece>>> retry = fill(probe);
       if (retry.length > budget) break;
       final double left = overflow(retry);
-      final double fraction = lastWidth(retry) / width;
+      final double fraction = lastWidth(retry) / column;
       final bool better = left < bestOverflow - 0.5 ||
           (left <= bestOverflow + 0.5 && fraction > bestFraction + 0.01);
       if (better) {
@@ -396,7 +452,7 @@ MushafChunkLines buildMushafLines({
     }
     rows = best;
   }
-  if (justifyLast && rows.length > 1 && lastWidth(rows) < width * 0.58) {
+  if (justifyLast && rows.length > 1 && lastWidth(rows) < column * 0.58) {
     // Still stranded: pull the last word of the line above down, which the
     // stretch above can absorb, until the last line has enough to close.
     int moves = 0;
@@ -408,20 +464,20 @@ MushafChunkLines buildMushafLines({
         moved,
         ...rows.last,
       ];
-      if (measurer.width(flatten(trial)) > width + 0.01) {
+      if (measurer.width(flatten(trial)) > column + 0.01) {
         previous.add(moved);
         break;
       }
       rows[rows.length - 1] = trial;
       moves++;
-      if (lastWidth(rows) >= width * 0.58) break;
+      if (lastWidth(rows) >= column * 0.58) break;
     }
   }
   final List<List<MushafPiece>> raw = <List<MushafPiece>>[
     for (final List<List<MushafPiece>> row in rows) flatten(row),
   ];
 
-  final double lineHeight = _measureLineHeight(body, mark, strut);
+  final double lineHeight = _measureLineHeight(body, mark, strut, textScaler);
   final List<MushafLine> lines = <MushafLine>[];
   for (int i = 0; i < raw.length; i++) {
     final bool last = i == raw.length - 1;
@@ -431,15 +487,17 @@ MushafChunkLines buildMushafLines({
       final double natural = measurer.width(line);
       // A line that is already the column width, or so short that filling it
       // would need strokes no typewriter would set, is left as it stands.
-      if (natural < width - 0.25 && natural > width * 0.55) {
+      if (natural < column - 0.25 && natural > column * 0.55) {
         final List<MushafPiece> filled = _stretch(
           line,
-          width,
+          column,
           measurer,
           maxPerWord: maxPerWord,
         );
         final double filledWidth = measurer.width(filled);
-        if (filledWidth > natural + 0.2 && filledWidth <= width + 1.5) {
+        // Never past the column: the line is painted unwrapped, so anything
+        // over it would cross the margin instead of folding.
+        if (filledWidth > natural + 0.2 && filledWidth <= column) {
           line = filled;
           stretched = true;
         }
@@ -478,10 +536,16 @@ MushafChunkLines buildMushafLines({
   );
 }
 
-double _measureLineHeight(TextStyle body, TextStyle mark, StrutStyle? strut) {
+double _measureLineHeight(
+  TextStyle body,
+  TextStyle mark,
+  StrutStyle? strut,
+  TextScaler textScaler,
+) {
   final TextPainter painter = TextPainter(
     text: TextSpan(text: 'ب', style: body),
     textDirection: TextDirection.rtl,
+    textScaler: textScaler,
     strutStyle: strut,
     maxLines: 1,
   )..layout();
@@ -495,7 +559,28 @@ double _measureLineHeight(TextStyle body, TextStyle mark, StrutStyle? strut) {
 StrutStyle mushafStrut(TextStyle body) => StrutStyle(
   fontFamily: body.fontFamily,
   fontFamilyFallback: body.fontFamilyFallback,
-  fontSize: body.fontSize,
+  // The rosette is set 15% larger than the body, and in 2.3.2 every line that
+  // carried one was that much taller. Forcing every line to that height keeps
+  // that rhythm and makes it even, instead of tightening the page.
+  fontSize: (body.fontSize ?? 22) * 1.15,
   height: body.height,
   forceStrutHeight: true,
 );
+
+/// How far inside the column a line is set, so the ink of the outermost
+/// letters and their marks stays inside the page margin.
+const double kMushafColumnInset = 4;
+
+/// The text scale the mushaf page is set at.
+///
+/// The page is measured at the scale it is painted at, so a large system font
+/// scale no longer paints lines wider than the column they were broken to.
+/// Beyond [kMushafMaxTextScale] the page would hold too few words to be a
+/// page, so the scale is held there for this surface alone; every other screen
+/// keeps the reader's own setting.
+const double kMushafMaxTextScale = 1.3;
+
+TextScaler mushafTextScaler(TextScaler ambient) {
+  final double scale = ambient.scale(1.0).clamp(1.0, kMushafMaxTextScale);
+  return TextScaler.linear(scale);
+}

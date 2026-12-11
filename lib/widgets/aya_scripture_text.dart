@@ -27,12 +27,22 @@ class AyaScriptureText extends StatelessWidget {
   final List<int?>? numbers;
   final TextAlign? textAlign;
 
+  /// Sets the whole body in the mushaf face, verse or not.
+  ///
+  /// The adhkar need one hand on the page: a verse and the du'a beside it must
+  /// not come from two faces. With this on, the face is the mushaf face for
+  /// every character, the optical-size correction below is not applied (both
+  /// passages are already in that face), and the mark run is set the same way
+  /// it always was.
+  final bool mushafFace;
+
   const AyaScriptureText({
     super.key,
     required this.text,
     required this.style,
     this.numbers,
     this.textAlign,
+    this.mushafFace = false,
   });
 
   /// The two faces do not have the same optical size at the same font size.
@@ -46,21 +56,26 @@ class AyaScriptureText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextStyle sizedBody =
-        Aya.isQuranic(text) && (style.fontSize ?? 0) > 0
-            ? style.copyWith(fontSize: style.fontSize! * kQuranFaceScale)
-            : style;
+    final TextStyle sizedBody = mushafFace
+        ? style.copyWith(
+            fontFamily: Aya.mushafFamily,
+            fontFamilyFallback: Aya.mushafFallback,
+            fontWeight: FontWeight.normal,
+          )
+        : (Aya.isQuranic(text) && (style.fontSize ?? 0) > 0
+              ? style.copyWith(fontSize: style.fontSize! * kQuranFaceScale)
+              : style);
     final resolved = displayAyahMarks(text, numbers: numbers);
     if (!resolved.contains(_mark) && !resolved.contains(kAyahMarkSeparator)) {
       return Text(
         resolved,
         textDirection: TextDirection.rtl,
         textAlign: textAlign,
-        style: Aya.scripture(text, sizedBody),
+        style: mushafFace ? sizedBody : Aya.scripture(text, sizedBody),
       );
     }
 
-    final body = Aya.scripture(text, sizedBody);
+    final body = mushafFace ? sizedBody : Aya.scripture(text, sizedBody);
     final mark = Aya.quran(sizedBody).copyWith(
       // No fallback: the rosette and its digits have to come from the one face
       // that carries the calt rule, or the ornament comes out in pieces.

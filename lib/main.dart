@@ -245,9 +245,11 @@ class _AyaAppState extends State<AyaApp> with WidgetsBindingObserver {
                   maxScaleFactor: 1.5,
                 ),
               ),
-              child: Directionality(
-                textDirection: TextDirection.rtl,
-                child: child ?? const SizedBox.shrink(),
+              child: AyaSystemBars(
+                child: Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: child ?? const SizedBox.shrink(),
+                ),
               ),
             );
           },
@@ -327,9 +329,11 @@ class BootstrapApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      builder: (context, child) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: child ?? const SizedBox.shrink(),
+      builder: (context, child) => AyaSystemBars(
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
       home: BootstrapScreen(status: status),
     );
@@ -450,5 +454,33 @@ class BootstrapScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The system bars follow the surface under them.
+///
+/// The app paints its own background in both palettes and never told the
+/// system which way round the icons go, so the platform kept its default and
+/// the status bar drew light icons on the dew page: present, and invisible.
+/// An [AnnotatedRegion] is read per route, so this holds after a push and a
+/// pop as well, and it follows the palette when the reader switches it.
+class AyaSystemBars extends StatelessWidget {
+  const AyaSystemBars({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool dark = ayaMode.value == AyaMode.dark;
+    final SystemUiOverlayStyle style = SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+      // iOS reads this one, Android the line above; both must agree.
+      statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+      systemNavigationBarColor: Aya.ground,
+      systemNavigationBarIconBrightness:
+          dark ? Brightness.light : Brightness.dark,
+    );
+    return AnnotatedRegion<SystemUiOverlayStyle>(value: style, child: child);
   }
 }

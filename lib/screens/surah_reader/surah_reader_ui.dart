@@ -679,6 +679,14 @@ extension SurahReaderUi on _SurahReaderScreenState {
                               builder: (BuildContext context, BoxConstraints c) {
                                 final TextStyle bodyStyle =
                                     _chunkTextStyle ?? _fallbackMushafStyle();
+                                // The page is measured at the scale it is
+                                // painted at. A large system font scale would
+                                // otherwise paint every line wider than the
+                                // column it was broken to, and the start of
+                                // each line would be cut off at the margin.
+                                final TextScaler scaler = mushafTextScaler(
+                                  MediaQuery.textScalerOf(context),
+                                );
                                 final MushafChunkLines built = _mushafLinesFor(
                                   pageIndex: pageIndex,
                                   width: c.maxWidth,
@@ -686,6 +694,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                                   body: bodyStyle,
                                   mark: _markTextStyle ?? bodyStyle,
                                   justifyLast: pageIndex < pageCount - 1,
+                                  textScaler: scaler,
                                 );
                                 _chunkAyahTops[pageIndex] = built.ayahTops;
                                 final StrutStyle strut = mushafStrut(bodyStyle);
@@ -704,6 +713,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                                         ),
                                         textDirection: TextDirection.rtl,
                                         textAlign: TextAlign.right,
+                                        textScaler: scaler,
                                         maxLines: 1,
                                         softWrap: false,
                                         overflow: TextOverflow.visible,
@@ -939,11 +949,13 @@ extension SurahReaderUi on _SurahReaderScreenState {
     required TextStyle body,
     required TextStyle mark,
     required bool justifyLast,
+    required TextScaler textScaler,
   }) {
     final String key =
         '${_currentSurah.number}|$pageIndex|${width.toStringAsFixed(1)}|'
         '${body.fontFamily}|${body.fontSize?.toStringAsFixed(2)}|'
-        '${body.height?.toStringAsFixed(2)}|${justifyLast ? 1 : 0}';
+        '${body.height?.toStringAsFixed(2)}|${justifyLast ? 1 : 0}|'
+        '${textScaler.scale(1).toStringAsFixed(3)}';
     final MushafChunkLines? cached = _mushafLineCache[key];
     if (cached != null) return cached;
     final MushafChunkLines built = buildMushafLines(
@@ -952,6 +964,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
       mark: mark,
       width: width,
       justifyLast: justifyLast,
+      textScaler: textScaler,
       strut: mushafStrut(body),
     );
     _mushafLineCache[key] = built;
@@ -998,7 +1011,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
       for (int i = 0; i < piece.text.length; i++) {
         final String ch = piece.text[i];
         final TextStyle style;
-        if (ch == '\u0640') {
+        if (piece.strokes.contains(i)) {
           style = styleAt(at > piece.start ? at - 1 : piece.start);
         } else {
           style = styleAt(at);
