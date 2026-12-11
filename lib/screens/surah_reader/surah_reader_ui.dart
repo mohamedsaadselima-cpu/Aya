@@ -472,154 +472,54 @@ extension SurahReaderUi on _SurahReaderScreenState {
                   }
                   pageRecs.clear();
 
-                  final List<MushafPiece> pieces = <MushafPiece>[];
-                  // The style every painted character already carries, in the
-                  // same order as the pieces' text: the ayah's ink, its tajweed
-                  // colour, or the hifz blur. The line builder only ever deals
-                  // in characters, so a line can be painted with the styles it
-                  // had before it was broken.
-                  final List<TextStyle> stylePerChar = <TextStyle>[];
-                  int flat = 0;
-                  void addPiece(
-                    String text,
-                    TextStyle style,
-                    int ayahIndex, {
-                    bool isMark = false,
-                  }) {
-                    if (text.isEmpty) return;
-                    pieces.add(
-                      MushafPiece(text, ayahIndex, isMark: isMark, start: flat),
-                    );
-                    stylePerChar.addAll(
-                      List<TextStyle>.filled(text.length, style),
-                    );
-                    flat += text.length;
-                  }
-                  // The exact painted text of each ayah, so the header can be resolved
-                  // ayah by ayah instead of per chunk of five.
-                  final List<String> ayahTexts = <String>[];
-                  for (int i = 0; i < chunk.length; i++) {
-                    final ayah = chunk[i];
-                    final isBookmarked =
-                        _bookmarkedAyahNumber == ayah.numberInSurah;
-                    final isPlaying =
-                        playState.isPlaying &&
-                        playState.surahNum == _currentSurah.number &&
-                        playState.ayahNum == ayah.numberInSurah;
-                    final isSelected = _selectedAyahs.contains(
-                      ayah.numberInSurah,
-                    );
-                    final isHighlighted =
-                        isBookmarked || isPlaying || isSelected;
-                    final isMaskedInHifz =
-                        isHifz && !unmasked.contains(ayah.numberInSurah);
-
-                    final verseStyle = _getArabicTextStyle(
-                      22 * _fontSizeMultiplier,
-                      height: 2.1,
-                      // The ayah ink has its own token: on the dew palette it is ink
-                      // on paper, on the night one the cream body colour. It must not
-                      // follow the theme's body colour by accident.
-                      color: isHighlighted ? Aya.gold : Aya.mushafInk,
-                      // The mushaf face has one weight. Asking for bold makes Flutter
-                      // synthesise it, which thickens every stroke and is the heaviest
-                      // text on the screen.
-                      fontWeight: FontWeight.normal,
-                    );
-
-                    bool longPressFired = false;
-                    Timer? timer;
-                    final ayahRec = TapGestureRecognizer()
-                      ..onTapDown = (_) {
-                        longPressFired = false;
-                        timer?.cancel();
-                        timer = Timer(const Duration(milliseconds: 400), () {
-                          longPressFired = true;
+                  final MushafPageContent content = buildMushafPageContent(
+                    chunk: chunk,
+                    context: context,
+                    verseStyleOf: (Ayah ayah) {
+                      final bool isHighlighted = _isHighlighted(ayah);
+                      return _getArabicTextStyle(
+                        22 * _fontSizeMultiplier,
+                        height: 2.1,
+                        // The ayah ink has its own token: on the dew palette it
+                        // is ink on paper, on the night one the cream body
+                        // colour. It must not follow the theme's body colour by
+                        // accident.
+                        color: isHighlighted ? Aya.gold : Aya.mushafInk,
+                        // The mushaf face has one weight. Asking for bold makes
+                        // Flutter synthesise it, which thickens every stroke.
+                        fontWeight: FontWeight.normal,
+                      );
+                    },
+                    isMasked: (Ayah ayah) =>
+                        isHifz && !unmasked.contains(ayah.numberInSurah),
+                    tajweedEnabled:
+                        _isTajweedEnabled && _quranScriptType == 'hafs',
+                    blurColor:
+                        (theme.textTheme.bodyLarge?.color ?? Aya.textPrimary)
+                            .withValues(alpha: 0.85),
+                    // The only allocating part: a page that is only being
+                    // prepared passes no recognisers and leaves nothing behind.
+                    recognizerFor: (Ayah ayah) => _ayahRecognizerFor(
+                      ayah,
+                      pageRecs,
+                      onLongPress: () =>
+                          _toggleAyahSelection(ayah.numberInSurah),
+                      onTap: () {
+                        if (_selectedAyahs.isNotEmpty) {
                           _toggleAyahSelection(ayah.numberInSurah);
-                        });
-                      }
-                      ..onTapUp = (_) {
-                        timer?.cancel();
-                        if (!longPressFired) {
-                          if (_selectedAyahs.isNotEmpty) {
-                            _toggleAyahSelection(ayah.numberInSurah);
-                          } else if (_isHifzMode) {
-                            _toggleAyahMasking(ayah.numberInSurah);
-                          } else {
-                            _showAyahActionSheet(ayah);
-                          }
+                        } else if (_isHifzMode) {
+                          _toggleAyahMasking(ayah.numberInSurah);
+                        } else {
+                          _showAyahActionSheet(ayah);
                         }
-                      }
-                      ..onTapCancel = () {
-                        timer?.cancel();
-                      };
-                    pageRecs.add(ayahRec);
-
-                    final rawSpans = TajweedService.buildSpans(
-                      text: "${ayah.text} ",
-                      baseStyle: verseStyle,
-                      context: context,
-                      isEnabled:
-                          _isTajweedEnabled &&
-                          _quranScriptType == 'hafs' &&
-                          !isMaskedInHifz,
-                      ayahRecognizer: ayahRec,
-                    );
-
-                    if (isMaskedInHifz) {
-                      final blurColor =
-                          (theme.textTheme.bodyLarge?.color ?? Aya.textPrimary)
-                              .withValues(alpha: 0.85);
-                      for (final InlineSpan span in rawSpans) {
-                        if (span is TextSpan && (span.text?.isNotEmpty ?? false)) {
-                          addPiece(
-                            span.text!,
-                            (span.style ?? verseStyle).copyWith(
-                              color: Colors.transparent,
-                              shadows: [
-                                Shadow(color: blurColor, blurRadius: 16),
-                              ],
-                            ),
-                            i,
-                          );
-                        }
-                      }
-                    } else {
-                      for (final InlineSpan span in rawSpans) {
-                        if (span is TextSpan && (span.text?.isNotEmpty ?? false)) {
-                          addPiece(span.text!, span.style ?? verseStyle, i);
-                        }
-                      }
-                    }
-
-                    // The end of an ayah is U+06DD with its number after it, drawn in
-                    // the mushaf face alone. That face closes the rosette around the
-                    // digits through a calt rule; the ornate parenthesis pair that used
-                    // to stand here drew a second ornament over the first, and bold on
-                    // a one-weight face was synthesised on top of it.
-                    // A no-break space binds the marker to the last word of its
-                    // ayah, so it can never be pushed alone onto a line of its own.
-                    // Its size comes from the body style, so it sits level with the
-                    // text instead of at a fixed 20 pt, and its colour is the gold
-                    // that clears 4.5:1 on both the cream and the dark ground.
-                    final TextStyle markStyle = verseStyle.copyWith(
-                      fontSize: (verseStyle.fontSize ?? 22) * 1.15,
-                      color: Aya.goldMid,
-                      fontFamilyFallback: const <String>[],
-                      fontWeight: FontWeight.normal,
-                    );
-                    addPiece(
-                      "\u00A0\u06DD${toArabicDigits(ayah.numberInSurah)}",
-                      markStyle,
-                      i,
-                      isMark: true,
-                    );
-                    _markTextStyle = markStyle;
-                    ayahTexts.add(
-                      '${ayah.text} \u00A0\u06DD${toArabicDigits(ayah.numberInSurah)}',
-                    );
-                    _chunkTextStyle = verseStyle;
-                  }
+                      },
+                    ),
+                  );
+                  final List<MushafPiece> pieces = content.pieces;
+                  final List<TextStyle> stylePerChar = content.stylePerChar;
+                  final List<String> ayahTexts = content.ayahTexts;
+                  _markTextStyle = content.markStyle;
+                  _chunkTextStyle = content.chunkStyle;
 
                   _chunkAyahs[pageIndex] = chunk;
                   _chunkLayouts[pageIndex] = buildChunkLayout(ayahTexts);
@@ -697,6 +597,15 @@ extension SurahReaderUi on _SurahReaderScreenState {
                                   textScaler: scaler,
                                 );
                                 _chunkAyahTops[pageIndex] = built.ayahTops;
+                                _schedulePrefetch(
+                                  pageIndex: pageIndex + 1,
+                                  pageCount: pageCount,
+                                  chunkSize: chunkSize,
+                                  width: c.maxWidth,
+                                  body: bodyStyle,
+                                  mark: _markTextStyle ?? bodyStyle,
+                                  textScaler: scaler,
+                                );
                                 final StrutStyle strut = mushafStrut(bodyStyle);
                                 return MushafPageBody(
                                   lines: built.lines,
@@ -920,6 +829,109 @@ extension SurahReaderUi on _SurahReaderScreenState {
     color: Aya.mushafInk,
     fontWeight: FontWeight.normal,
   );
+
+  /// Whether an ayah is drawn in the highlight ink: bookmarked, playing, or
+  /// selected. The page content asks this per ayah; the answer never changes
+  /// how a line breaks, only how it is coloured.
+  bool _isHighlighted(Ayah ayah) {
+    final bool isBookmarked = _bookmarkedAyahNumber == ayah.numberInSurah;
+    final AudioPlayState playing = AudioManager.instance.playState.value;
+    final bool isPlaying = playing.isPlaying &&
+        playing.surahNum == _currentSurah.number &&
+        playing.ayahNum == ayah.numberInSurah;
+    return isBookmarked ||
+        isPlaying ||
+        _selectedAyahs.contains(ayah.numberInSurah);
+  }
+
+  /// The tap target for one ayah.
+  ///
+  /// This is the only part of a page's content that allocates something which
+  /// has to be disposed, so it is created here and only here, on the path that
+  /// actually shows the page. A prefetched page passes no recognisers.
+  GestureRecognizer _ayahRecognizerFor(
+    Ayah ayah,
+    List<GestureRecognizer> pageRecs, {
+    required VoidCallback onLongPress,
+    required VoidCallback onTap,
+  }) {
+    bool longPressFired = false;
+    Timer? timer;
+    final TapGestureRecognizer rec = TapGestureRecognizer()
+      ..onTapDown = (_) {
+        longPressFired = false;
+        timer?.cancel();
+        timer = Timer(const Duration(milliseconds: 400), () {
+          longPressFired = true;
+          onLongPress();
+        });
+      }
+      ..onTapUp = (_) {
+        timer?.cancel();
+        if (!longPressFired) onTap();
+      }
+      ..onTapCancel = () {
+        timer?.cancel();
+      };
+    pageRecs.add(rec);
+    return rec;
+  }
+
+  /// Prepares the next page's lines once the current frame is painted.
+  ///
+  /// A page's lines cost about a thousand text measurements to build, and until
+  /// now that bill arrived on the frame in which the page scrolled into view.
+  /// Paying it just after a frame, for the page the reader is about to reach,
+  /// takes it off the scroll. Two rules keep it honest: one prefetch is pending
+  /// at a time, and the token drops it if a newer page has built since, so a
+  /// fast scroll does not leave a queue of builds behind it. It allocates no
+  /// recognisers, so a page that is prepared and never shown leaves nothing.
+  void _schedulePrefetch({
+    required int pageIndex,
+    required int pageCount,
+    required int chunkSize,
+    required double width,
+    required TextStyle body,
+    required TextStyle mark,
+    required TextScaler textScaler,
+  }) {
+    final int token = ++_prefetchToken;
+    if (_prefetchPending || pageIndex < 0 || pageIndex >= pageCount) return;
+    _prefetchPending = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _prefetchPending = false;
+      if (!mounted || token != _prefetchToken) return;
+      final int start = pageIndex * chunkSize;
+      final int end = (start + chunkSize).clamp(0, _ayahList.length);
+      if (start >= end) return;
+      final MushafPageContent content = buildMushafPageContent(
+        chunk: _ayahList.sublist(start, end),
+        context: context,
+        // Colour never moves a glyph, and a prefetched page is not painted:
+        // the plain ink style is enough to break its lines.
+        verseStyleOf: (Ayah ayah) => _getArabicTextStyle(
+          22 * _fontSizeMultiplier,
+          height: 2.1,
+          color: Aya.mushafInk,
+          fontWeight: FontWeight.normal,
+        ),
+        isMasked: (Ayah ayah) => false,
+        tajweedEnabled: _isTajweedEnabled && _quranScriptType == 'hafs',
+        blurColor: Aya.mushafInk,
+        // Nothing allocated that would need cleaning up.
+        recognizerFor: null,
+      );
+      _mushafLinesFor(
+        pageIndex: pageIndex,
+        width: width,
+        pieces: content.pieces,
+        body: body,
+        mark: mark,
+        justifyLast: pageIndex < pageCount - 1,
+        textScaler: textScaler,
+      );
+    });
+  }
 
   /// The lines of one chunk, built once per width and face.
   ///

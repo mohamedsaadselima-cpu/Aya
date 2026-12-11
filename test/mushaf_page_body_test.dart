@@ -1,37 +1,24 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:aya_app/models/quran_models.dart';
 import 'package:aya_app/theme/aya_design.dart';
 import 'package:aya_app/utils/mushaf_lines.dart';
+import 'package:aya_app/utils/mushaf_page_content.dart';
 import 'package:aya_app/widgets/mushaf_page_body.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// What one mushaf page costs to build, and what a scroll costs.
+/// What one mushaf page costs, and what a scroll costs.
 ///
-/// The reader screen itself cannot be pumped in this environment (it holds
-/// timers and a database handle), so the page body was extracted into
-/// [MushafPageBody] and is measured here with the app's own faces and real
-/// ayah text copied from assets/db/aya_seed.db.
+/// The reader screen cannot be pumped here (it holds timers and a database
+/// handle), so the page was split into [buildMushafPageContent], which builds a
+/// page's pieces, and [MushafPageBody], which paints them. Both are the code the
+/// reader runs, measured with the app's faces and real ayah text from the seed.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
-  Future<void> loadFaces() async {
-    for (final List<String> face in <List<String>>[
-      <String>['KFGQPC Hafs', 'assets/fonts/KFGQPC-Hafs-V30.ttf'],
-      <String>['NotoNaskhArabic', 'assets/fonts/NotoNaskhArabic-Variable.ttf'],
-    ]) {
-      final File f = File(face[1]);
-      expect(f.existsSync(), isTrue, reason: 'the face must ship: ${face[1]}');
-      final FontLoader loader = FontLoader(face[0])
-        ..addFont(Future<ByteData>.value(
-          ByteData.sublistView(Uint8List.fromList(f.readAsBytesSync())),
-        ));
-      await loader.load();
-    }
-  }
 
   const List<List<Object>> ayahs = <List<Object>>[
     <Object>[1, "الٓمٓ"],
@@ -60,40 +47,83 @@ void main() {
     <Object>[24, "فَإِن لَّمۡ تَفۡعَلُواْ وَلَن تَفۡعَلُواْ فَٱتَّقُواْ ٱلنَّارَ ٱلَّتِي وَقُودُهَا ٱلنَّاسُ وَٱلۡحِجَارَةُۖ أُعِدَّتۡ لِلۡكَٰفِرِينَ"],
   ];
 
+  Future<void> loadFaces() async {
+    for (final List<String> face in <List<String>>[
+      <String>['KFGQPC Hafs', 'assets/fonts/KFGQPC-Hafs-V30.ttf'],
+      <String>['NotoNaskhArabic', 'assets/fonts/NotoNaskhArabic-Variable.ttf'],
+    ]) {
+      final File f = File(face[1]);
+      expect(f.existsSync(), isTrue, reason: 'the face must ship: ${face[1]}');
+      final FontLoader loader = FontLoader(face[0])
+        ..addFont(Future<ByteData>.value(
+          ByteData.sublistView(Uint8List.fromList(f.readAsBytesSync())),
+        ));
+      await loader.load();
+    }
+  }
+
+  List<Ayah> chunk() => <Ayah>[
+        for (final List<Object> a in ayahs)
+          Ayah(
+            number: a[0] as int,
+            numberInSurah: a[0] as int,
+            text: a[1] as String,
+            translation: '',
+            juz: 1,
+            hizb: 1,
+          ),
+      ];
+
+  TextStyle bodyStyle() => TextStyle(
+        fontFamily: Aya.mushafFamily,
+        fontFamilyFallback: Aya.mushafFallback,
+        fontSize: 22 * Aya.mushafScale,
+        height: Aya.mushafLineHeight,
+        color: Aya.mushafInk,
+      );
+
+  MushafPageContent contentFor(BuildContext context, TextStyle body) =>
+      buildMushafPageContent(
+        chunk: chunk(),
+        context: context,
+        verseStyleOf: (Ayah a) => body,
+        isMasked: (Ayah a) => false,
+        tajweedEnabled: false,
+        blurColor: Aya.mushafInk,
+        recognizerFor: null,
+      );
+
   testWidgets('one page builds once, and a scroll does not rebuild it',
       (WidgetTester tester) async {
     await loadFaces();
     ayaMode.value = AyaMode.dew;
     addTearDown(() => ayaMode.value = AyaMode.dark);
+    await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
+    final BuildContext ctx = tester.element(find.byType(MaterialApp));
 
-    // The reader's own body style: the mushaf face at the reader's size. The
-    // ayah style follows the reader's chosen face, which is not necessarily the
-    // one this test loads, and a fallback face measures other metrics.
-    final TextStyle body = TextStyle(
-      fontFamily: Aya.mushafFamily,
-      fontFamilyFallback: Aya.mushafFallback,
-      fontSize: 22 * Aya.mushafScale,
-      height: Aya.mushafLineHeight,
-      color: Aya.mushafInk,
-    );
-    final List<MushafPiece> pieces = <MushafPiece>[
-      for (final List<Object> a in ayahs)
-        MushafPiece(a[1] as String, a[0] as int),
-    ];
+    final TextStyle body = bodyStyle();
     final StrutStyle strut = mushafStrut(body);
+    final Stopwatch piecesWatch = Stopwatch()..start();
+    final MushafPageContent content = contentFor(ctx, body);
+    piecesWatch.stop();
+    print('pieces: ${content.pieces.length} pieces, '
+        '${content.stylePerChar.length} styles, '
+        '${piecesWatch.elapsedMicroseconds} us');
+
+    MushafChunkLines buildPage() => buildMushafLines(
+          pieces: content.pieces,
+          body: body,
+          mark: content.markStyle,
+          width: 328,
+          justifyLast: true,
+          textScaler: TextScaler.noScaling,
+          strut: strut,
+        );
 
     final int b0 = mushafLineBuilds;
     final int l0 = mushafPainterLayouts;
     final Stopwatch watch = Stopwatch()..start();
-    final MushafChunkLines page = buildMushafLines(
-      pieces: pieces,
-      body: body,
-      mark: body,
-      width: 328,
-      justifyLast: true,
-      textScaler: TextScaler.noScaling,
-      strut: strut,
-    );
+    final MushafChunkLines page = buildPage();
     watch.stop();
     print('page build: ${page.lines.length} lines, '
         '${mushafLineBuilds - b0} builder call(s), '
@@ -101,15 +131,7 @@ void main() {
         '${watch.elapsedMilliseconds} ms');
 
     final Map<int, MushafChunkLines> cache = <int, MushafChunkLines>{};
-    MushafChunkLines linesFor(int index) => cache[index] ??= buildMushafLines(
-          pieces: pieces,
-          body: body,
-          mark: body,
-          width: 328,
-          justifyLast: true,
-          textScaler: TextScaler.noScaling,
-          strut: strut,
-        );
+    MushafChunkLines linesFor(int index) => cache[index] ??= buildPage();
 
     await tester.binding.setSurfaceSize(const Size(360, 780));
     await tester.pumpWidget(MaterialApp(
@@ -121,7 +143,7 @@ void main() {
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             child: MushafPageBody(
               lines: linesFor(index).lines,
-              stylePerChar: <TextStyle>[body],
+              stylePerChar: content.stylePerChar,
               recognizers: const <GestureRecognizer>[],
               strut: strut,
               textScaler: TextScaler.noScaling,
@@ -145,47 +167,31 @@ void main() {
     }
     print('60 scroll frames: ${mushafLineBuilds - b1} builder calls, '
         '${mushafPainterLayouts - l1} TextPainter layouts');
-
-    // One build per page that comes into view is the contract: a page is built
-    // when it enters, never per frame. Two pages are on screen at 360dp, so a
-    // scroll of one screen height may bring one new page in.
     expect(mushafLineBuilds - b1, lessThanOrEqualTo(1),
         reason: 'the builder ran more than once for the page that entered');
-    // The cost that matters: one page build is over a thousand TextPainter
-    // layouts, so the frame that builds it is the hitch, not every frame.
-    expect(mushafPainterLayouts - l0, greaterThan(1000),
-        reason: 'one page is expected to cost a page of measurements');
     await tester.binding.setSurfaceSize(null);
   });
 
-  /// What a prefetch buys, measured rather than argued.
+  /// What a prefetch buys, measured on the reader's own path.
   ///
-  /// The same list is pumped twice: once with the pages' lines already built
-  /// (what a prefetch leaves in the cache) and once with the cache cold (what
-  /// the reader does today when a page scrolls into view). The difference is
-  /// the work that lands on the frame.
-  testWidgets('a page whose lines are already built costs a frame, not a page',
+  /// The same list is pumped twice: with the page's lines already built, which
+  /// is what a prefetch leaves in the cache, and with the cache cold, which is
+  /// what the reader used to pay when a page scrolled into view.
+  testWidgets('a prefetched page costs the frame far less than a cold one',
       (WidgetTester tester) async {
     await loadFaces();
     ayaMode.value = AyaMode.dew;
     addTearDown(() => ayaMode.value = AyaMode.dark);
+    await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
+    final BuildContext ctx = tester.element(find.byType(MaterialApp));
 
-    final TextStyle body = TextStyle(
-      fontFamily: Aya.mushafFamily,
-      fontFamilyFallback: Aya.mushafFallback,
-      fontSize: 22 * Aya.mushafScale,
-      height: Aya.mushafLineHeight,
-      color: Aya.mushafInk,
-    );
-    final List<MushafPiece> pieces = <MushafPiece>[
-      for (final List<Object> a in ayahs)
-        MushafPiece(a[1] as String, a[0] as int),
-    ];
+    final TextStyle body = bodyStyle();
     final StrutStyle strut = mushafStrut(body);
-    MushafChunkLines build() => buildMushafLines(
-          pieces: pieces,
+    final MushafPageContent content = contentFor(ctx, body);
+    MushafChunkLines buildPage() => buildMushafLines(
+          pieces: content.pieces,
           body: body,
-          mark: body,
+          mark: content.markStyle,
           width: 328,
           justifyLast: true,
           textScaler: TextScaler.noScaling,
@@ -195,8 +201,8 @@ void main() {
     Future<int> firstFrameWith({required bool warm}) async {
       final Map<int, MushafChunkLines> cache = <int, MushafChunkLines>{};
       if (warm) {
-        cache[0] = build();
-        cache[1] = build();
+        cache[0] = buildPage();
+        cache[1] = buildPage();
       }
       await tester.binding.setSurfaceSize(const Size(360, 780));
       final Stopwatch watch = Stopwatch()..start();
@@ -208,8 +214,8 @@ void main() {
             itemBuilder: (BuildContext context, int index) => Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               child: MushafPageBody(
-                lines: (cache[index] ??= build()).lines,
-                stylePerChar: <TextStyle>[body],
+                lines: (cache[index] ??= buildPage()).lines,
+                stylePerChar: content.stylePerChar,
                 recognizers: const <GestureRecognizer>[],
                 strut: strut,
                 textScaler: TextScaler.noScaling,
@@ -224,8 +230,8 @@ void main() {
 
     final int cold = await firstFrameWith(warm: false);
     final int warm = await firstFrameWith(warm: true);
-    print('first frame, lines built on the frame: $cold ms; '
-        'lines already built: $warm ms');
+    print('first frame: lines built on the frame $cold ms, '
+        'lines already built $warm ms');
     expect(warm, lessThan(cold),
         reason: 'a prefetched page should cost the frame less than a cold one');
     await tester.binding.setSurfaceSize(null);

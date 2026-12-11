@@ -18,6 +18,7 @@ import '../../services/storage_service.dart';
 import '../../services/audio_manager.dart';
 import '../../services/tajweed_service.dart';
 import '../../utils/mushaf_lines.dart';
+import '../../utils/mushaf_page_content.dart';
 import '../../utils/reading_position.dart';
 import '../../utils/text_helpers.dart';
 import '../../utils/arabic_reference.dart';
@@ -80,6 +81,13 @@ class SurahReaderScreen extends StatefulWidget {
 class _SurahReaderScreenState extends State<SurahReaderScreen>
     with SingleTickerProviderStateMixin {
   late Surah _currentSurah;
+
+  /// Prefetch bookkeeping for the next page's lines. The token is bumped every
+  /// time a page builds, so a prefetch queued for a page the reader has already
+  /// scrolled past is dropped instead of built.
+  int _prefetchToken = 0;
+  bool _prefetchPending = false;
+
   List<Surah> _allSurahs = [];
   bool _swipeSurahNavigation = true;
 
