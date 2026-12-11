@@ -400,6 +400,9 @@ extension SurahReaderUi on _SurahReaderScreenState {
           pageRecs.clear();
 
           final List<InlineSpan> spans = [];
+          // The exact painted text of each ayah, so the header can be resolved
+          // ayah by ayah instead of per chunk of five.
+          final List<String> ayahTexts = <String>[];
           for (int i = 0; i < chunk.length; i++) {
             final ayah = chunk[i];
             final isBookmarked = _bookmarkedAyahNumber == ayah.numberInSurah;
@@ -504,7 +507,15 @@ extension SurahReaderUi on _SurahReaderScreenState {
                 recognizer: ayahRec,
               ),
             );
+            ayahTexts.add(
+              '${ayah.text} \u00A0\u06DD${toArabicDigits(ayah.numberInSurah)}',
+            );
+            _chunkTextStyle = verseStyle;
           }
+
+          _chunkAyahs[pageIndex] = chunk;
+          _chunkLayouts[pageIndex] = buildChunkLayout(ayahTexts);
+          _chunkAyahTops.remove(pageIndex);
 
           final int firstHizb = chunk.isNotEmpty ? chunk.first.hizb : 0;
           final int firstJuz = chunk.isNotEmpty ? chunk.first.juz : 0;

@@ -15,6 +15,7 @@ import '../../services/reciters_cache_service.dart';
 import '../../services/storage_service.dart';
 import '../../services/audio_manager.dart';
 import '../../services/tajweed_service.dart';
+import '../../utils/reading_position.dart';
 import '../../utils/text_helpers.dart';
 import '../../utils/arabic_reference.dart';
 import '../../utils/quran_share_text.dart';
@@ -88,7 +89,17 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
   /// The juz and page of the ayah currently in view, so the header always names
   /// where the reader actually is and not where the surah happens to start.
   final ValueNotifier<int> _visibleJuzNotifier = ValueNotifier<int>(0);
-  final ValueNotifier<int> _visiblePageNotifier = ValueNotifier<int>(0); // 'translation', 'arabic_only', 'tafseer', 'continuous'
+  final ValueNotifier<int> _visiblePageNotifier = ValueNotifier<int>(0);
+
+  /// Layout facts the header needs: the ayahs of each chunk, the chunk's plain
+  /// text and where each ayah starts in it, and where each ayah's first line
+  /// sits inside the chunk. Measured once per chunk, with the style the reader
+  /// paints with, so the header can name the ayah under the reading line.
+  final Map<int, List<Ayah>> _chunkAyahs = <int, List<Ayah>>{};
+  final Map<int, ChunkLayout> _chunkLayouts = <int, ChunkLayout>{};
+  final Map<int, List<double>> _chunkAyahTops = <int, List<double>>{};
+  TextStyle? _chunkTextStyle;
+  bool _headerFrameScheduled = false; // 'translation', 'arabic_only', 'tafseer', 'continuous'
   String _translationEdition = 'en.sahih';
   String _quranScriptType = 'hafs';
 
@@ -136,6 +147,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_onReaderScroll);
     // The system bars stay visible in both settings. immersiveSticky reports a
     // zero top inset while the bars are hidden, so the header was laid out at
     // y=0 and the revealed status bar drew over it; keeping the bars up means
@@ -235,6 +247,66 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
   }
 
   @override
+  /// Recomputes the header once per frame while the reader scrolls. Reading
+  /// the position is cheap but not free, and a scroll can fire several times
+  /// in a frame, so the work is coalesced.
+  void _onReaderScroll() {
+    if (_headerFrameScheduled) return;
+    _headerFrameScheduled = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _headerFrameScheduled = false;
+      if (!mounted) return;
+      updateHeaderFromReadingPosition();
+    });
+  }
+
+  /// Names the ayah at the reading line, then puts its juz and page in the
+  /// header. Ayah level, not chunk level: a chunk is five ayahs and can
+  /// straddle a paper page, and a threshold on the chunk lags the ayah in view.
+  @visibleForTesting
+  void updateHeaderFromReadingPosition({double readingFraction = 0.35}) {
+    if (_chunkLayouts.isEmpty) return;
+    final RenderBox? screen = context.findRenderObject() as RenderBox?;
+    if (screen == null || !screen.hasSize) return;
+    final double readingY = screen.size.height * readingFraction;
+
+    for (final int index in _chunkLayouts.keys) {
+      final RenderBox? box =
+          _pageKeys[index]?.currentContext?.findRenderObject() as RenderBox?;
+      if (box == null || !box.hasSize) continue;
+      final double top = box.localToGlobal(Offset.zero).dy;
+      final double height = box.size.height;
+      if (readingY < top || readingY >= top + height) continue;
+
+      final ChunkLayout layout = _chunkLayouts[index]!;
+      final List<Ayah> ayahs = _chunkAyahs[index] ?? const <Ayah>[];
+      if (ayahs.isEmpty) return;
+
+      List<double>? tops = _chunkAyahTops[index];
+      final TextStyle? style = _chunkTextStyle;
+      if (tops == null && style != null) {
+        // The painted text is the chunk's width less the horizontal padding.
+        final double textWidth = (box.size.width - 40).clamp(1.0, 4000.0);
+        tops = measureAyahTops(
+          layout: layout,
+          style: style,
+          width: textWidth,
+          textDirection: TextDirection.rtl,
+          textAlign: TextAlign.justify,
+        );
+        _chunkAyahTops[index] = tops;
+      }
+      if (tops == null) return;
+
+      final int? at = ayahIndexAtY(tops: tops, localY: readingY - top);
+      if (at == null || at >= ayahs.length) return;
+      final Ayah ayah = ayahs[at];
+      if (ayah.juz > 0) _visibleJuzNotifier.value = ayah.juz;
+      if (ayah.page > 0) _visiblePageNotifier.value = ayah.page;
+      return;
+    }
+  }
+
   void dispose() {
     _visibleJuzNotifier.dispose();
     _visiblePageNotifier.dispose();
@@ -248,6 +320,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
     _savePositionTimer?.cancel();
     _ticker?.dispose();
     _resumeTimer?.cancel();
+    _scrollController.removeListener(_onReaderScroll);
     _scrollController.dispose();
     for (var recs in _pageRecognizers.values) {
       for (var r in recs) {
