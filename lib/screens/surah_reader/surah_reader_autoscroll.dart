@@ -98,9 +98,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
       _stopAutoScroll();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'تم إيقاف المزامنة والتمرير التلقائي',
-          ),
+          content: Text('تم إيقاف المزامنة والتمرير التلقائي'),
           duration: const Duration(seconds: 1),
         ),
       );
@@ -219,10 +217,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
           // ayah lines behind it read through the labels.
           color: Theme.of(context).colorScheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: Aya.gold.withValues(alpha: 0.35),
-            width: 1,
-          ),
+          border: Border.all(color: Aya.gold.withValues(alpha: 0.35), width: 1),
           boxShadow: [
             BoxShadow(
               // ignore: deprecated_member_use
@@ -268,9 +263,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
-                          _isAutoScrolling
-                              ? timeText
-                              : 'التمرير التلقائي',
+                          _isAutoScrolling ? timeText : 'التمرير التلقائي',
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: 11,
@@ -312,10 +305,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
               GestureDetector(
                 onTap: _syncAutoScrollWithAudio,
                 child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: Aya.gold.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
@@ -326,11 +316,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.sync,
-                        size: 14,
-                        color: Aya.gold,
-                      ),
+                      Icon(Icons.sync, size: 14, color: Aya.gold),
                       const SizedBox(width: 4),
                       Text(
                         "مزامنة",
@@ -366,11 +352,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                     behavior: HitTestBehavior.opaque,
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 4),
-                      child: Icon(
-                        Icons.remove,
-                        size: 14,
-                        color: Aya.gold,
-                      ),
+                      child: Icon(Icons.remove, size: 14, color: Aya.gold),
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -388,11 +370,7 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
                     behavior: HitTestBehavior.opaque,
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 4),
-                      child: Icon(
-                        Icons.add,
-                        size: 14,
-                        color: Aya.gold,
-                      ),
+                      child: Icon(Icons.add, size: 14, color: Aya.gold),
                     ),
                   ),
                 ],
@@ -404,16 +382,18 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
               onTap: _toggleAutoScroll,
               child: Container(
                 padding: const EdgeInsets.all(7),
+                // Action, so it is the action colour with its on-colour ink,
+                // not the gold that belongs to the page's own text.
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Aya.gold,
+                  color: Aya.primary,
                 ),
                 child: Icon(
                   _isAutoScrolling && !_isAutoScrollPaused
                       ? Icons.pause
                       : Icons.play_arrow,
                   size: 16,
-                  color: Aya.ground,
+                  color: Aya.onPrimary,
                 ),
               ),
             ),
