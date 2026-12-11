@@ -390,7 +390,7 @@ class MediaPlaybackService : Service() {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
-            .setColor(0xFFE5C158.toInt())
+            .setColor(ayaNotificationAccent(this))
             .addAction(android.R.drawable.ic_media_previous, "Previous", prevPending)
             .addAction(toggleIcon, toggleText, togglePending)
             .addAction(android.R.drawable.ic_media_next, "Next", nextPending)

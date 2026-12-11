@@ -228,6 +228,11 @@ class PreAdhanBroadcastReceiver : BroadcastReceiver() {
             .setAutoCancel(true)
             .setContentIntent(tapPending)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            // The same accent as the adhan itself: the pre-adhan alert used to
+            // arrive with no colour at all, which read as a system notice.
+            .setColor(ayaNotificationAccent(context))
+            .setShowWhen(true)
+            .setWhen(System.currentTimeMillis())
             .extend(NotificationCompat.WearableExtender())
 
         if (!isSound) {

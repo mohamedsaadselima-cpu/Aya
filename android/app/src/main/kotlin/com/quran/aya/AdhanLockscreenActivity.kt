@@ -59,19 +59,21 @@ private var BOTTOM_GLOW_OUT = 0x00E3C08A
  */
 internal fun applyAdhanPalette(cream: Boolean) {
     if (cream) {
-        GROUND = 0xFFF7F1E4.toInt()
-        GROUND_DEEP = 0xFFEFE5D1.toInt()
-        PANEL_TOP = 0xFFFFFCF5.toInt()
-        PANEL_BOTTOM = 0xFFF4EAD7.toInt()
-        GOLD = 0xFF8F6425.toInt()
-        GOLD_LIGHT = 0xFF6F4C16.toInt()
-        GOLD_MID = 0xFF7A5418.toInt()
-        TEXT_SECONDARY = 0xFF6A5A45.toInt()
-        HAIRLINE = 0x338F6425.toInt()
-        TOP_GLOW_IN = 0x80EADCC0.toInt()
-        TOP_GLOW_OUT = 0x00EADCC0
-        BOTTOM_GLOW_IN = 0x1A8F6425.toInt()
-        BOTTOM_GLOW_OUT = 0x008F6425
+        // «ندى بارد»: the day palette the app ships, the same values as the
+        // _dew* tokens in lib/theme/aya_design.dart.
+        GROUND = 0xFFEDF2EE.toInt()
+        GROUND_DEEP = 0xFFE6EDE8.toInt()
+        PANEL_TOP = 0xFFFFFFFF.toInt()
+        PANEL_BOTTOM = 0xFFDDE9E2.toInt()
+        GOLD = 0xFF7B5C12.toInt()
+        GOLD_LIGHT = 0xFFA8832F.toInt()
+        GOLD_MID = 0xFF83601C.toInt()
+        TEXT_SECONDARY = 0xFF4A6356.toInt()
+        HAIRLINE = 0x330F5238.toInt()
+        TOP_GLOW_IN = 0x8CD8E8DF.toInt()
+        TOP_GLOW_OUT = 0x00D8E8DF
+        BOTTOM_GLOW_IN = 0x1AA8832F.toInt()
+        BOTTOM_GLOW_OUT = 0x00A8832F
     } else {
         GROUND = 0xFF04150F.toInt()
         GROUND_DEEP = 0xFF020F0A.toInt()
@@ -89,11 +91,35 @@ internal fun applyAdhanPalette(cream: Boolean) {
     }
 }
 
-/** True when the app is set to the cream theme. */
+/**
+ * True when the app is in the day palette.
+ *
+ * The stored value is the one lib/theme/theme_controller.dart writes: 'dew'
+ * for day, 'dark' for night, 'auto' for follow the phone. 'cream' is the value
+ * earlier builds wrote for the day palette and still counts as day, so an
+ * upgrade never flips a reader's screen.
+ */
 internal fun adhanThemeIsCream(context: Context): Boolean {
     val prefs = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
-    return prefs.getString("flutter.aya_theme_mode", "dark") == "cream"
+    return when (prefs.getString("flutter.aya_theme_mode", "dark")) {
+        "dew", "cream", "day" -> true
+        "auto" -> {
+            val nightMode = (context.resources.configuration.uiMode and
+                android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+            !nightMode
+        }
+        else -> false
+    }
 }
+
+/**
+ * The gold a notification is tinted with: the day gold in the dew palette, the
+ * night gold in the dark one. One function so the adhan, the pre-adhan alert
+ * and the media notification can never disagree with the app around them.
+ */
+internal fun ayaNotificationAccent(context: Context): Int =
+    if (adhanThemeIsCream(context)) 0xFF7B5C12.toInt() else 0xFFE3C08A.toInt()
 
 /**
  * The ground the banner sits on.
