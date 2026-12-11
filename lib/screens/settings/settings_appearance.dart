@@ -17,7 +17,7 @@ extension SettingsAppearanceSection on _SettingsScreenState {
     updateState(() {});
     await widget.storage.setString(
       ayaThemeModeKey,
-      mode == AyaMode.cream ? 'cream' : 'dark',
+      mode == AyaMode.dew ? 'dew' : 'dark',
     );
   }
 
@@ -82,11 +82,11 @@ extension SettingsAppearanceSection on _SettingsScreenState {
                 title: Text('مظهر التطبيق'),
                 subtitle: Text('الداكن أو الكريمي'),
                 trailing: SettingsValueChip<String>(
-                  value: Aya.mode == AyaMode.cream ? 'cream' : 'dark',
+                  value: Aya.mode == AyaMode.dew ? 'dew' : 'dark',
                   label: 'مظهر التطبيق',
                   items: const [
                     DropdownMenuItem(value: 'dark', child: Text('داكن')),
-                    DropdownMenuItem(value: 'cream', child: Text('كريمي')),
+                    DropdownMenuItem(value: 'dew', child: Text('كريمي')),
                   ],
                   onChanged: _changeThemeMode,
                 ),

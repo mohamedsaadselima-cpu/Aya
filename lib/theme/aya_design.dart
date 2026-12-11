@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 
 
 /// The two palettes the app ships: the deep green ground it was built in, and
-/// the warm cream one that sits beside it, picked in settings.
-enum AyaMode { dark, cream }
+/// the cool dew one that sits beside it, picked in settings.
+enum AyaMode { dark, dew }
 
 /// The palette in use. Every colour token resolves through it, so a screen
 /// that reads [Aya.gold] reads the gold of the palette the app is in and never
@@ -20,7 +20,7 @@ const String ayaThemeModeKey = 'aya_theme_mode';
 /// Reads the stored palette. Anything unknown, and a fresh install, is the
 /// dark palette the app has always shipped.
 AyaMode ayaModeFromStorage(String? stored) =>
-    stored == 'cream' ? AyaMode.cream : AyaMode.dark;
+    (stored == 'dew' || stored == 'cream') ? AyaMode.dew : AyaMode.dark;
 
 /// Design tokens for the Al-Nada redesign.
 ///
@@ -99,68 +99,65 @@ class Aya {
   static const Color _darkDanger = Color(0xFFC47871);
   static const Color _darkSkyline = Color(0xF2071A12);
 
-  // The cream palette, as approved on the renders: ground #F7F1E4, ink
-  // #2B2318, gold #8F6425. Every text pair in it measures at or above 4.5:1
-  // (ink on ground 13.8, secondary 5.9, gold on ground 4.6, cream on a gold
-  // fill 4.6), which is why the gold here is deeper than a decorative gold
-  // would be: it carries text.
-  static const Color _creamGround = Color(0xFFF7F1E4);
-  static const Color _creamGroundDeep = Color(0xFFEFE5D1);
-  static const Color _creamGroundGlow = Color(0xFFEADCC0);
-  static const Color _creamPanelTop = Color(0xFFFFFCF5);
-  // The cartouche behind the basmala: one step warmer than the page, so the
-  // band reads as drawn on the page rather than as another panel.
-  static const Color _creamBandFill = Color(0xFFFFF8EA);
+  // «ندى بارد» (cool dew), the day palette chosen on 2026-12-11: a sage
+  // ground, deep-green action, and gold kept for the sacred and the
+  // ornamental. Every pair below is measured against _dewGround; the numbers
+  // in the comments come from the design pass.
+  static const Color _dewGround = Color(0xFFEDF2EE);
+  static const Color _dewGroundDeep = Color(0xFFE6EDE8);
+  static const Color _dewGroundGlow = Color(0xFFC6DACE);
+  static const Color _dewPanelTop = Color(0xFFFFFFFF);
+  static const Color _dewPanelBottom = Color(0xFFDDE9E2);
+  static const Color _dewCardFill = Color(0xF2FFFFFF);
+  static const Color _dewHairline = Color(0x330F5238);
+  static const Color _dewGold = Color(0xFF7B5C12);
+  static const Color _dewGoldLight = Color(0xFFA8832F);
+  static const Color _dewGoldMid = Color(0xFF83601C);
+  static const Color _dewGoldDim = Color(0xFFB99B63);
+  static const Color _dewTextPrimary = Color(0xFF0E2A1F);
+  static const Color _dewTextSecondary = Color(0xFF4A6356);
+  static const Color _dewTextTertiary = Color(0xFF576B61);
+  static const Color _dewDanger = Color(0xFFA33F35);
+  static const Color _dewSkyline = Color(0xF27FA391);
+  static const Color _dewBandFill = Color(0xFFFFFFFF);
   static const Color _darkBandFill = Color(0x1AE3C08A);
-  static const Color _creamPanelBottom = Color(0xFFF4EAD7);
-  static const Color _creamCardFill = Color(0x0D2B2318);
-  static const Color _creamHairline = Color(0x338F6425);
-  static const Color _creamGold = Color(0xFF875E23);
-  static const Color _creamGoldLight = Color(0xFFB08A4A);
-  static const Color _creamGoldMid = Color(0xFF7A5418);
-  static const Color _creamGoldDim = Color(0xFFC0A472);
-  static const Color _creamTextPrimary = Color(0xFF2B2318);
-  static const Color _creamTextSecondary = Color(0xFF6A5A45);
-  static const Color _creamTextTertiary = Color(0xFF716553);
-  static const Color _creamDanger = Color(0xFFA8453A);
-  static const Color _creamSkyline = Color(0xF2DCC8A4);
 
-  static bool get _cream => mode == AyaMode.cream;
+  static bool get _dew => mode == AyaMode.dew;
 
-  static Color get ground => _cream ? _creamGround : _darkGround;
+  static Color get ground => _dew ? _dewGround : _darkGround;
 
   /// The ground taken one step deeper. Long-form text sits on this instead of
   /// on a lift, so legibility comes from a surface further from the text: on
   /// the dark palette a darker green, on the cream one a deeper cream.
-  static Color get groundDeep => _cream ? _creamGroundDeep : _darkGroundDeep;
-  static Color get groundGlow => _cream ? _creamGroundGlow : _darkGroundGlow;
-  static Color get bandFill => _cream ? _creamBandFill : _darkBandFill;
+  static Color get groundDeep => _dew ? _dewGroundDeep : _darkGroundDeep;
+  static Color get groundGlow => _dew ? _dewGroundGlow : _darkGroundGlow;
+  static Color get bandFill => _dew ? _dewBandFill : _darkBandFill;
 
-  static Color get panelTop => _cream ? _creamPanelTop : _darkPanelTop;
-  static Color get panelBottom => _cream ? _creamPanelBottom : _darkPanelBottom;
+  static Color get panelTop => _dew ? _dewPanelTop : _darkPanelTop;
+  static Color get panelBottom => _dew ? _dewPanelBottom : _darkPanelBottom;
 
   /// A card's fill over the ground: white at 3.5% on the dark palette, warm
   /// ink at 5% on the cream one, so a card reads as a lift on either.
-  static Color get cardFill => _cream ? _creamCardFill : _darkCardFill;
+  static Color get cardFill => _dew ? _dewCardFill : _darkCardFill;
 
   /// The gold hairline every card and sheet is drawn with.
-  static Color get hairline => _cream ? _creamHairline : _darkHairline;
+  static Color get hairline => _dew ? _dewHairline : _darkHairline;
 
   // ------------------------------------------------------------------ gold
-  static Color get gold => _cream ? _creamGold : _darkGold;
-  static Color get goldLight => _cream ? _creamGoldLight : _darkGoldLight;
-  static Color get goldMid => _cream ? _creamGoldMid : _darkGoldMid;
-  static Color get goldDim => _cream ? _creamGoldDim : _darkGoldDim;
+  static Color get gold => _dew ? _dewGold : _darkGold;
+  static Color get goldLight => _dew ? _dewGoldLight : _darkGoldLight;
+  static Color get goldMid => _dew ? _dewGoldMid : _darkGoldMid;
+  static Color get goldDim => _dew ? _dewGoldDim : _darkGoldDim;
 
   // ------------------------------------------------------------------ text
-  static Color get textPrimary => _cream ? _creamTextPrimary : _darkTextPrimary;
+  static Color get textPrimary => _dew ? _dewTextPrimary : _darkTextPrimary;
   static Color get textSecondary =>
-      _cream ? _creamTextSecondary : _darkTextSecondary;
+      _dew ? _dewTextSecondary : _darkTextSecondary;
   static Color get textTertiary =>
-      _cream ? _creamTextTertiary : _darkTextTertiary;
+      _dew ? _dewTextTertiary : _darkTextTertiary;
 
   /// The one destructive action in the app.
-  static Color get danger => _cream ? _creamDanger : _darkDanger;
+  static Color get danger => _dew ? _dewDanger : _darkDanger;
 
   // ------------------------------------------------------------- the source
   //
@@ -169,22 +166,79 @@ class Aya {
   // own bordered panel, and its colour clears 7:1 on the ground it is printed
   // on (13.7:1 on the dark ground, 11.2:1 on the cream one).
   static const Color _darkSourceText = Color(0xFFE4DCC7);
-  static const Color _creamSourceText = Color(0xFF3B3227);
+  static const Color _dewSourceText = Color(0xFF22362B);
   static const Color _darkSourceFill = Color(0x14E3C08A);
-  static const Color _creamSourceFill = Color(0x148F6425);
+  static const Color _dewSourceFill = Color(0x14A8832F);
   static const Color _darkSourceBorder = Color(0x59E3C08A);
-  static const Color _creamSourceBorder = Color(0x598F6425);
+  static const Color _dewSourceBorder = Color(0x59A8832F);
 
-  static Color get sourceText => _cream ? _creamSourceText : _darkSourceText;
-  static Color get sourceFill => _cream ? _creamSourceFill : _darkSourceFill;
+  static Color get sourceText => _dew ? _dewSourceText : _darkSourceText;
+  static Color get sourceFill => _dew ? _dewSourceFill : _darkSourceFill;
   static Color get sourceBorder =>
-      _cream ? _creamSourceBorder : _darkSourceBorder;
+      _dew ? _dewSourceBorder : _darkSourceBorder;
 
   /// The silhouette inside the next-prayer card. On the dark palette it is the
   /// ground taken almost to black, so the card reads as a dusk skyline. On the
   /// cream palette that same shape in ink would swallow the five prayer times
   /// printed on it, so it becomes warm sand and the times stay ink.
-  static Color get skyline => _cream ? _creamSkyline : _darkSkyline;
+  static Color get skyline => _dew ? _dewSkyline : _darkSkyline;
+
+  // ------------------------------------------------------- action and ink
+  //
+  // The dew palette splits two jobs gold did alone: action (buttons, switch,
+  // slider, selection) is the deep green, while gold stays the sacred and
+  // ornamental ink. On the dark palette both are the gold the app shipped.
+  static const Color _darkPrimary = Color(0xFFE3C08A);
+  static const Color _dewPrimary = Color(0xFF0F5238);
+  static const Color _darkOnPrimary = Color(0xFF04150F);
+  static const Color _dewOnPrimary = Color(0xFFFFFFFF);
+
+  static Color get primary => _dew ? _dewPrimary : _darkPrimary;
+  static Color get onPrimary => _dew ? _dewOnPrimary : _darkOnPrimary;
+
+  /// The ink an ayah is drawn in, on its own token so the Quran text stops
+  /// following [textPrimary] by accident.
+  static const Color _darkMushafInk = Color(0xFFF1EBDD);
+  static const Color _dewMushafInk = Color(0xFF12281E);
+  static Color get mushafInk => _dew ? _dewMushafInk : _darkMushafInk;
+
+  /// Long-form reading surfaces sit on their own page colour rather than the
+  /// screen ground, so a book reads as paper.
+  static const Color _darkReadingPage = Color(0xFF020F0A);
+  static const Color _dewReadingPage = Color(0xFFFBFCFA);
+  static const Color _darkReadingInk = Color(0xFFF1EBDD);
+  static const Color _dewReadingInk = Color(0xFF12281E);
+  static const Color _darkReadingInk2 = Color(0xFFA9B8AD);
+  static const Color _dewReadingInk2 = Color(0xFF43594C);
+  static const Color _darkReadingRule = Color(0x1FE3C08A);
+  static const Color _dewReadingRule = Color(0x240F5238);
+  static const Color _darkReadingQuote = Color(0x0FE3C08A);
+  static const Color _dewReadingQuote = Color(0x0D0F5238);
+
+  static Color get readingPage => _dew ? _dewReadingPage : _darkReadingPage;
+  static Color get readingInk => _dew ? _dewReadingInk : _darkReadingInk;
+  static Color get readingInk2 => _dew ? _dewReadingInk2 : _darkReadingInk2;
+  static Color get readingRule => _dew ? _dewReadingRule : _darkReadingRule;
+  static Color get readingQuote => _dew ? _dewReadingQuote : _darkReadingQuote;
+
+  /// Overlays and native accents that used to be literals, so the palette
+  /// reaches the slider, the text selection and the notifications.
+  static const Color _darkSliderOverlay = Color(0x22E3C08A);
+  static const Color _dewSliderOverlay = Color(0x220F5238);
+  static const Color _darkSelection = Color(0x33E3C08A);
+  static const Color _dewSelection = Color(0x330F5238);
+  static const Color _darkMediaNotificationAccent = Color(0xFFE5C158);
+  static const Color _dewMediaNotificationAccent = Color(0xFF7B5C12);
+  static const Color _darkLockscreenAdhanGold = Color(0xFFE3C08A);
+  static const Color _dewLockscreenAdhanGold = Color(0xFF7B5C12);
+
+  static Color get sliderOverlay =>
+      _dew ? _dewSliderOverlay : _darkSliderOverlay;
+  static Color get selection => _dew ? _dewSelection : _darkSelection;
+  static Color get mediaNotificationAccent =>
+      _dew ? _dewMediaNotificationAccent : _darkMediaNotificationAccent;
+  static Color get lockscreenAdhanGold =>
+      _dew ? _dewLockscreenAdhanGold : _darkLockscreenAdhanGold;
 
   // ------------------------------------------------------------- families
   static const String kufiFamily = 'NotoKufiArabic';
@@ -231,18 +285,18 @@ class Aya {
     Color(0xFFD9B478),
     Color(0xFFB98F49),
   ];
-  static const List<Color> _creamNumberGradient = <Color>[
-    Color(0xFFC79A4E),
-    Color(0xFFB4842F),
-    Color(0xFFA2762C),
-    Color(0xFF83591C),
+  static const List<Color> _dewNumberGradient = <Color>[
+    Color(0xFF0A3D2A),
+    Color(0xFF0F5238),
+    Color(0xFF1B6B4B),
+    Color(0xFF2A8260),
   ];
 
   /// Big numbers: countdown, tasbih count, qibla degrees.
   static LinearGradient get numberGradient => LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: _cream ? _creamNumberGradient : _darkNumberGradient,
+        colors: _dew ? _dewNumberGradient : _darkNumberGradient,
         stops: const [0.0, 0.38, 0.72, 1.0],
       );
 
@@ -257,8 +311,8 @@ class Aya {
   static RadialGradient get topGlow => RadialGradient(
         center: const Alignment(0, -1.02),
         radius: 1.15,
-        colors: _cream
-            ? const [Color(0x8CF1E1C2), Color(0x00F1E1C2)]
+        colors: _dew
+            ? const [Color(0x8CD8E8DF), Color(0x00D8E8DF)]
             : const [Color(0x8C1F5F46), Color(0x001F5F46)],
         stops: const [0.0, 1.0],
       );
@@ -267,8 +321,8 @@ class Aya {
   static RadialGradient get bottomGlow => RadialGradient(
         center: const Alignment(0, 1.06),
         radius: 0.85,
-        colors: _cream
-            ? const [Color(0x1A8F6425), Color(0x008F6425)]
+        colors: _dew
+            ? const [Color(0x1AA8832F), Color(0x00A8832F)]
             : const [Color(0x1AE3C08A), Color(0x00E3C08A)],
         stops: const [0.0, 1.0],
       );

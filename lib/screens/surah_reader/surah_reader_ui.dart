@@ -445,10 +445,14 @@ extension SurahReaderUi on _SurahReaderScreenState {
             final verseStyle = _getArabicTextStyle(
               22 * _fontSizeMultiplier,
               height: 2.1,
-              color: isHighlighted
-                  ? Aya.gold
-                  : theme.textTheme.bodyLarge?.color,
-              fontWeight: FontWeight.bold,
+              // The ayah ink has its own token: on the dew palette it is ink
+              // on paper, on the night one the cream body colour. It must not
+              // follow the theme's body colour by accident.
+              color: isHighlighted ? Aya.gold : Aya.mushafInk,
+              // The mushaf face has one weight. Asking for bold makes Flutter
+              // synthesise it, which thickens every stroke and is the heaviest
+              // text on the screen.
+              fontWeight: FontWeight.normal,
             );
 
             bool longPressFired = false;

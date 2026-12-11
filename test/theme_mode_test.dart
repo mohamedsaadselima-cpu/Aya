@@ -25,7 +25,7 @@ void main() {
 
   group('stored theme choice', () {
     test('cream is the only value that selects the cream palette', () {
-      expect(ayaModeFromStorage('cream'), AyaMode.cream);
+      expect(ayaModeFromStorage('cream'), AyaMode.dew);
     });
 
     test('dark, empty and unknown values fall back to the dark palette', () {
@@ -41,13 +41,13 @@ void main() {
   });
 
   group('tokens follow the mode', () {
-    test('cream ground is the approved cream, dark ground is the green', () {
-      ayaMode.value = AyaMode.cream;
-      expect(Aya.ground, const Color(0xFFF7F1E4));
-      // #875E23, not the old #8F6425: the old gold sat at 4.21:1 on a cream
-      // card, below the 4.5 the body threshold asks for.
-      expect(Aya.gold, const Color(0xFF875E23));
-      expect(Aya.textPrimary, const Color(0xFF2B2318));
+    test('the dew ground is the approved dew, dark ground is the green', () {
+      ayaMode.value = AyaMode.dew;
+      expect(Aya.ground, const Color(0xFFEDF2EE));
+      // #7B5C12 is the measured day gold: 5.48:1 on the dew ground and 6.16:1
+      // on a dew card, so it carries text as well as ornament.
+      expect(Aya.gold, const Color(0xFF7B5C12));
+      expect(Aya.textPrimary, const Color(0xFF0E2A1F));
 
       ayaMode.value = AyaMode.dark;
       expect(Aya.ground, const Color(0xFF04150F));
@@ -76,7 +76,7 @@ void main() {
         Aya.sourceFill,
         Aya.sourceBorder,
       ];
-      ayaMode.value = AyaMode.cream;
+      ayaMode.value = AyaMode.dew;
       final cream = <Color>[
         Aya.ground,
         Aya.groundDeep,
@@ -103,7 +103,7 @@ void main() {
 
   group('theme', () {
     test('brightness follows the mode', () {
-      ayaMode.value = AyaMode.cream;
+      ayaMode.value = AyaMode.dew;
       expect(buildAyaTheme().brightness, Brightness.light);
       expect(buildAyaTheme().scaffoldBackgroundColor, Aya.ground);
 

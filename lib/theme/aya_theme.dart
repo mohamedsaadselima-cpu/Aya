@@ -4,18 +4,20 @@ import 'aya_design.dart';
 
 /// The app theme built from the design tokens.
 ///
-/// One palette only: green ground, cream text, gold accent. Screens that have
-/// not been redesigned yet still pick up these colours, so the app never shows
-/// two looks at once.
+/// Two palettes, one shape: the night ground with gold as both action and
+/// ornament, and the dew day palette where action is the deep green and gold
+/// stays for the sacred and the ornamental. Screens that have not been
+/// redesigned yet still pick up these colours, so the app never shows two
+/// looks at once.
 ThemeData buildAyaTheme() {
-  final cream = Aya.mode == AyaMode.cream;
+  final dew = Aya.mode == AyaMode.dew;
   final scheme = ColorScheme.fromSeed(
     seedColor: Aya.gold,
-    brightness: cream ? Brightness.light : Brightness.dark,
-    primary: Aya.gold,
-    onPrimary: cream ? Aya.panelTop : Aya.ground,
-    secondary: Aya.goldMid,
-    onSecondary: cream ? Aya.panelTop : Aya.ground,
+    brightness: dew ? Brightness.light : Brightness.dark,
+    primary: Aya.primary,
+    onPrimary: Aya.onPrimary,
+    secondary: Aya.gold,
+    onSecondary: Aya.onPrimary,
     surface: Aya.ground,
     onSurface: Aya.textPrimary,
     surfaceContainerLowest: Aya.ground,
@@ -25,13 +27,13 @@ ThemeData buildAyaTheme() {
     outlineVariant: Aya.hairline,
   ).copyWith(
     error: Aya.danger,
-    onError: Aya.textPrimary,
+    onError: Aya.onPrimary,
     onSurfaceVariant: Aya.textSecondary,
   );
 
   final base = ThemeData(
     useMaterial3: true,
-    brightness: cream ? Brightness.light : Brightness.dark,
+    brightness: dew ? Brightness.light : Brightness.dark,
     colorScheme: scheme,
     scaffoldBackgroundColor: Aya.ground,
     canvasColor: Aya.ground,
@@ -144,12 +146,12 @@ ThemeData buildAyaTheme() {
       ),
       trackColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
-            ? Aya.gold
+            ? Aya.primary
             : Aya.cardFill,
       ),
       trackOutlineColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
-            ? Aya.gold
+            ? Aya.primary
             : Aya.hairline,
       ),
     ),
@@ -158,10 +160,10 @@ ThemeData buildAyaTheme() {
       linearTrackColor: Aya.cardFill,
     ),
     sliderTheme: SliderThemeData(
-      activeTrackColor: Aya.gold,
+      activeTrackColor: Aya.primary,
       inactiveTrackColor: Aya.cardFill,
       thumbColor: Aya.goldLight,
-      overlayColor: Color(0x22E3C08A),
+      overlayColor: Aya.sliderOverlay,
     ),
     tabBarTheme: TabBarThemeData(
       indicatorColor: Aya.gold,
@@ -223,14 +225,14 @@ ThemeData buildAyaTheme() {
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: Aya.gold,
-      foregroundColor: Aya.ground,
+      backgroundColor: Aya.primary,
+      foregroundColor: Aya.onPrimary,
       elevation: 0,
     ),
     textSelectionTheme: TextSelectionThemeData(
-      cursorColor: Aya.gold,
-      selectionColor: Color(0x33E3C08A),
-      selectionHandleColor: Aya.gold,
+      cursorColor: Aya.primary,
+      selectionColor: Aya.selection,
+      selectionHandleColor: Aya.primary,
     ),
     scrollbarTheme: ScrollbarThemeData(
       thumbColor: WidgetStateProperty.all(Aya.gold.withValues(alpha: 0.25)),

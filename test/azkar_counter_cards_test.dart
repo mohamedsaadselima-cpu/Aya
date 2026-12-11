@@ -79,7 +79,7 @@ Future<void> _pumpCard(
   // Cream, and the whole screen rather than the card alone: a card captured
   // by itself has nothing behind its translucent fill, which is not what a
   // phone shows and not comparable with the dark captures.
-  ayaMode.value = AyaMode.cream;
+  ayaMode.value = AyaMode.dew;
   await tester.binding.setSurfaceSize(const Size(390, 2400));
   await tester.pumpWidget(
     MaterialApp(
