@@ -121,15 +121,14 @@ extension SettingsAppearanceSection on _SettingsScreenState {
               ),
 
               // 24h Clock Format
-              SwitchListTile(
-                secondary: Icon(Icons.schedule, color: primary),
+              AyaSwitchTile(
+                leading: Icon(Icons.schedule, color: primary),
                 title: Text(
                   "تنسيق الوقت ٢٤ ساعة",
                 ),
                 subtitle: Text(
                   "عرض أوقات الصلاة بتنسيق ٢٤ ساعة بدلاً من ١٢ ساعة",
                 ),
-                activeColor: primary,
                 value: _use24hFormat,
                 onChanged: _toggleUse24hFormat,
               ),
@@ -139,15 +138,14 @@ extension SettingsAppearanceSection on _SettingsScreenState {
               ),
 
               // Swipe Navigation
-              SwitchListTile(
-                secondary: Icon(Icons.swipe_outlined, color: primary),
+              AyaSwitchTile(
+                leading: Icon(Icons.swipe_outlined, color: primary),
                 title: Text(
                   "سحب الشاشة للانتقال بين السور",
                 ),
                 subtitle: Text(
                   "اسحب لليمين أو اليسار للانتقال إلى السورة التالية أو السابقة",
                 ),
-                activeColor: primary,
                 value: _swipeSurahNavigation,
                 onChanged: _toggleSwipeSurahNavigation,
               ),
@@ -157,11 +155,10 @@ extension SettingsAppearanceSection on _SettingsScreenState {
               ),
 
               // Keep Screen Awake
-              SwitchListTile(
-                secondary: Icon(Icons.screen_lock_portrait_outlined, color: theme.colorScheme.primary),
+              AyaSwitchTile(
+                leading: Icon(Icons.screen_lock_portrait_outlined, color: theme.colorScheme.primary),
                 title: Text('إبقاء الشاشة مضيئة'),
                 subtitle: Text('منع انطفاء الشاشة أثناء قراءة القرآن'),
-                activeColor: theme.colorScheme.primary,
                 value: _keepScreenAwake,
                 onChanged: _toggleKeepScreenAwake,
               ),

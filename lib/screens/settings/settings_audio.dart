@@ -69,11 +69,10 @@ extension SettingsAudioSection on _SettingsScreenState {
               ),
 
               // Continuous Recitation
-              SwitchListTile(
-                secondary: Icon(Icons.play_circle_outline, color: primary),
+              AyaSwitchTile(
+                leading: Icon(Icons.play_circle_outline, color: primary),
                 title: Text('تلاوة متواصلة'),
                 subtitle: Text('تشغيل الآية التالية تلقائياً'),
-                activeColor: primary,
                 value: _continuousPlay,
                 onChanged: _toggleContinuousPlay,
               ),
@@ -81,15 +80,14 @@ extension SettingsAudioSection on _SettingsScreenState {
                 height: 1,
                 color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
               ),
-              SwitchListTile(
-                secondary: Icon(Icons.border_clear_outlined, color: primary),
+              AyaSwitchTile(
+                leading: Icon(Icons.border_clear_outlined, color: primary),
                 title: Text(
                   "إخفاء حدود القراءة المتواصلة",
                 ),
                 subtitle: Text(
                   "إزالة الحواف والظلال لتصبح الصفحات متصلة تماماً",
                 ),
-                activeColor: primary,
                 value: _hideContinuousBorders,
                 onChanged: _toggleHideContinuousBorders,
               ),
@@ -99,15 +97,14 @@ extension SettingsAudioSection on _SettingsScreenState {
               ),
 
               // Auto-Bookmark
-              SwitchListTile(
-                secondary: Icon(Icons.bookmark_add_outlined, color: primary),
+              AyaSwitchTile(
+                leading: Icon(Icons.bookmark_add_outlined, color: primary),
                 title: Text(
                   "حفظ المرجعية تلقائياً",
                 ),
                 subtitle: Text(
                   "حفظ الآية الحالية كعلامة مرجعية تلقائياً عند البدء بتشغيل التلاوة",
                 ),
-                activeColor: primary,
                 value: _autoBookmark,
                 onChanged: _toggleAutoBookmark,
               ),
@@ -117,15 +114,14 @@ extension SettingsAudioSection on _SettingsScreenState {
               ),
 
               // Immersive Reader
-              SwitchListTile(
-                secondary: Icon(Icons.fullscreen_outlined, color: primary),
+              AyaSwitchTile(
+                leading: Icon(Icons.fullscreen_outlined, color: primary),
                 title: Text(
                   "وضع القارئ الغامر",
                 ),
                 subtitle: Text(
                   "إخفاء أشرطة النظام أثناء قراءة القرآن لتقليل التشتيت",
                 ),
-                activeColor: primary,
                 value: _immersiveReader,
                 onChanged: _toggleImmersiveReader,
               ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/storage_service.dart';
+import '../../widgets/aya_switch.dart';
 import '../../services/notification_service.dart';
 import '../../services/api_service.dart';
 import '../../models/prayer_models.dart';
@@ -72,7 +73,7 @@ class _RamadanRemindersScreenState extends State<RamadanRemindersScreen> {
             ),
             child: Column(
               children: [
-                SwitchListTile(
+                AyaSwitchTile(
                   title: Text(
                     'تذكير السحور قبل الفجر',
                   ),
@@ -133,7 +134,7 @@ class _RamadanRemindersScreenState extends State<RamadanRemindersScreen> {
                   ),
                 ],
                 const Divider(height: 1),
-                SwitchListTile(
+                AyaSwitchTile(
                   title: Text('تنبيه الإفطار'),
                   subtitle: Text(
                     'تنبيه ودعاء عند دخول وقت المغرب',
@@ -148,7 +149,7 @@ class _RamadanRemindersScreenState extends State<RamadanRemindersScreen> {
                   },
                 ),
                 const Divider(height: 1),
-                SwitchListTile(
+                AyaSwitchTile(
                   title: Text('تذكير صلاة التراويح'),
                   subtitle: Text(
                     'تنبيه بعد دخول وقت العشاء بـ ١٥ دقيقة',

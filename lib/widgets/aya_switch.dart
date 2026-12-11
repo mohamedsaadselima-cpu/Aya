@@ -123,8 +123,8 @@ class AyaSwitchTile extends StatelessWidget {
 
   final bool value;
   final ValueChanged<bool>? onChanged;
-  final String title;
-  final String? subtitle;
+  final Widget title;
+  final Widget? subtitle;
   final Widget? leading;
   final Widget? trailing;
 
@@ -134,13 +134,10 @@ class AyaSwitchTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(title, style: Aya.sans(13, weight: 500)),
+        title,
         if (subtitle != null) ...<Widget>[
           const SizedBox(height: 3),
-          Text(
-            subtitle!,
-            style: Aya.sans(11, weight: 400, color: Aya.textSecondary),
-          ),
+          subtitle!,
         ],
       ],
     );
@@ -158,7 +155,7 @@ class AyaSwitchTile extends StatelessWidget {
               if (leading != null) ...<Widget>[leading!, const SizedBox(width: 10)],
               Expanded(child: text),
               if (trailing != null) ...<Widget>[trailing!, const SizedBox(width: 10)],
-              AyaSwitch(value: value, onChanged: onChanged, semanticLabel: title),
+              AyaSwitch(value: value, onChanged: onChanged),
             ],
           ),
         ),

@@ -1,3 +1,4 @@
+import '../../widgets/aya_switch.dart';
 import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -89,6 +90,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
   /// The juz and page of the ayah currently in view, so the header always names
   /// where the reader actually is and not where the surah happens to start.
   final ValueNotifier<int> _visibleJuzNotifier = ValueNotifier<int>(0);
+  final ValueNotifier<int> _visibleHizbNotifier = ValueNotifier<int>(0);
   final ValueNotifier<int> _visiblePageNotifier = ValueNotifier<int>(0);
 
   /// Layout facts the header needs: the ayahs of each chunk, the chunk's plain
@@ -302,6 +304,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
       if (at == null || at >= ayahs.length) return;
       final Ayah ayah = ayahs[at];
       if (ayah.juz > 0) _visibleJuzNotifier.value = ayah.juz;
+      if (ayah.hizb > 0) _visibleHizbNotifier.value = ayah.hizb;
       if (ayah.page > 0) _visiblePageNotifier.value = ayah.page;
       return;
     }
@@ -309,6 +312,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
 
   void dispose() {
     _visibleJuzNotifier.dispose();
+    _visibleHizbNotifier.dispose();
     _visiblePageNotifier.dispose();
     SystemChrome.setEnabledSystemUIMode(
       SystemUiMode.manual,
@@ -730,10 +734,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                     width: 1,
                                   ),
                                 ),
-                                child: SwitchListTile(
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                                  activeThumbColor: Aya.gold,
-                                  secondary: Icon(
+                                child: AyaSwitchTile(
+                                  leading: Icon(
                                     Icons.palette_outlined,
                                     color: isTajweed
                                         ? Aya.gold

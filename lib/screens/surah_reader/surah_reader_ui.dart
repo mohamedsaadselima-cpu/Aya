@@ -77,6 +77,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
 
   Widget _buildSurahHeaderBanner(ThemeData theme, bool isDark) {
     final int juz = _ayahList.isNotEmpty ? _ayahList.first.juz : 1;
+    final int hizb = _ayahList.isNotEmpty ? _ayahList.first.hizb : 0;
     final int page = _ayahList.isNotEmpty ? _ayahList.first.page : 0;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
@@ -92,6 +93,18 @@ extension SurahReaderUi on _SurahReaderScreenState {
                 style: Aya.kufi(15, weight: 600, color: Aya.gold),
               ),
               const Spacer(),
+              // Hizb and juz, both read from the ayah that is on screen, so a
+              // reader in the middle of a surah is told where they are rather
+              // than where the surah started. The seed carries both per ayah.
+              if (hizb > 0)
+                ValueListenableBuilder<int>(
+                  valueListenable: _visibleHizbNotifier,
+                  builder: (context, visibleHizb, _) => Text(
+                    'الحزب ${toArabicDigits(visibleHizb > 0 ? visibleHizb : hizb)}',
+                    style: Aya.kufi(12, weight: 400, color: Aya.textTertiary),
+                  ),
+                ),
+              if (hizb > 0) const SizedBox(width: 10),
               ValueListenableBuilder<int>(
                 valueListenable: _visibleJuzNotifier,
                 builder: (context, visibleJuz, _) => Text(
@@ -396,13 +409,20 @@ extension SurahReaderUi on _SurahReaderScreenState {
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
                     child: _mushafBand(
                       isDark: isDark,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
                       child: Center(
                         child: Text(
                           _basmalahText,
                           textAlign: TextAlign.center,
                           style: _getArabicTextStyle(
-                            21 * _fontSizeMultiplier,
-                            height: 1.7,
+                            // A heading, not a line of body text: the basmala
+                            // is the one line at the top of the page and it
+                            // was set at the body size.
+                            30 * _fontSizeMultiplier,
+                            height: 1.8,
                             color: Aya.gold,
                           ),
                         ),
@@ -574,6 +594,9 @@ extension SurahReaderUi on _SurahReaderScreenState {
                     // the surah, so juz and page are never stale mid-surah.
                     if (chunk.first.juz > 0) {
                       _visibleJuzNotifier.value = chunk.first.juz;
+                    }
+                    if (chunk.first.hizb > 0) {
+                      _visibleHizbNotifier.value = chunk.first.hizb;
                     }
                     if (chunk.first.page > 0) {
                       _visiblePageNotifier.value = chunk.first.page;

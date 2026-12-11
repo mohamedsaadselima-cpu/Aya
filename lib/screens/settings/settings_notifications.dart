@@ -398,12 +398,11 @@ extension SettingsNotificationsSection on _SettingsScreenState {
           color: Colors.transparent,
           child: Column(
             children: [
-                SwitchListTile(
-                  secondary: Icon(Icons.wb_sunny_outlined, color: primary),
+                AyaSwitchTile(
+                  leading: Icon(Icons.wb_sunny_outlined, color: primary),
                   title: Text(
                     "تذكير أذكار الصباح",
                   ),
-                  activeColor: primary,
                   value: _morningAzkarReminder,
                   onChanged: _toggleMorningAzkarReminder,
                 ),
@@ -411,8 +410,8 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                   height: 1,
                   color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
                 ),
-                SwitchListTile(
-                  secondary: Icon(Icons.notifications_active_outlined, color: primary),
+                AyaSwitchTile(
+                  leading: Icon(Icons.notifications_active_outlined, color: primary),
                   title: Text(
                     "ذكر في الإشعارات",
                   ),
@@ -420,7 +419,6 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                     "${_dhikrPerDayLabel(_dhikrPerDay)}، ذكر كامل من أذكار التطبيق",
                     style: TextStyle(fontSize: 11, color: Aya.textSecondary),
                   ),
-                  activeColor: primary,
                   value: _dhikrNotifications,
                   onChanged: _toggleDhikrNotifications,
                 ),
@@ -466,12 +464,11 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                   height: 1,
                   color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
                 ),
-                SwitchListTile(
-                  secondary: Icon(Icons.nights_stay_outlined, color: primary),
+                AyaSwitchTile(
+                  leading: Icon(Icons.nights_stay_outlined, color: primary),
                   title: Text(
                     "تذكير أذكار المساء",
                   ),
-                  activeColor: primary,
                   value: _eveningAzkarReminder,
                   onChanged: _toggleEveningAzkarReminder,
                 ),
@@ -479,12 +476,11 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                   height: 1,
                   color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
                 ),
-                SwitchListTile(
-                  secondary: Icon(Icons.menu_book_outlined, color: primary),
+                AyaSwitchTile(
+                  leading: Icon(Icons.menu_book_outlined, color: primary),
                   title: Text(
                     "تذكير آية اليوم",
                   ),
-                  activeColor: primary,
                   value: _todaysVerseReminder,
                   onChanged: _toggleTodaysVerseReminder,
                 ),
@@ -492,15 +488,14 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                   height: 1,
                   color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
                 ),
-                SwitchListTile(
-                  secondary: Icon(Icons.event_outlined, color: primary),
+                AyaSwitchTile(
+                  leading: Icon(Icons.event_outlined, color: primary),
                   title: Text(
                     "تنبيهات المناسبات الإسلامية",
                   ),
                   subtitle: Text(
                     "تنبيه يوم الجمعة والأعياد ونهار الأيام المباركة",
                   ),
-                  activeColor: primary,
                   value: _islamicEventsEnabled,
                   onChanged: _toggleIslamicEventsEnabled,
                 ),
@@ -508,15 +503,14 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                   height: 1,
                   color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
                 ),
-                SwitchListTile(
-                  secondary: Icon(Icons.task_alt_outlined, color: primary),
+                AyaSwitchTile(
+                  leading: Icon(Icons.task_alt_outlined, color: primary),
                   title: Text(
                     "تذكير متتبع الصلوات",
                   ),
                   subtitle: Text(
                     "سؤال سريع قبل الصلاة التالية لتسجيل صلاتك",
                   ),
-                  activeColor: primary,
                   value: _prayerTrackerReminder,
                   onChanged: _togglePrayerTrackerReminder,
                 ),

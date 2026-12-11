@@ -1,3 +1,4 @@
+import '../../widgets/aya_switch.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../models/quran_models.dart';
@@ -439,10 +440,8 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                                 : theme.dividerColor,
                           ),
                         ),
-                        child: SwitchListTile(
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                          activeColor: Aya.gold,
-                          secondary: Icon(
+                        child: AyaSwitchTile(
+                          leading: Icon(
                             Icons.palette_outlined,
                             color: isTajweed ? Aya.gold : theme.disabledColor,
                           ),
