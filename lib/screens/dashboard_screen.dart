@@ -361,8 +361,15 @@ class _DashboardScreenState extends State<DashboardScreen>
     List<MapEntry<String, DateTime>> todayPrayers = [];
     prayers.forEach((name, timeStr) {
       final cleanTime = timeStr.split(' ')[0];
-      final parsed = DateTime.parse("${todayStr}T$cleanTime:00");
-      todayPrayers.add(MapEntry(name, parsed));
+      // A stored time the parser cannot read is left out of the countdown
+      // instead of throwing: the card then names the next prayer it can place,
+      // and the screen still draws. The same parse above is already guarded;
+      // this one runs on a one-second timer, where a throw is harder to see.
+      try {
+        todayPrayers.add(
+          MapEntry(name, DateTime.parse("${todayStr}T$cleanTime:00")),
+        );
+      } catch (_) {}
     });
 
     todayPrayers.sort((a, b) => a.value.compareTo(b.value));
@@ -376,7 +383,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     }
 
     if (nextPrayerTime == null) {
-      final cleanFajr = (_tomorrowFajr ?? prayers['Fajr']!).split(' ')[0];
+      final cleanFajr = (_tomorrowFajr ?? prayers['Fajr'] ?? '05:00').split(' ')[0];
       final parts = cleanFajr.split(':');
       final fh = int.tryParse(parts[0]) ?? 5;
       final fm = int.tryParse(parts.length > 1 ? parts[1] : '') ?? 0;
