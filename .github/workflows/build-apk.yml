@@ -197,7 +197,10 @@ jobs:
 
   # ── Step 3: Release (only after the build succeeds) ──────────────────
   release:
-    needs: [bump, google-play]
+    # The bundle job builds in parallel; the release has to wait for it, or the
+    # bundle's symbols are not there yet when the assets are collected and the
+    # release goes out with three files missing.
+    needs: [bump, google-play, play-bundle]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -217,19 +220,27 @@ jobs:
       - name: Download the APK debug symbols
         uses: actions/download-artifact@v6
         with:
-          pattern: debug-symbols-*
+          name: debug-symbols-googleplay
           path: symbols/
-          merge-multiple: true
 
-      # The bundle builds in its own job, which this one does not wait for. Its
-      # symbols are wanted when they are there and must not hold up the APKs
-      # when they are not.
+      # Both jobs have finished by now, so a missing bundle symbol is a real
+      # failure and must stop the release rather than quietly shipping a
+      # release with unreadable crash reports.
       - name: Download the bundle debug symbols
-        continue-on-error: true
         uses: actions/download-artifact@v6
         with:
           name: debug-symbols-aab
           path: symbols/
+
+      - name: Check every debug symbol file is present
+        run: |
+          count=$(ls -1 symbols/*.symbols 2>/dev/null | wc -l)
+          echo "symbol files: $count"
+          ls -la symbols/ || true
+          if [ "$count" -lt 6 ]; then
+            echo "::error::expected the APK and bundle debug symbols, found $count files"
+            exit 1
+          fi
 
       - name: Generate Changelog
         id: changelog
