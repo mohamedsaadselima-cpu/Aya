@@ -377,7 +377,9 @@ class MediaPlaybackService : Service() {
         val smallIcon = if (iconRes != 0) iconRes else android.R.drawable.ic_media_play
 
         val toggleIcon = if (isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
-        val toggleText = if (isPlaying) "Pause" else "Play"
+        // Arabic, like the rest of the app: these four labels are the action
+        // buttons on the lock screen, where the text sits on a dark plate.
+        val toggleText = if (isPlaying) "إيقاف مؤقت" else "تشغيل"
 
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(title)
@@ -391,10 +393,10 @@ class MediaPlaybackService : Service() {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
             .setColor(ayaNotificationAccent(this))
-            .addAction(android.R.drawable.ic_media_previous, "Previous", prevPending)
+            .addAction(android.R.drawable.ic_media_previous, "السابق", prevPending)
             .addAction(toggleIcon, toggleText, togglePending)
-            .addAction(android.R.drawable.ic_media_next, "Next", nextPending)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stopPending)
+            .addAction(android.R.drawable.ic_media_next, "التالي", nextPending)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "إيقاف", stopPending)
 
         if (artist.isNotEmpty() && subtitle.isNotEmpty()) {
             builder.setSubText(subtitle)
