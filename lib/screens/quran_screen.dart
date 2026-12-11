@@ -299,7 +299,7 @@ class _QuranScreenState extends State<QuranScreen> {
                       const SizedBox(height: 12),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Aya.gold,
+                          backgroundColor: Aya.primary,
                           foregroundColor: Aya.ground,
                         ),
                         onPressed: _loadSurahs,

@@ -594,7 +594,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Aya.gold,
+                backgroundColor: Aya.primary,
                 foregroundColor: Aya.ground,
               ),
               onPressed: () async {

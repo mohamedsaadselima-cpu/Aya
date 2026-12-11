@@ -1331,7 +1331,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                                           const Spacer(),
                                           ElevatedButton.icon(
                                             style: ElevatedButton.styleFrom(
-                                              backgroundColor: Aya.gold,
+                                              backgroundColor: Aya.primary,
                                               foregroundColor: Aya.ground,
                                               padding:
                                                   const EdgeInsets.symmetric(

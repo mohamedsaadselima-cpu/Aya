@@ -624,8 +624,10 @@ class _AzkarScreenState extends State<AzkarScreen>
       height: _counterHeight,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: done ? Aya.goldMid : Aya.gold,
-          disabledBackgroundColor: done ? Aya.goldMid : Aya.gold,
+          // The counter pill is an action surface: the deep green in the day
+          // palette, the gold in the night one, never a gold fill in day.
+          backgroundColor: Aya.primary,
+          disabledBackgroundColor: Aya.primary,
           foregroundColor: ink,
           disabledForegroundColor: ink,
           elevation: 0,
@@ -1065,7 +1067,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                 );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Aya.gold,
+                backgroundColor: Aya.primary,
                 foregroundColor: Aya.ground,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(

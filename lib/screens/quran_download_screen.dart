@@ -924,7 +924,7 @@ class _TranslationPickerSheetState extends State<_TranslationPickerSheet> {
                           else
                             ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Aya.gold,
+                                backgroundColor: Aya.primary,
                                 foregroundColor: Aya.ground,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,

@@ -163,7 +163,7 @@ extension SettingsAudioSection on _SettingsScreenState {
                                     content: Text(
                                       'تم تحديث قائمة القراء بنجاح',
                                     ),
-                                    backgroundColor: Aya.gold,
+                                    backgroundColor: Aya.primary,
                                   ),
                                 );
                               }

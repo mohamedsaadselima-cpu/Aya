@@ -116,7 +116,9 @@ ThemeData buildAyaTheme() {
         final selected = states.contains(WidgetState.selected);
         return IconThemeData(
           size: 22,
-          color: selected ? Aya.gold : Aya.textTertiary,
+          // A selected state is the action colour. Gold is the sacred and
+          // ornamental ink; it does not mean "chosen".
+          color: selected ? Aya.primary : Aya.textTertiary,
         );
       }),
     ),
@@ -170,19 +172,19 @@ ThemeData buildAyaTheme() {
       overlayColor: Aya.sliderOverlay,
     ),
     tabBarTheme: TabBarThemeData(
-      indicatorColor: Aya.gold,
-      labelColor: Aya.gold,
+      indicatorColor: Aya.primary,
+      labelColor: Aya.primary,
       unselectedLabelColor: Aya.textTertiary,
-      labelStyle: Aya.kufi(12, weight: 600, color: Aya.gold),
+      labelStyle: Aya.kufi(12, weight: 600, color: Aya.primary),
       unselectedLabelStyle: Aya.kufi(12, weight: 500, color: Aya.textTertiary),
       dividerColor: Colors.transparent,
       overlayColor: WidgetStateProperty.all(Colors.transparent),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: Aya.cardFill,
-      selectedColor: Aya.gold.withValues(alpha: 0.07),
+      selectedColor: Aya.primary.withValues(alpha: 0.07),
       labelStyle: Aya.sans(11, weight: 500, color: Aya.textSecondary),
-      secondaryLabelStyle: Aya.sans(11, weight: 500, color: Aya.goldMid),
+      secondaryLabelStyle: Aya.sans(11, weight: 500, color: Aya.primary),
       side: BorderSide(color: Aya.hairline),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Aya.radiusPill),

@@ -480,7 +480,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
                 height: 44,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Aya.gold,
+                    backgroundColor: Aya.primary,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),

@@ -183,7 +183,7 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
               Expanded(
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Aya.gold,
+                    backgroundColor: Aya.primary,
                     foregroundColor: Aya.ground,
                   ),
                   icon: const Icon(Icons.my_location, size: 18),

@@ -425,7 +425,7 @@ class _SalahCoachScreenState extends State<SalahCoachScreen> {
                 key: const Key('coach-next'),
                 onPressed: _next,
                 style: FilledButton.styleFrom(
-                  backgroundColor: Aya.gold,
+                  backgroundColor: Aya.primary,
                   foregroundColor: Aya.ground,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),

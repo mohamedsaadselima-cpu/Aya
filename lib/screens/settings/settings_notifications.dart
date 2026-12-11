@@ -107,7 +107,7 @@ extension SettingsNotificationsSection on _SettingsScreenState {
                   child: FilledButton(
                     key: const ValueKey('dhikr_per_day_save'),
                     style: FilledButton.styleFrom(
-                      backgroundColor: Aya.gold,
+                      backgroundColor: Aya.primary,
                       foregroundColor: Aya.ground,
                     ),
                     onPressed: () => Navigator.of(sheetContext).pop(chosen),

@@ -91,7 +91,7 @@ extension SettingsBackupSection on _SettingsScreenState {
                           content: Text(
                             "✅ تم استيراد $count عنصر بنجاح",
                           ),
-                          backgroundColor: Aya.gold,
+                          backgroundColor: Aya.primary,
                         ),
                       );
                     }
@@ -164,7 +164,7 @@ extension SettingsBackupSection on _SettingsScreenState {
                             content: Text(
                               "✅ تم مسح ذاكرة التخزين المؤقت.",
                             ),
-                            backgroundColor: Aya.gold,
+                            backgroundColor: Aya.primary,
                           ),
                         );
                       }

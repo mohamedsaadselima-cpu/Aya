@@ -207,7 +207,7 @@ class _ShareCardDialogState extends State<ShareCardDialog> {
                   height: 48,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Aya.gold,
+                      backgroundColor: Aya.primary,
                       foregroundColor: Aya.ground,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),

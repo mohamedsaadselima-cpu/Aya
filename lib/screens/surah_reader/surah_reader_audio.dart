@@ -118,7 +118,7 @@ extension SurahReaderAudio on _SurahReaderScreenState {
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Aya.gold,
+                    backgroundColor: Aya.primary,
                   ),
                   child: Text(
                     'تشغيل',
