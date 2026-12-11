@@ -693,7 +693,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         child: Container(
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: isSelected ? Aya.gold : Colors.transparent,
+            color: isSelected ? Aya.primary : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
@@ -702,7 +702,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               fontWeight: FontWeight.bold,
               fontSize: 13,
               color: isSelected
-                  ? Aya.ground
+                  ? Aya.onPrimary
                   : Aya.textSecondary,
             ),
           ),

@@ -181,26 +181,19 @@ extension PrayerTimesScreenUi on _PrayerTimesScreenState {
           Row(
             children: [
               Expanded(
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Aya.primary,
-                    foregroundColor: Aya.ground,
-                  ),
-                  icon: const Icon(Icons.my_location, size: 18),
-                  label: Text('استخدام GPS'),
-                  onPressed: _updateLocationWithGPS,
+                child: AyaPrimaryButton(
+                  label: 'استخدام GPS',
+                  icon: Icons.my_location,
+                  onTap: _updateLocationWithGPS,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: Aya.gold),
-                    foregroundColor: Aya.gold,
-                  ),
-                  icon: const Icon(Icons.keyboard, size: 18),
-                  label: Text('تحديد يدوي'),
-                  onPressed: _showManualLocationDialog,
+                child: AyaPrimaryButton(
+                  label: 'تحديد يدوي',
+                  icon: Icons.keyboard,
+                  variant: AyaButtonVariant.outline,
+                  onTap: _showManualLocationDialog,
                 ),
               ),
             ],

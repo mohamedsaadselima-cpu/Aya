@@ -548,29 +548,10 @@ class _QiblaScreenState extends State<QiblaScreen>
               },
             ),
             const SizedBox(height: 16),
-            ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Aya.gold.withValues(alpha: 0.08),
-                foregroundColor: Aya.gold,
-                side: BorderSide(color: Aya.gold, width: 1),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 12,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              icon: const Icon(Icons.map, size: 20),
-              label: Text(
-                'عرض اتجاه مكة على الخريطة'.toUpperCase(),
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: Aya.tracking(0.5),
-                  fontSize: 12,
-                ),
-              ),
-              onPressed: () async {
+            AyaPrimaryButton(
+              label: 'عرض اتجاه مكة على الخريطة',
+              icon: Icons.map,
+              onTap: () async {
                 final loc = widget.storage.getLocation();
                 final double userLat = loc['latitude'] ?? 30.0444;
                 final double userLng = loc['longitude'] ?? 31.2357;

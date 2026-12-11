@@ -865,21 +865,38 @@ class AyaQuietAction extends StatelessWidget {
   }
 }
 
+/// How an [AyaPrimaryButton] is painted.
+enum AyaButtonVariant {
+  /// Solid action colour with the on-colour ink.
+  filled,
+
+  /// The same shape and type, outlined in the action colour.
+  outline,
+}
+
 /// The one primary button on a screen.
+///
+/// Action is [Aya.primary] and its [Aya.onPrimary] ink: the deep green on the
+/// dew palette, the gold on the dark one. Gold stays the ink for sacred text,
+/// so a button never borrows it for a fill.
 class AyaPrimaryButton extends StatelessWidget {
   final String label;
   final IconData? icon;
   final VoidCallback? onTap;
+  final AyaButtonVariant variant;
 
   const AyaPrimaryButton({
     super.key,
     required this.label,
     this.icon,
     this.onTap,
+    this.variant = AyaButtonVariant.filled,
   });
 
   @override
   Widget build(BuildContext context) {
+    final bool filled = variant == AyaButtonVariant.filled;
+    final Color ink = filled ? Aya.onPrimary : Aya.primary;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -889,20 +906,30 @@ class AyaPrimaryButton extends StatelessWidget {
           height: 52,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: Aya.gold.withValues(alpha: 0.08),
+            color: filled ? Aya.primary : Colors.transparent,
             borderRadius: BorderRadius.circular(Aya.radiusButton),
-            border: Border.all(color: Aya.gold.withValues(alpha: 0.45), width: 1),
+            border: Border.all(
+              color: filled
+                  ? Aya.primary
+                  : Aya.primary.withValues(alpha: 0.55),
+              width: filled ? 1 : 1.4,
+            ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 16, color: Aya.gold),
+                Icon(icon, size: 18, color: ink),
                 const SizedBox(width: 8),
               ],
-              Text(
-                label,
-                style: Aya.kufi(14, weight: 600, color: Aya.gold),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: Aya.kufi(14, weight: 600, color: ink),
+                ),
               ),
             ],
           ),

@@ -309,10 +309,10 @@ class AyaNextPrayerCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 2),
       padding: const EdgeInsets.symmetric(vertical: 7),
       decoration: BoxDecoration(
-        color: active ? Aya.gold.withValues(alpha: 0.09) : null,
+        color: active ? Aya.primary.withValues(alpha: 0.09) : null,
         borderRadius: BorderRadius.circular(13),
         border: Border.all(
-          color: active ? Aya.gold.withValues(alpha: 0.45) : Colors.transparent,
+          color: active ? Aya.primary.withValues(alpha: 0.45) : Colors.transparent,
           width: 1,
         ),
       ),
@@ -322,7 +322,7 @@ class AyaNextPrayerCard extends StatelessWidget {
           Icon(
             slot.icon,
             size: 14,
-            color: active ? Aya.gold : Aya.textTertiary,
+            color: active ? Aya.primary : Aya.textTertiary,
           ),
           const SizedBox(height: 4),
           Text(
@@ -332,7 +332,7 @@ class AyaNextPrayerCard extends StatelessWidget {
             style: Aya.sans(
               9,
               weight: 400,
-              color: active ? Aya.goldMid : Aya.textSecondary,
+              color: active ? Aya.primary : Aya.textSecondary,
             ),
           ),
           const SizedBox(height: 2),
@@ -344,7 +344,7 @@ class AyaNextPrayerCard extends StatelessWidget {
             style: Aya.sans(
               11,
               weight: 500,
-              color: active ? Aya.gold : Aya.textPrimary,
+              color: active ? Aya.primary : Aya.textPrimary,
               tabular: true,
             ),
           ),
