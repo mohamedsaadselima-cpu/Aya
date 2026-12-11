@@ -93,6 +93,12 @@ bool _joinsForward(String ch) => _isArabicLetter(ch) && !_noJoinForward.contains
 
 /// Measures lines the way the reader paints them: one paragraph per line, the
 /// same styles, no wrapping.
+/// Test hooks, not used by the app: how many times a page has been built, and
+/// how many TextPainter layouts the builder ran to build it. The page cost test
+/// reads them to prove a scroll does not rebuild.
+int mushafLineBuilds = 0;
+int mushafPainterLayouts = 0;
+
 class _Measurer {
   _Measurer({required this.body, required this.mark, required this.textScaler});
 
@@ -119,6 +125,7 @@ class _Measurer {
       maxLines: 1,
       textWidthBasis: TextWidthBasis.longestLine,
     )..layout();
+    mushafPainterLayouts++;
     final double w = painter.width;
     painter.dispose();
     return w;
@@ -382,6 +389,7 @@ MushafChunkLines buildMushafLines({
   StrutStyle? strut,
   int maxPerWord = 3,
 }) {
+  mushafLineBuilds++;
   final _Measurer measurer = _Measurer(
     body: body,
     mark: mark,

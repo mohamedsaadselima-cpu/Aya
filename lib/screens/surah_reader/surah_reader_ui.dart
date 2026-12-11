@@ -698,28 +698,12 @@ extension SurahReaderUi on _SurahReaderScreenState {
                                 );
                                 _chunkAyahTops[pageIndex] = built.ayahTops;
                                 final StrutStyle strut = mushafStrut(bodyStyle);
-                                return Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: <Widget>[
-                                    for (final MushafLine line in built.lines)
-                                      Text.rich(
-                                        TextSpan(
-                                          children: _paintMushafLine(
-                                            line,
-                                            stylePerChar,
-                                            pageRecs,
-                                          ),
-                                        ),
-                                        textDirection: TextDirection.rtl,
-                                        textAlign: TextAlign.right,
-                                        textScaler: scaler,
-                                        maxLines: 1,
-                                        softWrap: false,
-                                        overflow: TextOverflow.visible,
-                                        strutStyle: strut,
-                                      ),
-                                  ],
+                                return MushafPageBody(
+                                  lines: built.lines,
+                                  stylePerChar: stylePerChar,
+                                  recognizers: pageRecs,
+                                  strut: strut,
+                                  textScaler: scaler,
                                 );
                               },
                             ),
@@ -976,58 +960,6 @@ extension SurahReaderUi on _SurahReaderScreenState {
   /// A tatweel the builder added takes the style of the letter it was set
   /// after, so a stretched word keeps its ink, its tajweed colour or its blur
   /// exactly as an unstretched one does.
-  List<InlineSpan> _paintMushafLine(
-    MushafLine line,
-    List<TextStyle> stylePerChar,
-    List<GestureRecognizer> recognizers,
-  ) {
-    final List<InlineSpan> spans = <InlineSpan>[];
-    final StringBuffer buffer = StringBuffer();
-    TextStyle? current;
-    GestureRecognizer? currentRec;
-
-    void flush() {
-      if (buffer.isEmpty) return;
-      spans.add(
-        TextSpan(
-          text: buffer.toString(),
-          style: current,
-          recognizer: currentRec,
-        ),
-      );
-      buffer.clear();
-    }
-
-    TextStyle styleAt(int index) {
-      if (stylePerChar.isEmpty) return const TextStyle();
-      return stylePerChar[index.clamp(0, stylePerChar.length - 1)];
-    }
-
-    for (final MushafPiece piece in line.pieces) {
-      final GestureRecognizer? rec = piece.ayah < recognizers.length
-          ? recognizers[piece.ayah]
-          : null;
-      int at = piece.start;
-      for (int i = 0; i < piece.text.length; i++) {
-        final String ch = piece.text[i];
-        final TextStyle style;
-        if (piece.strokes.contains(i)) {
-          style = styleAt(at > piece.start ? at - 1 : piece.start);
-        } else {
-          style = styleAt(at);
-          at++;
-        }
-        if (!identical(current, style) || !identical(currentRec, rec)) {
-          flush();
-          current = style;
-          currentRec = rec;
-        }
-        buffer.write(ch);
-      }
-    }
-    flush();
-    return spans;
-  }
 }
 
 /// Draws the mushaf cartouche behind the basmala and the surah header.
