@@ -652,7 +652,7 @@ class _TasbihScreenState extends State<TasbihScreen>
       softWrap: false,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
-        color: isSelected ? Aya.gold : theme.textTheme.bodyMedium?.color,
+        color: isSelected ? Aya.primary : theme.textTheme.bodyMedium?.color,
         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
       ),
     );
@@ -662,7 +662,7 @@ class _TasbihScreenState extends State<TasbihScreen>
           ? null
           : () => _deleteCustomDhikr(preset),
       child: ChoiceChip(
-        selectedColor: Aya.gold.withValues(alpha: 0.2),
+        selectedColor: Aya.primary.withValues(alpha: 0.2),
         disabledColor: theme.cardColor,
         label: labelMaxWidth == null
             ? label
