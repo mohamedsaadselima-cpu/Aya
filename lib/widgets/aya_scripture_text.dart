@@ -36,6 +36,13 @@ class AyaScriptureText extends StatelessWidget {
   /// it always was.
   final bool mushafFace;
 
+  /// Sets the whole body in this face, verse or not, at the size it is given.
+  ///
+  /// The adhkar bodies need one hand on the page and a light one: the mushaf
+  /// face is drawn for a printed page and reads heavy at body size, so these
+  /// cards are set in the scripture face at one size, whatever the passage is.
+  final String? face;
+
   const AyaScriptureText({
     super.key,
     required this.text,
@@ -43,6 +50,7 @@ class AyaScriptureText extends StatelessWidget {
     this.numbers,
     this.textAlign,
     this.mushafFace = false,
+    this.face,
   });
 
   /// The two faces do not have the same optical size at the same font size.
@@ -56,7 +64,14 @@ class AyaScriptureText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextStyle sizedBody = mushafFace
+    final bool oneFace = mushafFace || face != null;
+    final TextStyle sizedBody = face != null
+        ? style.copyWith(
+            fontFamily: face,
+            fontFamilyFallback: Aya.mushafFallback,
+            fontWeight: FontWeight.normal,
+          )
+        : mushafFace
         ? style.copyWith(
             fontFamily: Aya.mushafFamily,
             fontFamilyFallback: Aya.mushafFallback,
@@ -71,11 +86,11 @@ class AyaScriptureText extends StatelessWidget {
         resolved,
         textDirection: TextDirection.rtl,
         textAlign: textAlign,
-        style: mushafFace ? sizedBody : Aya.scripture(text, sizedBody),
+        style: oneFace ? sizedBody : Aya.scripture(text, sizedBody),
       );
     }
 
-    final body = mushafFace ? sizedBody : Aya.scripture(text, sizedBody);
+    final body = oneFace ? sizedBody : Aya.scripture(text, sizedBody);
     final mark = Aya.quran(sizedBody).copyWith(
       // No fallback: the rosette and its digits have to come from the one face
       // that carries the calt rule, or the ornament comes out in pieces.

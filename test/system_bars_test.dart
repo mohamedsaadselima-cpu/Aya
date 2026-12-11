@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:aya_app/main.dart';
 import 'package:aya_app/screens/main_scaffold.dart';
 import 'package:aya_app/screens/tasbih_screen.dart';
@@ -18,6 +21,24 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// does, so a route that drifts fails here instead of on a phone.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  // The app's own faces: with a fallback the screens measure wider than they
+  // do on a phone and report overflows that are not there.
+  setUpAll(() async {
+    for (final List<String> face in <List<String>>[
+      <String>['KFGQPC Hafs', 'assets/fonts/KFGQPC-Hafs-V30.ttf'],
+      <String>['NotoNaskhArabic', 'assets/fonts/NotoNaskhArabic-Variable.ttf'],
+      <String>['Amiri', 'assets/fonts/Amiri-Regular.ttf'],
+      <String>['Inter', 'assets/fonts/Inter-Regular.ttf'],
+    ]) {
+      final File f = File(face[1]);
+      final FontLoader loader = FontLoader(face[0])
+        ..addFont(Future<ByteData>.value(
+          ByteData.sublistView(Uint8List.fromList(f.readAsBytesSync())),
+        ));
+      await loader.load();
+    }
+  });
 
   late StorageService storage;
 
@@ -94,6 +115,60 @@ void main() {
         SystemChrome.latestStyle?.statusBarIconBrightness,
         mode == AyaMode.dark ? Brightness.light : Brightness.dark,
         reason: 'shell in $mode',
+      );
+    }
+    await drain(tester);
+  });
+
+  /// A route pushed above the shell resolves the bars itself.
+  ///
+  /// This is the case that was broken: a pushed route paints its own layer
+  /// above the app's annotation and, with no AppBar to supply one, resolves to
+  /// nothing. The sentinel sets the wrong answer first, so a route that
+  /// resolves nothing keeps the wrong answer and fails here.
+  testWidgets('a pushed route resolves the bars from the mode',
+      (WidgetTester tester) async {
+    for (final AyaMode mode in <AyaMode>[AyaMode.dew, AyaMode.dark]) {
+      ayaMode.value = mode;
+      final GlobalKey<NavigatorState> nav = GlobalKey<NavigatorState>();
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildAyaTheme(),
+          navigatorKey: nav,
+          locale: const Locale('ar'),
+          supportedLocales: const <Locale>[Locale('ar')],
+          localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          navigatorObservers: <NavigatorObserver>[AyaSystemBarsObserver()],
+          builder: (BuildContext context, Widget? child) => AyaSystemBars(
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: child ?? const SizedBox.shrink(),
+            ),
+          ),
+          home: const Scaffold(body: SizedBox.shrink()),
+        ),
+      );
+      SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+      ));
+      nav.currentState!.push(MaterialPageRoute<void>(
+        builder: (BuildContext _) => const Scaffold(
+          appBar: null,
+          body: Center(child: Text('صفحة')),
+        ),
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(
+        SystemChrome.latestStyle?.statusBarIconBrightness,
+        mode == AyaMode.dark ? Brightness.light : Brightness.dark,
+        reason: 'pushed route in ${mode.name}',
       );
     }
     await drain(tester);

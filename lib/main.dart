@@ -168,6 +168,10 @@ class AyaApp extends StatefulWidget {
 class _AyaAppState extends State<AyaApp> with WidgetsBindingObserver {
   void _updateTheme() {
     setState(() {});
+    // The bars are a window property, not a painted widget: the annotation
+    // under a route is only read while that route is on top, so the mode is
+    // also applied straight to the window here.
+    SystemChrome.setSystemUIOverlayStyle(Aya.systemBars);
   }
 
   @override
@@ -234,6 +238,7 @@ class _AyaAppState extends State<AyaApp> with WidgetsBindingObserver {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
+          navigatorObservers: <NavigatorObserver>[AyaSystemBarsObserver()],
           builder: (context, child) {
             // One clamp for the whole app: the layouts are built for the
             // system font size, not for the 2.0x some devices offer.
@@ -329,6 +334,7 @@ class BootstrapApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
+      navigatorObservers: <NavigatorObserver>[AyaSystemBarsObserver()],
       builder: (context, child) => AyaSystemBars(
         child: Directionality(
           textDirection: TextDirection.rtl,
@@ -462,8 +468,42 @@ class BootstrapScreen extends StatelessWidget {
 /// The app paints its own background in both palettes and never told the
 /// system which way round the icons go, so the platform kept its default and
 /// the status bar drew light icons on the dew page: present, and invisible.
-/// An [AnnotatedRegion] is read per route, so this holds after a push and a
-/// pop as well, and it follows the palette when the reader switches it.
+/// An [AnnotatedRegion] only covers the route it is under: a pushed route
+/// paints its own layer above it and resolves to nothing, which is why the tab
+/// pages were right and every screen opened from them was not. So the style is
+/// applied three ways from one value, [Aya.systemBars]: here for the subtree,
+/// from [AyaSystemBarsObserver] for every route as it becomes current, and from
+/// the theme for every AppBar, which would otherwise install its own.
+/// Re-applies the bar style whenever a route becomes current.
+///
+/// A route inserted above the app's [AyaSystemBars] covers its annotation, and
+/// a new screen can forget to add one of its own. This observer cannot be
+/// forgotten by a screen: it runs for pushes, replacements, pops back and
+/// removals, including the route a dialog or a sheet is pushed as.
+class AyaSystemBarsObserver extends NavigatorObserver {
+  AyaSystemBarsObserver();
+
+  void _apply() => SystemChrome.setSystemUIOverlayStyle(Aya.systemBars);
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _apply();
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) =>
+      _apply();
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _apply();
+
+  @override
+  void didPopNext(Route<dynamic> newRoute, Route<dynamic> previousRoute) =>
+      _apply();
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _apply();
+}
+
 class AyaSystemBars extends StatelessWidget {
   const AyaSystemBars({super.key, required this.child});
 

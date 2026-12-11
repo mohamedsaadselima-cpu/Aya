@@ -747,9 +747,13 @@ class _AzkarScreenState extends State<AzkarScreen>
     // One style for every entry, Quran or not, so no card looks like a
     // different app from the one above it. The face is the mushaf face; the
     // leading leaves a clear band above and below the tashkeel.
+    // Lighter, smaller and more open than the mushaf face at 22: the QPC face
+    // is drawn for a printed page and reads heavy at body size on a phone. The
+    // scripture face is the app's own face for vocalised text that is not a
+    // verse, and the leading leaves a clear band above and below the tashkeel.
     const style = TextStyle(
-      fontSize: 22,
-      height: 2.2,
+      fontSize: 20,
+      height: 2.0,
       fontWeight: FontWeight.normal,
     );
     if (runs.length < 2) {
@@ -757,7 +761,7 @@ class _AzkarScreenState extends State<AzkarScreen>
         text: text,
         style: style,
         numbers: numbers,
-        mushafFace: true,
+        face: Aya.scriptureFamily,
       );
     }
     final children = <Widget>[];
@@ -775,7 +779,7 @@ class _AzkarScreenState extends State<AzkarScreen>
           text: runs[i],
           style: style,
           numbers: numbers,
-          mushafFace: true,
+          face: Aya.scriptureFamily,
         ),
       );
     }
