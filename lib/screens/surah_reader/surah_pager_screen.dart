@@ -51,19 +51,34 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
     super.initState();
     _currentPage = widget.initialSurah.number - 1;
     _pageController = PageController(initialPage: _currentPage);
-    _readingMode = widget.storage.getString('reading_mode', defaultValue: 'continuous');
+    _readingMode = widget.storage.getString(
+      'reading_mode',
+      defaultValue: 'continuous',
+    );
     if (_readingMode == 'madinah_page') {
       _readingMode = 'continuous';
       widget.storage.setString('reading_mode', 'continuous');
     }
-    _quranScriptType = widget.storage.getString('quran_script_type', defaultValue: 'hafs');
+    _quranScriptType = widget.storage.getString(
+      'quran_script_type',
+      defaultValue: 'hafs',
+    );
     if (!LocalQuranService.offeredScripts.contains(_quranScriptType)) {
       _quranScriptType = 'hafs';
       widget.storage.setString('quran_script_type', 'hafs');
     }
-    _translationEdition = widget.storage.getString('default_translation', defaultValue: 'en.sahih');
-    _fontSizeMultiplier = widget.storage.getDouble('setting_quran_font_size_multiplier', defaultValue: 1.0);
-    _tajweedNotifier.value = widget.storage.getBool('tajweed_enabled', defaultValue: true);
+    _translationEdition = widget.storage.getString(
+      'default_translation',
+      defaultValue: 'en.sahih',
+    );
+    _fontSizeMultiplier = widget.storage.getDouble(
+      'setting_quran_font_size_multiplier',
+      defaultValue: 1.0,
+    );
+    _tajweedNotifier.value = widget.storage.getBool(
+      'tajweed_enabled',
+      defaultValue: true,
+    );
   }
 
   @override
@@ -77,14 +92,22 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
 
   int _riwayahIdFor(String script) {
     switch (script) {
-      case 'warsh': return 2;
-      case 'qaloon': return 5;
-      case 'shuba': return 15;
-      case 'duri': return 13;
-      case 'susi': return 7;
-      case 'bazzi': return 4;
-      case 'qunbul': return 6;
-      default: return 1;
+      case 'warsh':
+        return 2;
+      case 'qaloon':
+        return 5;
+      case 'shuba':
+        return 15;
+      case 'duri':
+        return 13;
+      case 'susi':
+        return 7;
+      case 'bazzi':
+        return 4;
+      case 'qunbul':
+        return 6;
+      default:
+        return 1;
     }
   }
 
@@ -122,9 +145,15 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
 
   void _changeFontSize(double delta) {
     setState(() {
-      _fontSizeMultiplier = (_fontSizeMultiplier + delta).clamp(Aya.mushafMinMultiplier, 1.8);
+      _fontSizeMultiplier = (_fontSizeMultiplier + delta).clamp(
+        Aya.mushafMinMultiplier,
+        1.8,
+      );
     });
-    widget.storage.setDouble('setting_quran_font_size_multiplier', _fontSizeMultiplier);
+    widget.storage.setDouble(
+      'setting_quran_font_size_multiplier',
+      _fontSizeMultiplier,
+    );
   }
 
   @override
@@ -143,21 +172,12 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              surahData.englishName,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-            ),
-            Text(
-              surahData.name,
-              style: TextStyle(
-                fontSize: 11,
-                color: theme.appBarTheme.foregroundColor?.withValues(alpha: 0.7),
-              ),
-            ),
-          ],
+        // The Arabic name, once: the page below carries it again in the
+        // mushaf's own header, and a Latin transliteration over it read as a
+        // half-translated app.
+        title: Text(
+          surahData.name,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
         backgroundColor: theme.appBarTheme.backgroundColor,
         elevation: 0,
@@ -171,7 +191,8 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                 isHifz ? Icons.school : Icons.school_outlined,
                 color: isHifz
                     ? Aya.gold
-                    : (theme.appBarTheme.iconTheme?.color ?? Aya.textPrimary).withValues(alpha: 0.8),
+                    : (theme.appBarTheme.iconTheme?.color ?? Aya.textPrimary)
+                          .withValues(alpha: 0.8),
               ),
               onPressed: () {
                 _hifzNotifier.value = !_hifzNotifier.value;
@@ -180,15 +201,13 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
             ),
           ),
           IconButton(
-            icon: Icon(
-              Icons.auto_stories,
-              color: Aya.gold,
-            ),
+            icon: Icon(Icons.auto_stories, color: Aya.gold),
             onPressed: () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => TajweedGuideScreen(storage: widget.storage),
+                  builder: (context) =>
+                      TajweedGuideScreen(storage: widget.storage),
                 ),
               );
             },
@@ -208,36 +227,96 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
             itemBuilder: (context) => [
               PopupMenuItem(
                 value: 'continuous',
-                child: Row(children: [
-                  Icon(Icons.menu_book, color: _readingMode == 'continuous' ? Aya.gold : Theme.of(context).disabledColor),
-                  const SizedBox(width: 8),
-                  Text("المصحف المتصل", style: TextStyle(color: _readingMode == 'continuous' ? Aya.gold : null, fontWeight: _readingMode == 'continuous' ? FontWeight.bold : null)),
-                ]),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.menu_book,
+                      color: _readingMode == 'continuous'
+                          ? Aya.gold
+                          : Theme.of(context).disabledColor,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      "المصحف المتصل",
+                      style: TextStyle(
+                        color: _readingMode == 'continuous' ? Aya.gold : null,
+                        fontWeight: _readingMode == 'continuous'
+                            ? FontWeight.bold
+                            : null,
+                      ),
+                    ),
+                  ],
+                ),
               ),
 
               PopupMenuItem(
                 value: 'arabic_only',
-                child: Row(children: [
-                  Icon(Icons.text_format, color: _readingMode == 'arabic_only' ? Aya.gold : Theme.of(context).disabledColor),
-                  const SizedBox(width: 8),
-                  Text("العربية فقط", style: TextStyle(color: _readingMode == 'arabic_only' ? Aya.gold : null, fontWeight: _readingMode == 'arabic_only' ? FontWeight.bold : null)),
-                ]),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.text_format,
+                      color: _readingMode == 'arabic_only'
+                          ? Aya.gold
+                          : Theme.of(context).disabledColor,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      "العربية فقط",
+                      style: TextStyle(
+                        color: _readingMode == 'arabic_only' ? Aya.gold : null,
+                        fontWeight: _readingMode == 'arabic_only'
+                            ? FontWeight.bold
+                            : null,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               PopupMenuItem(
                 value: 'translation',
-                child: Row(children: [
-                  Icon(Icons.translate, color: _readingMode == 'translation' ? Aya.gold : Theme.of(context).disabledColor),
-                  const SizedBox(width: 8),
-                  Text("الترجمة", style: TextStyle(color: _readingMode == 'translation' ? Aya.gold : null, fontWeight: _readingMode == 'translation' ? FontWeight.bold : null)),
-                ]),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.translate,
+                      color: _readingMode == 'translation'
+                          ? Aya.gold
+                          : Theme.of(context).disabledColor,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      "الترجمة",
+                      style: TextStyle(
+                        color: _readingMode == 'translation' ? Aya.gold : null,
+                        fontWeight: _readingMode == 'translation'
+                            ? FontWeight.bold
+                            : null,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               PopupMenuItem(
                 value: 'tafseer',
-                child: Row(children: [
-                  Icon(Icons.info_outline, color: _readingMode == 'tafseer' ? Aya.gold : Theme.of(context).disabledColor),
-                  const SizedBox(width: 8),
-                  Text("التفسير", style: TextStyle(color: _readingMode == 'tafseer' ? Aya.gold : null, fontWeight: _readingMode == 'tafseer' ? FontWeight.bold : null)),
-                ]),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.info_outline,
+                      color: _readingMode == 'tafseer'
+                          ? Aya.gold
+                          : Theme.of(context).disabledColor,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      "التفسير",
+                      style: TextStyle(
+                        color: _readingMode == 'tafseer' ? Aya.gold : null,
+                        fontWeight: _readingMode == 'tafseer'
+                            ? FontWeight.bold
+                            : null,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -259,7 +338,10 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
           if (_isPinching && details.scale != 1.0) {
             final double scaleDiff = details.scale - 1.0;
             final double newScale =
-                (_basePinchMultiplier * (1.0 + scaleDiff * 1.5)).clamp(0.7, 2.2);
+                (_basePinchMultiplier * (1.0 + scaleDiff * 1.5)).clamp(
+                  0.7,
+                  2.2,
+                );
             setState(() {
               _fontSizeMultiplier = newScale;
               _showZoomPill = true;
@@ -283,65 +365,65 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
         child: Stack(
           children: [
             PageView.builder(
-                    controller: _pageController,
-                    physics: _isPinching
-                        ? const NeverScrollableScrollPhysics()
-                        : const PageScrollPhysics(),
-                    itemCount: 114,
-                    onPageChanged: (page) => setState(() => _currentPage = page),
-                    itemBuilder: (context, index) {
-                      final surahNum = index + 1;
-                      final data = allOfflineSurahs[index];
-                      final surah = Surah(
-                        number: surahNum,
-                        name: data.name,
-                        englishName: data.englishName,
-                        englishNameTranslation: '',
-                        numberOfAyahs: data.numberOfAyahs,
-                        revelationType: '',
-                      );
+              controller: _pageController,
+              physics: _isPinching
+                  ? const NeverScrollableScrollPhysics()
+                  : const PageScrollPhysics(),
+              itemCount: 114,
+              onPageChanged: (page) => setState(() => _currentPage = page),
+              itemBuilder: (context, index) {
+                final surahNum = index + 1;
+                final data = allOfflineSurahs[index];
+                final surah = Surah(
+                  number: surahNum,
+                  name: data.name,
+                  englishName: data.englishName,
+                  englishNameTranslation: '',
+                  numberOfAyahs: data.numberOfAyahs,
+                  revelationType: '',
+                );
 
-                      return SurahReaderScreen(
-                        key: ValueKey(
-                          'surah_${_reloadKey}_${_translationEdition}_${_readingMode}_${_quranScriptType}_$surahNum',
-                        ),
-                        surah: surah,
-                        storage: widget.storage,
-                        translationEdition: _translationEdition,
-                        initialAyahNumber: surahNum == widget.initialSurah.number
-                            ? widget.initialAyahNumber
-                            : null,
-                        isInsidePager: true,
-                        hideAppBar: true,
-                        readingMode: _readingMode,
-                        hifzNotifier: _hifzNotifier,
-                        tajweedNotifier: _tajweedNotifier,
-                        quranScriptType: _quranScriptType,
-                        fontSizeMultiplier: _fontSizeMultiplier,
-                        onFontSizeMultiplierChanged: (newScale) {
-                          setState(() => _fontSizeMultiplier = newScale);
-                        },
-                        onGoToNext: () {
-                          if (index < 113) {
-                            _pageController.animateToPage(
-                              index + 1,
-                              duration: const Duration(milliseconds: 350),
-                              curve: Curves.easeOutCubic,
-                            );
-                          }
-                        },
-                        onGoToPrev: () {
-                          if (index > 0) {
-                            _pageController.animateToPage(
-                              index - 1,
-                              duration: const Duration(milliseconds: 350),
-                              curve: Curves.easeOutCubic,
-                            );
-                          }
-                        },
-                      );
-                    },
+                return SurahReaderScreen(
+                  key: ValueKey(
+                    'surah_${_reloadKey}_${_translationEdition}_${_readingMode}_${_quranScriptType}_$surahNum',
                   ),
+                  surah: surah,
+                  storage: widget.storage,
+                  translationEdition: _translationEdition,
+                  initialAyahNumber: surahNum == widget.initialSurah.number
+                      ? widget.initialAyahNumber
+                      : null,
+                  isInsidePager: true,
+                  hideAppBar: true,
+                  readingMode: _readingMode,
+                  hifzNotifier: _hifzNotifier,
+                  tajweedNotifier: _tajweedNotifier,
+                  quranScriptType: _quranScriptType,
+                  fontSizeMultiplier: _fontSizeMultiplier,
+                  onFontSizeMultiplierChanged: (newScale) {
+                    setState(() => _fontSizeMultiplier = newScale);
+                  },
+                  onGoToNext: () {
+                    if (index < 113) {
+                      _pageController.animateToPage(
+                        index + 1,
+                        duration: const Duration(milliseconds: 350),
+                        curve: Curves.easeOutCubic,
+                      );
+                    }
+                  },
+                  onGoToPrev: () {
+                    if (index > 0) {
+                      _pageController.animateToPage(
+                        index - 1,
+                        duration: const Duration(milliseconds: 350),
+                        curve: Curves.easeOutCubic,
+                      );
+                    }
+                  },
+                );
+              },
+            ),
             if (_showZoomPill)
               Positioned(
                 top: 14,
@@ -356,10 +438,7 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                     decoration: BoxDecoration(
                       color: Aya.ground.withValues(alpha: 0.85),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: Aya.gold,
-                        width: 1.2,
-                      ),
+                      border: Border.all(color: Aya.gold, width: 1.2),
                       boxShadow: [
                         BoxShadow(
                           color: Aya.ground.withValues(alpha: 0.3),
@@ -406,7 +485,9 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
@@ -422,238 +503,465 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                  Text('إعدادات القراءة', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-                  const SizedBox(height: 16),
-                  // ── Tajweed toggle — top of sheet, matches gold app theme ──
-                  ValueListenableBuilder<bool>(
-                    valueListenable: _tajweedNotifier,
-                    builder: (ctx, isTajweed, _) {
-                      return Container(
-                        decoration: BoxDecoration(
-                          color: isTajweed
-                              ? Aya.gold.withValues(alpha: 0.12)
-                              : theme.dividerColor.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
+                    Text(
+                      'إعدادات القراءة',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // ── Tajweed toggle — top of sheet, matches gold app theme ──
+                    ValueListenableBuilder<bool>(
+                      valueListenable: _tajweedNotifier,
+                      builder: (ctx, isTajweed, _) {
+                        return Container(
+                          decoration: BoxDecoration(
                             color: isTajweed
-                                ? Aya.gold.withValues(alpha: 0.4)
-                                : theme.dividerColor,
-                          ),
-                        ),
-                        child: AyaSwitchTile(
-                          leading: Icon(
-                            Icons.palette_outlined,
-                            color: isTajweed ? Aya.gold : theme.disabledColor,
-                          ),
-                          title: Text(
-                            'تلوين أحكام التجويد',
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-                          ),
-                          subtitle: Text(
-                            'تلوين أحرف التجويد (غنة، قلقلة، مد...)',
-                            style: TextStyle(fontSize: 11, color: Aya.textSecondary),
-                          ),
-                          value: isTajweed,
-                          onChanged: (val) {
-                            widget.storage.setBool('tajweed_enabled', val);
-                            _tajweedNotifier.value = val;
-                          },
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 20),
-                  if (LocalQuranService.offeredScripts.length > 1)
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text('الرواية', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Aya.textSecondary)),
-                    SizedBox(width: 170, child: DropdownButton<String>(isExpanded: true, value: _quranScriptType, dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow), underline: const SizedBox(), icon: Icon(Icons.arrow_drop_down, color: Aya.gold),
-                      items: LocalQuranService.offeredScripts.map((v) {
-                        final label = LocalQuranService.scriptLabels[v]![0];
-                        return DropdownMenuItem(value: v, child: Text(label, overflow: TextOverflow.ellipsis));
-                      }).toList(),
-                      onChanged: (v) async {
-                        if (v == null) return;
-                        setModalState(() => loadingReciters = true);
-                        _onQiraahChanged(v);
-                        if (v != 'hafs') {
-                          dynamicReciters = await RecitersCacheService.getRecitersForRiwayah(_riwayahIdFor(v));
-                          _dynamicReciters = dynamicReciters;
-                          // Select previously chosen reciter for this Qira'ah
-                          final prev = _getReciterFor(v);
-                          if (prev.isNotEmpty && dynamicReciters.any((r) {
-                            final m = r['moshaf'] as List;
-                            return m.isNotEmpty && ('mp3quran_server_${m[0]['server']}' == prev);
-                          })) {
-                            storedReciter = prev;
-                          } else if (dynamicReciters.isNotEmpty) {
-                            final m = dynamicReciters[0]['moshaf'] as List;
-                            if (m.isNotEmpty) {
-                              storedReciter = 'mp3quran_server_${m[0]['server']}';
-                              _saveReciter(storedReciter);
-                            }
-                          }
-                        } else {
-                          storedReciter = _getReciterFor('hafs');
-                          _saveReciter(storedReciter);
-                        }
-                        setModalState(() => loadingReciters = false);
-                      },
-                    )),
-                  ]),
-                  const SizedBox(height: 16),
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text('القارئ', style: TextStyle(fontWeight: FontWeight.bold, color: Aya.textSecondary)),
-                    loadingReciters
-                        ? SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Aya.gold))
-                        : _quranScriptType == 'hafs'
-                        ? SizedBox(width: 170, child: DropdownButton<String>(isExpanded: true,
-                            value: availableReciters.any((r) => r.id == storedReciter) ? storedReciter : 'ar.alafasy',
-                            dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow), underline: const SizedBox(), icon: Icon(Icons.arrow_drop_down, color: Aya.gold),
-                            items: (List.from(availableReciters)..sort((a, b) => a.nameAr.compareTo(b.nameAr)))
-                                .map<DropdownMenuItem<String>>((r) => DropdownMenuItem(value: r.id, child: Text(r.nameAr, overflow: TextOverflow.ellipsis))).toList(),
-                            onChanged: (v) { if (v != null) { storedReciter = v; _saveReciter(v); setModalState(() {}); } },
-                          ))
-                        : SizedBox(width: 170, child: DropdownButton<String>(isExpanded: true,
-                            value: (() {
-                              if (!storedReciter.startsWith('mp3quran_server_') || dynamicReciters.isEmpty) return null;
-                              final sc = storedReciter.substring(16);
-                              return dynamicReciters.any((r) => (r['moshaf'] as List).isNotEmpty && (r['moshaf'][0]['server'] as String) == sc) ? sc : null;
-                            })(),
-                            dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow), underline: const SizedBox(), icon: Icon(Icons.arrow_drop_down, color: Aya.gold),
-                            items: (dynamicReciters.where((r) => (r['moshaf'] as List).isNotEmpty).toList()
-                              ..sort((a, b) => (a['name'] as String).compareTo(b['name'] as String)))
-                              .map((r) => DropdownMenuItem<String>(value: (r['moshaf'][0]['server'] as String), child: Text(r['name'] as String, overflow: TextOverflow.ellipsis))).toList(),
-                            onChanged: (v) { if (v != null) { storedReciter = 'mp3quran_server_$v'; _saveReciter('mp3quran_server_$v'); setModalState(() {}); } },
-                          )),
-                  ]),
-                  const SizedBox(height: 16),
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text(
-                      'ترجمة القرآن',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Aya.textSecondary,
-                      ),
-                    ),
-                    SizedBox(
-                      width: 170,
-                      child: DropdownButton<String>(
-                        isExpanded: true,
-                        value: availableTranslations.any((t) => t.identifier == storedTranslation)
-                            ? storedTranslation
-                            : 'en.sahih',
-                        dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow),
-                        underline: const SizedBox(),
-                        icon: Icon(Icons.arrow_drop_down, color: Aya.gold),
-                        items: availableTranslations.map((t) {
-                          return DropdownMenuItem(
-                            value: t.identifier,
-                            child: Text(
-                              t.nameAr,
-                              overflow: TextOverflow.ellipsis,
+                                ? Aya.gold.withValues(alpha: 0.12)
+                                : theme.dividerColor.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: isTajweed
+                                  ? Aya.gold.withValues(alpha: 0.4)
+                                  : theme.dividerColor,
                             ),
-                          );
-                        }).toList(),
-                        onChanged: (v) async {
-                          if (v != null) {
-                            storedTranslation = v;
-                            _translationEdition = v;
-                            _reloadKey++;
-                            await widget.storage.setString('default_translation', v);
-                            setModalState(() {});
-                            if (mounted) setState(() {});
-                          }
-                        },
-                      ),
-                    ),
-                  ]),
-                  const SizedBox(height: 16),
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text(
-                      'التفسير الافتراضي',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Aya.textSecondary,
-                      ),
-                    ),
-                    SizedBox(
-                      width: 170,
-                      child: DropdownButton<String>(
-                        isExpanded: true,
-                        value: availableTafsirs.any((t) => t.identifier == storedTafsir)
-                            ? storedTafsir
-                            : 'ar.muyassar',
-                        dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow),
-                        underline: const SizedBox(),
-                        icon: Icon(Icons.arrow_drop_down, color: Aya.gold),
-                        items: availableTafsirs.map((t) {
-                          return DropdownMenuItem(
-                            value: t.identifier,
-                            child: Text(t.name, overflow: TextOverflow.ellipsis),
-                          );
-                        }).toList(),
-                        onChanged: (v) async {
-                          if (v != null) {
-                            storedTafsir = v;
-                            _reloadKey++;
-                            await widget.storage.setString('default_tafsir', v);
-                            setModalState(() {});
-                            if (mounted) setState(() {});
-                          }
-                        },
-                      ),
-                    ),
-                  ]),
-                  const SizedBox(height: 16),
-                  if (Aya.ayahFonts.length > 1)
-                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      Text(
-                        'خط نص القرآن',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Aya.textSecondary,
-                        ),
-                      ),
-                      SizedBox(
-                        width: 170,
-                        child: DropdownButton<String>(
-                          isExpanded: true,
-                          value: Aya.ayahFonts.any((f) => f.key == storedFont)
-                              ? storedFont
-                              : Aya.ayahFonts.first.key,
-                          dropdownColor: Aya.popupFill, borderRadius: BorderRadius.circular(Aya.radiusRow),
-                          underline: const SizedBox(),
-                          icon: Icon(Icons.arrow_drop_down, color: Aya.gold),
-                          items: [
-                            for (final face in Aya.ayahFonts)
-                              DropdownMenuItem(
-                                value: face.key,
-                                child: Text(face.labelAr),
+                          ),
+                          child: AyaSwitchTile(
+                            leading: Icon(
+                              Icons.palette_outlined,
+                              color: isTajweed ? Aya.gold : theme.disabledColor,
+                            ),
+                            title: Text(
+                              'تلوين أحكام التجويد',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14,
                               ),
-                          ],
-                          onChanged: (v) async {
-                            if (v != null) {
-                              storedFont = v;
-                              _reloadKey++;
-                              await widget.storage.setString('quran_font', v);
-                              setModalState(() {});
-                              if (mounted) setState(() {});
-                            }
-                          },
-                        ),
+                            ),
+                            subtitle: Text(
+                              'تلوين أحرف التجويد (غنة، قلقلة، مد...)',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Aya.textSecondary,
+                              ),
+                            ),
+                            value: isTajweed,
+                            onChanged: (val) {
+                              widget.storage.setBool('tajweed_enabled', val);
+                              _tajweedNotifier.value = val;
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 20),
+                    if (LocalQuranService.offeredScripts.length > 1)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'الرواية',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                              color: Aya.textSecondary,
+                            ),
+                          ),
+                          SizedBox(
+                            width: 170,
+                            child: DropdownButton<String>(
+                              isExpanded: true,
+                              value: _quranScriptType,
+                              dropdownColor: Aya.popupFill,
+                              borderRadius: BorderRadius.circular(
+                                Aya.radiusRow,
+                              ),
+                              underline: const SizedBox(),
+                              icon: Icon(
+                                Icons.arrow_drop_down,
+                                color: Aya.gold,
+                              ),
+                              items: LocalQuranService.offeredScripts.map((v) {
+                                final label =
+                                    LocalQuranService.scriptLabels[v]![0];
+                                return DropdownMenuItem(
+                                  value: v,
+                                  child: Text(
+                                    label,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                );
+                              }).toList(),
+                              onChanged: (v) async {
+                                if (v == null) return;
+                                setModalState(() => loadingReciters = true);
+                                _onQiraahChanged(v);
+                                if (v != 'hafs') {
+                                  dynamicReciters =
+                                      await RecitersCacheService.getRecitersForRiwayah(
+                                        _riwayahIdFor(v),
+                                      );
+                                  _dynamicReciters = dynamicReciters;
+                                  // Select previously chosen reciter for this Qira'ah
+                                  final prev = _getReciterFor(v);
+                                  if (prev.isNotEmpty &&
+                                      dynamicReciters.any((r) {
+                                        final m = r['moshaf'] as List;
+                                        return m.isNotEmpty &&
+                                            ('mp3quran_server_${m[0]['server']}' ==
+                                                prev);
+                                      })) {
+                                    storedReciter = prev;
+                                  } else if (dynamicReciters.isNotEmpty) {
+                                    final m =
+                                        dynamicReciters[0]['moshaf'] as List;
+                                    if (m.isNotEmpty) {
+                                      storedReciter =
+                                          'mp3quran_server_${m[0]['server']}';
+                                      _saveReciter(storedReciter);
+                                    }
+                                  }
+                                } else {
+                                  storedReciter = _getReciterFor('hafs');
+                                  _saveReciter(storedReciter);
+                                }
+                                setModalState(() => loadingReciters = false);
+                              },
+                            ),
+                          ),
+                        ],
                       ),
-                    ]),
-                  const SizedBox(height: 20),
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text('حجم الخط العربي', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Aya.textSecondary)),
-                    Row(children: [
-                      IconButton(icon: Icon(Icons.remove_circle_outline, color: Aya.gold), onPressed: () { _changeFontSize(-0.1); setModalState(() {}); }),
-                      Text("${toArabicDigits((_fontSizeMultiplier * 100).toInt())}٪", style: const TextStyle(fontWeight: FontWeight.bold)),
-                      IconButton(icon: Icon(Icons.add_circle_outline, color: Aya.gold), onPressed: () { _changeFontSize(0.1); setModalState(() {}); }),
-                    ]),
-                  ]),
-                ],
-              ),
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'القارئ',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Aya.textSecondary,
+                          ),
+                        ),
+                        loadingReciters
+                            ? SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Aya.gold,
+                                ),
+                              )
+                            : _quranScriptType == 'hafs'
+                            ? SizedBox(
+                                width: 170,
+                                child: DropdownButton<String>(
+                                  isExpanded: true,
+                                  value:
+                                      availableReciters.any(
+                                        (r) => r.id == storedReciter,
+                                      )
+                                      ? storedReciter
+                                      : 'ar.alafasy',
+                                  dropdownColor: Aya.popupFill,
+                                  borderRadius: BorderRadius.circular(
+                                    Aya.radiusRow,
+                                  ),
+                                  underline: const SizedBox(),
+                                  icon: Icon(
+                                    Icons.arrow_drop_down,
+                                    color: Aya.gold,
+                                  ),
+                                  items:
+                                      (List.from(availableReciters)..sort(
+                                            (a, b) =>
+                                                a.nameAr.compareTo(b.nameAr),
+                                          ))
+                                          .map<DropdownMenuItem<String>>(
+                                            (r) => DropdownMenuItem(
+                                              value: r.id,
+                                              child: Text(
+                                                r.nameAr,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          )
+                                          .toList(),
+                                  onChanged: (v) {
+                                    if (v != null) {
+                                      storedReciter = v;
+                                      _saveReciter(v);
+                                      setModalState(() {});
+                                    }
+                                  },
+                                ),
+                              )
+                            : SizedBox(
+                                width: 170,
+                                child: DropdownButton<String>(
+                                  isExpanded: true,
+                                  value: (() {
+                                    if (!storedReciter.startsWith(
+                                          'mp3quran_server_',
+                                        ) ||
+                                        dynamicReciters.isEmpty)
+                                      return null;
+                                    final sc = storedReciter.substring(16);
+                                    return dynamicReciters.any(
+                                          (r) =>
+                                              (r['moshaf'] as List)
+                                                  .isNotEmpty &&
+                                              (r['moshaf'][0]['server']
+                                                      as String) ==
+                                                  sc,
+                                        )
+                                        ? sc
+                                        : null;
+                                  })(),
+                                  dropdownColor: Aya.popupFill,
+                                  borderRadius: BorderRadius.circular(
+                                    Aya.radiusRow,
+                                  ),
+                                  underline: const SizedBox(),
+                                  icon: Icon(
+                                    Icons.arrow_drop_down,
+                                    color: Aya.gold,
+                                  ),
+                                  items:
+                                      (dynamicReciters
+                                              .where(
+                                                (r) => (r['moshaf'] as List)
+                                                    .isNotEmpty,
+                                              )
+                                              .toList()
+                                            ..sort(
+                                              (a, b) => (a['name'] as String)
+                                                  .compareTo(
+                                                    b['name'] as String,
+                                                  ),
+                                            ))
+                                          .map(
+                                            (r) => DropdownMenuItem<String>(
+                                              value:
+                                                  (r['moshaf'][0]['server']
+                                                      as String),
+                                              child: Text(
+                                                r['name'] as String,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          )
+                                          .toList(),
+                                  onChanged: (v) {
+                                    if (v != null) {
+                                      storedReciter = 'mp3quran_server_$v';
+                                      _saveReciter('mp3quran_server_$v');
+                                      setModalState(() {});
+                                    }
+                                  },
+                                ),
+                              ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'ترجمة القرآن',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Aya.textSecondary,
+                          ),
+                        ),
+                        SizedBox(
+                          width: 170,
+                          child: DropdownButton<String>(
+                            isExpanded: true,
+                            value:
+                                availableTranslations.any(
+                                  (t) => t.identifier == storedTranslation,
+                                )
+                                ? storedTranslation
+                                : 'en.sahih',
+                            dropdownColor: Aya.popupFill,
+                            borderRadius: BorderRadius.circular(Aya.radiusRow),
+                            underline: const SizedBox(),
+                            icon: Icon(Icons.arrow_drop_down, color: Aya.gold),
+                            items: availableTranslations.map((t) {
+                              return DropdownMenuItem(
+                                value: t.identifier,
+                                child: Text(
+                                  t.nameAr,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: (v) async {
+                              if (v != null) {
+                                storedTranslation = v;
+                                _translationEdition = v;
+                                _reloadKey++;
+                                await widget.storage.setString(
+                                  'default_translation',
+                                  v,
+                                );
+                                setModalState(() {});
+                                if (mounted) setState(() {});
+                              }
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'التفسير الافتراضي',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Aya.textSecondary,
+                          ),
+                        ),
+                        SizedBox(
+                          width: 170,
+                          child: DropdownButton<String>(
+                            isExpanded: true,
+                            value:
+                                availableTafsirs.any(
+                                  (t) => t.identifier == storedTafsir,
+                                )
+                                ? storedTafsir
+                                : 'ar.muyassar',
+                            dropdownColor: Aya.popupFill,
+                            borderRadius: BorderRadius.circular(Aya.radiusRow),
+                            underline: const SizedBox(),
+                            icon: Icon(Icons.arrow_drop_down, color: Aya.gold),
+                            items: availableTafsirs.map((t) {
+                              return DropdownMenuItem(
+                                value: t.identifier,
+                                child: Text(
+                                  t.name,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: (v) async {
+                              if (v != null) {
+                                storedTafsir = v;
+                                _reloadKey++;
+                                await widget.storage.setString(
+                                  'default_tafsir',
+                                  v,
+                                );
+                                setModalState(() {});
+                                if (mounted) setState(() {});
+                              }
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    if (Aya.ayahFonts.length > 1)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'خط نص القرآن',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Aya.textSecondary,
+                            ),
+                          ),
+                          SizedBox(
+                            width: 170,
+                            child: DropdownButton<String>(
+                              isExpanded: true,
+                              value:
+                                  Aya.ayahFonts.any((f) => f.key == storedFont)
+                                  ? storedFont
+                                  : Aya.ayahFonts.first.key,
+                              dropdownColor: Aya.popupFill,
+                              borderRadius: BorderRadius.circular(
+                                Aya.radiusRow,
+                              ),
+                              underline: const SizedBox(),
+                              icon: Icon(
+                                Icons.arrow_drop_down,
+                                color: Aya.gold,
+                              ),
+                              items: [
+                                for (final face in Aya.ayahFonts)
+                                  DropdownMenuItem(
+                                    value: face.key,
+                                    child: Text(face.labelAr),
+                                  ),
+                              ],
+                              onChanged: (v) async {
+                                if (v != null) {
+                                  storedFont = v;
+                                  _reloadKey++;
+                                  await widget.storage.setString(
+                                    'quran_font',
+                                    v,
+                                  );
+                                  setModalState(() {});
+                                  if (mounted) setState(() {});
+                                }
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'حجم الخط العربي',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                            color: Aya.textSecondary,
+                          ),
+                        ),
+                        Row(
+                          children: [
+                            IconButton(
+                              icon: Icon(
+                                Icons.remove_circle_outline,
+                                color: Aya.gold,
+                              ),
+                              onPressed: () {
+                                _changeFontSize(-0.1);
+                                setModalState(() {});
+                              },
+                            ),
+                            Text(
+                              "${toArabicDigits((_fontSizeMultiplier * 100).toInt())}٪",
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            IconButton(
+                              icon: Icon(
+                                Icons.add_circle_outline,
+                                color: Aya.gold,
+                              ),
+                              onPressed: () {
+                                _changeFontSize(0.1);
+                                setModalState(() {});
+                              },
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             );
           },

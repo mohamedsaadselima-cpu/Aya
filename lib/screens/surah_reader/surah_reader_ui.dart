@@ -4,9 +4,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
   Widget _buildHizbDivider(int hizb, int juz) {
     if (hizb == 0 && juz == 0) return const SizedBox.shrink();
 
-    final text = hizb == 0
-        ? "${'الجزء'} $juz"
-        : "${'الحزب'} $hizb";
+    final text = hizb == 0 ? "${'الجزء'} $juz" : "${'الحزب'} $hizb";
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
       child: Row(
@@ -63,7 +61,10 @@ extension SurahReaderUi on _SurahReaderScreenState {
   Widget _mushafBand({
     required Widget child,
     required bool isDark,
-    EdgeInsetsGeometry padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+    EdgeInsetsGeometry padding = const EdgeInsets.symmetric(
+      horizontal: 14,
+      vertical: 10,
+    ),
   }) {
     return CustomPaint(
       painter: _MushafBandPainter(
@@ -85,47 +86,49 @@ extension SurahReaderUi on _SurahReaderScreenState {
         isDark: isDark,
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
         child: Column(
-        children: [
-          Row(
-            children: [
-              Text(
-                'سورة ${_currentSurah.name}',
-                style: Aya.kufi(15, weight: 600, color: Aya.gold),
-              ),
-              const Spacer(),
-              // Hizb and juz, both read from the ayah that is on screen, so a
-              // reader in the middle of a surah is told where they are rather
-              // than where the surah started. The seed carries both per ayah.
-              if (hizb > 0)
+          children: [
+            Row(
+              children: [
+                // The stored name already begins with «سُورَةُ», so it is drawn
+                // once: the band used to read «سورة سورة البقرة».
+                Text(
+                  _currentSurah.name,
+                  style: Aya.kufi(15, weight: 600, color: Aya.gold),
+                ),
+                const Spacer(),
+                // Hizb and juz, both read from the ayah that is on screen, so a
+                // reader in the middle of a surah is told where they are rather
+                // than where the surah started. The seed carries both per ayah.
+                if (hizb > 0)
+                  ValueListenableBuilder<int>(
+                    valueListenable: _visibleHizbNotifier,
+                    builder: (context, visibleHizb, _) => Text(
+                      'الحزب ${toArabicDigits(visibleHizb > 0 ? visibleHizb : hizb)}',
+                      style: Aya.kufi(12, weight: 400, color: Aya.textTertiary),
+                    ),
+                  ),
+                if (hizb > 0) const SizedBox(width: 10),
                 ValueListenableBuilder<int>(
-                  valueListenable: _visibleHizbNotifier,
-                  builder: (context, visibleHizb, _) => Text(
-                    'الحزب ${toArabicDigits(visibleHizb > 0 ? visibleHizb : hizb)}',
-                    style: Aya.kufi(12, weight: 400, color: Aya.textTertiary),
+                  valueListenable: _visibleJuzNotifier,
+                  builder: (context, visibleJuz, _) => Text(
+                    'الجزء ${toArabicDigits(visibleJuz > 0 ? visibleJuz : juz)}',
+                    style: Aya.kufi(13, weight: 400, color: Aya.textSecondary),
                   ),
                 ),
-              if (hizb > 0) const SizedBox(width: 10),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Container(height: 1, color: Aya.hairline),
+            const SizedBox(height: 2),
+            if (page > 0)
               ValueListenableBuilder<int>(
-                valueListenable: _visibleJuzNotifier,
-                builder: (context, visibleJuz, _) => Text(
-                  'الجزء ${toArabicDigits(visibleJuz > 0 ? visibleJuz : juz)}',
-                  style: Aya.kufi(13, weight: 400, color: Aya.textSecondary),
+                valueListenable: _visiblePageNotifier,
+                builder: (context, visiblePage, _) => Text(
+                  'صفحة ${toArabicDigits(visiblePage > 0 ? visiblePage : page)}',
+                  style: Aya.sans(10, weight: 400, color: Aya.textTertiary),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Container(height: 1, color: Aya.hairline),
-          const SizedBox(height: 2),
-          if (page > 0)
-            ValueListenableBuilder<int>(
-              valueListenable: _visiblePageNotifier,
-              builder: (context, visiblePage, _) => Text(
-                'صفحة ${toArabicDigits(visiblePage > 0 ? visiblePage : page)}',
-                style: Aya.sans(10, weight: 400, color: Aya.textTertiary),
-              ),
-            ),
-        ],
+          ],
         ),
       ),
     );
@@ -144,224 +147,234 @@ extension SurahReaderUi on _SurahReaderScreenState {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
-        key: key,
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        decoration: BoxDecoration(
-          color: isPlaying
+      key: key,
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      decoration: BoxDecoration(
+        color: isPlaying
+            // ignore: deprecated_member_use
+            ? Aya.gold.withValues(alpha: isDark ? 0.18 : 0.12)
+            : theme.cardColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isHighlighted
+              ? Aya.gold
               // ignore: deprecated_member_use
-              ? Aya.gold.withValues(alpha: isDark ? 0.18 : 0.12)
-              : theme.cardColor,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isHighlighted
-                ? Aya.gold
-                // ignore: deprecated_member_use
-                : Aya.gold.withValues(alpha: 0.12),
-            width: isHighlighted ? 2.5 : 1.0,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: isHighlighted
-                  // ignore: deprecated_member_use
-                  ? Aya.gold.withValues(alpha: 0.08)
-                  // ignore: deprecated_member_use
-                  : Theme.of(
-                      context,
-                    ).shadowColor.withValues(alpha: isDark ? 0.15 : 0.02),
-              blurRadius: 8,
-            ),
-          ],
+              : Aya.gold.withValues(alpha: 0.12),
+          width: isHighlighted ? 2.5 : 1.0,
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            decoration: BoxDecoration(
-              border: BorderDirectional(
-                start: BorderSide(
-                  color: isHighlighted
-                      ? Aya.gold
-                      : Colors.transparent,
-                  width: 4,
-                ),
+        boxShadow: [
+          BoxShadow(
+            color: isHighlighted
+                // ignore: deprecated_member_use
+                ? Aya.gold.withValues(alpha: 0.08)
+                // ignore: deprecated_member_use
+                : Theme.of(
+                    context,
+                  ).shadowColor.withValues(alpha: isDark ? 0.15 : 0.02),
+            blurRadius: 8,
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          decoration: BoxDecoration(
+            border: BorderDirectional(
+              start: BorderSide(
+                color: isHighlighted ? Aya.gold : Colors.transparent,
+                width: 4,
               ),
             ),
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
+          ),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isBookmarked
+                          // ignore: deprecated_member_use
+                          ? Aya.gold.withValues(alpha: 0.15)
+                          : theme.dividerColor.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      localizeReference(
+                        "${_currentSurah.number}:${ayah.numberInSurah}",
                       ),
-                      decoration: BoxDecoration(
-                        color: isBookmarked
-                            // ignore: deprecated_member_use
-                            ? Aya.gold.withValues(alpha: 0.15)
-                            : theme.dividerColor.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        localizeReference("${_currentSurah.number}:${ayah.numberInSurah}"),
-                        style: TextStyle(
-                          color: Aya.gold,
-                          fontSize: 11,
-                          fontWeight: isBookmarked
-                              ? FontWeight.bold
-                              : FontWeight.normal,
-                        ),
+                      style: TextStyle(
+                        color: Aya.gold,
+                        fontSize: 11,
+                        fontWeight: isBookmarked
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                       ),
                     ),
-                    Row(
-                      children: [
-                        IconButton(
-                          icon: Icon(
-                            Icons.menu_book_outlined,
-                            size: 20,
-                            color: Aya.gold,
-                          ),
-                          onPressed: () {
-                            _showTafseerDialog(ayah);
-                          },
-                          tooltip: 'قراءة التفسير',
+                  ),
+                  Row(
+                    children: [
+                      IconButton(
+                        icon: Icon(
+                          Icons.menu_book_outlined,
+                          size: 20,
+                          color: Aya.gold,
                         ),
-                        IconButton(
-                          icon: Icon(
-                            isBookmarked
-                                ? Icons.bookmark
-                                : Icons.bookmark_border,
-                            size: 20,
-                            color: Aya.gold,
-                          ),
-                          onPressed: () {
-                            _bookmarkAyah(ayah.numberInSurah);
-                          },
-                          tooltip: 'حفظ علامة للآية',
+                        onPressed: () {
+                          _showTafseerDialog(ayah);
+                        },
+                        tooltip: 'قراءة التفسير',
+                      ),
+                      IconButton(
+                        icon: Icon(
+                          isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+                          size: 20,
+                          color: Aya.gold,
                         ),
-                        IconButton(
-                          icon:
-                              (playState.isLoading &&
-                                  playState.surahNum == _currentSurah.number &&
-                                  playState.ayahNum == ayah.numberInSurah)
-                              ? SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: isDark
-                                        ? Aya.gold
-                                        : theme.colorScheme.primary,
-                                  ),
-                                )
-                              : Icon(
-                                  Icons.play_circle_outline,
-                                  size: 20,
+                        onPressed: () {
+                          _bookmarkAyah(ayah.numberInSurah);
+                        },
+                        tooltip: 'حفظ علامة للآية',
+                      ),
+                      IconButton(
+                        icon:
+                            (playState.isLoading &&
+                                playState.surahNum == _currentSurah.number &&
+                                playState.ayahNum == ayah.numberInSurah)
+                            ? SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
                                   color: isDark
                                       ? Aya.gold
                                       : theme.colorScheme.primary,
                                 ),
-                          onPressed: () {
-                            _playAudioWithDisclaimer(
-                              ayahIndex: _ayahList.indexOf(ayah),
-                            );
-                          },
-                          tooltip: 'تشغيل تلاوة الآية',
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                GestureDetector(
-                  onTap: () {
-                    if (_isHifzMode) {
-                      _toggleAyahMasking(ayah.numberInSurah);
-                    }
-                  },
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: ImageFiltered(
-                      imageFilter: ImageFilter.blur(
-                        sigmaX: (_isHifzMode && !_unmaskedAyahs.contains(ayah.numberInSurah)) ? 7.5 : 0.0,
-                        sigmaY: (_isHifzMode && !_unmaskedAyahs.contains(ayah.numberInSurah)) ? 7.5 : 0.0,
-                      ),
-                      child: Text.rich(
-                        TextSpan(
-                          children: TajweedService.buildSpans(
-                            text: ayah.text,
-                            baseStyle: _getArabicTextStyle(
-                              22 * _fontSizeMultiplier,
-                              height: 2.1,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            context: context,
-                            isEnabled: _isTajweedEnabled && _quranScriptType == 'hafs',
-                          ),
-                        ),
-                        textDirection: TextDirection.rtl,
-                        textAlign: TextAlign.justify,
-                      ),
-                    ),
-                  ),
-                ),
-                if (_readingMode == 'translation') ...[
-                  const SizedBox(height: 12),
-                  Divider(color: theme.dividerColor, height: 1),
-                  const SizedBox(height: 8),
-                  Builder(
-                    builder: (context) {
-                      final isRtl = _translationEdition.startsWith('ur.') ||
-                          _translationEdition.startsWith('ar.');
-                      final text = cleanTranslationText(ayah.translation);
-                      final ink = theme.textTheme.bodyMedium?.color
-                          ?.withValues(alpha: 0.85);
-                      return Text(
-                        text,
-                        textDirection:
-                            isRtl ? TextDirection.rtl : TextDirection.ltr,
-                        textAlign: isRtl ? TextAlign.right : TextAlign.left,
-                        style: isRtl
-                            ? Aya.scripture(
-                                text,
-                                TextStyle(
-                                  fontSize: 15 * _fontSizeMultiplier,
-                                  color: ink,
-                                  height: 1.7,
-                                ),
                               )
-                            : TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 14 * _fontSizeMultiplier,
-                                color: ink,
-                                height: 1.5,
+                            : Icon(
+                                Icons.play_circle_outline,
+                                size: 20,
+                                color: isDark
+                                    ? Aya.gold
+                                    : theme.colorScheme.primary,
                               ),
-                      );
-                    },
-                  ),
-                ] else if (_readingMode == 'tafseer') ...[
-                  const SizedBox(height: 12),
-                  Divider(color: theme.dividerColor, height: 1),
-                  const SizedBox(height: 8),
-                  Text(
-                    ayah.tafseer.isNotEmpty
-                        ? ayah.tafseer
-                        : ('التفسير غير متوفر حالياً لهذه الآية.'),
-                    textDirection: TextDirection.rtl,
-                    style: _getArabicTextStyle(
-                      16 * _fontSizeMultiplier,
-                      height: 1.8,
-                    ),
+                        onPressed: () {
+                          _playAudioWithDisclaimer(
+                            ayahIndex: _ayahList.indexOf(ayah),
+                          );
+                        },
+                        tooltip: 'تشغيل تلاوة الآية',
+                      ),
+                    ],
                   ),
                 ],
+              ),
+              const SizedBox(height: 12),
+              GestureDetector(
+                onTap: () {
+                  if (_isHifzMode) {
+                    _toggleAyahMasking(ayah.numberInSurah);
+                  }
+                },
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: ImageFiltered(
+                    imageFilter: ImageFilter.blur(
+                      sigmaX:
+                          (_isHifzMode &&
+                              !_unmaskedAyahs.contains(ayah.numberInSurah))
+                          ? 7.5
+                          : 0.0,
+                      sigmaY:
+                          (_isHifzMode &&
+                              !_unmaskedAyahs.contains(ayah.numberInSurah))
+                          ? 7.5
+                          : 0.0,
+                    ),
+                    child: Text.rich(
+                      TextSpan(
+                        children: TajweedService.buildSpans(
+                          text: ayah.text,
+                          baseStyle: _getArabicTextStyle(
+                            22 * _fontSizeMultiplier,
+                            height: 2.1,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          context: context,
+                          isEnabled:
+                              _isTajweedEnabled && _quranScriptType == 'hafs',
+                        ),
+                      ),
+                      textDirection: TextDirection.rtl,
+                      textAlign: TextAlign.justify,
+                    ),
+                  ),
+                ),
+              ),
+              if (_readingMode == 'translation') ...[
+                const SizedBox(height: 12),
+                Divider(color: theme.dividerColor, height: 1),
+                const SizedBox(height: 8),
+                Builder(
+                  builder: (context) {
+                    final isRtl =
+                        _translationEdition.startsWith('ur.') ||
+                        _translationEdition.startsWith('ar.');
+                    final text = cleanTranslationText(ayah.translation);
+                    final ink = theme.textTheme.bodyMedium?.color?.withValues(
+                      alpha: 0.85,
+                    );
+                    return Text(
+                      text,
+                      textDirection: isRtl
+                          ? TextDirection.rtl
+                          : TextDirection.ltr,
+                      textAlign: isRtl ? TextAlign.right : TextAlign.left,
+                      style: isRtl
+                          ? Aya.scripture(
+                              text,
+                              TextStyle(
+                                fontSize: 15 * _fontSizeMultiplier,
+                                color: ink,
+                                height: 1.7,
+                              ),
+                            )
+                          : TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 14 * _fontSizeMultiplier,
+                              color: ink,
+                              height: 1.5,
+                            ),
+                    );
+                  },
+                ),
+              ] else if (_readingMode == 'tafseer') ...[
+                const SizedBox(height: 12),
+                Divider(color: theme.dividerColor, height: 1),
+                const SizedBox(height: 8),
+                Text(
+                  ayah.tafseer.isNotEmpty
+                      ? ayah.tafseer
+                      : ('التفسير غير متوفر حالياً لهذه الآية.'),
+                  textDirection: TextDirection.rtl,
+                  style: _getArabicTextStyle(
+                    16 * _fontSizeMultiplier,
+                    height: 1.8,
+                  ),
+                ),
               ],
-            ),
+            ],
           ),
         ),
-      );
+      ),
+    );
   }
 
   Widget _buildContinuousLayout(AudioPlayState playState) {
@@ -380,273 +393,298 @@ extension SurahReaderUi on _SurahReaderScreenState {
           valueListenable: _tajweedNotifier,
           builder: (context, isTajweed, _) => Directionality(
             textDirection: TextDirection.rtl,
-          child: NotificationListener<ScrollNotification>(
-          onNotification: (notification) {
-            if (notification is ScrollStartNotification &&
-                notification.dragDetails != null) {
-              _pauseAutoScrollTemporarily();
-            }
-            return false;
-          },
-      child: ListView.builder(
-        controller: _scrollController,
-        physics: const BouncingScrollPhysics(),
-        padding: EdgeInsets.only(
-          top: 16,
-          bottom: 16.0 + MediaQuery.of(context).padding.bottom + 58.0 + 16.0,
-        ),
-        itemCount: pageCount + 1,
-        itemBuilder: (context, index) {
-          if (index == 0) {
-            return Column(
-              children: [
-                _buildSurahHeaderBanner(theme, isDark),
-                if (_currentSurah.number != 9 &&
-                    (_ayahList.isEmpty
-                        ? _currentSurah.number != 1
-                        : !Ayah.startsWithBasmalah(_ayahList.first.text)))
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
-                    child: _mushafBand(
-                      isDark: isDark,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (notification) {
+                if (notification is ScrollStartNotification &&
+                    notification.dragDetails != null) {
+                  _pauseAutoScrollTemporarily();
+                }
+                return false;
+              },
+              child: ListView.builder(
+                controller: _scrollController,
+                physics: const BouncingScrollPhysics(),
+                padding: EdgeInsets.only(
+                  top: 16,
+                  bottom:
+                      16.0 +
+                      MediaQuery.of(context).padding.bottom +
+                      58.0 +
+                      16.0,
+                ),
+                itemCount: pageCount + 1,
+                itemBuilder: (context, index) {
+                  if (index == 0) {
+                    return Column(
+                      children: [
+                        _buildSurahHeaderBanner(theme, isDark),
+                        if (_currentSurah.number != 9 &&
+                            (_ayahList.isEmpty
+                                ? _currentSurah.number != 1
+                                : !Ayah.startsWithBasmalah(
+                                    _ayahList.first.text,
+                                  )))
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+                            child: _mushafBand(
+                              isDark: isDark,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 14,
+                              ),
+                              child: Center(
+                                child: Text(
+                                  _basmalahText,
+                                  textAlign: TextAlign.center,
+                                  style: _getArabicTextStyle(
+                                    // A heading, not a line of body text: the basmala
+                                    // is the one line at the top of the page and it
+                                    // was set at the body size.
+                                    30 * _fontSizeMultiplier,
+                                    height: 1.8,
+                                    color: Aya.gold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  }
+
+                  final int pageIndex = index - 1;
+                  final int startIdx = pageIndex * chunkSize;
+                  final int endIdx = (startIdx + chunkSize).clamp(
+                    0,
+                    _ayahList.length,
+                  );
+                  final List<Ayah> chunk = _ayahList.sublist(startIdx, endIdx);
+
+                  final key = _pageKeys.putIfAbsent(
+                    pageIndex,
+                    () => GlobalKey(),
+                  );
+
+                  final List<GestureRecognizer> pageRecs = _pageRecognizers
+                      .putIfAbsent(pageIndex, () => []);
+                  for (final r in pageRecs) {
+                    r.dispose();
+                  }
+                  pageRecs.clear();
+
+                  final List<InlineSpan> spans = [];
+                  // The exact painted text of each ayah, so the header can be resolved
+                  // ayah by ayah instead of per chunk of five.
+                  final List<String> ayahTexts = <String>[];
+                  for (int i = 0; i < chunk.length; i++) {
+                    final ayah = chunk[i];
+                    final isBookmarked =
+                        _bookmarkedAyahNumber == ayah.numberInSurah;
+                    final isPlaying =
+                        playState.isPlaying &&
+                        playState.surahNum == _currentSurah.number &&
+                        playState.ayahNum == ayah.numberInSurah;
+                    final isSelected = _selectedAyahs.contains(
+                      ayah.numberInSurah,
+                    );
+                    final isHighlighted =
+                        isBookmarked || isPlaying || isSelected;
+                    final isMaskedInHifz =
+                        isHifz && !unmasked.contains(ayah.numberInSurah);
+
+                    final verseStyle = _getArabicTextStyle(
+                      22 * _fontSizeMultiplier,
+                      height: 2.1,
+                      // The ayah ink has its own token: on the dew palette it is ink
+                      // on paper, on the night one the cream body colour. It must not
+                      // follow the theme's body colour by accident.
+                      color: isHighlighted ? Aya.gold : Aya.mushafInk,
+                      // The mushaf face has one weight. Asking for bold makes Flutter
+                      // synthesise it, which thickens every stroke and is the heaviest
+                      // text on the screen.
+                      fontWeight: FontWeight.normal,
+                    );
+
+                    bool longPressFired = false;
+                    Timer? timer;
+                    final ayahRec = TapGestureRecognizer()
+                      ..onTapDown = (_) {
+                        longPressFired = false;
+                        timer?.cancel();
+                        timer = Timer(const Duration(milliseconds: 400), () {
+                          longPressFired = true;
+                          _toggleAyahSelection(ayah.numberInSurah);
+                        });
+                      }
+                      ..onTapUp = (_) {
+                        timer?.cancel();
+                        if (!longPressFired) {
+                          if (_selectedAyahs.isNotEmpty) {
+                            _toggleAyahSelection(ayah.numberInSurah);
+                          } else if (_isHifzMode) {
+                            _toggleAyahMasking(ayah.numberInSurah);
+                          } else {
+                            _showAyahActionSheet(ayah);
+                          }
+                        }
+                      }
+                      ..onTapCancel = () {
+                        timer?.cancel();
+                      };
+                    pageRecs.add(ayahRec);
+
+                    final rawSpans = TajweedService.buildSpans(
+                      text: "${ayah.text} ",
+                      baseStyle: verseStyle,
+                      context: context,
+                      isEnabled:
+                          _isTajweedEnabled &&
+                          _quranScriptType == 'hafs' &&
+                          !isMaskedInHifz,
+                      ayahRecognizer: ayahRec,
+                    );
+
+                    if (isMaskedInHifz) {
+                      final blurColor =
+                          (theme.textTheme.bodyLarge?.color ?? Aya.textPrimary)
+                              .withValues(alpha: 0.85);
+                      final maskedSpans = rawSpans.map((span) {
+                        if (span is TextSpan) {
+                          return TextSpan(
+                            text: span.text,
+                            children: span.children,
+                            style: (span.style ?? verseStyle).copyWith(
+                              color: Colors.transparent,
+                              shadows: [
+                                Shadow(color: blurColor, blurRadius: 16),
+                              ],
+                            ),
+                            recognizer: ayahRec,
+                          );
+                        }
+                        return span;
+                      }).toList();
+                      spans.addAll(maskedSpans);
+                    } else {
+                      spans.addAll(rawSpans);
+                    }
+
+                    // The end of an ayah is U+06DD with its number after it, drawn in
+                    // the mushaf face alone. That face closes the rosette around the
+                    // digits through a calt rule; the ornate parenthesis pair that used
+                    // to stand here drew a second ornament over the first, and bold on
+                    // a one-weight face was synthesised on top of it.
+                    // A no-break space binds the marker to the last word of its
+                    // ayah, so it can never be pushed alone onto a line of its own.
+                    // Its size comes from the body style, so it sits level with the
+                    // text instead of at a fixed 20 pt, and its colour is the gold
+                    // that clears 4.5:1 on both the cream and the dark ground.
+                    spans.add(
+                      TextSpan(
+                        text:
+                            "\u00A0\u06DD${toArabicDigits(ayah.numberInSurah)}",
+                        style: verseStyle.copyWith(
+                          fontSize: (verseStyle.fontSize ?? 22) * 1.15,
+                          color: Aya.goldMid,
+                          fontFamilyFallback: const <String>[],
+                          fontWeight: FontWeight.normal,
+                        ),
+                        recognizer: ayahRec,
                       ),
-                      child: Center(
-                        child: Text(
-                          _basmalahText,
-                          textAlign: TextAlign.center,
-                          style: _getArabicTextStyle(
-                            // A heading, not a line of body text: the basmala
-                            // is the one line at the top of the page and it
-                            // was set at the body size.
-                            30 * _fontSizeMultiplier,
-                            height: 1.8,
-                            color: Aya.gold,
+                    );
+                    ayahTexts.add(
+                      '${ayah.text} \u00A0\u06DD${toArabicDigits(ayah.numberInSurah)}',
+                    );
+                    _chunkTextStyle = verseStyle;
+                  }
+
+                  _chunkAyahs[pageIndex] = chunk;
+                  _chunkLayouts[pageIndex] = buildChunkLayout(ayahTexts);
+                  _chunkAyahTops.remove(pageIndex);
+
+                  final int firstHizb = chunk.isNotEmpty ? chunk.first.hizb : 0;
+                  final int firstJuz = chunk.isNotEmpty ? chunk.first.juz : 0;
+
+                  final bool showHizbHeader =
+                      pageIndex == 0 ||
+                      (pageIndex > 0 &&
+                          firstHizb != 0 &&
+                          firstHizb !=
+                              _ayahList[(pageIndex * chunkSize) - 1].hizb) ||
+                      (pageIndex > 0 &&
+                          firstHizb == 0 &&
+                          firstJuz !=
+                              _ayahList[(pageIndex * chunkSize) - 1].juz);
+
+                  return Column(
+                    children: [
+                      if (showHizbHeader && (firstHizb > 0 || firstJuz > 0))
+                        _buildHizbDivider(firstHizb, firstJuz),
+                      VisibilityDetector(
+                        key: Key('chunk_$pageIndex'),
+                        onVisibilityChanged: (info) {
+                          if (info.visibleFraction > 0.5 && chunk.isNotEmpty) {
+                            // The header follows what is on screen, not the start of
+                            // the surah, so juz and page are never stale mid-surah.
+                            if (chunk.first.juz > 0) {
+                              _visibleJuzNotifier.value = chunk.first.juz;
+                            }
+                            if (chunk.first.hizb > 0) {
+                              _visibleHizbNotifier.value = chunk.first.hizb;
+                            }
+                            if (chunk.first.page > 0) {
+                              _visiblePageNotifier.value = chunk.first.page;
+                            }
+                            _debouncedSavePosition(
+                              _currentSurah.number,
+                              chunk.first.numberInSurah,
+                            );
+                          }
+                        },
+                        // Continuous flow: the ayahs run as one block on the page,
+                        // with no card surface, border or gap between chunks. The
+                        // chunking stays for performance only.
+                        child: Padding(
+                          key: key,
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: Directionality(
+                            textDirection: TextDirection.rtl,
+                            child: Text.rich(
+                              TextSpan(children: spans),
+                              textDirection: TextDirection.rtl,
+                              textAlign: TextAlign.justify,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-              ],
-            );
-          }
-
-          final int pageIndex = index - 1;
-          final int startIdx = pageIndex * chunkSize;
-          final int endIdx = (startIdx + chunkSize).clamp(0, _ayahList.length);
-          final List<Ayah> chunk = _ayahList.sublist(startIdx, endIdx);
-
-          final key = _pageKeys.putIfAbsent(pageIndex, () => GlobalKey());
-
-          final List<GestureRecognizer> pageRecs =
-              _pageRecognizers.putIfAbsent(pageIndex, () => []);
-          for (final r in pageRecs) {
-            r.dispose();
-          }
-          pageRecs.clear();
-
-          final List<InlineSpan> spans = [];
-          // The exact painted text of each ayah, so the header can be resolved
-          // ayah by ayah instead of per chunk of five.
-          final List<String> ayahTexts = <String>[];
-          for (int i = 0; i < chunk.length; i++) {
-            final ayah = chunk[i];
-            final isBookmarked = _bookmarkedAyahNumber == ayah.numberInSurah;
-            final isPlaying =
-                playState.isPlaying &&
-                playState.surahNum == _currentSurah.number &&
-                playState.ayahNum == ayah.numberInSurah;
-            final isSelected = _selectedAyahs.contains(ayah.numberInSurah);
-            final isHighlighted = isBookmarked || isPlaying || isSelected;
-            final isMaskedInHifz = isHifz && !unmasked.contains(ayah.numberInSurah);
-
-            final verseStyle = _getArabicTextStyle(
-              22 * _fontSizeMultiplier,
-              height: 2.1,
-              // The ayah ink has its own token: on the dew palette it is ink
-              // on paper, on the night one the cream body colour. It must not
-              // follow the theme's body colour by accident.
-              color: isHighlighted ? Aya.gold : Aya.mushafInk,
-              // The mushaf face has one weight. Asking for bold makes Flutter
-              // synthesise it, which thickens every stroke and is the heaviest
-              // text on the screen.
-              fontWeight: FontWeight.normal,
-            );
-
-            bool longPressFired = false;
-            Timer? timer;
-            final ayahRec = TapGestureRecognizer()
-              ..onTapDown = (_) {
-                longPressFired = false;
-                timer?.cancel();
-                timer = Timer(const Duration(milliseconds: 400), () {
-                  longPressFired = true;
-                  _toggleAyahSelection(ayah.numberInSurah);
-                });
-              }
-              ..onTapUp = (_) {
-                timer?.cancel();
-                if (!longPressFired) {
-                  if (_selectedAyahs.isNotEmpty) {
-                    _toggleAyahSelection(ayah.numberInSurah);
-                  } else if (_isHifzMode) {
-                    _toggleAyahMasking(ayah.numberInSurah);
-                  } else {
-                    _showAyahActionSheet(ayah);
-                  }
-                }
-              }
-              ..onTapCancel = () {
-                timer?.cancel();
-              };
-            pageRecs.add(ayahRec);
-
-            final rawSpans = TajweedService.buildSpans(
-              text: "${ayah.text} ",
-              baseStyle: verseStyle,
-              context: context,
-              isEnabled: _isTajweedEnabled && _quranScriptType == 'hafs' && !isMaskedInHifz,
-              ayahRecognizer: ayahRec,
-            );
-
-            if (isMaskedInHifz) {
-              final blurColor = (theme.textTheme.bodyLarge?.color ?? Aya.textPrimary)
-                  .withValues(alpha: 0.85);
-              final maskedSpans = rawSpans.map((span) {
-                if (span is TextSpan) {
-                  return TextSpan(
-                    text: span.text,
-                    children: span.children,
-                    style: (span.style ?? verseStyle).copyWith(
-                      color: Colors.transparent,
-                      shadows: [
-                        Shadow(
-                          color: blurColor,
-                          blurRadius: 16,
+                      // Where a paper page ends, say which page it was, so a reader
+                      // following a printed mushaf can find the same place in it.
+                      if (chunk.isNotEmpty &&
+                          chunk.last.page > 0 &&
+                          endIdx < _ayahList.length &&
+                          _ayahList[endIdx].page != chunk.last.page)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12, bottom: 2),
+                          child: Center(
+                            child: Text(
+                              'صفحة ${toArabicDigits(chunk.last.page)}',
+                              style: Aya.sans(
+                                10,
+                                weight: 400,
+                                color: Aya.textTertiary,
+                              ),
+                            ),
+                          ),
                         ),
-                      ],
-                    ),
-                    recognizer: ayahRec,
+                    ],
                   );
-                }
-                return span;
-              }).toList();
-              spans.addAll(maskedSpans);
-            } else {
-              spans.addAll(rawSpans);
-            }
-
-            // The end of an ayah is U+06DD with its number after it, drawn in
-            // the mushaf face alone. That face closes the rosette around the
-            // digits through a calt rule; the ornate parenthesis pair that used
-            // to stand here drew a second ornament over the first, and bold on
-            // a one-weight face was synthesised on top of it.
-            // A no-break space binds the marker to the last word of its
-            // ayah, so it can never be pushed alone onto a line of its own.
-            // Its size comes from the body style, so it sits level with the
-            // text instead of at a fixed 20 pt, and its colour is the gold
-            // that clears 4.5:1 on both the cream and the dark ground.
-            spans.add(
-              TextSpan(
-                text: "\u00A0\u06DD${toArabicDigits(ayah.numberInSurah)}",
-                style: verseStyle.copyWith(
-                  fontSize: (verseStyle.fontSize ?? 22) * 1.15,
-                  color: Aya.goldMid,
-                  fontFamilyFallback: const <String>[],
-                  fontWeight: FontWeight.normal,
-                ),
-                recognizer: ayahRec,
-              ),
-            );
-            ayahTexts.add(
-              '${ayah.text} \u00A0\u06DD${toArabicDigits(ayah.numberInSurah)}',
-            );
-            _chunkTextStyle = verseStyle;
-          }
-
-          _chunkAyahs[pageIndex] = chunk;
-          _chunkLayouts[pageIndex] = buildChunkLayout(ayahTexts);
-          _chunkAyahTops.remove(pageIndex);
-
-          final int firstHizb = chunk.isNotEmpty ? chunk.first.hizb : 0;
-          final int firstJuz = chunk.isNotEmpty ? chunk.first.juz : 0;
-
-          final bool showHizbHeader =
-              pageIndex == 0 ||
-              (pageIndex > 0 &&
-                  firstHizb != 0 &&
-                  firstHizb != _ayahList[(pageIndex * chunkSize) - 1].hizb) ||
-              (pageIndex > 0 &&
-                  firstHizb == 0 &&
-                  firstJuz != _ayahList[(pageIndex * chunkSize) - 1].juz);
-
-          return Column(
-            children: [
-              if (showHizbHeader && (firstHizb > 0 || firstJuz > 0))
-                _buildHizbDivider(firstHizb, firstJuz),
-              VisibilityDetector(
-                key: Key('chunk_$pageIndex'),
-                onVisibilityChanged: (info) {
-                  if (info.visibleFraction > 0.5 && chunk.isNotEmpty) {
-                    // The header follows what is on screen, not the start of
-                    // the surah, so juz and page are never stale mid-surah.
-                    if (chunk.first.juz > 0) {
-                      _visibleJuzNotifier.value = chunk.first.juz;
-                    }
-                    if (chunk.first.hizb > 0) {
-                      _visibleHizbNotifier.value = chunk.first.hizb;
-                    }
-                    if (chunk.first.page > 0) {
-                      _visiblePageNotifier.value = chunk.first.page;
-                    }
-                    _debouncedSavePosition(
-                      _currentSurah.number,
-                      chunk.first.numberInSurah,
-                    );
-                  }
                 },
-                // Continuous flow: the ayahs run as one block on the page,
-                // with no card surface, border or gap between chunks. The
-                // chunking stays for performance only.
-                child: Padding(
-                  key: key,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Directionality(
-                    textDirection: TextDirection.rtl,
-                    child: Text.rich(
-                      TextSpan(children: spans),
-                      textDirection: TextDirection.rtl,
-                      textAlign: TextAlign.justify,
-                    ),
-                  ),
-                ),
               ),
-              // Where a paper page ends, say which page it was, so a reader
-              // following a printed mushaf can find the same place in it.
-              if (chunk.isNotEmpty &&
-                  chunk.last.page > 0 &&
-                  endIdx < _ayahList.length &&
-                  _ayahList[endIdx].page != chunk.last.page)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12, bottom: 2),
-                  child: Center(
-                    child: Text(
-                      'صفحة ${toArabicDigits(chunk.last.page)}',
-                      style: Aya.sans(10, weight: 400, color: Aya.textTertiary),
-                    ),
-                  ),
-                ),
-            ],
-          );
-        },
-      ),
-    ),
-        ),  // Directionality
-        ),  // ValueListenableBuilder<bool> (_tajweedNotifier)
-      ),    // ValueListenableBuilder<Set<int>>
-    );      // ValueListenableBuilder<bool> (_hifzNotifier)
+            ),
+          ), // Directionality
+        ), // ValueListenableBuilder<bool> (_tajweedNotifier)
+      ), // ValueListenableBuilder<Set<int>>
+    ); // ValueListenableBuilder<bool> (_hifzNotifier)
   }
 
   Widget _buildTopMiniPlayer(
@@ -669,11 +707,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
       child: Row(
         children: [
           IconButton(
-            icon: Icon(
-              Icons.skip_previous_rounded,
-              color: Aya.gold,
-              size: 22,
-            ),
+            icon: Icon(Icons.skip_previous_rounded, color: Aya.gold, size: 22),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
             tooltip: "الآية السابقة",
@@ -682,24 +716,20 @@ extension SurahReaderUi on _SurahReaderScreenState {
           const SizedBox(width: 8),
           IconButton(
             icon: Icon(
-              playState.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+              playState.isPlaying
+                  ? Icons.pause_rounded
+                  : Icons.play_arrow_rounded,
               color: Aya.gold,
               size: 26,
             ),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
-            tooltip: playState.isPlaying
-                ? ("إيقاف مؤقت")
-                : ("تشغيل"),
+            tooltip: playState.isPlaying ? ("إيقاف مؤقت") : ("تشغيل"),
             onPressed: () => AudioManager.instance.togglePlayPause(),
           ),
           const SizedBox(width: 8),
           IconButton(
-            icon: Icon(
-              Icons.skip_next_rounded,
-              color: Aya.gold,
-              size: 22,
-            ),
+            icon: Icon(Icons.skip_next_rounded, color: Aya.gold, size: 22),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
             tooltip: "الآية التالية",
@@ -817,11 +847,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
           ),
           const SizedBox(width: 4),
           IconButton(
-            icon: Icon(
-              Icons.close_rounded,
-              color: Aya.gold,
-              size: 20,
-            ),
+            icon: Icon(Icons.close_rounded, color: Aya.gold, size: 20),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
             tooltip: "إيقاف الصوت",
@@ -832,8 +858,6 @@ extension SurahReaderUi on _SurahReaderScreenState {
     );
   }
 }
-
-
 
 /// Draws the mushaf cartouche behind the basmala and the surah header.
 class _MushafBandPainter extends CustomPainter {
