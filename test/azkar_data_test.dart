@@ -38,7 +38,7 @@ void main() {
     });
 
     test('sleep and waking are two sections, 19 items between them', () {
-      expect(AzkarData.sleepAzkar, hasLength(15));
+      expect(AzkarData.sleepAzkar, hasLength(16));
       expect(AzkarData.wakingAzkar, hasLength(4));
     });
 

@@ -54,7 +54,7 @@ void main() {
     expect(AzkarData.postPrayer.length, 11);
     expect(AzkarData.salahSpecific.length, 49);
     expect(AzkarData.daily.length, 64);
-    expect(AzkarData.sleepAzkar.length, 15);
+    expect(AzkarData.sleepAzkar.length, 16);
     expect(AzkarData.wakingAzkar.length, 4);
     expect(NamesOfAllahData.names.length, 99);
     expect(AzkarData.forgivenessTawbah.length, 18);

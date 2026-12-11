@@ -291,9 +291,9 @@ class ProphetsData {
       periodAr: 'مصر القديمة وتيه سيناء',
       periodEn: 'Egypt and the Sinai Wilderness',
       summaryAr:
-          'وليس لهارون باب مستقل في قصص الأنبياء لابن كثير، وإنما ذكره في أبواب موسى. أخو موسى الأكبر، آتاه الله الفصاحة والبيان فجعله وزيراً لموسى وعضداً له في تبليغ الرسالة ومواجهة طغيان فرعون.',
+          'لهارون باب في قصص الأنبياء يجمعه مع أخيه موسى عليهما السلام (ص ٤٦٢-٤٨٨)، ذكره ابن كثير في سياق قصة موسى. أخو موسى الأكبر، آتاه الله الفصاحة والبيان فجعله وزيراً لموسى وعضداً له في تبليغ الرسالة ومواجهة طغيان فرعون.',
       summaryEn:
-          'Ibn Kathir gives him no chapter of his own: he appears within the chapters on Moses. The gifted, eloquent brother of Moses who served as his steadfast deputy and partner in delivering the message before the Egyptian royal court.',
+          'Ibn Kathir gives him a chapter of his own alongside his brother Moses (pp. 462-488), within the story of Moses. The elder brother, gifted with eloquence, who served as Moses’s steadfast deputy and partner in delivering the message before the Egyptian royal court.',
       bookStartPage: 462,
       bookEndPage: 488,
     ),

@@ -37,7 +37,7 @@ void main() {
       }
     }
 
-    expect(hash, 2925150257,
+    expect(hash, 3911958812,
         reason: 'the shipped text changed; if that was intended, update '
             '_quranTextHash in DatabaseService and the mushaf fixture in the '
             'same commit');

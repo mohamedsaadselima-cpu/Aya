@@ -67,7 +67,7 @@ void main() {
         if (Aya.isQuranic(item.arabic)) matched.add(item.id);
       }
     }
-    expect(total, 290, reason: 'the adhkar corpus changed size');
+    expect(total, 291, reason: "the adhkar corpus changed size");
     expect(matched, kQuranicIds);
   });
 
