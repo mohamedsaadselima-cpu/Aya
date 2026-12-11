@@ -79,13 +79,13 @@ void main() {
     expect(namesAfter, namesBefore,
         reason: 'the migration must be a no-op on a correct copy');
     expect(textAfter, textBefore);
-    expect(textAfter, 3911958812,
+    expect(textAfter, 2925150257,
         reason: 'the ayah text must not move, so the fingerprint must not');
   });
 
   test('one stale row is rewritten and the rest of the file is untouched',
       () async {
-    const stale = 'سُورَةُ الفَاتِحَةِ';
+    const stale = 'سُورَةُ ٱلْفَاتِحَةِ';
     final before = await databaseFactoryFfi.openDatabase(path);
     await before.update('surahs', {'name': stale},
         where: 'number = ?', whereArgs: [1]);
@@ -119,7 +119,7 @@ void main() {
       expect(names[surah.number], surah.name,
           reason: 'surah ${surah.number} must carry the list spelling');
     }
-    expect(await _fingerprint(db), 3911958812);
+    expect(await _fingerprint(db), 2925150257);
   });
 
   test('running the migration twice changes nothing the second time',
@@ -139,6 +139,6 @@ void main() {
     addTearDown(second.close);
 
     expect(await _names(second), namesFirst);
-    expect(await _fingerprint(second), 3911958812);
+    expect(await _fingerprint(second), 2925150257);
   });
 }

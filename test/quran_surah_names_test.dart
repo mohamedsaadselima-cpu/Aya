@@ -36,13 +36,18 @@ void main() {
     }
   });
 
-  test('al-Fatiha carries the alef wasla in both lists', () {
-    expect(shipped[1], contains('\u0671'),
-        reason: 'the database name must carry the alef wasla the list has');
+  test('al-Fatiha is spelled the way the King Fahd Complex prints it', () {
+    // The Complex's own Hafs document heads the surah with a plain alef and no
+    // sukun on the lam: سُورَةُ الفَاتِحَةِ. The other 113 headings keep theirs.
+    expect(shipped[1], isNot(contains('\u0671')),
+        reason: 'the heading uses the plain alef the Complex prints');
+    expect(shipped[1], isNot(contains('\u0652')),
+        reason: 'no sukun on the lam of الفاتحة in the Complex heading');
     expect(
       allOfflineSurahs.firstWhere((s) => s.number == 1).name,
-      contains('\u0671'),
+      isNot(contains('\u0671')),
     );
+    expect(shipped[1], allOfflineSurahs.first.name);
   });
 
   test('al-Maida carries no kashida in either list', () {

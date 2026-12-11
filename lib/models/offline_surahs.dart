@@ -3,7 +3,7 @@ import "quran_models.dart";
 const List<Surah> allOfflineSurahs = [
   Surah(
     number: 1,
-    name: "سُورَةُ ٱلْفَاتِحَةِ",
+    name: "سُورَةُ الفَاتِحَةِ",
     englishName: "Al-Faatiha",
     englishNameTranslation: "The Opening",
     numberOfAyahs: 7,
