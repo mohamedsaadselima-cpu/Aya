@@ -97,7 +97,12 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
 
   Future<void> _initStorage() async {
     try {
-      _storage = await StorageService.getInstance();
+      // Neither wait may run forever: a storage open or a native health read
+      // that never answers used to leave this screen on its spinner with
+      // nothing said. A timeout turns that into the settings, with a line that
+      // says what could not be read.
+      _storage = await StorageService.getInstance()
+          .timeout(const Duration(seconds: 8));
       await _loadHealthStatus();
       if (mounted) {
         setState(() {
@@ -118,7 +123,8 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
 
   Future<void> _loadHealthStatus() async {
     try {
-      final health = await AlarmHealthService.checkHealth();
+      final health = await AlarmHealthService.checkHealth()
+          .timeout(const Duration(seconds: 5));
       if (mounted) {
         setState(() {
           _healthStatus = health;

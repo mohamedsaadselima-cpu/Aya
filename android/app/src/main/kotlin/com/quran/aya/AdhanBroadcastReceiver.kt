@@ -483,12 +483,23 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
             }
         }
 
-        var resId = context.resources.getIdentifier(mappedResName, "raw", context.packageName)
-        if (resId == 0) {
+        // A silent adhan: the reader switched the sound off, or this prayer's
+        // mode is silent. Nothing is played; the notification still names the
+        // prayer and the adhan screen still comes up. Before this, the empty
+        // name fell through the lookup, returned zero, and fell back to the
+        // default reciter, so "silent" played Mishary.
+        val isSilent = mp3ResName.isBlank()
+
+        var resId = if (isSilent) {
+            0
+        } else {
+            context.resources.getIdentifier(mappedResName, "raw", context.packageName)
+        }
+        if (resId == 0 && !isSilent) {
             resId = context.resources.getIdentifier("adhan_meshary_al_fasy_kuwait", "raw", context.packageName)
         }
 
-        if (resId == 0) {
+        if (resId == 0 && !isSilent) {
             if (wakeLock.isHeld) wakeLock.release()
             triggerPostAdhanActions()
             return
@@ -577,15 +588,17 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
         // alarm volume, not the app's. Lift that stream to its maximum for the
         // length of the adhan and put it back in stop(); the level it had is
         // written down first, so a killed process cannot leave it at maximum.
-        AlarmVolume.restoreLeftover(context)
-        AlarmVolume.raise(context)
-        AlarmVolume.requestFocus(context)
+        if (!isSilent) {
+            AlarmVolume.restoreLeftover(context)
+            AlarmVolume.raise(context)
+            AlarmVolume.requestFocus(context)
+        }
 
         // ── MediaPlayer ─────────────────────────────────────────────
         // prepareAsync, never prepare: a synchronous prepare inside onReceive
         // blocks the broadcast thread and is the classic ANR shape on a loaded
         // device. Playback starts from the prepared callback.
-        try {
+        if (!isSilent) try {
             val mp = MediaPlayer().apply {
                 setAudioAttributes(
                     AudioAttributes.Builder()
@@ -628,6 +641,15 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
 
         Companion.registerStop(alarmId, ::stop)
         Companion.armScreenOffStop(context)
+
+        if (isSilent) {
+            // Nothing is playing, so nothing ends the adhan by finishing. Hold
+            // it open for the length of a short adhan and then stop, so the
+            // screen and the notification behave as they do with sound and the
+            // post-adhan dua is not posted the moment the adhan begins.
+            android.os.Handler(android.os.Looper.getMainLooper())
+                .postDelayed({ stop() }, SILENT_ADHAN_MS)
+        }
     }
 
     override fun onSensorChanged(event: SensorEvent?) {
@@ -657,6 +679,11 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
 
         var lastZ: Float = 0f
         var alarmStartTime: Long = 0L
+
+        /// How long a silent adhan stays up. Long enough to read the screen and
+        /// press its button, short enough that the post-adhan dua still arrives
+        /// after the adhan rather than an hour later.
+        private const val SILENT_ADHAN_MS = 3 * 60 * 1000L
 
         fun registerStop(id: Int, stop: () -> Unit) {
             activeStops[id] = stop
