@@ -292,7 +292,7 @@ class BootstrapScreen extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF138A6B), Color(0xFF073A2D)],
+            colors: [Color(0xFF0F6C54), Color(0xFF073A2D)],
           ),
         ),
         child: SafeArea(

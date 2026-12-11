@@ -146,7 +146,7 @@ class _WuduTeachingScreenState extends State<WuduTeachingScreen> {
         style: TextStyle(
           fontSize: 15,
           fontWeight: FontWeight.bold,
-          color: Aya.goldLight,
+          color: Aya.goldMid,
         ),
       ),
     );

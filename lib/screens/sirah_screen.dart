@@ -324,13 +324,13 @@ class _SirahScreenState extends State<SirahScreen> {
                         Icon(
                           Icons.search_off,
                           size: 48,
-                          color: theme.colorScheme.onSurface.withAlpha(100),
+                          color: Aya.textSecondary,
                         ),
                         const SizedBox(height: 8),
                         Text(
                           'لم يتم العثور على محطات مطابقة',
                           style: TextStyle(
-                            color: theme.colorScheme.onSurface.withAlpha(150),
+                            color: Aya.textSecondary,
                           ),
                         ),
                       ],
@@ -531,7 +531,7 @@ class _SirahScreenState extends State<SirahScreen> {
                                                       maxLines: 1,
                                                       overflow: TextOverflow.ellipsis,
                                                       style: TextStyle(
-                                                        color: Aya.goldDim,
+                                                        color: Aya.textSecondary,
                                                         fontSize: 11,
                                                         fontWeight: FontWeight.bold,
                                                       ),
@@ -718,7 +718,7 @@ class _SirahScreenState extends State<SirahScreen> {
                               Text(
                                 'الرحيق المختوم (٦ ص)',
                                 style: TextStyle(
-                                  color: Aya.goldDim,
+                                  color: Aya.textSecondary,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                 ),

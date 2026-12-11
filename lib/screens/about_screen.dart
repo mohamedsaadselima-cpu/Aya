@@ -178,7 +178,7 @@ class AboutScreen extends StatelessWidget {
               style: Aya.quran(
                 TextStyle(
                   fontSize: 18,
-                  color: Aya.gold.withValues(alpha: 0.6),
+                  color: Aya.gold,
                 ),
               ),
             ),

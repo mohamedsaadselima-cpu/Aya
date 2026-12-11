@@ -227,7 +227,7 @@ class AyaNextPrayerCard extends StatelessWidget {
                           style: Aya.sans(
                             13,
                             weight: 500,
-                            color: Aya.goldLight,
+                            color: Aya.goldMid,
                             tabular: true,
                           ),
                         ),
@@ -332,7 +332,7 @@ class AyaNextPrayerCard extends StatelessWidget {
             style: Aya.sans(
               9,
               weight: 400,
-              color: active ? Aya.goldLight : Aya.textSecondary,
+              color: active ? Aya.goldMid : Aya.textSecondary,
             ),
           ),
           const SizedBox(height: 2),

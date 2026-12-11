@@ -63,7 +63,7 @@ class TasbihShareCard extends StatelessWidget {
                   style: Aya.kufi(
                     96,
                     weight: 700,
-                    color: Aya.goldLight,
+                    color: Aya.goldMid,
                     height: 1.0,
                   ),
                 ),
@@ -77,7 +77,7 @@ class TasbihShareCard extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(
                   'تطبيق الندى',
-                  style: Aya.kufi(14, weight: 600, color: Aya.goldDim),
+                  style: Aya.kufi(14, weight: 600, color: Aya.textSecondary),
                 ),
               ],
             ),

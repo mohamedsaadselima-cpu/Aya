@@ -95,8 +95,8 @@ class Aya {
   static const Color _darkGoldDim = Color(0xFF8A6C3C);
   static const Color _darkTextPrimary = Color(0xFFF1EBDD);
   static const Color _darkTextSecondary = Color(0xFF8CA396);
-  static const Color _darkTextTertiary = Color(0xFF61776B);
-  static const Color _darkDanger = Color(0xFFB4544B);
+  static const Color _darkTextTertiary = Color(0xFF7F9187);
+  static const Color _darkDanger = Color(0xFFC47871);
   static const Color _darkSkyline = Color(0xF2071A12);
 
   // The cream palette, as approved on the renders: ground #F7F1E4, ink
@@ -111,13 +111,13 @@ class Aya {
   static const Color _creamPanelBottom = Color(0xFFF4EAD7);
   static const Color _creamCardFill = Color(0x0D2B2318);
   static const Color _creamHairline = Color(0x338F6425);
-  static const Color _creamGold = Color(0xFF8F6425);
+  static const Color _creamGold = Color(0xFF875E23);
   static const Color _creamGoldLight = Color(0xFFB08A4A);
   static const Color _creamGoldMid = Color(0xFF7A5418);
   static const Color _creamGoldDim = Color(0xFFC0A472);
   static const Color _creamTextPrimary = Color(0xFF2B2318);
   static const Color _creamTextSecondary = Color(0xFF6A5A45);
-  static const Color _creamTextTertiary = Color(0xFF9A8A72);
+  static const Color _creamTextTertiary = Color(0xFF716553);
   static const Color _creamDanger = Color(0xFFA8453A);
   static const Color _creamSkyline = Color(0xF2DCC8A4);
 

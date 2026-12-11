@@ -391,7 +391,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 11,
-                  color: theme.colorScheme.onSurface.withAlpha(160),
+                  color: Aya.textSecondary,
                 ),
               ),
           ],
@@ -601,7 +601,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                 'أدخل رقم الصفحة بين ١ و ${_book!.allPages.length}',
                 style: TextStyle(
                   fontSize: 12,
-                  color: Theme.of(context).colorScheme.onSurface.withAlpha(150),
+                  color: Aya.textSecondary,
                 ),
               ),
               const SizedBox(height: 12),
@@ -699,7 +699,7 @@ class _TableOfContentsSheet extends StatelessWidget {
                     '${book.chapters.length} فصلاً',
                     style: TextStyle(
                       fontSize: 12,
-                      color: theme.colorScheme.onSurface.withAlpha(140),
+                      color: Aya.textSecondary,
                     ),
                   ),
               ],
@@ -849,7 +849,7 @@ class _BookSearchSheetState extends State<_BookSearchSheet> {
                     'تم العثور على ${_results.length} نتيجة',
                     style: TextStyle(
                       fontSize: 12,
-                      color: theme.colorScheme.onSurface.withAlpha(150),
+                      color: Aya.textSecondary,
                     ),
                   ),
                 ],
@@ -863,7 +863,7 @@ class _BookSearchSheetState extends State<_BookSearchSheet> {
                           ? ('لم يتم العثور على نتائج')
                           : ('اكتب كلمة للبحث في الكتاب'),
                       style: TextStyle(
-                        color: theme.colorScheme.onSurface.withAlpha(140),
+                        color: Aya.textSecondary,
                       ),
                     ),
                   )
@@ -909,7 +909,7 @@ class _BookSearchSheetState extends State<_BookSearchSheet> {
                             'ص ${item.pageNum}',
                             style: TextStyle(
                               fontSize: 11,
-                              color: Aya.goldDim,
+                              color: Aya.textSecondary,
                               fontWeight: FontWeight.bold,
                             ),
                           ),

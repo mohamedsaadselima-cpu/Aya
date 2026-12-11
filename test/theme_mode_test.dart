@@ -44,7 +44,9 @@ void main() {
     test('cream ground is the approved cream, dark ground is the green', () {
       ayaMode.value = AyaMode.cream;
       expect(Aya.ground, const Color(0xFFF7F1E4));
-      expect(Aya.gold, const Color(0xFF8F6425));
+      // #875E23, not the old #8F6425: the old gold sat at 4.21:1 on a cream
+      // card, below the 4.5 the body threshold asks for.
+      expect(Aya.gold, const Color(0xFF875E23));
       expect(Aya.textPrimary, const Color(0xFF2B2318));
 
       ayaMode.value = AyaMode.dark;

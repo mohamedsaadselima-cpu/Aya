@@ -296,13 +296,13 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                         Icon(
                           Icons.search_off,
                           size: 48,
-                          color: theme.colorScheme.onSurface.withAlpha(100),
+                          color: Aya.textSecondary,
                         ),
                         const SizedBox(height: 8),
                         Text(
                           'لم يتم العثور على نتائج',
                           style: TextStyle(
-                            color: theme.colorScheme.onSurface.withAlpha(150),
+                            color: Aya.textSecondary,
                           ),
                         ),
                       ],
@@ -507,7 +507,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                                                         ? ('الرحيق المختوم ص ${story.bookStartPage!}–${story.bookEndPage!}')
                                                         : ('ابن كثير ص ${story.bookStartPage!}–${story.bookEndPage!}'),
                                                     style: TextStyle(
-                                                      color: Aya.goldDim,
+                                                      color: Aya.textSecondary,
                                                       fontSize: 11,
                                                       fontWeight: FontWeight.bold,
                                                     ),
@@ -679,7 +679,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                               Text(
                                 'ابن كثير (١٧ ص)',
                                 style: TextStyle(
-                                  color: Aya.goldDim,
+                                  color: Aya.textSecondary,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                 ),
