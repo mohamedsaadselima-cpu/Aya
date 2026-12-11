@@ -1,3 +1,4 @@
+import '../../widgets/aya_switch.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../services/storage_service.dart';
@@ -1469,7 +1470,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                     'تنبيه يسبق الأذان بالدقائق التي تختارها',
                     style: TextStyle(fontSize: 11.5, color: Aya.textSecondary),
                   ),
-                  trailing: _IosSwitch(
+                  trailing: AyaSwitch(
                     value: preAdhanEnabled,
                     onChanged: (val) async {
                         await _storage?.setBool('pre_adhan_${prayer}_enabled', val);
@@ -1634,7 +1635,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                             color: Aya.textSecondary,
                           ),
                         ),
-                        trailing: _IosSwitch(
+                        trailing: AyaSwitch(
                           value: earlyEnabled,
                           onChanged: (val) async {
                               await _storage?.setBool(
@@ -1732,7 +1733,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                             color: Aya.textSecondary,
                           ),
                         ),
-                        trailing: _IosSwitch(
+                        trailing: AyaSwitch(
                           value: iqamahEnabled,
                           onChanged: (val) async {
                               await _storage?.setBool(
@@ -1832,7 +1833,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
             subtitle: Text(
               'يصل الإشعار باسم الصلاة وتظهر شاشة الأذان، من غير صوت',
             ),
-            trailing: _IosSwitch(
+            trailing: AyaSwitch(
               value: adhanSilent,
               onChanged: (val) async {
                   await _storage?.setBool('adhan_silent', val);
@@ -1847,7 +1848,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
           ListTile(
             title: Text('إشعار دعاء ما بعد الأذان'),
             subtitle: Text('عرض إشعار دعاء الوسيلة والفضيلة بعد انتهاء الأذان'),
-            trailing: _IosSwitch(
+            trailing: AyaSwitch(
               value: postDua,
               onChanged: (val) async {
                   await _storage?.setBool('post_adhan_dua', val);
@@ -1861,7 +1862,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
             subtitle: Text(
               'تفعيل الوضع الصامت تلقائياً عند وقت الصلاة واستعادته بعدها',
             ),
-            trailing: _IosSwitch(
+            trailing: AyaSwitch(
               value: autoDnd,
               onChanged: (val) async {
                   await _storage?.setBool('auto_dnd_enabled', val);
@@ -1929,7 +1930,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
             subtitle: Text(
               'تنبيه عاجل قبل ١٥ دقيقة من انتهاء النافذة الشرعية للصلاة',
             ),
-            trailing: _IosSwitch(
+            trailing: AyaSwitch(
               value: escalating,
               onChanged: (val) async {
                   await _storage?.setBool('escalating_reminders', val);
@@ -2014,7 +2015,7 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
           ListTile(
             title: Text('تنبيه خاص بصلاة الجمعة'),
             subtitle: Text('تنبيه مبكر يوم الجمعة للاستعداد للصلاة'),
-            trailing: _IosSwitch(
+            trailing: AyaSwitch(
               value: jumuah,
               onChanged: (val) async {
                   await _storage?.setBool('jumuah_reminder', val);
@@ -2201,60 +2202,3 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
   }
 }
 
-/// iOS-style switch used only on this screen: a green track when on and a white
-/// knob that slides with the reading direction. The app has no shared switch
-/// widget, so this stays local instead of restyling every SwitchListTile.
-class _IosSwitch extends StatelessWidget {
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-
-  const _IosSwitch({required this.value, required this.onChanged});
-
-  static const Color _green = Color(0xFF34C759);
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final trackOff = isDark ? const Color(0xFF39393D) : const Color(0xFFE9E9EA);
-    return Semantics(
-      toggled: value,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onChanged == null ? null : () => onChanged!(!value),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-          width: 51,
-          height: 31,
-          padding: const EdgeInsets.all(2),
-          decoration: BoxDecoration(
-            color: value ? _green : trackOff,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: AnimatedAlign(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOut,
-            alignment: value
-                ? AlignmentDirectional.centerEnd
-                : AlignmentDirectional.centerStart,
-            child: Container(
-              width: 27,
-              height: 27,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.15),
-                    blurRadius: 2,
-                    offset: const Offset(0, 1),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

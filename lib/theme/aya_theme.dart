@@ -138,10 +138,14 @@ ThemeData buildAyaTheme() {
         borderSide: BorderSide(color: Aya.gold.withValues(alpha: 0.45)),
       ),
     ),
+    // The same tokens AyaSwitch paints with, so a SwitchListTile that has not
+    // been moved onto the shared widget yet still looks like it has: the off
+    // state keeps a visible edge and a darker thumb, the on state is the
+    // action colour with a light knob.
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
-            ? Aya.ground
+            ? Aya.onPrimary
             : Aya.textTertiary,
       ),
       trackColor: WidgetStateProperty.resolveWith(
@@ -152,7 +156,7 @@ ThemeData buildAyaTheme() {
       trackOutlineColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
             ? Aya.primary
-            : Aya.hairline,
+            : Aya.textTertiary.withValues(alpha: 0.55),
       ),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
