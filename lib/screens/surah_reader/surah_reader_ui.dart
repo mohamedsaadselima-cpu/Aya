@@ -472,7 +472,29 @@ extension SurahReaderUi on _SurahReaderScreenState {
                   }
                   pageRecs.clear();
 
-                  final List<InlineSpan> spans = [];
+                  final List<MushafPiece> pieces = <MushafPiece>[];
+                  // The style every painted character already carries, in the
+                  // same order as the pieces' text: the ayah's ink, its tajweed
+                  // colour, or the hifz blur. The line builder only ever deals
+                  // in characters, so a line can be painted with the styles it
+                  // had before it was broken.
+                  final List<TextStyle> stylePerChar = <TextStyle>[];
+                  int flat = 0;
+                  void addPiece(
+                    String text,
+                    TextStyle style,
+                    int ayahIndex, {
+                    bool isMark = false,
+                  }) {
+                    if (text.isEmpty) return;
+                    pieces.add(
+                      MushafPiece(text, ayahIndex, isMark: isMark, start: flat),
+                    );
+                    stylePerChar.addAll(
+                      List<TextStyle>.filled(text.length, style),
+                    );
+                    flat += text.length;
+                  }
                   // The exact painted text of each ayah, so the header can be resolved
                   // ayah by ayah instead of per chunk of five.
                   final List<String> ayahTexts = <String>[];
@@ -548,25 +570,26 @@ extension SurahReaderUi on _SurahReaderScreenState {
                       final blurColor =
                           (theme.textTheme.bodyLarge?.color ?? Aya.textPrimary)
                               .withValues(alpha: 0.85);
-                      final maskedSpans = rawSpans.map((span) {
-                        if (span is TextSpan) {
-                          return TextSpan(
-                            text: span.text,
-                            children: span.children,
-                            style: (span.style ?? verseStyle).copyWith(
+                      for (final InlineSpan span in rawSpans) {
+                        if (span is TextSpan && (span.text?.isNotEmpty ?? false)) {
+                          addPiece(
+                            span.text!,
+                            (span.style ?? verseStyle).copyWith(
                               color: Colors.transparent,
                               shadows: [
                                 Shadow(color: blurColor, blurRadius: 16),
                               ],
                             ),
-                            recognizer: ayahRec,
+                            i,
                           );
                         }
-                        return span;
-                      }).toList();
-                      spans.addAll(maskedSpans);
+                      }
                     } else {
-                      spans.addAll(rawSpans);
+                      for (final InlineSpan span in rawSpans) {
+                        if (span is TextSpan && (span.text?.isNotEmpty ?? false)) {
+                          addPiece(span.text!, span.style ?? verseStyle, i);
+                        }
+                      }
                     }
 
                     // The end of an ayah is U+06DD with its number after it, drawn in
@@ -579,19 +602,19 @@ extension SurahReaderUi on _SurahReaderScreenState {
                     // Its size comes from the body style, so it sits level with the
                     // text instead of at a fixed 20 pt, and its colour is the gold
                     // that clears 4.5:1 on both the cream and the dark ground.
-                    spans.add(
-                      TextSpan(
-                        text:
-                            "\u00A0\u06DD${toArabicDigits(ayah.numberInSurah)}",
-                        style: verseStyle.copyWith(
-                          fontSize: (verseStyle.fontSize ?? 22) * 1.15,
-                          color: Aya.goldMid,
-                          fontFamilyFallback: const <String>[],
-                          fontWeight: FontWeight.normal,
-                        ),
-                        recognizer: ayahRec,
-                      ),
+                    final TextStyle markStyle = verseStyle.copyWith(
+                      fontSize: (verseStyle.fontSize ?? 22) * 1.15,
+                      color: Aya.goldMid,
+                      fontFamilyFallback: const <String>[],
+                      fontWeight: FontWeight.normal,
                     );
+                    addPiece(
+                      "\u00A0\u06DD${toArabicDigits(ayah.numberInSurah)}",
+                      markStyle,
+                      i,
+                      isMark: true,
+                    );
+                    _markTextStyle = markStyle;
                     ayahTexts.add(
                       '${ayah.text} \u00A0\u06DD${toArabicDigits(ayah.numberInSurah)}',
                     );
@@ -617,6 +640,9 @@ extension SurahReaderUi on _SurahReaderScreenState {
                               _ayahList[(pageIndex * chunkSize) - 1].juz);
 
                   return Column(
+                    // Stretched, so a block shorter than the page can never sit
+                    // centred: every line keeps the reading edge.
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (showHizbHeader && (firstHizb > 0 || firstJuz > 0))
                         _buildHizbDivider(firstHizb, firstJuz),
@@ -649,10 +675,43 @@ extension SurahReaderUi on _SurahReaderScreenState {
                           padding: const EdgeInsets.symmetric(horizontal: 20),
                           child: Directionality(
                             textDirection: TextDirection.rtl,
-                            child: Text.rich(
-                              TextSpan(children: spans),
-                              textDirection: TextDirection.rtl,
-                              textAlign: kMushafLineAlign,
+                            child: LayoutBuilder(
+                              builder: (BuildContext context, BoxConstraints c) {
+                                final TextStyle bodyStyle =
+                                    _chunkTextStyle ?? _fallbackMushafStyle();
+                                final MushafChunkLines built = _mushafLinesFor(
+                                  pageIndex: pageIndex,
+                                  width: c.maxWidth,
+                                  pieces: pieces,
+                                  body: bodyStyle,
+                                  mark: _markTextStyle ?? bodyStyle,
+                                  justifyLast: pageIndex < pageCount - 1,
+                                );
+                                _chunkAyahTops[pageIndex] = built.ayahTops;
+                                final StrutStyle strut = mushafStrut(bodyStyle);
+                                return Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: <Widget>[
+                                    for (final MushafLine line in built.lines)
+                                      Text.rich(
+                                        TextSpan(
+                                          children: _paintMushafLine(
+                                            line,
+                                            stylePerChar,
+                                            pageRecs,
+                                          ),
+                                        ),
+                                        textDirection: TextDirection.rtl,
+                                        textAlign: TextAlign.right,
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        overflow: TextOverflow.visible,
+                                        strutStyle: strut,
+                                      ),
+                                  ],
+                                );
+                              },
                             ),
                           ),
                         ),
@@ -857,6 +916,105 @@ extension SurahReaderUi on _SurahReaderScreenState {
       ),
     );
   }
+
+  /// The mushaf body style, for the moment before the first ayah has set it.
+  TextStyle _fallbackMushafStyle() => TextStyle(
+    fontFamily: Aya.mushafFamily,
+    fontFamilyFallback: Aya.mushafFallback,
+    fontSize: 22 * Aya.mushafScale,
+    height: Aya.mushafLineHeight,
+    color: Aya.mushafInk,
+    fontWeight: FontWeight.normal,
+  );
+
+  /// The lines of one chunk, built once per width and face.
+  ///
+  /// Measuring a page costs a TextPainter layout per candidate line, so the
+  /// result is kept until the column width or the face changes. Colours are not
+  /// part of the key: they never move a glyph.
+  MushafChunkLines _mushafLinesFor({
+    required int pageIndex,
+    required double width,
+    required List<MushafPiece> pieces,
+    required TextStyle body,
+    required TextStyle mark,
+    required bool justifyLast,
+  }) {
+    final String key =
+        '${_currentSurah.number}|$pageIndex|${width.toStringAsFixed(1)}|'
+        '${body.fontFamily}|${body.fontSize?.toStringAsFixed(2)}|'
+        '${body.height?.toStringAsFixed(2)}|${justifyLast ? 1 : 0}';
+    final MushafChunkLines? cached = _mushafLineCache[key];
+    if (cached != null) return cached;
+    final MushafChunkLines built = buildMushafLines(
+      pieces: pieces,
+      body: body,
+      mark: mark,
+      width: width,
+      justifyLast: justifyLast,
+      strut: mushafStrut(body),
+    );
+    _mushafLineCache[key] = built;
+    return built;
+  }
+
+  /// Paints one built line with the styles its characters already had.
+  ///
+  /// A tatweel the builder added takes the style of the letter it was set
+  /// after, so a stretched word keeps its ink, its tajweed colour or its blur
+  /// exactly as an unstretched one does.
+  List<InlineSpan> _paintMushafLine(
+    MushafLine line,
+    List<TextStyle> stylePerChar,
+    List<GestureRecognizer> recognizers,
+  ) {
+    final List<InlineSpan> spans = <InlineSpan>[];
+    final StringBuffer buffer = StringBuffer();
+    TextStyle? current;
+    GestureRecognizer? currentRec;
+
+    void flush() {
+      if (buffer.isEmpty) return;
+      spans.add(
+        TextSpan(
+          text: buffer.toString(),
+          style: current,
+          recognizer: currentRec,
+        ),
+      );
+      buffer.clear();
+    }
+
+    TextStyle styleAt(int index) {
+      if (stylePerChar.isEmpty) return const TextStyle();
+      return stylePerChar[index.clamp(0, stylePerChar.length - 1)];
+    }
+
+    for (final MushafPiece piece in line.pieces) {
+      final GestureRecognizer? rec = piece.ayah < recognizers.length
+          ? recognizers[piece.ayah]
+          : null;
+      int at = piece.start;
+      for (int i = 0; i < piece.text.length; i++) {
+        final String ch = piece.text[i];
+        final TextStyle style;
+        if (ch == '\u0640') {
+          style = styleAt(at > piece.start ? at - 1 : piece.start);
+        } else {
+          style = styleAt(at);
+          at++;
+        }
+        if (!identical(current, style) || !identical(currentRec, rec)) {
+          flush();
+          current = style;
+          currentRec = rec;
+        }
+        buffer.write(ch);
+      }
+    }
+    flush();
+    return spans;
+  }
 }
 
 /// Draws the mushaf cartouche behind the basmala and the surah header.
@@ -885,5 +1043,4 @@ class _MushafBandPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _MushafBandPainter old) =>
       old.fill != fill || old.border != border;
-
 }

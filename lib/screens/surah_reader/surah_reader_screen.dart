@@ -17,6 +17,7 @@ import '../../services/reciters_cache_service.dart';
 import '../../services/storage_service.dart';
 import '../../services/audio_manager.dart';
 import '../../services/tajweed_service.dart';
+import '../../utils/mushaf_lines.dart';
 import '../../utils/reading_position.dart';
 import '../../utils/text_helpers.dart';
 import '../../utils/arabic_reference.dart';
@@ -101,7 +102,13 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
   final Map<int, List<Ayah>> _chunkAyahs = <int, List<Ayah>>{};
   final Map<int, ChunkLayout> _chunkLayouts = <int, ChunkLayout>{};
   final Map<int, List<double>> _chunkAyahTops = <int, List<double>>{};
+
+  /// The built lines of each chunk, kept until the column width or the face
+  /// changes: a page costs a TextPainter layout per candidate line.
+  final Map<String, MushafChunkLines> _mushafLineCache =
+      <String, MushafChunkLines>{};
   TextStyle? _chunkTextStyle;
+  TextStyle? _markTextStyle;
   bool _headerFrameScheduled = false; // 'translation', 'arabic_only', 'tafseer', 'continuous'
   String _translationEdition = 'en.sahih';
   String _quranScriptType = 'hafs';
@@ -285,20 +292,10 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
       final List<Ayah> ayahs = _chunkAyahs[index] ?? const <Ayah>[];
       if (ayahs.isEmpty) return;
 
-      List<double>? tops = _chunkAyahTops[index];
-      final TextStyle? style = _chunkTextStyle;
-      if (tops == null && style != null) {
-        // The painted text is the chunk's width less the horizontal padding.
-        final double textWidth = (box.size.width - 40).clamp(1.0, 4000.0);
-        tops = measureAyahTops(
-          layout: layout,
-          style: style,
-          width: textWidth,
-          textDirection: TextDirection.rtl,
-          textAlign: kMushafLineAlign,
-        );
-        _chunkAyahTops[index] = tops;
-      }
+      // The chunk paints its own lines, so it also records where each ayah's
+      // first line sits. Nothing is measured a second time here, and the header
+      // can never disagree with the page about where a line breaks.
+      final List<double>? tops = _chunkAyahTops[index];
       if (tops == null) return;
 
       final int? at = ayahIndexAtY(tops: tops, localY: readingY - top);
