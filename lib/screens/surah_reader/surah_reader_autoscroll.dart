@@ -202,9 +202,12 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
     final isAudioActiveForThisSurah =
         playState.surahNum == _currentSurah.number;
 
+    // The strip floats over the page, so it has to clear the system gesture
+    // bar: without the bottom inset it sat under it.
+    final double bottomInset = MediaQuery.paddingOf(context).bottom;
     return AnimatedPositioned(
       duration: const Duration(milliseconds: 300),
-      bottom: bottomOffset,
+      bottom: bottomOffset + bottomInset,
       left: 16,
       right: 16,
       child: Container(
@@ -212,9 +215,9 @@ extension SurahReaderAutoscroll on _SurahReaderScreenState {
         decoration: BoxDecoration(
           // A dark panel from the theme, not the translucent card wash: the
           // wash is white at 3.5% and turning its alpha up paints white.
-          color: Theme.of(
-            context,
-          ).colorScheme.surfaceContainerHigh.withValues(alpha: 0.96),
+          // Opaque: the strip floats over the page, so a 96% surface let the
+          // ayah lines behind it read through the labels.
+          color: Theme.of(context).colorScheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: Aya.gold.withValues(alpha: 0.35),

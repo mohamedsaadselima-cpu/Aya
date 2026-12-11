@@ -175,7 +175,7 @@ class _ShareAyahDialogState extends State<ShareAyahDialog> {
     final showEnglish = _langMode == 'both' || _langMode == 'en_only';
 
     return Dialog(
-      backgroundColor: theme.cardColor,
+      backgroundColor: Aya.popupFill,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Container(
         constraints: const BoxConstraints(maxWidth: 580),

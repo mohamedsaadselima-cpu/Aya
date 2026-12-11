@@ -502,11 +502,19 @@ extension SurahReaderUi on _SurahReaderScreenState {
             // digits through a calt rule; the ornate parenthesis pair that used
             // to stand here drew a second ornament over the first, and bold on
             // a one-weight face was synthesised on top of it.
+            // A no-break space binds the marker to the last word of its
+            // ayah, so it can never be pushed alone onto a line of its own.
+            // Its size comes from the body style, so it sits level with the
+            // text instead of at a fixed 20 pt, and its colour is the gold
+            // that clears 4.5:1 on both the cream and the dark ground.
             spans.add(
               TextSpan(
-                text: " \u06DD${toArabicDigits(ayah.numberInSurah)}",
-                style: Aya.ayahStyle(20, color: Aya.gold)
-                    .copyWith(fontFamilyFallback: const <String>[]),
+                text: "\u00A0\u06DD${toArabicDigits(ayah.numberInSurah)}",
+                style: verseStyle.copyWith(
+                  color: Aya.goldMid,
+                  fontFamilyFallback: const <String>[],
+                  fontWeight: FontWeight.normal,
+                ),
                 recognizer: ayahRec,
               ),
             );

@@ -131,18 +131,14 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
   @override
   void initState() {
     super.initState();
-    final bool immersive = widget.storage.getBool(
-      'setting_immersive_reader',
-      defaultValue: false,
+    // The system bars stay visible in both settings. immersiveSticky reports a
+    // zero top inset while the bars are hidden, so the header was laid out at
+    // y=0 and the revealed status bar drew over it; keeping the bars up means
+    // the inset is always real and no header can sit under the status bar.
+    SystemChrome.setEnabledSystemUIMode(
+      SystemUiMode.manual,
+      overlays: SystemUiOverlay.values,
     );
-    if (immersive) {
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    } else {
-      SystemChrome.setEnabledSystemUIMode(
-        SystemUiMode.manual,
-        overlays: SystemUiOverlay.values,
-      );
-    }
     _currentSurah = widget.surah;
     // Use pager-provided overrides if available, otherwise read from storage
     _readingMode = widget.readingMode ??
@@ -490,7 +486,9 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
                   Aya.textPrimary),
             ),
             tooltip: "تغيير نمط العرض",
-            color: theme.cardColor,
+            // cardColor is a 3.5% overlay meant to sit ON a surface; a menu
+            // painted with it lets the page behind read through the labels.
+            color: Aya.popupFill,
             onSelected: (mode) async {
               setState(() {
                 _readingMode = mode;
