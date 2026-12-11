@@ -738,10 +738,12 @@ class _AzkarScreenState extends State<AzkarScreen>
 
   Widget _scriptureBody(String text, ThemeData theme, {List<int?>? numbers}) {
     final runs = splitScriptureRuns(text);
+    // The light weight Mo asked for: every adhkar card sets its text the same
+    // way, so no card renders heavier than the one above it.
     const style = TextStyle(
       fontSize: 22,
       height: 1.8,
-      fontWeight: FontWeight.bold,
+      fontWeight: FontWeight.normal,
     );
     if (runs.length < 2) {
       return AyaScriptureText(text: text, style: style, numbers: numbers);
@@ -881,7 +883,27 @@ class _AzkarScreenState extends State<AzkarScreen>
       // under a Scaffold with no app bar. None of those insets the top, so the
       // inset is taken here, once, and the chip row stops drawing under the
       // clock. Bottom is left alone: every host already sits above the nav bar.
-      child: SafeArea(
+      //
+      // viewPadding, not padding: a host that already wrapped its body in a
+      // SafeArea consumes padding, and this row then drew under the clock
+      // again. viewPadding is the system's own inset and does not get consumed,
+      // so the row clears the status bar whichever way the screen is opened.
+      child: Builder(
+        builder: (BuildContext context) {
+          final double top = MediaQuery.viewPaddingOf(context).top;
+          return Padding(
+            padding: EdgeInsets.only(top: top),
+            child: _azkarBody(context),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _azkarBody(BuildContext context) {
+    final theme = Theme.of(context);
+    return SafeArea(
+        top: false,
         bottom: false,
         child: Column(
           children: [
@@ -889,7 +911,10 @@ class _AzkarScreenState extends State<AzkarScreen>
             // takes the notch, so nothing here draws under the clock.
             Container(
               key: const Key('azkar-toolbar'),
-              height: 56,
+              // Tall enough for the label and the count under it: at 56 the
+              // two lines were clipped at the top and the count spilled past
+              // the pill.
+              height: 64,
               margin: const EdgeInsets.only(top: 4),
               child: TabBar(
                 controller: _tabController,
@@ -1023,7 +1048,6 @@ class _AzkarScreenState extends State<AzkarScreen>
             ),
           ],
         ),
-      ),
     );
   }
 
@@ -1484,7 +1508,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 20,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.normal,
                       color: Aya.gold,
                     ),
                   ),
@@ -1662,7 +1686,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                               style: const TextStyle(
                                 fontSize: 22,
                                 height: 1.8,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.normal,
                               ),
                             ),
                           ),

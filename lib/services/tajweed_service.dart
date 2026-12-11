@@ -284,10 +284,10 @@ class TajweedService {
     // The Tajweed info sheet is accessible from within the ayah action sheet.
     return TextSpan(
       text: text,
-      style: baseStyle.copyWith(
-        color: rule.color,
-        fontWeight: FontWeight.bold,
-      ),
+      // Colour marks the rule. The weight stays the body's: a bold request on
+      // the mushaf face is synthesised over the QPC marks and thickens the
+      // whole line, which is the heavier text Mo pointed at.
+      style: baseStyle.copyWith(color: rule.color),
       recognizer: ayahRecognizer,
     );
   }

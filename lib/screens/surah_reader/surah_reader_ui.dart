@@ -57,12 +57,36 @@ extension SurahReaderUi on _SurahReaderScreenState {
   /// The mushaf's own header, not a card: the juz sits on the right and the
   /// surah name on the left, the way a printed page carries them. The English
   /// name and the ayah count are gone - they are not part of a mushaf page.
+  /// The mushaf band: a rounded cartouche in the app's own gold on cream,
+  /// drawn rather than painted as an image, so it scales with the page and
+  /// never touches the text it holds.
+  Widget _mushafBand({
+    required Widget child,
+    required bool isDark,
+    EdgeInsetsGeometry padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+  }) {
+    return CustomPaint(
+      painter: _MushafBandPainter(
+        fill: isDark
+            // ignore: deprecated_member_use
+            ? Aya.gold.withValues(alpha: 0.06)
+            : const Color(0xFFFFF8EA),
+        // ignore: deprecated_member_use
+        border: Aya.gold.withValues(alpha: 0.45),
+      ),
+      child: Padding(padding: padding, child: child),
+    );
+  }
+
   Widget _buildSurahHeaderBanner(ThemeData theme, bool isDark) {
     final int juz = _ayahList.isNotEmpty ? _ayahList.first.juz : 1;
     final int page = _ayahList.isNotEmpty ? _ayahList.first.page : 0;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
-      child: Column(
+      child: _mushafBand(
+        isDark: isDark,
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        child: Column(
         children: [
           Row(
             children: [
@@ -92,6 +116,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
               ),
             ),
         ],
+        ),
       ),
     );
   }
@@ -370,14 +395,20 @@ extension SurahReaderUi on _SurahReaderScreenState {
                     (_ayahList.isEmpty
                         ? _currentSurah.number != 1
                         : !Ayah.startsWithBasmalah(_ayahList.first.text)))
-                  Container(
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(vertical: 20),
-                    child: Text(
-                      _basmalahText,
-                      style: _getArabicTextStyle(
-                        22 * _fontSizeMultiplier,
-                        color: Aya.gold,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+                    child: _mushafBand(
+                      isDark: isDark,
+                      child: Center(
+                        child: Text(
+                          _basmalahText,
+                          textAlign: TextAlign.center,
+                          style: _getArabicTextStyle(
+                            21 * _fontSizeMultiplier,
+                            height: 1.7,
+                            color: Aya.gold,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -500,6 +531,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
               TextSpan(
                 text: "\u00A0\u06DD${toArabicDigits(ayah.numberInSurah)}",
                 style: verseStyle.copyWith(
+                  fontSize: (verseStyle.fontSize ?? 22) * 0.85,
                   color: Aya.goldMid,
                   fontFamilyFallback: const <String>[],
                   fontWeight: FontWeight.normal,
@@ -778,3 +810,31 @@ extension SurahReaderUi on _SurahReaderScreenState {
 }
 
 
+
+/// Draws the mushaf cartouche behind the basmala and the surah header.
+class _MushafBandPainter extends CustomPainter {
+  _MushafBandPainter({required this.fill, required this.border});
+
+  final Color fill;
+  final Color border;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final RRect rect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(0.5, 0.5, size.width - 1, size.height - 1),
+      const Radius.circular(12),
+    );
+    canvas.drawRRect(rect, Paint()..color = fill);
+    canvas.drawRRect(
+      rect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = border,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _MushafBandPainter old) =>
+      old.fill != fill || old.border != border;
+}
