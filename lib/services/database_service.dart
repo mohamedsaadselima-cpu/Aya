@@ -25,7 +25,7 @@ class DatabaseService {
   /// title rather than scripture, so they are only counted, not hashed.
   static const int _quranSurahCount = 114;
   static const int _quranAyahCount = 6236;
-  static const int _quranTextHash = 3911958812;
+  static const int _quranTextHash = 2719202706;
 
   /// True only while the database being opened was created moments ago by
   /// copying the bundled seed.
