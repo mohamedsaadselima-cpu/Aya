@@ -108,6 +108,10 @@ class Aya {
   static const Color _creamGroundDeep = Color(0xFFEFE5D1);
   static const Color _creamGroundGlow = Color(0xFFEADCC0);
   static const Color _creamPanelTop = Color(0xFFFFFCF5);
+  // The cartouche behind the basmala: one step warmer than the page, so the
+  // band reads as drawn on the page rather than as another panel.
+  static const Color _creamBandFill = Color(0xFFFFF8EA);
+  static const Color _darkBandFill = Color(0x1AE3C08A);
   static const Color _creamPanelBottom = Color(0xFFF4EAD7);
   static const Color _creamCardFill = Color(0x0D2B2318);
   static const Color _creamHairline = Color(0x338F6425);
@@ -130,6 +134,8 @@ class Aya {
   /// the dark palette a darker green, on the cream one a deeper cream.
   static Color get groundDeep => _cream ? _creamGroundDeep : _darkGroundDeep;
   static Color get groundGlow => _cream ? _creamGroundGlow : _darkGroundGlow;
+  static Color get bandFill => _cream ? _creamBandFill : _darkBandFill;
+
   static Color get panelTop => _cream ? _creamPanelTop : _darkPanelTop;
   static Color get panelBottom => _cream ? _creamPanelBottom : _darkPanelBottom;
 

@@ -67,10 +67,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
   }) {
     return CustomPaint(
       painter: _MushafBandPainter(
-        fill: isDark
-            // ignore: deprecated_member_use
-            ? Aya.gold.withValues(alpha: 0.06)
-            : const Color(0xFFFFF8EA),
+        fill: Aya.bandFill,
         // ignore: deprecated_member_use
         border: Aya.gold.withValues(alpha: 0.45),
       ),
@@ -531,7 +528,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
               TextSpan(
                 text: "\u00A0\u06DD${toArabicDigits(ayah.numberInSurah)}",
                 style: verseStyle.copyWith(
-                  fontSize: (verseStyle.fontSize ?? 22) * 0.85,
+                  fontSize: (verseStyle.fontSize ?? 22) * 1.15,
                   color: Aya.goldMid,
                   fontFamilyFallback: const <String>[],
                   fontWeight: FontWeight.normal,
