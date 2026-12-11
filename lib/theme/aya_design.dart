@@ -885,29 +885,34 @@ class AyaPrimaryButton extends StatelessWidget {
   final VoidCallback? onTap;
   final AyaButtonVariant variant;
 
+  /// The smaller shape, for a row of two or three actions inside a card.
+  final bool compact;
+
   const AyaPrimaryButton({
     super.key,
     required this.label,
     this.icon,
     this.onTap,
     this.variant = AyaButtonVariant.filled,
+    this.compact = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final bool filled = variant == AyaButtonVariant.filled;
     final Color ink = filled ? Aya.onPrimary : Aya.primary;
+    final double radius = compact ? 12 : Aya.radiusButton;
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(Aya.radiusButton),
+        borderRadius: BorderRadius.circular(radius),
         child: Container(
-          height: 52,
+          height: compact ? 44 : 52,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: filled ? Aya.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(Aya.radiusButton),
+            borderRadius: BorderRadius.circular(radius),
             border: Border.all(
               color: filled
                   ? Aya.primary
@@ -919,8 +924,8 @@ class AyaPrimaryButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 18, color: ink),
-                const SizedBox(width: 8),
+                Icon(icon, size: compact ? 16 : 18, color: ink),
+                SizedBox(width: compact ? 6 : 8),
               ],
               Flexible(
                 child: Text(
@@ -928,7 +933,11 @@ class AyaPrimaryButton extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: Aya.kufi(14, weight: 600, color: ink),
+                  style: Aya.kufi(
+                    compact ? 12.5 : 14,
+                    weight: 600,
+                    color: ink,
+                  ),
                 ),
               ),
             ],

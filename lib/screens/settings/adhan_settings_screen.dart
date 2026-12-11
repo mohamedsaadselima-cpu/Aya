@@ -1060,24 +1060,11 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
             Row(
               children: [
                 Expanded(
-                  child: ElevatedButton.icon(
-                    icon: const Icon(Icons.notifications_active, size: 18),
-                    label: Text(
-                      'تجربة الأذان (٥ث)',
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryColor,
-                      foregroundColor: theme.colorScheme.onPrimary,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    onPressed: () async {
+                  child: AyaPrimaryButton(
+                    compact: true,
+                    label: 'تجربة الأذان (٥ث)',
+                    icon: Icons.notifications_active,
+                    onTap: () async {
                       final testTime = DateTime.now().add(
                         const Duration(seconds: 5),
                       );
@@ -1118,22 +1105,12 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: OutlinedButton.icon(
-                    icon: const Icon(Icons.alarm_on, size: 18),
-                    label: Text(
-                      'تنبيه مسبق (٥ث)',
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    onPressed: () async {
+                  child: AyaPrimaryButton(
+                    compact: true,
+                    variant: AyaButtonVariant.outline,
+                    label: 'تنبيه مسبق (٥ث)',
+                    icon: Icons.alarm_on,
+                    onTap: () async {
                       final testTime = DateTime.now().add(
                         const Duration(seconds: 5),
                       );
@@ -1163,26 +1140,12 @@ class _AdhanSettingsScreenState extends State<AdhanSettingsScreen> {
             const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
-              child: OutlinedButton.icon(
-                icon: Icon(
-                  Icons.warning_amber_rounded,
-                  size: 18,
-                  color: Aya.goldMid,
-                ),
-                label: Text(
-                  'تجربة تنبيه قرب انتهاء الوقت (٥ث)',
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                onPressed: () async {
+              child: AyaPrimaryButton(
+                compact: true,
+                variant: AyaButtonVariant.outline,
+                label: 'تجربة تنبيه قرب انتهاء الوقت (٥ث)',
+                icon: Icons.warning_amber_rounded,
+                onTap: () async {
                   final testTime = DateTime.now().add(
                     const Duration(seconds: 5),
                   );

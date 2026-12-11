@@ -397,9 +397,14 @@ class _QuranScreenState extends State<QuranScreen> {
           ),
         ),
         title: Text(
-          surah.englishName,
+          // The name is drawn twice on this row: plain here, and in the script
+          // face in gold. Only the marks come off, not the letters.
+          surah.name.replaceAll(
+            RegExp(r'[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]'),
+            '',
+          ),
           style: TextStyle(
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w600,
             fontSize: 15,
             color: Aya.textPrimary,
           ),
@@ -410,7 +415,9 @@ class _QuranScreenState extends State<QuranScreen> {
           runSpacing: 4,
           children: [
             Text(
-              surah.revelationType.toUpperCase(),
+              surah.revelationType.toLowerCase() == 'meccan'
+                  ? 'مكية'
+                  : 'مدنية',
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w600,

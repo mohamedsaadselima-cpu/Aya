@@ -1220,11 +1220,20 @@ class _DashboardScreenState extends State<DashboardScreen>
             ],
           ),
           const SizedBox(height: 12),
-          Text(
-            verse.arabic,
-            textAlign: TextAlign.center,
-            style: Aya.ayahMushaf,
-          ),
+          // A card that cannot reach its verse says so quietly and keeps the
+          // reference, rather than showing an empty panel.
+          if (verse.arabic.trim().isEmpty)
+            Text(
+              'تعذر تحميل الآية',
+              textAlign: TextAlign.center,
+              style: Aya.caption,
+            )
+          else
+            Text(
+              verse.arabic,
+              textAlign: TextAlign.center,
+              style: Aya.ayahMushaf,
+            ),
           const SizedBox(height: 12),
           Align(
             alignment: AlignmentDirectional.centerStart,
