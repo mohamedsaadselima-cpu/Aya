@@ -188,10 +188,19 @@ void main() {
         withPages++;
         expect(p.bookStartPage!, greaterThan(0));
         expect(p.bookEndPage!, greaterThanOrEqualTo(p.bookStartPage!));
-        expect(p.bookStartPageEn, isNotNull, reason: '${p.nameEn} missing bookStartPageEn');
-        expect(p.bookEndPageEn, isNotNull, reason: '${p.nameEn} missing bookEndPageEn');
-        expect(p.bookStartPageEn!, greaterThan(0));
-        expect(p.bookEndPageEn!, greaterThanOrEqualTo(p.bookStartPageEn!));
+        // An English range is optional: Harun is the one card where the Arabic
+        // book names him in a chapter heading (chapter 28, pages 462-488) while
+        // the English printing has no chapter of its own for him, and the range
+        // it used to carry was Moses's copied over. Where an English range is
+        // given it must still be a real one, and never half of one.
+        if (p.bookStartPageEn != null || p.bookEndPageEn != null) {
+          expect(p.bookStartPageEn, isNotNull,
+              reason: '${p.nameEn} missing bookStartPageEn');
+          expect(p.bookEndPageEn, isNotNull,
+              reason: '${p.nameEn} missing bookEndPageEn');
+          expect(p.bookStartPageEn!, greaterThan(0));
+          expect(p.bookEndPageEn!, greaterThanOrEqualTo(p.bookStartPageEn!));
+        }
       }
       // The relaxation is for a card that states its reason, never a licence to drop locators.
       expect(withPages, greaterThanOrEqualTo(24));

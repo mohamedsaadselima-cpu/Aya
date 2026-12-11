@@ -109,24 +109,29 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
         activeBook = fullBook;
       }
 
+      // A page whose body is empty is a repeated heading with nothing under it
+      // (al-Fiqh al-Muyassar has seven, each the last page of a chapter and
+      // complete on the page before it). The asset keeps them so its page
+      // numbers stay the book's own; the pager leaves them out, so nobody lands
+      // on a blank screen, and the number it shows is the page's own number.
+      activeBook = _withoutEmptyBodies(activeBook);
+
       int targetIndex = 0;
       if (widget.initialPage != null) {
-        if (_isScopedMode && currentStart != null) {
-          if (widget.initialPage! >= currentStart) {
-            targetIndex = (widget.initialPage! - currentStart).clamp(0, activeBook.allPages.length - 1);
-          } else {
-            targetIndex = (widget.initialPage! - 1).clamp(0, activeBook.allPages.length - 1);
-          }
-        } else {
-          targetIndex = (widget.initialPage! - 1).clamp(0, activeBook.allPages.length - 1);
-        }
+        final found = activeBook.allPages
+            .indexWhere((p) => p.pageNum >= widget.initialPage!);
+        targetIndex = (found == -1 ? activeBook.allPages.length - 1 : found)
+            .clamp(0, activeBook.allPages.length - 1);
       } else {
         final langSuffix = '';
         final savedPage = IslamicBookService.getLastReadPage(
           _isScopedMode ? '${widget.bookKey}_scoped_$currentStart$langSuffix' : '${widget.bookKey}$langSuffix',
           widget.storage,
         );
-        targetIndex = (savedPage - 1).clamp(0, activeBook.allPages.length - 1);
+        final savedIndex = activeBook.allPages
+            .indexWhere((p) => p.pageNum >= savedPage);
+        targetIndex = (savedIndex == -1 ? 0 : savedIndex)
+            .clamp(0, activeBook.allPages.length - 1);
       }
 
       _currentPageIndex = targetIndex;
@@ -195,12 +200,49 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
     final saveKey = _isScopedMode
         ? '${widget.bookKey}_scoped_$currentStart$langSuffix'
         : '${widget.bookKey}$langSuffix';
-    IslamicBookService.saveLastReadPage(saveKey, index + 1, widget.storage);
+    final page = index >= 0 && index < _book!.allPages.length
+        ? _book!.allPages[index].pageNum
+        : index + 1;
+    IslamicBookService.saveLastReadPage(saveKey, page, widget.storage);
+  }
+
+  static FullIslamicBook _withoutEmptyBodies(FullIslamicBook book) {
+    final pages =
+        book.allPages.where((p) => p.text.trim().isNotEmpty).toList();
+    if (pages.length == book.allPages.length) return book;
+    return FullIslamicBook(
+      bookId: book.bookId,
+      titleAr: book.titleAr,
+      titleEn: book.titleEn,
+      authorAr: book.authorAr,
+      authorEn: book.authorEn,
+      totalPages: pages.length,
+      totalChapters: book.totalChapters,
+      chapters: book.chapters,
+      allPages: pages,
+    );
+  }
+
+  /// The page number printed on the page on screen: the book's own number, not
+  /// the position in the list, because the list leaves blank pages out.
+  int get _currentPageNum {
+    final book = _book;
+    if (book == null || book.allPages.isEmpty) return 1;
+    final index = _currentPageIndex.clamp(0, book.allPages.length - 1);
+    return book.allPages[index].pageNum;
+  }
+
+  int get _lastPageNum {
+    final book = _book;
+    if (book == null || book.allPages.isEmpty) return 1;
+    return book.allPages.last.pageNum;
   }
 
   void _jumpToPage(int pageNum) {
     if (_book == null || _book!.allPages.isEmpty) return;
-    final targetIndex = (pageNum - 1).clamp(0, _book!.allPages.length - 1);
+    final found = _book!.allPages.indexWhere((p) => p.pageNum >= pageNum);
+    final targetIndex = (found == -1 ? _book!.allPages.length - 1 : found)
+        .clamp(0, _book!.allPages.length - 1);
     if (_pageController.hasClients) {
       _pageController.jumpToPage(targetIndex);
     }
@@ -253,7 +295,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
         textDirection: TextDirection.rtl,
         child: _TableOfContentsSheet(
           book: _book!,
-          currentPage: _currentPageIndex + 1,
+          currentPage: _currentPageNum,
           isScoped: _isScopedMode,
           onToggleFullBook: _rawFullBook != null ? () {
             Navigator.pop(ctx);
@@ -261,9 +303,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
           } : null,
           onSelectPage: (pageNum) {
             Navigator.pop(ctx);
-            final index = _book!.allPages.indexWhere((p) => p.pageNum >= pageNum);
-            final target = index != -1 ? index + 1 : pageNum;
-            _jumpToPage(target);
+            _jumpToPage(pageNum);
           },
         ),
       ),
@@ -364,7 +404,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
         : widget.bookKey;
     final isBookmarked = currentPage != null &&
         IslamicBookService.getBookmarks(bookmarkKey, widget.storage)
-            .contains(_currentPageIndex + 1);
+            .contains(_currentPageNum);
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -408,7 +448,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                 HapticFeedback.lightImpact();
                 IslamicBookService.toggleBookmark(
                   bookmarkKey,
-                  _currentPageIndex + 1,
+                  _currentPageNum,
                   widget.storage,
                 );
                 setState(() {});
@@ -470,7 +510,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
-                      'ص ${_currentPageIndex + 1} / ${_book!.allPages.length}',
+                      'ص ${_currentPageNum} / $_lastPageNum',
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                     ),
                   ),
@@ -586,7 +626,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
   }
 
   void _showJumpToPageDialog(BuildContext context) {
-    final textController = TextEditingController(text: '${_currentPageIndex + 1}');
+    final textController = TextEditingController(text: '${_currentPageNum}');
     showDialog(
       context: context,
       builder: (ctx) => Directionality(
@@ -598,7 +638,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'أدخل رقم الصفحة بين ١ و ${_book!.allPages.length}',
+                'أدخل رقم الصفحة بين ١ و $_lastPageNum',
                 style: TextStyle(
                   fontSize: 12,
                   color: Aya.textSecondary,
@@ -610,7 +650,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                 keyboardType: TextInputType.number,
                 autofocus: true,
                 decoration: InputDecoration(
-                  hintText: '1 - ${_book!.allPages.length}',
+                  hintText: '1 - $_lastPageNum',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -626,7 +666,7 @@ class _FullBookReaderScreenState extends State<FullBookReaderScreen> {
                 final raw = textController.text.trim();
                 final normalized = IslamicBookService.normalizeDigits(raw);
                 final val = int.tryParse(normalized);
-                if (val != null && val >= 1 && val <= _book!.allPages.length) {
+                if (val != null && val >= 1 && val <= _lastPageNum) {
                   Navigator.pop(ctx);
                   _jumpToPage(val);
                 }

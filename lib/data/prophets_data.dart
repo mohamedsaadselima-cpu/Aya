@@ -294,10 +294,8 @@ class ProphetsData {
           'وليس لهارون باب مستقل في قصص الأنبياء لابن كثير، وإنما ذكره في أبواب موسى. أخو موسى الأكبر، آتاه الله الفصاحة والبيان فجعله وزيراً لموسى وعضداً له في تبليغ الرسالة ومواجهة طغيان فرعون.',
       summaryEn:
           'Ibn Kathir gives him no chapter of his own: he appears within the chapters on Moses. The gifted, eloquent brother of Moses who served as his steadfast deputy and partner in delivering the message before the Egyptian royal court.',
-      bookStartPage: null,
-      bookEndPage: null,
-      bookStartPageEn: 101,
-      bookEndPageEn: 136,
+      bookStartPage: 462,
+      bookEndPage: 488,
     ),
     ProphetStory(
       id: 16,
