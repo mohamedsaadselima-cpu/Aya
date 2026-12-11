@@ -325,10 +325,7 @@ class _TasbihScreenState extends State<TasbihScreen>
         builder: (dialogContext) => AlertDialog(
           title: Text(
             "إعادة تعيين العداد؟",
-            style: TextStyle(
-              color: Aya.gold,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(color: Aya.gold, fontWeight: FontWeight.bold),
           ),
           content: Text("هل أنت متأكد من رغبتك في تصفير عداد الذكر الحالي؟"),
           actions: [
@@ -709,36 +706,71 @@ class _TasbihScreenState extends State<TasbihScreen>
                           padding: const EdgeInsets.all(16.0),
                           child: Column(
                             children: [
-                              // One row that scrolls sideways, not a wrapping row:
-                              // every dhikr keeps its own place and its own size,
-                              // and the strip can never grow into a second row. The
-                              // selected chip is scrolled back into view by
-                              // _revealSelectedChip.
-                              SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Row(
-                                  children: [
-                                    for (final preset in _presets) ...[
-                                      _presetChip(
-                                        preset,
-                                        theme,
-                                        labelMaxWidth: preset['id'] == null
-                                            ? null
-                                            : customLabelCap,
-                                      ),
-                                      const SizedBox(width: 8),
-                                    ],
-                                    ActionChip(
-                                      avatar: Icon(
-                                        Icons.add,
-                                        size: 16,
-                                        color: Aya.gold,
-                                      ),
-                                      label: Text('مخصص'),
-                                      onPressed: () => _showCustomDhikrDialog(),
+                              // One row that scrolls sideways, not a wrapping
+                              // row: every dhikr keeps its own place and its own
+                              // size, and the strip never grows into a second
+                              // line. The selected chip is scrolled back into
+                              // view by _revealSelectedChip, and the two edges
+                              // dissolve into the ground rather than cutting a
+                              // chip mid-word, which reads as a clipped tab.
+                              Stack(
+                                children: [
+                                  SingleChildScrollView(
+                                    scrollDirection: Axis.horizontal,
+                                    child: Row(
+                                      children: [
+                                        for (final preset in _presets) ...[
+                                          _presetChip(
+                                            preset,
+                                            theme,
+                                            labelMaxWidth: preset['id'] == null
+                                                ? null
+                                                : customLabelCap,
+                                          ),
+                                          const SizedBox(width: 8),
+                                        ],
+                                        ActionChip(
+                                          avatar: Icon(
+                                            Icons.add,
+                                            size: 16,
+                                            color: Aya.gold,
+                                          ),
+                                          label: Text('مخصص'),
+                                          onPressed: () =>
+                                              _showCustomDhikrDialog(),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                  // The strip is wider than the screen. Its open
+                                  // end fades into the ground so a chip is never
+                                  // cut mid-word at the boundary, which reads as a
+                                  // clipped tab. The start edge keeps its full chip,
+                                  // so the selected dhikr is never washed out.
+                                  PositionedDirectional(
+                                    end: 0,
+                                    top: 0,
+                                    bottom: 0,
+                                    width: 18,
+                                    child: IgnorePointer(
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            begin:
+                                                AlignmentDirectional.centerEnd,
+                                            end: AlignmentDirectional
+                                                .centerStart,
+                                            colors: <Color>[
+                                              theme.scaffoldBackgroundColor,
+                                              theme.scaffoldBackgroundColor
+                                                  .withValues(alpha: 0),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                               if (_activeCustom != null)
                                 Wrap(
@@ -770,12 +802,8 @@ class _TasbihScreenState extends State<TasbihScreen>
 
                               // Active Dhikr Texts
                               Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                ),
-                                constraints: BoxConstraints(
-                                  minHeight: 90,
-                                ),
+                                padding: EdgeInsets.symmetric(horizontal: 16),
+                                constraints: BoxConstraints(minHeight: 90),
                                 alignment: Alignment.center,
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
