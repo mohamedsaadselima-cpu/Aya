@@ -1101,3 +1101,27 @@ class AyaSourceLine extends StatelessWidget {
     );
   }
 }
+
+/// Stands in for a widget that threw while building, so nothing a developer
+/// would read is ever shown to the user.
+class AyaBuildFailureNotice extends StatelessWidget {
+  const AyaBuildFailureNotice({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: Aya.cardFill,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Aya.hairline, width: 1),
+      ),
+      child: Text(
+        'تعذر عرض هذا الجزء.',
+        textAlign: TextAlign.center,
+        style: Aya.caption,
+      ),
+    );
+  }
+}

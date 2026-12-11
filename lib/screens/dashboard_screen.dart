@@ -293,11 +293,12 @@ class _DashboardScreenState extends State<DashboardScreen>
           _isLoading = false;
           _hasError = true;
         });
+        // The exception goes to the console; the user gets the same quiet
+        // line the card above shows, never a developer message.
+        debugPrint('prayer times load failed: $e');
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'فشل تحميل مواقيت الصلاة: $e',
-            ),
+          const SnackBar(
+            content: Text('تعذر تحميل مواقيت الصلاة.'),
           ),
         );
       }

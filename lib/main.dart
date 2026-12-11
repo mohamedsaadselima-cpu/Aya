@@ -20,6 +20,14 @@ import 'screens/splash_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // A widget that throws while it builds must not put its exception on the
+  // screen. The details still reach the console and the startup log; the user
+  // gets one quiet line where the failed card would have been.
+  ErrorWidget.builder = (FlutterErrorDetails details) {
+    FlutterError.presentError(details);
+    return const AyaBuildFailureNotice();
+  };
+
   // The first frame is a bootstrap screen, not the app: it paints the brand
   // green with a spinner and names the step startup is on, so a slow launch
   // looks slow and a stuck one shows where it stopped instead of sitting on a
