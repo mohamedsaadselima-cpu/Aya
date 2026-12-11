@@ -12,6 +12,8 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -143,6 +145,29 @@ private class AdhanGround(context: Context) : View(context) {
  */
 class AdhanLockscreenActivity : Activity() {
 
+    companion object {
+        /// True once this screen has been shown for the adhan now playing. The
+        /// screen-off stop reads it, so the side button silences only an adhan
+        /// the user could see: a display timeout on an adhan whose screen never
+        /// came up must not stop it.
+        @Volatile
+        var wasShown: Boolean = false
+    }
+
+    private val handler = Handler(Looper.getMainLooper())
+
+    /// Leaves as soon as the adhan stops, so the keep-awake below can never
+    /// outlive the recitation and leave a lit screen behind.
+    private val adhanEnded = object : Runnable {
+        override fun run() {
+            if (!AdhanBroadcastReceiver.isPlaying()) {
+                finish()
+                return
+            }
+            handler.postDelayed(this, 1000L)
+        }
+    }
+
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun px(value: Float): Float = value * resources.displayMetrics.density
@@ -194,10 +219,16 @@ class AdhanLockscreenActivity : Activity() {
             window.addFlags(
                 WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
                     WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON or
-                    WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD or
-                    WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                    WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
             )
         }
+        // Hold the display awake for as long as this screen is up. Turning the
+        // screen on is not the same as keeping it on: from Android 8.1 the
+        // setTurnScreenOn call above wakes the display once and the system
+        // timeout then puts it back to sleep. With the side button now stopping
+        // the adhan on a screen-off, that timeout would cut the adhan off by
+        // itself on any phone left alone.
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         // Determine language consistently with AdhanBroadcastReceiver
         val prefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
@@ -482,5 +513,27 @@ class AdhanLockscreenActivity : Activity() {
             )
         )
         setContentView(root)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // From here the adhan is on screen, so the side button may stop it. The
+        // flag is cleared only when this screen goes away for good: a display
+        // going off pauses the activity first, and the screen-off broadcast
+        // arrives after that, so clearing it on pause would lose the press.
+        wasShown = true
+        handler.removeCallbacks(adhanEnded)
+        handler.post(adhanEnded)
+    }
+
+    override fun onPause() {
+        handler.removeCallbacks(adhanEnded)
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacks(adhanEnded)
+        wasShown = false
+        super.onDestroy()
     }
 }

@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.BitmapFactory
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -626,6 +627,7 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
         }
 
         Companion.registerStop(alarmId, ::stop)
+        Companion.armScreenOffStop(context)
     }
 
     override fun onSensorChanged(event: SensorEvent?) {
@@ -662,6 +664,61 @@ class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
 
         fun unregisterStop(id: Int) {
             activeStops.remove(id)
+            if (activeStops.isEmpty()) disarmScreenOffStop()
+        }
+
+        /// True while any adhan is playing.
+        fun isPlaying(): Boolean = activeStops.isNotEmpty()
+
+        /// Armed while an adhan is playing. A display that goes off while the
+        /// adhan screen is up means the side button was pressed, and that stops
+        /// the adhan. Registered at runtime, not in the manifest, because the
+        /// stop has to happen in the process that owns the player, and only for
+        /// the length of the adhan.
+        private var screenOffReceiver: BroadcastReceiver? = null
+        private var screenOffContext: Context? = null
+
+        fun armScreenOffStop(context: Context) {
+            if (screenOffReceiver != null) return
+            AdhanLockscreenActivity.wasShown = false
+            val app = context.applicationContext ?: context
+            val receiver = object : BroadcastReceiver() {
+                override fun onReceive(context: Context?, intent: Intent?) {
+                    if (intent?.action != Intent.ACTION_SCREEN_OFF) return
+                    // Only an adhan the user could actually see on screen is
+                    // stopped by the display going off. Without this guard the
+                    // ordinary screen timeout would cut off an adhan whose
+                    // screen never came up, which is the defect this is meant
+                    // to avoid, not a feature.
+                    if (!AdhanLockscreenActivity.wasShown) return
+                    stopAll()
+                }
+            }
+            val filter = IntentFilter(Intent.ACTION_SCREEN_OFF)
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    app.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+                } else {
+                    app.registerReceiver(receiver, filter)
+                }
+                screenOffReceiver = receiver
+                screenOffContext = app
+            } catch (e: Exception) {
+                Log.e("AdhanBroadcastReceiver", "Could not listen for the screen: ${e.message}", e)
+            }
+        }
+
+        private fun disarmScreenOffStop() {
+            val receiver = screenOffReceiver ?: return
+            val context = screenOffContext
+            screenOffReceiver = null
+            screenOffContext = null
+            if (context == null) return
+            try {
+                context.unregisterReceiver(receiver)
+            } catch (e: Exception) {
+                Log.e("AdhanBroadcastReceiver", "Could not stop listening for the screen: ${e.message}", e)
+            }
         }
 
         fun stopById(id: Int) {
