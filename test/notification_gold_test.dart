@@ -23,9 +23,9 @@ void main() {
     // in, the cream theme takes the deep gold its palette uses.
     expect(
       receiver,
-      contains('if (adhanThemeIsCream(context)) 0xFF8F6425.toInt() '
-          'else 0xFFE3C08A.toInt()'),
-      reason: 'Aya.gold and Aya.gold in cream, not a colour of its own',
+      contains('ayaNotificationAccent(context)'),
+      reason: 'one accent function for the whole notification path, so the '
+          'day palette gold cannot drift between them',
     );
     expect(receiver, contains('.setColor(adhanNotificationColor(context))'));
     expect(receiver, contains('.setLargeIcon(largeIcon)'));
@@ -35,8 +35,7 @@ void main() {
   test('the copy the playback service re-posts keeps that colour', () {
     expect(
       service,
-      contains('.setColor(if (adhanThemeIsCream(this)) 0xFF8F6425.toInt() '
-          'else 0xFFE3C08A.toInt())'),
+      contains('.setColor(ayaNotificationAccent(this))'),
       reason: 'the notification must not change colour when the service '
           'takes it over for the length of the adhan',
     );
@@ -44,7 +43,7 @@ void main() {
     expect(service, contains('"ic_notification_large"'));
   });
 
-  test('the cream gold is readable on a light shade', () {
+  test('the day gold is readable on a light shade', () {
     // WCAG relative luminance, on white: the lightest surface a notification
     // shade can be.
     double channel(int value) {
@@ -61,11 +60,11 @@ void main() {
       return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
     }
 
-    final double dark = luminance(0xFF8F6425);
+    final double day = luminance(0xFF7B5C12);
     expect(
-      (1.05) / (dark + 0.05),
+      (1.05) / (day + 0.05),
       greaterThanOrEqualTo(4.5),
-      reason: 'AA for the cream theme gold on a white shade',
+      reason: 'AA for the dew day gold on a white shade',
     );
   });
 

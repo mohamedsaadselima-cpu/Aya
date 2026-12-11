@@ -34,7 +34,7 @@ import android.util.Log
 // dark shade; on the cream theme it would sit near-invisible on a light shade,
 // so the cream theme takes the deep gold the cream palette uses.
 private fun adhanNotificationColor(context: Context): Int =
-    if (adhanThemeIsCream(context)) 0xFF8F6425.toInt() else 0xFFE3C08A.toInt()
+    ayaNotificationAccent(context)
 
 class AdhanBroadcastReceiver : BroadcastReceiver(), SensorEventListener {
 
