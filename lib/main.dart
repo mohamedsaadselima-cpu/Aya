@@ -86,7 +86,7 @@ Future<void> _boot(ValueNotifier<BootStatus> status) async {
     // its notifications when this finishes. Measured on the Dart side: the
     // notification step is about 80 ms of work and 29 calls into Android, so
     // the wait was never in the app's own work.
-    unawaited(_startNotifications());
+    unawaited(_startNotifications(storage));
   } catch (e, stack) {
     await StartupLog.write('main.error $e');
     status.value = BootStatus(
@@ -101,20 +101,49 @@ Future<void> _boot(ValueNotifier<BootStatus> status) async {
 /// Each half is caught on its own, so a push failure cannot take the prayer
 /// reminders with it, and neither can keep the app from opening: by the time
 /// this runs the home screen is already up.
-Future<void> _startNotifications() async {
-  try {
-    await StartupLog.write('main.notifications.start');
-    await NotificationService().init();
-    await StartupLog.write('main.notifications.end');
-  } catch (e) {
-    await StartupLog.write('main.notifications.failed $e');
-  }
+Future<void> _startNotifications(StorageService storage) async {
+  await initLocalNotifications(
+    init: NotificationService().init,
+    scheduleDhikrReminders: () =>
+        NotificationService().scheduleDhikrReminders(storage),
+  );
   try {
     await StartupLog.write('main.push.start');
     await PushService.instance.init();
     await StartupLog.write('main.push.end');
   } catch (e) {
     await StartupLog.write('main.push.failed $e');
+  }
+}
+
+/// Local notification init, then the dhikr reminder top-up, in that order.
+///
+/// The top-up must not run before the plugin is initialized: its first
+/// statement cancels on the plugin, and a cancel on an uninitialized plugin
+/// throws, which used to be swallowed on the first frame and left the seven-day
+/// stock of dhikr reminders quietly un-refilled. Both outcomes are logged, and
+/// they are different lines, so a failure can never look like a success again.
+@visibleForTesting
+Future<void> initLocalNotifications({
+  required Future<void> Function() init,
+  required Future<void> Function() scheduleDhikrReminders,
+  Future<void> Function(String)? log,
+}) async {
+  final Future<void> Function(String) write = log ?? StartupLog.write;
+  try {
+    await write('main.notifications.start');
+    await init();
+    await write('main.notifications.end');
+  } catch (e) {
+    // The plugin is not usable; touching it again would only throw again.
+    await write('main.notifications.failed $e');
+    return;
+  }
+  try {
+    await scheduleDhikrReminders();
+    await write('scaffold.dhikrReminders.ok');
+  } catch (e) {
+    await write('scaffold.dhikrReminders.failed $e');
   }
 }
 

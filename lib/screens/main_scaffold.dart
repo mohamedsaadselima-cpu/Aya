@@ -91,13 +91,10 @@ class _MainScaffoldState extends State<MainScaffold>
         });
 
     StartupLog.mark('scaffold.notificationStream.listening');
-    // Keep the next seven days of dhikr reminders stocked; the rotation cursor
-    // lives in storage so the same dhikr does not come round early.
-    unawaited(
-      NotificationService().scheduleDhikrReminders(widget.storage).catchError((_) {}),
-    );
-
-    StartupLog.mark('scaffold.dhikrReminders.called');
+    // The dhikr reminder top-up used to run here, on the first frame, before
+    // the notification plugin was initialized, so it threw and the error was
+    // swallowed. It now runs at the end of startup's notification step, after
+    // NotificationService().init() returns, and logs its own outcome.
     _fetchLocationOnOpen();
     StartupLog.mark('scaffold.location.called');
   }
