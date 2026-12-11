@@ -35,20 +35,33 @@ class AyaScriptureText extends StatelessWidget {
     this.textAlign,
   });
 
+  /// The two faces do not have the same optical size at the same font size.
+  /// Measured in this repo with TextPainter at 22: the same words are 118.3
+  /// wide on the King Fahd face and 142.0 on the naskh face, so a verse set at
+  /// the body size looks a fifth smaller than a du'a set beside it. Scaling the
+  /// mushaf face by this ratio makes the two read at one size, which is what
+  /// the adhkar cards needed: the same size, weight and line height on every
+  /// card whether the dhikr is a verse or not.
+  static const double kQuranFaceScale = 1.2;
+
   @override
   Widget build(BuildContext context) {
+    final TextStyle sizedBody =
+        Aya.isQuranic(text) && (style.fontSize ?? 0) > 0
+            ? style.copyWith(fontSize: style.fontSize! * kQuranFaceScale)
+            : style;
     final resolved = displayAyahMarks(text, numbers: numbers);
     if (!resolved.contains(_mark) && !resolved.contains(kAyahMarkSeparator)) {
       return Text(
         resolved,
         textDirection: TextDirection.rtl,
         textAlign: textAlign,
-        style: Aya.scripture(text, style),
+        style: Aya.scripture(text, sizedBody),
       );
     }
 
-    final body = Aya.scripture(text, style);
-    final mark = Aya.quran(style).copyWith(
+    final body = Aya.scripture(text, sizedBody);
+    final mark = Aya.quran(sizedBody).copyWith(
       // No fallback: the rosette and its digits have to come from the one face
       // that carries the calt rule, or the ornament comes out in pieces.
       fontFamilyFallback: const <String>[],

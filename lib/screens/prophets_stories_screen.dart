@@ -158,12 +158,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: isDark
-                    ? [
-                        Aya.goldMid.withAlpha(100),
-                        Aya.panelTop,
-                      ]
-                    : [Aya.goldMid, Aya.goldMid],
+                colors: [Aya.goldMid, Aya.goldMid],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -187,12 +182,12 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: Aya.textPrimary.withAlpha(40),
+                            color: Aya.onPrimary.withAlpha(40),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             Icons.auto_stories,
-                            color: Aya.gold,
+                            color: Aya.onPrimary,
                             size: 24,
                           ),
                         ),
@@ -200,7 +195,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                         Text(
                           'سير وعبر من هدي النبوة',
                           style: TextStyle(
-                            color: Aya.textPrimary,
+                            color: Aya.onPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
@@ -213,16 +208,16 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Aya.gold.withAlpha(40),
+                        color: Aya.onPrimary.withAlpha(40),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: Aya.gold.withAlpha(120),
+                          color: Aya.onPrimary.withAlpha(120),
                         ),
                       ),
                       child: Text(
                         '$readCount / $totalCount',
                         style: TextStyle(
-                          color: Aya.gold,
+                          color: Aya.onPrimary,
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                         ),
@@ -236,9 +231,9 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                   child: LinearProgressIndicator(
                     value: progress,
                     minHeight: 6,
-                    backgroundColor: Aya.cardFill.withAlpha(40),
+                    backgroundColor: Aya.onPrimary.withAlpha(40),
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      Aya.gold,
+                      Aya.onPrimary,
                     ),
                   ),
                 ),
@@ -246,7 +241,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                 Text(
                   '٢٥ نبياً ورسولاً ورد ذكرهم في القرآن الكريم',
                   style: TextStyle(
-                    color: Aya.textPrimary.withAlpha(200),
+                    color: Aya.onPrimary.withAlpha(200),
                     fontSize: 12,
                   ),
                 ),
@@ -271,7 +266,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                 filled: true,
                 fillColor: isDark
                     ? theme.colorScheme.surfaceContainerHighest.withAlpha(100)
-                    : Aya.textPrimary,
+                    : Aya.cardFill,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 12,
@@ -333,7 +328,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
                         color: isDark
                             ? theme.colorScheme.surfaceContainerHighest
                                   .withAlpha(80)
-                            : Aya.textPrimary,
+                            : Aya.cardFill,
                         child: InkWell(
                           onTap: () => _openReader(story),
                           borderRadius: BorderRadius.circular(16),
@@ -552,7 +547,7 @@ class _ProphetsStoriesScreenState extends State<ProphetsStoriesScreen> {
       elevation: 0,
       color: isDark
           ? theme.colorScheme.surfaceContainerHighest.withAlpha(80)
-          : Aya.textPrimary,
+          : Aya.cardFill,
       child: InkWell(
         onTap: _openIntroReader,
         borderRadius: BorderRadius.circular(16),

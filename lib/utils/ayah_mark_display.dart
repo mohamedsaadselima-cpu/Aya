@@ -1,3 +1,5 @@
+import 'package:flutter/painting.dart';
+
 /// How the end-of-ayah mark is painted.
 ///
 /// The mark is U+06DD (۝), a concatenation mark: the font draws its ornament
@@ -23,6 +25,18 @@ const AyahMarkDisplay kAyahMarkDisplay = AyahMarkDisplay.numbered;
 const String kAyahMarkSeparator = '\u06DE';
 
 const String _ayahMark = '\u06DD';
+
+/// A thin space on each side of the end-of-ayah mark. The mark is a
+/// concatenation mark that the face draws around its digits, so on its own it
+/// butts against the word beside it and reads as part of that word. The space
+/// is added at paint time, like the mark itself, so the stored text is
+/// untouched.
+const String kAyahMarkGap = '\u2009';
+
+/// How the mushaf lines are set. Justifying stretches the spaces, which on a
+/// page of long Arabic words opens ragged gaps; the reading edge stays even
+/// with the start of the line, which is the edge a reader follows.
+const TextAlign kMushafLineAlign = TextAlign.start;
 const String _arabicDigits = '٠١٢٣٤٥٦٧٨٩';
 
 /// Paints [text] with its end-of-ayah marks resolved. [numbers] holds the ayah
@@ -32,10 +46,16 @@ String displayAyahMarks(String text, {List<int?>? numbers}) {
   if (!text.contains(_ayahMark)) return text;
   switch (kAyahMarkDisplay) {
     case AyahMarkDisplay.separator:
-      return text.replaceAll(_ayahMark, kAyahMarkSeparator);
+      return text.replaceAll(
+        _ayahMark,
+        '$kAyahMarkGap$kAyahMarkSeparator$kAyahMarkGap',
+      );
     case AyahMarkDisplay.numbered:
       if (numbers == null || numbers.isEmpty) {
-        return text.replaceAll(_ayahMark, kAyahMarkSeparator);
+        return text.replaceAll(
+        _ayahMark,
+        '$kAyahMarkGap$kAyahMarkSeparator$kAyahMarkGap',
+      );
       }
       var seen = 0;
       return text.replaceAllMapped(_ayahMark, (_) {
@@ -44,7 +64,7 @@ String displayAyahMarks(String text, {List<int?>? numbers}) {
         if (n == null || n <= 0) return kAyahMarkSeparator;
         // The mark stays in front of its digits: that is the form the face
         // draws the ornament around.
-        return '$_ayahMark${_toArabicDigits(n)}';
+        return '$kAyahMarkGap$_ayahMark${_toArabicDigits(n)}$kAyahMarkGap';
       });
   }
 }

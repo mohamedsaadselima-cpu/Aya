@@ -313,7 +313,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                         ),
                       ),
                       textDirection: TextDirection.rtl,
-                      textAlign: TextAlign.justify,
+                      textAlign: kMushafLineAlign,
                     ),
                   ),
                 ),
@@ -652,7 +652,7 @@ extension SurahReaderUi on _SurahReaderScreenState {
                             child: Text.rich(
                               TextSpan(children: spans),
                               textDirection: TextDirection.rtl,
-                              textAlign: TextAlign.justify,
+                              textAlign: kMushafLineAlign,
                             ),
                           ),
                         ),
@@ -885,4 +885,5 @@ class _MushafBandPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _MushafBandPainter old) =>
       old.fill != fill || old.border != border;
+
 }

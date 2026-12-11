@@ -742,9 +742,11 @@ class _AzkarScreenState extends State<AzkarScreen>
     final runs = splitScriptureRuns(text);
     // The light weight Mo asked for: every adhkar card sets its text the same
     // way, so no card renders heavier than the one above it.
+    // One body style for every card. The height leaves room for the tashkeel
+    // above and below a line, so no mark of one line reaches the next.
     const style = TextStyle(
       fontSize: 22,
-      height: 1.8,
+      height: 2.0,
       fontWeight: FontWeight.normal,
     );
     if (runs.length < 2) {
@@ -1387,16 +1389,19 @@ class _AzkarScreenState extends State<AzkarScreen>
                         ),
                         const SizedBox(height: 16),
                         // Arabic text (Right Aligned)
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: _scriptureBody(
-                            item.arabic,
-                            theme,
-                            numbers: kAzkarAyahNumbers[item.id],
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: _scriptureBody(
+                              item.arabic,
+                              theme,
+                              numbers: kAzkarAyahNumbers[item.id],
+                            ),
                           ),
                         ),
                         _buildExplainLine(item, theme),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 22),
                         // Reference citation
                         AyaSourceLine(
                           "${'المصدر'}: ${localizeReference(item.reference)}",

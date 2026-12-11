@@ -867,7 +867,7 @@ class _BookSearchSheetState extends State<_BookSearchSheet> {
                 filled: true,
                 fillColor: isDark
                     ? theme.colorScheme.surfaceContainerHighest.withAlpha(100)
-                    : Aya.textPrimary,
+                    : Aya.cardFill,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),

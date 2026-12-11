@@ -1,3 +1,4 @@
+import '../../utils/ayah_mark_display.dart';
 import '../../widgets/aya_switch.dart';
 import 'dart:async';
 import 'dart:ui';
@@ -294,7 +295,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
           style: style,
           width: textWidth,
           textDirection: TextDirection.rtl,
-          textAlign: TextAlign.justify,
+          textAlign: kMushafLineAlign,
         );
         _chunkAyahTops[index] = tops;
       }
