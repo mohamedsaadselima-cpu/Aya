@@ -1,8 +1,10 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:aya_app/theme/aya_design.dart';
 import 'package:aya_app/utils/mushaf_lines.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -12,10 +14,30 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 /// over a spread of pages. A line that measures wider than its column is the
 /// defect that shipped in 2.3.3, and it fails here now.
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(sqfliteFfiInit);
+  // The faces must be the app's own: without them the test measures a fallback
+  // and every width it checks is a width no phone will ever paint.
+  setUpAll(() async {
+    for (final List<String> face in <List<String>>[
+      <String>['KFGQPC Hafs', 'assets/fonts/KFGQPC-Hafs-V30.ttf'],
+      <String>['NotoNaskhArabic', 'assets/fonts/NotoNaskhArabic-Variable.ttf'],
+    ]) {
+      final File f = File(face[1]);
+      expect(f.existsSync(), isTrue, reason: 'the face must ship: ${face[1]}');
+      final FontLoader loader = FontLoader(face[0])
+        ..addFont(Future<ByteData>.value(
+          ByteData.sublistView(Uint8List.fromList(f.readAsBytesSync())),
+        ));
+      await loader.load();
+    }
+  });
 
   const List<int> surahs = <int>[1, 2, 18, 36, 55, 108, 112, 114];
-  const List<double> widths = <double>[320, 350, 380];
+  /// Screen widths. The page keeps 20dp of padding each side, so the column
+  /// the builder is given is the screen less 40dp: passing the screen width
+  /// here made every line look 40dp narrower than it is and hid real overruns.
+  const List<double> screens = <double>[320, 360, 412];
   const List<double> scales = <double>[1.0, 1.3, 1.5];
 
   late Map<int, List<String>> ayat;
@@ -62,7 +84,8 @@ void main() {
     for (final int surah in surahs) {
       final List<String> texts = ayat[surah]!;
       final int chunks = (texts.length / 5).ceil();
-      for (final double width in widths) {
+      for (final double screen in screens) {
+        final double width = screen - 40;
         for (final double scale in scales) {
           final TextScaler scaler = mushafTextScaler(TextScaler.linear(scale));
           final double column = width - kMushafColumnInset;
@@ -108,7 +131,7 @@ void main() {
                   1,
                   reason: 'surah $surah chunk $c at width $width scale $scale: '
                       'a line of $words words measured ${line.width} in a '
-                      'column of $column: '
+                      'column of $column (screen $screen): '
                       '${line.pieces.map((MushafPiece p) => p.text).join()}',
                 );
               }
@@ -128,7 +151,7 @@ void main() {
     }
     // ignore: avoid_print
     print('checked $linesChecked lines across ${surahs.length} surahs, '
-        '${widths.length} widths, ${scales.length} scales; '
+        '${screens.length} screen widths, ${scales.length} scales; '
         'worst overrun ${worstOverrun.toStringAsFixed(3)} px, '
         'lines past the column $singleWordOverruns (all single words)');
   });
