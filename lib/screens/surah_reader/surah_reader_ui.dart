@@ -71,9 +71,12 @@ extension SurahReaderUi on _SurahReaderScreenState {
                 style: Aya.kufi(15, weight: 600, color: Aya.gold),
               ),
               const Spacer(),
-              Text(
-                'الجزء ${toArabicDigits(juz)}',
-                style: Aya.kufi(13, weight: 400, color: Aya.textSecondary),
+              ValueListenableBuilder<int>(
+                valueListenable: _visibleJuzNotifier,
+                builder: (context, visibleJuz, _) => Text(
+                  'الجزء ${toArabicDigits(visibleJuz > 0 ? visibleJuz : juz)}',
+                  style: Aya.kufi(13, weight: 400, color: Aya.textSecondary),
+                ),
               ),
             ],
           ),
@@ -81,9 +84,12 @@ extension SurahReaderUi on _SurahReaderScreenState {
           Container(height: 1, color: Aya.hairline),
           const SizedBox(height: 2),
           if (page > 0)
-            Text(
-              'صفحة ${toArabicDigits(page)}',
-              style: Aya.sans(10, weight: 400, color: Aya.textTertiary),
+            ValueListenableBuilder<int>(
+              valueListenable: _visiblePageNotifier,
+              builder: (context, visiblePage, _) => Text(
+                'صفحة ${toArabicDigits(visiblePage > 0 ? visiblePage : page)}',
+                style: Aya.sans(10, weight: 400, color: Aya.textTertiary),
+              ),
             ),
         ],
       ),
@@ -520,6 +526,14 @@ extension SurahReaderUi on _SurahReaderScreenState {
                 key: Key('chunk_$pageIndex'),
                 onVisibilityChanged: (info) {
                   if (info.visibleFraction > 0.5 && chunk.isNotEmpty) {
+                    // The header follows what is on screen, not the start of
+                    // the surah, so juz and page are never stale mid-surah.
+                    if (chunk.first.juz > 0) {
+                      _visibleJuzNotifier.value = chunk.first.juz;
+                    }
+                    if (chunk.first.page > 0) {
+                      _visiblePageNotifier.value = chunk.first.page;
+                    }
                     _debouncedSavePosition(
                       _currentSurah.number,
                       chunk.first.numberInSurah,

@@ -83,7 +83,12 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
   double _fontSizeMultiplier = 1.0;
   double _baseFontSizeMultiplier = 1.0;
   String _readingMode =
-      'translation'; // 'translation', 'arabic_only', 'tafseer', 'continuous'
+      'translation';
+
+  /// The juz and page of the ayah currently in view, so the header always names
+  /// where the reader actually is and not where the surah happens to start.
+  final ValueNotifier<int> _visibleJuzNotifier = ValueNotifier<int>(0);
+  final ValueNotifier<int> _visiblePageNotifier = ValueNotifier<int>(0); // 'translation', 'arabic_only', 'tafseer', 'continuous'
   String _translationEdition = 'en.sahih';
   String _quranScriptType = 'hafs';
 
@@ -231,6 +236,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen>
 
   @override
   void dispose() {
+    _visibleJuzNotifier.dispose();
+    _visiblePageNotifier.dispose();
     SystemChrome.setEnabledSystemUIMode(
       SystemUiMode.manual,
       overlays: SystemUiOverlay.values,
