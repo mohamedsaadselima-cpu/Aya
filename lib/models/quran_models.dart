@@ -509,6 +509,10 @@ class Ayah {
   final int juz;
   final int hizb;
 
+  /// The Madinah mushaf page this ayah is printed on (1-604), so a reader who
+  /// follows a paper copy knows where they are. 0 where the source has none.
+  final int page;
+
   /// Rub' al-hizb (1-240). Only the scripts that ship a hizb table carry it;
   /// it is 0 where the division is unknown.
   final int quarter;
@@ -521,6 +525,7 @@ class Ayah {
     required this.translation,
     required this.juz,
     required this.hizb,
+    this.page = 0,
     this.quarter = 0,
     this.tafseer = '',
   });

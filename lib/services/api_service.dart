@@ -176,6 +176,7 @@ class ApiService {
         translation: cleanTranslationText(transText),
         juz: row['juz'] as int? ?? 0,
         hizb: row['hizb'] as int? ?? 0,
+        page: row['page'] as int? ?? 0,
         tafseer: '',
       );
       list.add(ayah);

@@ -389,7 +389,17 @@ class _MainScaffoldState extends State<MainScaffold>
           builder: (context, audioState, child) {
             return Stack(
               children: [
-                IndexedStack(index: _currentTab, children: tabBodies),
+                // Every tab body starts below the status bar. The tabs that
+                // draw their own title (home, tasbih, more) put it at the top
+                // of their own column, so without this the title was drawn
+                // inside the status bar zone and the system icons sat on it.
+                // The prayer tab has an AppBar, which consumes the padding
+                // itself, so this adds nothing there.
+                SafeArea(
+                  top: true,
+                  bottom: false,
+                  child: IndexedStack(index: _currentTab, children: tabBodies),
+                ),
                 if (_currentTab == 1)
                   AudioPlayerOverlay(
                     bottomPosition: bottomNavbarStyle == 'floating'

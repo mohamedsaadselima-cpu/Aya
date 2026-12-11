@@ -54,57 +54,37 @@ extension SurahReaderUi on _SurahReaderScreenState {
     );
   }
 
+  /// The mushaf's own header, not a card: the juz sits on the right and the
+  /// surah name on the left, the way a printed page carries them. The English
+  /// name and the ayah count are gone - they are not part of a mushaf page.
   Widget _buildSurahHeaderBanner(ThemeData theme, bool isDark) {
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      padding: EdgeInsets.symmetric(vertical: 16, horizontal: 24),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(12),
-        // ignore: deprecated_member_use
-        border: Border.all(
-          color: Aya.gold.withValues(alpha: 0.35),
-          width: 1.5,
-        ),
-      ),
+    final int juz = _ayahList.isNotEmpty ? _ayahList.first.juz : 1;
+    final int page = _ayahList.isNotEmpty ? _ayahList.first.page : 0;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
       child: Column(
         children: [
-          Hero(
-            key: ValueKey('hero_surah_${_currentSurah.number}'),
-            tag: 'surah_name_${_currentSurah.number}',
-            child: Material(
-              color: Colors.transparent,
-              child: Text(
-                _currentSurah.name,
-                style: Aya.name(
-                  TextStyle(
-                    color: Aya.gold,
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+          Row(
+            children: [
+              Text(
+                'سورة ${_currentSurah.name}',
+                style: Aya.kufi(15, weight: 600, color: Aya.gold),
               ),
-            ),
+              const Spacer(),
+              Text(
+                'الجزء ${toArabicDigits(juz)}',
+                style: Aya.kufi(13, weight: 400, color: Aya.textSecondary),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            _currentSurah.englishName,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-              letterSpacing: 1,  // latin-only: the English surah name
+          const SizedBox(height: 6),
+          Container(height: 1, color: Aya.hairline),
+          const SizedBox(height: 2),
+          if (page > 0)
+            Text(
+              'صفحة ${toArabicDigits(page)}',
+              style: Aya.sans(10, weight: 400, color: Aya.textTertiary),
             ),
-          ),
-          Text(
-            "${_currentSurah.englishNameTranslation} • "
-            "${toArabicDigits(_ayahList.isNotEmpty ? _ayahList.length : _currentSurah.numberOfAyahs)} "
-            "${'آيات'}",
-            style: TextStyle(
-              fontSize: 11,
-              // ignore: deprecated_member_use
-              color: Aya.textSecondary,
-            ),
-          ),
         ],
       ),
     );
@@ -546,62 +526,34 @@ extension SurahReaderUi on _SurahReaderScreenState {
                     );
                   }
                 },
-                child: Container(
+                // Continuous flow: the ayahs run as one block on the page,
+                // with no card surface, border or gap between chunks. The
+                // chunking stays for performance only.
+                child: Padding(
                   key: key,
-                  margin: EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: _hideContinuousBorders ? 2 : 8,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: Text.rich(
+                      TextSpan(children: spans),
+                      textDirection: TextDirection.rtl,
+                      textAlign: TextAlign.justify,
+                    ),
                   ),
-                  decoration: _hideContinuousBorders
-                      ? BoxDecoration(
-                          color: theme.cardColor,
-                          borderRadius: BorderRadius.circular(16),
-                        )
-                      : BoxDecoration(
-                          color: theme.cardColor,
-                          borderRadius: BorderRadius.circular(16),
-                          // ignore: deprecated_member_use
-                          border: Border.all(
-                            color: Aya.gold.withValues(alpha: 0.35),
-                            width: 1.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              // ignore: deprecated_member_use
-                              color: Aya.ground.withValues(alpha: 
-                                isDark ? 0.3 : 0.04,
-                              ),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                  child: Container(
-                    margin: _hideContinuousBorders
-                        ? EdgeInsets.zero
-                        : const EdgeInsets.all(4),
-                      decoration: _hideContinuousBorders
-                          ? null
-                          : BoxDecoration(
-                              // ignore: deprecated_member_use
-                              border: Border.all(
-                                color: Aya.gold.withValues(alpha: 0.15),
-                                width: 1,
-                              ),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 20,
-                      ),
-                      child: Directionality(
-                        textDirection: TextDirection.rtl,
-                        child: Text.rich(
-                          TextSpan(children: spans),
-                          textDirection: TextDirection.rtl,
-                          textAlign: TextAlign.justify,
-                        ),
-                      ),
+                ),
+              ),
+              // Where a paper page ends, say which page it was, so a reader
+              // following a printed mushaf can find the same place in it.
+              if (chunk.isNotEmpty &&
+                  chunk.last.page > 0 &&
+                  endIdx < _ayahList.length &&
+                  _ayahList[endIdx].page != chunk.last.page)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12, bottom: 2),
+                  child: Center(
+                    child: Text(
+                      'صفحة ${toArabicDigits(chunk.last.page)}',
+                      style: Aya.sans(10, weight: 400, color: Aya.textTertiary),
                     ),
                   ),
                 ),
