@@ -1,0 +1,40 @@
+name: Apply the pending patch 2
+
+# Temporary, dispatched by hand once. Applies the staged patch to main, then
+# removes the patch, the stray uploads and both temporary workflow files in the
+# same commit, and pushes.
+on:
+  workflow_dispatch:
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: main
+          fetch-depth: 0
+
+      - name: Apply the patch and push
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          PATCH=$(ls -1 ./*pending-2.4.3.patch | head -1)
+          echo "patch: $PATCH"
+          git apply --binary --verbose "$PATCH"
+
+          git rm -q --ignore-unmatch "$PATCH"
+          git rm -q --ignore-unmatch lib/services/1-azkar_data.dart
+          git rm -q --ignore-unmatch .github/workflows/3-apply-patch.yml
+          git rm -q --ignore-unmatch .github/workflows/4-apply-patch2.yml
+          git rm -q --ignore-unmatch .github/workflows/5-apply-patch2.yml
+          git add -A
+          git status --short
+          git commit -m "feat(azkar): the day's order, the dhikr at 24, the ayah card, the merged salah pairs, and the parents' duas"
+          git push origin HEAD:main
+          git log --oneline -1
