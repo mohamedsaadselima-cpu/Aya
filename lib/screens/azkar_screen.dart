@@ -761,7 +761,12 @@ class _AzkarScreenState extends State<AzkarScreen>
         text: text,
         style: style,
         numbers: numbers,
-        face: Aya.scriptureFamily,
+        // Mo's instruction: the adhkar are set in the face the mushaf pages are
+        // set in. The comma keeps a comma's shape by taking the naskh face,
+        // because the mushaf face draws it as an ornament.
+        face: Aya.mushafFamily,
+        punctuationFace: Aya.naskhFamily,
+        ayahMarks: false,
       );
     }
     final children = <Widget>[];
@@ -779,7 +784,9 @@ class _AzkarScreenState extends State<AzkarScreen>
           text: runs[i],
           style: style,
           numbers: numbers,
-          face: Aya.scriptureFamily,
+          face: Aya.mushafFamily,
+          punctuationFace: Aya.naskhFamily,
+          ayahMarks: false,
         ),
       );
     }
@@ -1707,11 +1714,16 @@ class _AzkarScreenState extends State<AzkarScreen>
                             child: AyaScriptureText(
                               text: item.arabic,
                               numbers: kAzkarAyahNumbers[item.id],
+                              // One setting with the cards above it, and no
+                              // ayah ornament: this is a dhikr, not a mushaf.
                               style: const TextStyle(
-                                fontSize: 22,
-                                height: 1.8,
+                                fontSize: 20,
+                                height: 2.0,
                                 fontWeight: FontWeight.normal,
                               ),
+                              face: Aya.mushafFamily,
+                              punctuationFace: Aya.naskhFamily,
+                              ayahMarks: false,
                             ),
                           ),
                           const SizedBox(height: 16),

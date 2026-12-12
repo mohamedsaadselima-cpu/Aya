@@ -268,7 +268,10 @@ class Aya {
 
   /// The naskh face that draws a vocalised body which is not a verse. Wider and
   /// more calligraphic than the sans face, and its marks sit on the letters.
-  static const String scriptureFamily = 'ScheherazadeNew';
+  // The name must match the family in pubspec.yaml exactly, space included.
+  // It did not, so every string asking for this face fell through to the
+  // fallback and the adhkar were drawn in a face nobody chose.
+  static const String scriptureFamily = 'Scheherazade New';
 
   /// The display face, kept for lettering that carries no harakat: surah names,
   /// the wordmark on the splash screen. It is the face that floats its marks, so

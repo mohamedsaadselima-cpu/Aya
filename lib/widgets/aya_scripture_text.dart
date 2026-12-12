@@ -36,6 +36,24 @@ class AyaScriptureText extends StatelessWidget {
   /// it always was.
   final bool mushafFace;
 
+  /// Draws no ayah mark and no divider at all.
+  ///
+  /// The adhkar are not a mushaf: there is no ayah number to put in an
+  /// ornament, and the stored U+06DD in a quoted passage would otherwise paint
+  /// a medallion in the middle of a du'a. The mark is dropped at paint time, so
+  /// the stored text keeps every character it had.
+  final bool ayahMarks;
+
+  /// The face a character is drawn in when the body's face paints it as an
+  /// ornament instead of as punctuation.
+  ///
+  /// The mushaf face draws U+060C, the Arabic comma, as a small medallion,
+  /// because in a printed mushaf that is what it is. In a dhikr it reads as a
+  /// mark inside the words, so the comma is drawn in this face while the body
+  /// stays in the mushaf face. Nothing is hidden: the character and its place
+  /// are unchanged, only the glyph comes from another face.
+  final String? punctuationFace;
+
   /// Sets the whole body in this face, verse or not, at the size it is given.
   ///
   /// The adhkar bodies need one hand on the page and a light one: the mushaf
@@ -51,6 +69,8 @@ class AyaScriptureText extends StatelessWidget {
     this.textAlign,
     this.mushafFace = false,
     this.face,
+    this.ayahMarks = true,
+    this.punctuationFace,
   });
 
   /// The two faces do not have the same optical size at the same font size.
@@ -80,13 +100,28 @@ class AyaScriptureText extends StatelessWidget {
         : (Aya.isQuranic(text) && (style.fontSize ?? 0) > 0
               ? style.copyWith(fontSize: style.fontSize! * kQuranFaceScale)
               : style);
-    final resolved = displayAyahMarks(text, numbers: numbers);
+    // With [ayahMarks] off the ornaments are dropped before anything is
+    // resolved, so nothing is drawn where a mark used to be and the stored
+    // string keeps every character it had.
+    final String shown = ayahMarks ? text : stripAyahMarks(text);
+    final resolved = displayAyahMarks(shown, numbers: numbers);
     if (!resolved.contains(_mark) && !resolved.contains(kAyahMarkSeparator)) {
+      final TextStyle plainStyle = oneFace ? sizedBody : Aya.scripture(text, sizedBody);
+      final List<InlineSpan>? split = punctuationFace == null
+          ? null
+          : _punctuationSpans(resolved, plainStyle, punctuationFace!);
+      if (split != null) {
+        return Text.rich(
+          TextSpan(children: split),
+          textDirection: TextDirection.rtl,
+          textAlign: textAlign,
+        );
+      }
       return Text(
         resolved,
         textDirection: TextDirection.rtl,
         textAlign: textAlign,
-        style: oneFace ? sizedBody : Aya.scripture(text, sizedBody),
+        style: plainStyle,
       );
     }
 
@@ -144,6 +179,55 @@ class AyaScriptureText extends StatelessWidget {
 }
 
 const String _mark = '\u06DD';
+
+/// Characters the mushaf face paints as ornaments, and which must read as
+/// punctuation in a body that is not a mushaf.
+const String _ornamentPunctuation = '\u060C';
+
+/// Splits [text] so [_ornamentPunctuation] characters take [punctuationFace]
+/// and everything else keeps [body]. Returns null when there is nothing to
+/// split, so the caller can keep the cheaper single-span Text.
+List<InlineSpan>? _punctuationSpans(
+  String text,
+  TextStyle body,
+  String punctuationFace,
+) {
+  if (!text.contains(_ornamentPunctuation)) return null;
+  final TextStyle punct = body.copyWith(
+    fontFamily: punctuationFace,
+    fontFamilyFallback: Aya.mushafFallback,
+  );
+  final List<InlineSpan> spans = <InlineSpan>[];
+  final StringBuffer buffer = StringBuffer();
+  void flush() {
+    if (buffer.isEmpty) return;
+    spans.add(TextSpan(text: buffer.toString(), style: body));
+    buffer.clear();
+  }
+
+  for (final String ch in text.split('')) {
+    if (_ornamentPunctuation.contains(ch)) {
+      flush();
+      spans.add(TextSpan(text: ch, style: punct));
+    } else {
+      buffer.write(ch);
+    }
+  }
+  flush();
+  return spans;
+}
+
+/// Removes the end-of-ayah mark and the divider ornament from [text], and
+/// closes up the spaces they leave behind, so the words read as they were
+/// written and nothing is drawn in the ornament's place.
+String stripAyahMarks(String text) {
+  if (!text.contains(_mark) && !text.contains(kAyahMarkSeparator)) return text;
+  final String withoutMarks = text
+      .replaceAll(kAyahMarkGap, '')
+      .replaceAll(_mark, '')
+      .replaceAll(kAyahMarkSeparator, '');
+  return withoutMarks.replaceAll(RegExp(r'[ \t]{2,}'), ' ');
+}
 
 bool _isArabicDigit(String ch) {
   final unit = ch.codeUnitAt(0);
