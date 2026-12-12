@@ -306,9 +306,13 @@ List<MushafPiece> _stretch(
   final List<int> gaps = <int>[];
   for (int i = 0; i < line.length; i++) {
     if (line[i].isMark) continue;
-    if (line[i].text.isEmpty) continue;
-    // A piece that is nothing but space is a gap between two words.
-    if (line[i].text.trim().isNotEmpty) continue;
+    // The gap a line is justified into is the run of spaces at the end of a
+    // word's own piece: _tokens glues the space into the word before it, so a
+    // line has no space-only piece to find.
+    if (!line[i].text.endsWith(' ')) continue;
+    // A space in front of the ayah rosette belongs to the rosette, not to the
+    // reader's eye: widening it would push the ornament off its word.
+    if (i + 1 < line.length && line[i + 1].isMark) continue;
     gaps.add(i);
   }
   if (gaps.isEmpty) return line;
@@ -330,13 +334,14 @@ List<MushafPiece> _stretch(
       added[gap] = (added[gap] ?? 0) + 1;
       final List<MushafPiece> candidate = build();
       final double measured = measurer.width(candidate);
-      if (measured >= target - 0.3) return candidate;
       if (measured > target) {
         // One space too many for this gap: give it back and let the other
-        // gaps take their turn, so the line closes with an even set.
+        // gaps take their turn, so the line closes with an even set and never
+        // crosses the column.
         added[gap] = added[gap]! - 1;
         continue;
       }
+      if (measured >= target - 0.3) return candidate;
       if (measured > bestWidth) {
         best = candidate;
         bestWidth = measured;
@@ -497,7 +502,13 @@ MushafChunkLines buildMushafLines({
         final double filledWidth = measurer.width(filled);
         // Never past the column: the line is painted unwrapped, so anything
         // over it would cross the margin instead of folding.
-        if (filledWidth > natural + 0.2 && filledWidth <= column) {
+        //
+        // And only take the stretch when it actually closes the line: within
+        // one space of the column. A line whose gaps cannot carry it to the
+        // edge inside the per-gap cap is left at its natural width. A line a
+        // few points short is invisible; a line of words floating apart is not.
+        if (filledWidth <= column &&
+            filledWidth >= column - measurer.spaceAdvance) {
           line = filled;
           stretched = true;
         }
