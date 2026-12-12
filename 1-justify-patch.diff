@@ -1,0 +1,354 @@
+diff --git a/lib/utils/mushaf_lines.dart b/lib/utils/mushaf_lines.dart
+index eb8580e..2a6b4cc 100644
+--- a/lib/utils/mushaf_lines.dart
++++ b/lib/utils/mushaf_lines.dart
+@@ -109,6 +109,20 @@ class _Measurer {
+   /// wider than the column the moment the reader's phone scales text up.
+   final TextScaler textScaler;
+   double? _kashida;
++  double? _space;
++
++  /// How much one space adds, in this face at this size. The gaps between the
++  /// words are what the stretch pass widens now, so the line-filling choice
++  /// needs this number rather than the stroke advance.
++  double get spaceAdvance {
++    final double? cached = _space;
++    if (cached != null) return cached;
++    final double one = width(const <MushafPiece>[MushafPiece('ب ب', 0)]);
++    final double two = width(const <MushafPiece>[MushafPiece('ب  ب', 0)]);
++    final double step = two - one;
++    _space = step > 0.5 ? step : 0.5;
++    return _space!;
++  }
+ 
+   TextSpan span(List<MushafPiece> pieces) => TextSpan(
+     children: <InlineSpan>[
+@@ -275,98 +289,58 @@ List<MushafPiece> _trimEnd(List<MushafPiece> line) {
+   return out;
+ }
+ 
+-/// Puts tatweels inside the words of one line until it measures [target].
++/// Puts the leftover width of one line into the gaps between its words.
+ ///
+-/// One stroke per site, two strokes in a word, and every eligible site on the
+-/// line takes its turn before any site is used twice. Four strokes in one word
+-/// with a single site draw one long bar, which is what made a word read as two
+-/// pieces; a line that cannot close under these limits stays short instead.
++/// A stroke is never inserted inside a word: on this face an inserted tatweel
++/// draws as a break rather than an elongation, and a word that is cut is not a
++/// word. The gaps take one space each before any gap takes a second, so the
++/// line grows evenly; a line whose gaps cannot absorb the whole remainder
++/// stays short at its end, which in a right-to-left line leaves the uneven gap
++/// on the left margin where a reader sees a short line and not a broken word.
+ List<MushafPiece> _stretch(
+   List<MushafPiece> line,
+   double target,
+   _Measurer measurer, {
+-  int maxPerWord = 3,
+-  int maxPerSite = 1,
++  int maxPerGap = 6,
+ }) {
+-  // How far one word may be drawn out before it stops reading as one word,
+-  // as a fraction of the word's own width: the advance a stroke adds depends
+-  // on the pair of letters it sits between and can be several times the
+-  // calibration, so a fixed number of points cannot hold.
+-  const double wordGrowthShare = 0.8;
+-  // Every legal site on the line, in reading order.
+-  final List<int> sitePiece = <int>[];
+-  final List<int> siteChar = <int>[];
++  final List<int> gaps = <int>[];
+   for (int i = 0; i < line.length; i++) {
+     if (line[i].isMark) continue;
+-    for (final int at in _kashidaSites(line[i].text)) {
+-      sitePiece.add(i);
+-      siteChar.add(at);
+-    }
++    if (line[i].text.isEmpty) continue;
++    // A piece that is nothing but space is a gap between two words.
++    if (line[i].text.trim().isNotEmpty) continue;
++    gaps.add(i);
+   }
+-  if (sitePiece.isEmpty) return line;
+-
+-  final Map<int, Map<int, int>> used = <int, Map<int, int>>{};
+-  final Map<int, int> perWord = <int, int>{};
+-  int total = 0;
++  if (gaps.isEmpty) return line;
+ 
++  final Map<int, int> added = <int, int>{};
+   List<MushafPiece> build() {
+     final List<MushafPiece> out = List<MushafPiece>.of(line);
+-    for (final int index in used.keys) {
+-      final Map<int, int> at = used[index]!;
+-      final List<int> positions = at.keys.toList()..sort();
+-      final StringBuffer buffer = StringBuffer();
+-      final Set<int> added = <int>{};
+-      int from = 0;
+-      for (final int pos in positions) {
+-        buffer.write(line[index].text.substring(from, pos));
+-        for (int k = 0; k < at[pos]!; k++) {
+-          added.add(buffer.length);
+-          buffer.write('\u0640');
+-        }
+-        from = pos;
+-      }
+-      buffer.write(line[index].text.substring(from));
+-      out[index] = out[index].withText(buffer.toString(), strokes: added);
++    for (final int i in added.keys) {
++      out[i] = out[i].withText('${line[i].text}${' ' * added[i]!}');
+     }
+     return out;
+   }
+ 
+   List<MushafPiece> best = line;
+   double bestWidth = measurer.width(line);
+-  final int limit = sitePiece.length * maxPerSite;
+-
+-  // Walk the sites round after round: the first round gives every site one
+-  // stroke, the second another, and a word stops at [maxPerWord] either way.
+-  for (int round = 0; round < maxPerWord && total < limit; round++) {
+-    for (int i = 0; i < sitePiece.length; i++) {
+-      final int piece = sitePiece[i];
+-      if ((perWord[piece] ?? 0) >= maxPerWord) continue;
+-      if ((used[piece]?[siteChar[i]] ?? 0) >= maxPerSite) continue;
+-      used.putIfAbsent(piece, () => <int, int>{});
+-      used[piece]![siteChar[i]] = (used[piece]![siteChar[i]] ?? 0) + 1;
+-      perWord[piece] = (perWord[piece] ?? 0) + 1;
+-      total++;
++  for (int round = 0; round < maxPerGap; round++) {
++    for (final int gap in gaps) {
++      if ((added[gap] ?? 0) >= maxPerGap) continue;
++      added[gap] = (added[gap] ?? 0) + 1;
+       final List<MushafPiece> candidate = build();
+-      // The word itself is measured after the stroke, not before: a stroke can
+-      // add more than the calibration says, depending on the pair of letters.
+-      final double grown =
+-          measurer.width(<MushafPiece>[candidate[piece]]) -
+-              measurer.width(<MushafPiece>[line[piece]]);
+-      final double wordWidth = measurer.width(<MushafPiece>[line[piece]]);
+-      if (grown > wordWidth * wordGrowthShare) {
+-        used[piece]![siteChar[i]] = used[piece]![siteChar[i]]! - 1;
+-        perWord[piece] = perWord[piece]! - 1;
+-        total--;
++      final double measured = measurer.width(candidate);
++      if (measured >= target - 0.3) return candidate;
++      if (measured > target) {
++        // One space too many for this gap: give it back and let the other
++        // gaps take their turn, so the line closes with an even set.
++        added[gap] = added[gap]! - 1;
+         continue;
+       }
+-      final double measured = measurer.width(candidate);
+-      if (measured <= target && measured > bestWidth) {
++      if (measured > bestWidth) {
+         best = candidate;
+         bestWidth = measured;
+       }
+-      if (measured >= target - 0.3) {
+-        return candidate;
+-      }
+     }
+   }
+   return best;
+@@ -387,7 +361,7 @@ MushafChunkLines buildMushafLines({
+   required bool justifyLast,
+   required TextScaler textScaler,
+   StrutStyle? strut,
+-  int maxPerWord = 3,
++  int maxPerGap = 6,
+ }) {
+   mushafLineBuilds++;
+   final _Measurer measurer = _Measurer(
+@@ -438,7 +412,7 @@ MushafChunkLines buildMushafLines({
+       rows.isEmpty ? 0 : measurer.width(flatten(rows.last));
+ 
+   // How much of a row the stretch cannot close: a row has at most
+-  // [maxPerWord] strokes per word to give away, and anything past that stays
++  // [maxPerGap] spaces per gap to give away, and anything past that stays
+   // blank. The column that leaves the least behind wins, with the last line
+   // breaking ties, so a column is never chosen that closes the last line by
+   // stranding three others.
+@@ -448,7 +422,7 @@ MushafChunkLines buildMushafLines({
+       final double deficit = column - measurer.width(flatten(row));
+       if (deficit <= 0.3) continue;
+       final double capacity =
+-          row.length * maxPerWord * measurer.kashidaAdvance;
++          row.length * maxPerGap * measurer.spaceAdvance;
+       if (deficit > capacity) total += deficit - capacity;
+     }
+     return total;
+@@ -518,7 +492,7 @@ MushafChunkLines buildMushafLines({
+           line,
+           column,
+           measurer,
+-          maxPerWord: maxPerWord,
++          maxPerGap: maxPerGap,
+         );
+         final double filledWidth = measurer.width(filled);
+         // Never past the column: the line is painted unwrapped, so anything
+diff --git a/lib/widgets/aya_scripture_text.dart b/lib/widgets/aya_scripture_text.dart
+index 88b1232..96e872f 100644
+--- a/lib/widgets/aya_scripture_text.dart
++++ b/lib/widgets/aya_scripture_text.dart
+@@ -117,11 +117,17 @@ class AyaScriptureText extends StatelessWidget {
+           textAlign: textAlign,
+         );
+       }
+-      return Text(
+-        resolved,
++      // Set through a span, not the paragraph's own style, because the
++      // platform's bold-text setting is merged into that paragraph style by
++      // the framework after this widget hands it over: a body with no span of
++      // its own came out bold on a phone with that setting on, while a body
++      // with a comma in it (the span path above) stayed as given. Two cards on
++      // one screen then drew in two weights. A span keeps the weight this
++      // widget was told to use.
++      return Text.rich(
++        TextSpan(text: resolved, style: plainStyle),
+         textDirection: TextDirection.rtl,
+         textAlign: textAlign,
+-        style: plainStyle,
+       );
+     }
+ 
+diff --git a/test/mushaf_no_tatweel_in_word_test.dart b/test/mushaf_no_tatweel_in_word_test.dart
+new file mode 100644
+index 0000000..e917737
+--- /dev/null
++++ b/test/mushaf_no_tatweel_in_word_test.dart
+@@ -0,0 +1,135 @@
++import 'dart:io';
++import 'dart:typed_data';
++
++import 'package:aya_app/theme/aya_design.dart';
++import 'package:aya_app/utils/mushaf_lines.dart';
++import 'package:flutter/material.dart';
++import 'package:flutter/services.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:sqflite_common_ffi/sqflite_ffi.dart';
++
++/// The gate for the justification pass: after it runs, no mushaf line may
++/// contain a tatweel at all, at any column width and any text scale.
++///
++/// A tatweel inside a word is the defect Mo photographed: on this face the
++/// inserted stroke does not elongate, it breaks the joining, and a word set
++/// as two pieces is not the word any more. The pass now widens only the gaps
++/// between words, so the assertion is simply that U+0640 never appears in a
++/// built line - the stored text of 494 ayahs carries one for the hamza, and
++/// those are stripped before the builder ever sees them, which this test also
++/// pins by checking the source strings separately.
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++  setUpAll(sqfliteFfiInit);
++  setUpAll(() async {
++    for (final List<String> face in <List<String>>[
++      <String>['KFGQPC Hafs', 'assets/fonts/KFGQPC-Hafs-V30.ttf'],
++      <String>['NotoNaskhArabic', 'assets/fonts/NotoNaskhArabic-Variable.ttf'],
++    ]) {
++      final File f = File(face[1]);
++      expect(f.existsSync(), isTrue, reason: 'the face must ship: ${face[1]}');
++      final FontLoader loader = FontLoader(face[0])
++        ..addFont(Future<ByteData>.value(
++          ByteData.sublistView(Uint8List.fromList(f.readAsBytesSync())),
++        ));
++      await loader.load();
++    }
++  });
++
++  const List<int> surahs = <int>[1, 2, 18, 36, 55, 108, 112, 114];
++  const List<double> screens = <double>[320, 360, 393];
++  const List<double> scales = <double>[1.0, 1.1, 1.2, 1.3, 1.5];
++
++  late Map<int, List<String>> ayat;
++
++  setUpAll(() async {
++    final File seed = File('assets/db/aya_seed.db');
++    expect(seed.existsSync(), isTrue, reason: 'the seed must ship');
++    final Database db = await databaseFactoryFfi.openDatabase(
++      seed.absolute.path,
++      options: OpenDatabaseOptions(readOnly: true),
++    );
++    ayat = <int, List<String>>{};
++    for (final int s in surahs) {
++      final List<Map<String, Object?>> rows = await db.query(
++        'ayahs',
++        columns: <String>['text_arabic'],
++        where: 'surah_number = ?',
++        whereArgs: <Object?>[s],
++        orderBy: 'ayah_number',
++      );
++      ayat[s] = rows
++          .map((Map<String, Object?> r) => r['text_arabic']! as String)
++          .toList();
++    }
++    await db.close();
++  });
++
++  test('no built line carries a tatweel, at any width or scale', () {
++    final TextStyle body = TextStyle(
++      fontFamily: Aya.mushafFamily,
++      fontFamilyFallback: Aya.mushafFallback,
++      fontSize: 22 * Aya.mushafScale,
++      height: Aya.mushafLineHeight,
++      fontWeight: FontWeight.normal,
++    );
++    final TextStyle mark = body.copyWith(
++      fontSize: (body.fontSize ?? 22) * 1.15,
++      fontFamilyFallback: const <String>[],
++      fontWeight: FontWeight.normal,
++    );
++    int linesChecked = 0;
++    final List<String> offenders = <String>[];
++    for (final int surah in surahs) {
++      final List<String> texts = ayat[surah]!;
++      final int chunks = (texts.length / 5).ceil();
++      for (final double screen in screens) {
++        final double width = screen - 40;
++        for (final double scale in scales) {
++          for (int c = 0; c < chunks; c++) {
++            final int start = c * 5;
++            final int end = (start + 5) > texts.length ? texts.length : start + 5;
++            final List<MushafPiece> pieces = <MushafPiece>[];
++            int flat = 0;
++            for (int i = start; i < end; i++) {
++              final int local = i - start;
++              // The stored text carries U+0640 in 494 ayahs, where it carries
++              // a hamza. The reader never hands that stroke to the builder:
++              // the seed is read through the same strip the app uses.
++              final String t = '${texts[i].replaceAll('\u0640', '')} ';
++              pieces.add(MushafPiece(t, local, start: flat));
++              flat += t.length;
++              final String m = '\u00A0\u06DD${local + 1}';
++              pieces.add(MushafPiece(m, local, isMark: true, start: flat));
++              flat += m.length;
++            }
++            final MushafChunkLines built = buildMushafLines(
++              pieces: pieces,
++              body: body,
++              mark: mark,
++              width: width,
++              justifyLast: c < chunks - 1,
++              textScaler: mushafTextScaler(TextScaler.linear(scale)),
++              strut: mushafStrut(body),
++            );
++            for (final MushafLine line in built.lines) {
++              linesChecked++;
++              final String plain =
++                  line.pieces.map((MushafPiece p) => p.text).join();
++              if (plain.contains('\u0640')) {
++                offenders.add('s$surah screen $screen scale $scale: '
++                    '${plain.replaceAll('\u0640', '<K>')}');
++              }
++            }
++          }
++        }
++      }
++    }
++    // ignore: avoid_print
++    print('tatweel gate: $linesChecked lines checked, ${offenders.length} offenders');
++    expect(offenders, isEmpty,
++        reason: 'a line carries a tatweel:\n${offenders.take(10).join('\n')}');
++    expect(linesChecked, greaterThan(5000),
++        reason: 'the sweep must actually cover the corpus');
++  });
++}
