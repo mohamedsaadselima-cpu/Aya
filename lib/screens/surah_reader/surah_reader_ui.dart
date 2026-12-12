@@ -404,6 +404,11 @@ extension SurahReaderUi on _SurahReaderScreenState {
               child: ListView.builder(
                 controller: _scrollController,
                 physics: const BouncingScrollPhysics(),
+                // Build the next chunk of the page before the scroll reaches
+                // it. Its lines are already prepared by the prefetch, so this
+                // only builds widgets; without it the chunk was built and laid
+                // out on the frame that first showed it.
+                cacheExtent: 1200,
                 padding: EdgeInsets.only(
                   top: 16,
                   bottom:

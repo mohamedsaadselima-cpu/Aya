@@ -366,6 +366,11 @@ class _SurahPagerScreenState extends State<SurahPagerScreen> {
           children: [
             PageView.builder(
               controller: _pageController,
+              // Build the neighbouring surah pages while the reader is idle
+              // instead of during the drag that reveals them. A page costs
+              // about 108 ms to build and lay out, and paying that inside the
+              // gesture is what made the swipe between surahs heavy.
+              allowImplicitScrolling: true,
               physics: _isPinching
                   ? const NeverScrollableScrollPhysics()
                   : const PageScrollPhysics(),
