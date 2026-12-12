@@ -117,11 +117,17 @@ class AyaScriptureText extends StatelessWidget {
           textAlign: textAlign,
         );
       }
-      return Text(
-        resolved,
+      // Set through a span, not the paragraph's own style, because the
+      // platform's bold-text setting is merged into that paragraph style by
+      // the framework after this widget hands it over: a body with no span of
+      // its own came out bold on a phone with that setting on, while a body
+      // with a comma in it (the span path above) stayed as given. Two cards on
+      // one screen then drew in two weights. A span keeps the weight this
+      // widget was told to use.
+      return Text.rich(
+        TextSpan(text: resolved, style: plainStyle),
         textDirection: TextDirection.rtl,
         textAlign: textAlign,
-        style: plainStyle,
       );
     }
 

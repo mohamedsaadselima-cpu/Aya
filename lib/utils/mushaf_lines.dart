@@ -109,6 +109,20 @@ class _Measurer {
   /// wider than the column the moment the reader's phone scales text up.
   final TextScaler textScaler;
   double? _kashida;
+  double? _space;
+
+  /// How much one space adds, in this face at this size. The gaps between the
+  /// words are what the stretch pass widens now, so the line-filling choice
+  /// needs this number rather than the stroke advance.
+  double get spaceAdvance {
+    final double? cached = _space;
+    if (cached != null) return cached;
+    final double one = width(const <MushafPiece>[MushafPiece('ب ب', 0)]);
+    final double two = width(const <MushafPiece>[MushafPiece('ب  ب', 0)]);
+    final double step = two - one;
+    _space = step > 0.5 ? step : 0.5;
+    return _space!;
+  }
 
   TextSpan span(List<MushafPiece> pieces) => TextSpan(
     children: <InlineSpan>[
@@ -275,97 +289,57 @@ List<MushafPiece> _trimEnd(List<MushafPiece> line) {
   return out;
 }
 
-/// Puts tatweels inside the words of one line until it measures [target].
+/// Puts the leftover width of one line into the gaps between its words.
 ///
-/// One stroke per site, two strokes in a word, and every eligible site on the
-/// line takes its turn before any site is used twice. Four strokes in one word
-/// with a single site draw one long bar, which is what made a word read as two
-/// pieces; a line that cannot close under these limits stays short instead.
+/// A stroke is never inserted inside a word: on this face an inserted tatweel
+/// draws as a break rather than an elongation, and a word that is cut is not a
+/// word. The gaps take one space each before any gap takes a second, so the
+/// line grows evenly; a line whose gaps cannot absorb the whole remainder
+/// stays short at its end, which in a right-to-left line leaves the uneven gap
+/// on the left margin where a reader sees a short line and not a broken word.
 List<MushafPiece> _stretch(
   List<MushafPiece> line,
   double target,
   _Measurer measurer, {
-  int maxPerWord = 3,
-  int maxPerSite = 1,
+  int maxPerGap = 6,
 }) {
-  // How far one word may be drawn out before it stops reading as one word,
-  // as a fraction of the word's own width: the advance a stroke adds depends
-  // on the pair of letters it sits between and can be several times the
-  // calibration, so a fixed number of points cannot hold.
-  const double wordGrowthShare = 0.8;
-  // Every legal site on the line, in reading order.
-  final List<int> sitePiece = <int>[];
-  final List<int> siteChar = <int>[];
+  final List<int> gaps = <int>[];
   for (int i = 0; i < line.length; i++) {
     if (line[i].isMark) continue;
-    for (final int at in _kashidaSites(line[i].text)) {
-      sitePiece.add(i);
-      siteChar.add(at);
-    }
+    if (line[i].text.isEmpty) continue;
+    // A piece that is nothing but space is a gap between two words.
+    if (line[i].text.trim().isNotEmpty) continue;
+    gaps.add(i);
   }
-  if (sitePiece.isEmpty) return line;
+  if (gaps.isEmpty) return line;
 
-  final Map<int, Map<int, int>> used = <int, Map<int, int>>{};
-  final Map<int, int> perWord = <int, int>{};
-  int total = 0;
-
+  final Map<int, int> added = <int, int>{};
   List<MushafPiece> build() {
     final List<MushafPiece> out = List<MushafPiece>.of(line);
-    for (final int index in used.keys) {
-      final Map<int, int> at = used[index]!;
-      final List<int> positions = at.keys.toList()..sort();
-      final StringBuffer buffer = StringBuffer();
-      final Set<int> added = <int>{};
-      int from = 0;
-      for (final int pos in positions) {
-        buffer.write(line[index].text.substring(from, pos));
-        for (int k = 0; k < at[pos]!; k++) {
-          added.add(buffer.length);
-          buffer.write('\u0640');
-        }
-        from = pos;
-      }
-      buffer.write(line[index].text.substring(from));
-      out[index] = out[index].withText(buffer.toString(), strokes: added);
+    for (final int i in added.keys) {
+      out[i] = out[i].withText('${line[i].text}${' ' * added[i]!}');
     }
     return out;
   }
 
   List<MushafPiece> best = line;
   double bestWidth = measurer.width(line);
-  final int limit = sitePiece.length * maxPerSite;
-
-  // Walk the sites round after round: the first round gives every site one
-  // stroke, the second another, and a word stops at [maxPerWord] either way.
-  for (int round = 0; round < maxPerWord && total < limit; round++) {
-    for (int i = 0; i < sitePiece.length; i++) {
-      final int piece = sitePiece[i];
-      if ((perWord[piece] ?? 0) >= maxPerWord) continue;
-      if ((used[piece]?[siteChar[i]] ?? 0) >= maxPerSite) continue;
-      used.putIfAbsent(piece, () => <int, int>{});
-      used[piece]![siteChar[i]] = (used[piece]![siteChar[i]] ?? 0) + 1;
-      perWord[piece] = (perWord[piece] ?? 0) + 1;
-      total++;
+  for (int round = 0; round < maxPerGap; round++) {
+    for (final int gap in gaps) {
+      if ((added[gap] ?? 0) >= maxPerGap) continue;
+      added[gap] = (added[gap] ?? 0) + 1;
       final List<MushafPiece> candidate = build();
-      // The word itself is measured after the stroke, not before: a stroke can
-      // add more than the calibration says, depending on the pair of letters.
-      final double grown =
-          measurer.width(<MushafPiece>[candidate[piece]]) -
-              measurer.width(<MushafPiece>[line[piece]]);
-      final double wordWidth = measurer.width(<MushafPiece>[line[piece]]);
-      if (grown > wordWidth * wordGrowthShare) {
-        used[piece]![siteChar[i]] = used[piece]![siteChar[i]]! - 1;
-        perWord[piece] = perWord[piece]! - 1;
-        total--;
+      final double measured = measurer.width(candidate);
+      if (measured >= target - 0.3) return candidate;
+      if (measured > target) {
+        // One space too many for this gap: give it back and let the other
+        // gaps take their turn, so the line closes with an even set.
+        added[gap] = added[gap]! - 1;
         continue;
       }
-      final double measured = measurer.width(candidate);
-      if (measured <= target && measured > bestWidth) {
+      if (measured > bestWidth) {
         best = candidate;
         bestWidth = measured;
-      }
-      if (measured >= target - 0.3) {
-        return candidate;
       }
     }
   }
@@ -387,7 +361,7 @@ MushafChunkLines buildMushafLines({
   required bool justifyLast,
   required TextScaler textScaler,
   StrutStyle? strut,
-  int maxPerWord = 3,
+  int maxPerGap = 6,
 }) {
   mushafLineBuilds++;
   final _Measurer measurer = _Measurer(
@@ -438,7 +412,7 @@ MushafChunkLines buildMushafLines({
       rows.isEmpty ? 0 : measurer.width(flatten(rows.last));
 
   // How much of a row the stretch cannot close: a row has at most
-  // [maxPerWord] strokes per word to give away, and anything past that stays
+  // [maxPerGap] spaces per gap to give away, and anything past that stays
   // blank. The column that leaves the least behind wins, with the last line
   // breaking ties, so a column is never chosen that closes the last line by
   // stranding three others.
@@ -448,7 +422,7 @@ MushafChunkLines buildMushafLines({
       final double deficit = column - measurer.width(flatten(row));
       if (deficit <= 0.3) continue;
       final double capacity =
-          row.length * maxPerWord * measurer.kashidaAdvance;
+          row.length * maxPerGap * measurer.spaceAdvance;
       if (deficit > capacity) total += deficit - capacity;
     }
     return total;
@@ -518,7 +492,7 @@ MushafChunkLines buildMushafLines({
           line,
           column,
           measurer,
-          maxPerWord: maxPerWord,
+          maxPerGap: maxPerGap,
         );
         final double filledWidth = measurer.width(filled);
         // Never past the column: the line is painted unwrapped, so anything
