@@ -10,6 +10,7 @@ import 'azkar_screen.dart';
 import 'quran_screen.dart';
 import '../widgets/aya_next_prayer_card.dart';
 import '../theme/aya_design.dart';
+import '../widgets/ayah_of_day_card.dart';
 import '../theme/theme_controller.dart';
 import 'dart:math' as math;
 import '../services/api_service.dart';
@@ -1207,60 +1208,10 @@ class _DashboardScreenState extends State<DashboardScreen>
       );
     }
 
-    return GestureDetector(
-      // A long press is invisible on its own, so the card also carries a share
-      // button in its eyebrow row. Both open the same sheet, with the same four
-      // styles, as every other share in the app.
-      onLongPress: share,
-      child: AyaCard(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: AyaEyebrow(
-                  'آية اليوم',
-                ),
-              ),
-              IconButton(
-                icon: Icon(Icons.share_rounded, size: 17),
-                color: Aya.gold,
-                visualDensity: VisualDensity.compact,
-                padding: EdgeInsets.zero,
-                constraints: BoxConstraints(minWidth: 28, minHeight: 28),
-                tooltip: 'مشاركة كصورة',
-                onPressed: share,
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          // A card that cannot reach its verse says so quietly and keeps the
-          // reference, rather than showing an empty panel.
-          if (verse.arabic.trim().isEmpty)
-            Text(
-              'تعذر تحميل الآية',
-              textAlign: TextAlign.center,
-              style: Aya.caption,
-            )
-          else
-            Text(
-              verse.arabic,
-              textAlign: TextAlign.center,
-              style: Aya.ayahMushaf,
-            ),
-          const SizedBox(height: 12),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              reference,
-              style: Aya.caption,
-            ),
-          ),
-        ],
-      ),
-      ),
+    return AyahOfDayCard(
+      arabic: verse.arabic,
+      reference: reference,
+      onShare: share,
     );
   }
 

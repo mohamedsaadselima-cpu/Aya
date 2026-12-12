@@ -751,9 +751,12 @@ class _AzkarScreenState extends State<AzkarScreen>
     // is drawn for a printed page and reads heavy at body size on a phone. The
     // scripture face is the app's own face for vocalised text that is not a
     // verse, and the leading leaves a clear band above and below the tashkeel.
+    // One step larger than the first pass at 20, so the dhikr reads at the
+    // weight of a verse rather than under it. The counter grid keeps its own
+    // smaller size: it is a list of counts, not a page to read.
     const style = TextStyle(
-      fontSize: 20,
-      height: 2.0,
+      fontSize: 24,
+      height: 1.9,
       fontWeight: FontWeight.normal,
     );
     if (runs.length < 2) {
@@ -954,13 +957,13 @@ class _AzkarScreenState extends State<AzkarScreen>
                 tabs: [
                   _azkarTab(
                     index: 0,
-                    label: "الصباح",
-                    badge: _sectionCount(AzkarData.morning),
+                    label: "الاستيقاظ",
+                    badge: _sectionCount(AzkarData.wakingAzkar),
                   ),
                   _azkarTab(
                     index: 1,
-                    label: "المساء",
-                    badge: _sectionCount(AzkarData.evening),
+                    label: "الصباح",
+                    badge: _sectionCount(AzkarData.morning),
                   ),
                   _azkarTab(
                     index: 2,
@@ -979,18 +982,18 @@ class _AzkarScreenState extends State<AzkarScreen>
                   ),
                   _azkarTab(
                     index: 5,
-                    label: "النوم",
-                    badge: _sectionCount(AzkarData.sleepAzkar),
+                    label: "أدعية يومية",
+                    badge: _sectionCount(AzkarData.daily),
                   ),
                   _azkarTab(
                     index: 6,
-                    label: "الاستيقاظ",
-                    badge: _sectionCount(AzkarData.wakingAzkar),
+                    label: "المساء",
+                    badge: _sectionCount(AzkarData.evening),
                   ),
                   _azkarTab(
                     index: 7,
-                    label: "أدعية يومية",
-                    badge: _sectionCount(AzkarData.daily),
+                    label: "النوم",
+                    badge: _sectionCount(AzkarData.sleepAzkar),
                   ),
                   _azkarTab(
                     index: 8,
@@ -1019,7 +1022,7 @@ class _AzkarScreenState extends State<AzkarScreen>
                   ),
                   _azkarTab(
                     index: 13,
-                    label: "الدعاء للمتوفين",
+                    label: "الدعاء للوالدين",
                     badge: _sectionCount(AzkarData.parentsDuas),
                   ),
                   _azkarTab(
@@ -1053,14 +1056,15 @@ class _AzkarScreenState extends State<AzkarScreen>
                 controller: _tabController,
                 physics: const BouncingScrollPhysics(),
                 children: [
+                  // The same order as the tabs, which is the day's order.
+                  _buildAzkarList(AzkarData.wakingAzkar, theme),
                   _buildAzkarList(AzkarData.morning, theme),
-                  _buildAzkarList(AzkarData.evening, theme),
                   _buildAzkarList(AzkarData.prePrayer, theme),
                   _buildSalahTab(theme),
                   _buildAzkarList(AzkarData.postPrayer, theme),
-                  _buildAzkarList(AzkarData.sleepAzkar, theme),
-                  _buildAzkarList(AzkarData.wakingAzkar, theme),
                   _buildAzkarList(AzkarData.daily, theme),
+                  _buildAzkarList(AzkarData.evening, theme),
+                  _buildAzkarList(AzkarData.sleepAzkar, theme),
                   _buildAzkarList(AzkarData.forgivenessTawbah, theme),
                   _buildAzkarList(AzkarData.calamityDistress, theme),
                   _buildAzkarList(AzkarData.protectionRuqyah, theme),
@@ -1717,8 +1721,8 @@ class _AzkarScreenState extends State<AzkarScreen>
                               // One setting with the cards above it, and no
                               // ayah ornament: this is a dhikr, not a mushaf.
                               style: const TextStyle(
-                                fontSize: 20,
-                                height: 2.0,
+                                fontSize: 24,
+                                height: 1.9,
                                 fontWeight: FontWeight.normal,
                               ),
                               face: Aya.mushafFamily,

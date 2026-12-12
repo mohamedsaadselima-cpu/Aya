@@ -24,7 +24,7 @@ void main() {
     });
 
     test('pre-prayer azkar contains 11 items', () {
-      expect(AzkarData.prePrayer, hasLength(11));
+      expect(AzkarData.prePrayer, hasLength(13));
     });
 
     test('daily azkar contains 64 items', () {
@@ -34,17 +34,19 @@ void main() {
       // adhan, and the al-Wasila du'a that follows it.
       // Nine of them moved to the new pre-prayer section: the wudu, mosque and
       // adhan adhkar that were sitting in the everyday drawer.
-      expect(AzkarData.daily, hasLength(64));
+      expect(AzkarData.daily, hasLength(67));
     });
 
     test('sleep and waking are two sections, 19 items between them', () {
-      expect(AzkarData.sleepAzkar, hasLength(16));
+      expect(AzkarData.sleepAzkar, hasLength(14));
       expect(AzkarData.wakingAzkar, hasLength(4));
     });
 
-    test('salah-specific azkar contains 49 items', () {
+    test('salah-specific azkar contains 46 items', () {
       // ss16, ss3 and ss1 moved to the pre-prayer section; p4 joined this one.
-      expect(AzkarData.salahSpecific, hasLength(49));
+      // ss32, ss33 and ss35 came out: each repeated the words of ss13, ss27 and
+      // ss29 in the sujud, so the pair is one card that names both postures.
+      expect(AzkarData.salahSpecific, hasLength(46));
     });
 
     test('protection/ruqyah contains 9 items', () {

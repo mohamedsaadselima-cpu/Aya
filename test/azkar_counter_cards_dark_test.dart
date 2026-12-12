@@ -146,7 +146,7 @@ void main() {
     await _pumpCard(
       tester,
       storage: storage,
-      tabIndex: 0,
+      tabIndex: 1,
       itemId: 'm19',
       golden: 'azkar_tahlil_daily.png',
     );
@@ -164,7 +164,7 @@ void main() {
     await _pumpCard(
       tester,
       storage: storage,
-      tabIndex: 0,
+      tabIndex: 1,
       itemId: 'm22',
       golden: 'azkar_istighfar_daily.png',
     );
@@ -188,7 +188,7 @@ void main() {
     await _pumpCard(
       tester,
       storage: storage,
-      tabIndex: 0,
+      tabIndex: 1,
       itemId: 'm17',
       golden: 'azkar_subhan_morning.png',
     );
@@ -207,7 +207,7 @@ void main() {
     await _pumpCard(
       tester,
       storage: storage,
-      tabIndex: 1,
+      tabIndex: 6,
       itemId: 'e17',
       golden: 'azkar_subhan_evening.png',
     );
@@ -225,7 +225,7 @@ void main() {
     await _pumpCard(
       tester,
       storage: storage,
-      tabIndex: 0,
+      tabIndex: 1,
       itemId: 'm2',
       golden: 'azkar_muawwidhat.png',
     );
@@ -317,7 +317,7 @@ void main() {
     await _pumpCard(
       tester,
       storage: storage,
-      tabIndex: 1,
+      tabIndex: 6,
       itemId: 'e19',
       golden: 'azkar_tahlil_seen_from_evening.png',
     );

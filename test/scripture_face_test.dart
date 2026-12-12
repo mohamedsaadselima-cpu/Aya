@@ -23,7 +23,7 @@ const Set<String> kQuranicIds = <String>{
   'sw4', 'sw5', 'sw6', 'sw7',
   'rn3', 'cl5', 'cl9',
   'pr3',
-  'pd1', 'pd2', 'pd3',
+  'pd1', 'pd2', 'pd3', 'pd14', 'pd15',
   // pr5's words are Qur'an 23:97-98, copied from the seed mushaf, so it is on
   // the mushaf face. ss5 and d68 carried a verse inside a longer card; both
   // now hold only the words to say, so they left this set.
@@ -67,7 +67,7 @@ void main() {
         if (Aya.isQuranic(item.arabic)) matched.add(item.id);
       }
     }
-    expect(total, 291, reason: "the adhkar corpus changed size");
+    expect(total, 290, reason: "the adhkar corpus changed size");
     expect(matched, kQuranicIds);
   });
 

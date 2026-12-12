@@ -74,7 +74,7 @@ Future<Map<String, double>> _pumpToTahlil(
       // keeping the store it built the first time.
       key: UniqueKey(),
       theme: buildAyaTheme(),
-      home: Scaffold(body: AzkarScreen(storage: storage, initialTabIndex: 0)),
+      home: Scaffold(body: AzkarScreen(storage: storage, initialTabIndex: 1)),
     ),
   );
   await tester.pump(const Duration(milliseconds: 400));
